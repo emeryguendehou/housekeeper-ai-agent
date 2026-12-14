@@ -272,7 +272,7 @@ describe('C6 : réaction « c\'est fait »', () => {
     assert.equal(task(BATH).status, 'pending');
     assert.deepEqual(reacts(calls), [botCheck('M1'), botUncheck('M1')]);
     assert.deepEqual(texts(calls).map((s) => s.content.text),
-      ['Bonjour Alex.\nC\'est noté comme pas encore fait.']);
+      ['Bonjour Alex.\nC\'est noté comme pas encore fait pour la salle de bain.']);
     assert.equal(produced()[0].status, 'cancelled');
 
     // Deuxième retrait : rien. Puis nouvelle réaction : redéclarée (génération 1).

@@ -184,6 +184,42 @@ describe('éteint par défaut', () => {
   });
 });
 
+describe('annulation : la dernière déclaration d\'abord', () => {
+  const at = (stamp, userText) => ({ ...ctx('Alex', stamp), userText });
+
+  test('« C\'est une erreur » ne peut pas annuler une autre déclaration que la dernière', () => {
+    allOn();
+    call('declare_turn_done', { obligation: 'dishwasher' }, ctx('Alex', '2026-12-10T10:00:00+01:00'));
+    call('declare_turn_done', { obligation: 'bins' }, ctx('Alex', '2026-12-10T18:00:00+01:00'));
+
+    const wrong = call('cancel_done_declaration', { subject: 'dishwasher' },
+      at('2026-12-10T18:00:06+01:00', "C'est une erreur"));
+
+    assert.equal(wrong.cancelled, false);
+    assert.equal(wrong.refusal, 'not_latest');
+    assert.match(wrong.message, /les poubelles/);
+    assert.equal(voids().length, 0);
+
+    // Nommée par la personne, la plus ancienne reste annulable.
+    const named = call('cancel_done_declaration', { subject: 'dishwasher' },
+      at('2026-12-10T18:01:00+01:00', 'annule le lave-vaisselle'));
+
+    assert.equal(named.cancelled, true);
+    assert.match(named.message, /pour le lave-vaisselle\.$/);
+  });
+
+  test('la dernière déclaration s\'annule sans la nommer', () => {
+    allOn();
+    call('declare_turn_done', { obligation: 'bins' }, ctx('Alex', '2026-12-10T18:00:00+01:00'));
+
+    const done = call('cancel_done_declaration', { subject: 'bins' },
+      at('2026-12-10T18:00:06+01:00', "C'est une erreur"));
+
+    assert.equal(done.cancelled, true);
+    assert.match(done.message, /pour les poubelles\.$/);
+  });
+});
+
 describe('déclarer un tour fait', () => {
   test('parcours : « j\'ai vidé le lave-vaisselle », le prochain devient Bruno ; « annule », Alex', () => {
     allOn();
@@ -223,7 +259,7 @@ describe('déclarer un tour fait', () => {
     const cancelled = call('cancel_done_declaration', { subject: 'dishwasher' }, cancelContext);
 
     assert.equal(cancelled.cancelled, true);
-    assert.equal(cancelled.message, CANCELLED_TEXT);
+    assert.equal(cancelled.message, "C'est noté comme pas encore fait pour le lave-vaisselle.");
     assert.equal(cancelled.prochain, 'Alex');
     assert.ok(Object.keys(cancelled).every((key) => !key.startsWith('_')));
     assert.deepEqual(cancelContext.cancelCovers, [`ob:${event.event_key}`]);

@@ -27,6 +27,9 @@ import {
 } from './completionFlow.js';
 import { noteDoneAnnounce } from './doneAnnounce.js';
 import {
+  SUBJECT_LABELS, latestDeclaration, mentionsSubject, namedCancellation
+} from './declarationState.js';
+import {
   anyWriteFeature,
   cancelObligationDeclaration,
   cleaningCancelOn,
@@ -1517,25 +1520,46 @@ function cancelDeclarationTool(db, name, args, context) {
     };
   }
 
+  // Sans le nom de la tâche dans le message, seule la dernière déclaration
+  // peut être annulée.
+  if (typeof context.userText === 'string' && !mentionsSubject(context.userText, args.subject)) {
+    const last = latestDeclaration(db, context.memberName, toolNow(context));
+
+    if (last && last.subject !== args.subject) {
+      return {
+        cancelled: false,
+        refusal: 'not_latest',
+        message:
+          `Ta dernière déclaration concerne ${SUBJECT_LABELS[last.subject]}. ` +
+          'C\'est bien celle-là que tu veux annuler ?'
+      };
+    }
+  }
+
+  // La confirmation nomme toujours la tâche annulée.
+  const named = (result) => (result?.cancelled === true && result.message
+    ? { ...result, message: namedCancellation(result.message, args.subject) }
+    : result);
+
   if (CLEANING_CODES.includes(args.subject)) {
     if (!cleaningCancelOn(db)) return { error: TOOL_UNAVAILABLE };
 
-    return executeWrite(db, name, args, context, () => reopenTask(db, {
+    return named(executeWrite(db, name, args, context, () => reopenTask(db, {
       memberName: context.memberName,
       taskCode: args.subject,
       messageKey: context.messageKey,
       now: toolNow(context)
-    }));
+    })));
   }
 
   if (!obligationToolOn(db, args.subject)) return { error: TOOL_UNAVAILABLE };
 
-  return executeWrite(db, name, args, context, () => cancelObligationDeclaration(db, {
+  return named(executeWrite(db, name, args, context, () => cancelObligationDeclaration(db, {
     memberName: context.memberName,
     obligation: args.subject,
     messageKey: context.messageKey,
     now: toolNow(context)
-  }));
+  })));
 }
 
 // F6 : décisions du foyer. Interrupteurs (decisions.notes, decisions.rules),

@@ -13,7 +13,6 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { executeHouseholdTool, initializeHouseholdTools } from '../src/householdTools.js';
 import {
-  CANCELLED_TEXT,
   CANCEL_TOO_LATE_TEXT,
   MOP_DEPENDS_TEXT,
   nextGeneration
@@ -146,7 +145,7 @@ describe('annulation du grand ménage', () => {
     const c2 = ctx('Bruno');
     const cancelled = call('cancel_done_declaration', { subject: 'kitchen' }, c2);
     assert.equal(cancelled.cancelled, true);
-    assert.equal(cancelled.message, CANCELLED_TEXT);
+    assert.equal(cancelled.message, "C'est noté comme pas encore fait pour la cuisine.");
     assert.equal(cancelled.task_code, 'kitchen');
     assert.ok(Object.keys(cancelled).every((k) => !k.startsWith('_')));
     assert.deepEqual(c2.cancelCovers, [`cleaning:${KITCHEN}:g0`]);

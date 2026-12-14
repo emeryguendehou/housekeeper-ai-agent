@@ -60,6 +60,9 @@ import {
   noteReaction,
   reactionContextOn
 } from './reactionContext.js';
+import {
+  coverSubject, declarationContext, namedCancellation, talksAboutDeclarations
+} from './declarationState.js';
 import { initializeDoneAnnounce } from './doneAnnounce.js';
 import {
   AGREEMENT_TOOL_NAMES,
@@ -120,7 +123,10 @@ export const BUTTON_TEXTS = Object.freeze({
 const BUTTON_REPEAT_MS = 10 * 60 * 1000;
 const MAX_MESSAGE_LENGTH = 3000;
 const MAX_HISTORY = 16;
-const REQUEST_TIMEOUT_MS = 60000;
+// Les réponses réussies prennent 1 à 15 s ; au-delà on passe au modèle suivant.
+const REQUEST_TIMEOUT_MS = 25000;
+// Un modèle saturé ou muet passe en dernier pendant ce délai.
+const MODEL_COOLDOWN_MS = 5 * 60 * 1000;
 
 const SYSTEM_PROMPT_TEMPLATE = `
 Tu es Housekeeper, un véritable assistant IA
@@ -1290,6 +1296,8 @@ export function createAgentRuntime({
   let modelsCache = null;
   let modelsCacheUntil = 0;
 
+  const coolingModels = new Map();
+
   async function getModels() {
     if (
       modelsCache &&
@@ -1704,6 +1712,19 @@ export function createAgentRuntime({
         });
       }
 
+      toolContext.userText = userText;
+
+      // État réel des déclarations, seulement si la personne en parle.
+      let stateContext = '';
+
+      if (toolContext.memberName && talksAboutDeclarations(userText)) {
+        try {
+          stateContext = declarationContext(db, toolContext.memberName, clock());
+        } catch {
+          stateContext = '';
+        }
+      }
+
       const contents = [
         ...(weekContext ? [] : readHistory(db, identity.memoryKey, historySince)),
         {
@@ -1714,6 +1735,7 @@ export function createAgentRuntime({
               (weekContext ? `${weekContext.text}\n\n` : '') +
               (decisionsContext ? `${decisionsContext.text}\n\n` : '') +
               (agreementsContext ? `${agreementsContext.text}\n\n` : '') +
+              (stateContext ? `${stateContext}\n\n` : '') +
               `Message reçu :\n${userText}`
           }]
         }
@@ -1724,7 +1746,13 @@ export function createAgentRuntime({
       let result = null;
       let usedModel = null;
 
-      for (const model of models) {
+      const now = Date.now();
+      const ordered = [
+        ...models.filter((name) => !(coolingModels.get(name) > now)),
+        ...models.filter((name) => coolingModels.get(name) > now)
+      ];
+
+      for (const model of ordered) {
         try {
           result = await runModel({
             db,
@@ -1777,6 +1805,10 @@ export function createAgentRuntime({
           ) || error.name === 'AbortError';
 
           if (!recoverable) throw error;
+
+          if ([429, 500, 502, 503, 504].includes(error.status) || error.name === 'AbortError') {
+            coolingModels.set(model, Date.now() + MODEL_COOLDOWN_MS);
+          }
 
           console.warn(
             `⚠️ Gemini ${model} indisponible ` +
@@ -2645,6 +2677,10 @@ export function createAgentRuntime({
       }
 
       let text = outcome.text;
+
+      if (outcome.action === 'cancelled' && text && outcome.removes?.length === 1) {
+        text = namedCancellation(text, coverSubject(outcome.removes[0]));
+      }
 
       // Confirmation comme d'habitude : ✅ (sur le message réagi), sinon une
       // courte phrase si le ✅ est éteint.
