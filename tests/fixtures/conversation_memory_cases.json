@@ -1,0 +1,22 @@
+{
+  "note": "Parité Python et JavaScript (engine/conversation_memory_admin.py et app/src/conversationMemory.js). Aucun numéro réel, tous fictifs.",
+  "scrub": [
+    {"in": "appelle le 06 12 34 56 78 stp", "out": "appelle le [numéro] stp"},
+    {"in": "mon numéro +33 6 12 34 56 78 merci", "out": "mon numéro [numéro] merci"},
+    {"in": "@33600000001 tu viens ?", "out": "@membre tu viens ?"},
+    {"in": "@+33600000001 et @100000000000001 ok", "out": "@membre et @membre ok"},
+    {"in": "rendez-vous le 10/12/2026 à 18h", "out": "rendez-vous le 10/12/2026 à 18h"},
+    {"in": "le 10.12.2026 ou le 2026-12-10", "out": "le 10.12.2026 ou le 2026-12-10"},
+    {"in": "code 123456 et 12345", "out": "code [numéro] et 12345"},
+    {"in": "1 250 000 euros", "out": "[numéro] euros"},
+    {"in": "33600000001@s.whatsapp.net", "out": "[numéro]@s.whatsapp.net"},
+    {"in": "06.12.34.56.78", "out": "[numéro]"},
+    {"in": "poubelle 12 puis 13", "out": "poubelle 12 puis 13"},
+    {"in": "  des espaces autour  ", "out": "des espaces autour"}
+  ],
+  "fold": [
+    {"in": "Équipe à l’œuvre — lave-vaisselle", "out": "equipe a l'œuvre lave vaisselle"},
+    {"in": "SALLE   de  Bain", "out": "salle de bain"},
+    {"in": "Café Noël", "out": "cafe noel"}
+  ]
+}

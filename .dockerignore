@@ -1,0 +1,19 @@
+# Ancien code : jamais dans un contexte de construction (le scheduler part de la racine)
+ancien-code/
+# Données, sauvegardes, journaux et historique : jamais dans un contexte de construction
+data/
+secrets/
+backups/
+logs/
+.git/
+# Secrets et identités (le scheduler ne copie rien, ces fichiers n'ont rien à faire dans un contexte)
+.env
+config/identities.local.json
+# Inutiles à la construction depuis la racine (classifier/ et stt/ ont leur propre contexte)
+classifier/
+app/node_modules
+stt/
+tests/fixtures/voice
+
+# Copie publique anonymisée (son propre dépôt Git)
+publication/

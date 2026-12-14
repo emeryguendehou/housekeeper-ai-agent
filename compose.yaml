@@ -1,0 +1,178 @@
+
+services:
+  ai-agent:
+    build: ./app
+    container_name: housekeeper-ai-agent
+    restart: unless-stopped
+
+    # Rotation des journaux Docker (50 Mo au plus par service).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+    # P7 : utilisateur non root (le même que le scheduler et le PC), disque en
+    # lecture seule, aucune capacité, mémoire limitée.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+
+    # Fichiers créés par l'agent (session, base, journaux) : 600, dossiers 700.
+    # Garde-fou : si les données, la session ou la base ne sont pas accessibles
+    # à cet utilisateur, arrêt sans rien créer (jamais de nouvelle session).
+    command:
+      - sh
+      - -c
+      - >-
+        umask 077;
+        blocked=$$(find /app/data /app/data/whatsapp-session /app/data/housekeeper.sqlite*
+        -maxdepth 1 \( ! -readable -o ! -writable \) -print 2>/dev/null | head -n 1);
+        if [ -n "$$blocked" ]; then
+        echo "Session ou base inaccessible à cet utilisateur, arrêt sans rien créer.";
+        exit 1;
+        fi;
+        exec node src/index.js
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 128
+
+    # P8 : clé Gemini dans un fichier en 600 hors Git (scripts/gemini_secret.py).
+    secrets:
+      - gemini_api_key
+
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: production
+      HOME: /tmp
+      # P8. Repli : GEMINI_API_KEY de .env tant qu'elle y est.
+      GEMINI_API_KEY_FILE: /run/secrets/gemini_api_key
+
+      # Observation locale Laya
+      OBSERVATION_ENABLED: ${OBSERVATION_ENABLED:-false}
+      OBSERVATION_STORE_MESSAGES: ${OBSERVATION_STORE_MESSAGES:-false}
+
+      CLASSIFIER_URL: http://laya:8088
+
+      # Garde-fou du mode observation : le classificateur ne transmet rien à
+      # Gemini, toute autre valeur que false est refusée au démarrage.
+      FORWARDING_ENABLED: "false"
+
+      # Envois ponctuels des anciens tests
+      WHATSAPP_TEST_SEND_ENABLED: ${WHATSAPP_TEST_SEND_ENABLED:-false}
+      WHATSAPP_TEST_PRIVATE_ENABLED: ${WHATSAPP_TEST_PRIVATE_ENABLED:-false}
+      WHATSAPP_TEST_GROUP_ENABLED: ${WHATSAPP_TEST_GROUP_ENABLED:-false}
+      WHATSAPP_TEST_SELF_JID: ${WHATSAPP_TEST_SELF_JID:-}
+      WHATSAPP_TEST_KEYS: ${WHATSAPP_TEST_KEYS:-}
+
+      # Agent Gemini conversationnel
+      GEMINI_AGENT_ENABLED: ${GEMINI_AGENT_ENABLED:-false}
+
+      # Conversations privées explicitement autorisées
+      GEMINI_AGENT_PRIVATE_ENABLED: ${GEMINI_AGENT_PRIVATE_ENABLED:-false}
+      GEMINI_AGENT_PRIVATE_JIDS: ${GEMINI_AGENT_PRIVATE_JIDS:-}
+
+      # Groupe Maison
+      GEMINI_AGENT_GROUP_ENABLED: ${GEMINI_AGENT_GROUP_ENABLED:-false}
+
+      # Envois de production (productionOutboxSender.js)
+      # off : rien ; simulate : journal seulement ; live : envois réels.
+      HOUSEKEEPER_DELIVERY_MODE: ${HOUSEKEEPER_DELIVERY_MODE:-off}
+      HOUSEKEEPER_DELIVERY_PRIVATE_ENABLED: ${HOUSEKEEPER_DELIVERY_PRIVATE_ENABLED:-false}
+      HOUSEKEEPER_DELIVERY_GROUP_ENABLED: ${HOUSEKEEPER_DELIVERY_GROUP_ENABLED:-false}
+
+      # Outils de lecture des obligations et du cahier (phase 6, E2).
+      # Double sécurité : cette variable ET l'interrupteur en base
+      # (table des interrupteurs des obligations). Éteint par défaut.
+      HOUSEKEEPER_OBLIGATIONS_ENABLED: ${HOUSEKEEPER_OBLIGATIONS_ENABLED:-false}
+
+    volumes:
+      - ./data:/app/data
+      # Lecture seule : l'agent ne doit jamais pouvoir changer les règles.
+      - ./config:/app/config:ro
+
+    networks:
+      - default
+      - laya_internal
+
+  # Reconnaissance vocale locale (whisper.cpp, modèle small q5_1, français forcé).
+  # Aucun accès réseau à l'exécution : le seul réseau est laya_internal
+  # (internal: true, sans route vers l'extérieur), que l'agent utilise déjà ; il
+  # l'atteint sous le nom stt, port 8080, sans aucune modification du service
+  # ai-agent. Aucun port publié. Un seul vocal à la fois, file d'attente bornée.
+  # Le téléchargement du modèle n'a lieu qu'à la construction (stt/Dockerfile).
+  # L'agent ne l'utilise que si l'interrupteur voice.transcribe est allumé
+  # (éteint par défaut) ; absent ou en erreur, l'agent ignore les vocaux comme avant.
+  stt:
+    build: ./stt
+    container_name: housekeeper-stt
+    restart: unless-stopped
+
+    # Rotation des journaux Docker (50 Mo au plus par service).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+    environment:
+      STT_THREADS: "4"
+      STT_MAX_QUEUE: "2"
+      STT_MAX_SECONDS: "65"
+      # Contexte réduit à la durée du vocal, recherche en faisceau.
+      STT_AUDIO_CTX: "auto"
+      STT_AUDIO_CTX_MIN: "512"
+      STT_BEAM_SIZE: "5"
+      STT_BEST_OF: "2"
+      # Plafond de durée de whisper : 12 s plus 1,5 s par seconde de voix ; au-delà
+      # le vocal est rejeté (« je n'ai pas bien compris »), sans attente sans fin.
+      STT_DEADLINE_BASE: "12"
+      STT_DEADLINE_PER_SECOND: "1.5"
+
+    networks:
+      - laya_internal
+
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    cpus: 4
+    pids_limit: 128
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  default:
+
+  laya_internal:
+    internal: true
+
+secrets:
+  gemini_api_key:
+    file: ./secrets/gemini_api_key

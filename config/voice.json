@@ -1,0 +1,30 @@
+{
+  "_format": "voice_v1",
+  "statut": "proposition à valider",
+  "note": "Reconnaissance locale des messages vocaux WhatsApp (conteneur housekeeper-stt, whisper.cpp). En service, interrupteur voice.transcribe allumé (le champ statut reste tel quel, les tests le vérifient). Rien n'est lu quand l'interrupteur est éteint (obligations_admin.py switch). Ce fichier ne contient ni texte de message ni identifiant.",
+  "max_seconds": 60,
+  "max_seconds_note": "Au-delà, le bot répond en une phrase que le vocal est trop long, sans le télécharger. Le conteneur applique sa propre limite de 65 secondes.",
+  "max_bytes": 1048576,
+  "stt_url": "http://stt:8080",
+  "stt_url_note": "Seuls les hôtes stt, localhost et 127.0.0.1 sont acceptés : aucun service externe.",
+  "timeout_ms": 120000,
+  "failure_cooldown_seconds": 60,
+  "failure_cooldown_note": "Après 3 échecs de suite du conteneur, l'agent n'essaie plus pendant ce délai et ignore les vocaux comme avant.",
+  "group_scope": "direct_only",
+  "group_scope_note": "Valeur la plus prudente retenue. direct_only : dans le groupe, seul un vocal d'un auteur reconnu qui répond à un message du bot ou qui mentionne le bot (métadonnées du message, avant tout téléchargement) est transcrit ; le texte transcrit passe ensuite par le même filtre que le texte (G0 à G6). off : aucun vocal du groupe n'est transcrit. En privé, tous les vocaux d'un membre reconnu sont transcrits.",
+  "too_long_replies_per_hour": 3,
+  "min_confidence": 0.72,
+  "min_confidence_note": "Probabilité moyenne des jetons de la transcription (0 à 1, indicateur du conteneur). En dessous, l'agent n'agit pas et demande confirmation par écrit en citant ce qu'il a entendu ; 0 désactive la demande.md).",
+  "unclear_replies_per_hour": 3,
+  "unclear_replies_per_hour_note": "Plafond par conversation des réponses fixes « vocal non compris » (transcription vide, hallucination, répétition, débit invraisemblable, mots qui ne sont pas du français) et « confirmation demandée ».",
+  "capture": {
+    "enabled": false,
+    "member_names": [
+      "Alex"
+    ],
+    "retention_hours": 48,
+    "owner_uid": 1000,
+    "owner_gid": 1000
+  },
+  "capture_note": "Allumée, seuls les vocaux PRIVÉS d'un membre nommé dans member_names sont conservés (jamais le groupe, jamais un autre membre) dans data/voice_capture/ : audio brut .ogg et transcription .json, dossier en 0700, fichiers en 0600, rendus à owner_uid et owner_gid (l'utilisateur de la machine, pour pouvoir les lire sans être root). Jamais dans les journaux, jamais publiés. Purge automatique après retention_hours (48 au plus), y compris capture éteinte. Rejeu : voir docs/GUIDE-TESTS.md, section Messages vocaux."
+}

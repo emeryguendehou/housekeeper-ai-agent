@@ -1,0 +1,176 @@
+{
+  "description": "Cas partagés de la politique des rappels, joués à l'identique par engine/reminder_policy.py (decide) et app/src/reminderPolicy.js (decide). weekday : 0 = lundi ... 6 = dimanche. La préférence active la plus récente (id le plus grand) qui couvre le jour gagne. 2026-12-09 est un mercredi, 2026-12-13 un dimanche.",
+  "cases": [
+    {
+      "name": "aucune préférence",
+      "day": "2026-12-09",
+      "preferences": [],
+      "expected": {"send_reminder": true, "reason": "no_matching_preference", "preference_id": null, "mode": null, "scope": null}
+    },
+    {
+      "name": "mute ponctuel le jour même",
+      "day": "2026-12-09",
+      "preferences": [
+        {"id": 1, "mode": "mute", "scope": "single_date", "start_date": "2026-12-09", "end_date": "2026-12-09", "weekday": null}
+      ],
+      "expected": {"send_reminder": false, "reason": "matching_preference", "preference_id": 1, "mode": "mute", "scope": "single_date"}
+    },
+    {
+      "name": "mute ponctuel un autre jour",
+      "day": "2026-12-10",
+      "preferences": [
+        {"id": 1, "mode": "mute", "scope": "single_date", "start_date": "2026-12-09", "end_date": "2026-12-09", "weekday": null}
+      ],
+      "expected": {"send_reminder": true, "reason": "no_matching_preference", "preference_id": null, "mode": null, "scope": null}
+    },
+    {
+      "name": "période : borne de début incluse",
+      "day": "2026-12-20",
+      "preferences": [
+        {"id": 4, "mode": "mute", "scope": "date_range", "start_date": "2026-12-20", "end_date": "2027-01-03", "weekday": null}
+      ],
+      "expected": {"send_reminder": false, "reason": "matching_preference", "preference_id": 4, "mode": "mute", "scope": "date_range"}
+    },
+    {
+      "name": "période : borne de fin incluse (changement d'année)",
+      "day": "2027-01-03",
+      "preferences": [
+        {"id": 4, "mode": "mute", "scope": "date_range", "start_date": "2026-12-20", "end_date": "2027-01-03", "weekday": null}
+      ],
+      "expected": {"send_reminder": false, "reason": "matching_preference", "preference_id": 4, "mode": "mute", "scope": "date_range"}
+    },
+    {
+      "name": "période : lendemain de la fin",
+      "day": "2027-01-04",
+      "preferences": [
+        {"id": 4, "mode": "mute", "scope": "date_range", "start_date": "2026-12-20", "end_date": "2027-01-03", "weekday": null}
+      ],
+      "expected": {"send_reminder": true, "reason": "no_matching_preference", "preference_id": null, "mode": null, "scope": null}
+    },
+    {
+      "name": "période sans date de fin : jamais applicable",
+      "day": "2026-12-20",
+      "preferences": [
+        {"id": 5, "mode": "mute", "scope": "date_range", "start_date": "2026-12-20", "end_date": null, "weekday": null}
+      ],
+      "expected": {"send_reminder": true, "reason": "no_matching_preference", "preference_id": null, "mode": null, "scope": null}
+    },
+    {
+      "name": "hebdomadaire le mercredi, un mercredi",
+      "day": "2026-12-09",
+      "preferences": [
+        {"id": 2, "mode": "mute", "scope": "weekly", "start_date": null, "end_date": null, "weekday": 2}
+      ],
+      "expected": {"send_reminder": false, "reason": "matching_preference", "preference_id": 2, "mode": "mute", "scope": "weekly"}
+    },
+    {
+      "name": "hebdomadaire le mercredi, un jeudi",
+      "day": "2026-12-10",
+      "preferences": [
+        {"id": 2, "mode": "mute", "scope": "weekly", "start_date": null, "end_date": null, "weekday": 2}
+      ],
+      "expected": {"send_reminder": true, "reason": "no_matching_preference", "preference_id": null, "mode": null, "scope": null}
+    },
+    {
+      "name": "hebdomadaire le dimanche (6), un dimanche",
+      "day": "2026-12-13",
+      "preferences": [
+        {"id": 3, "mode": "mute", "scope": "weekly", "start_date": null, "end_date": null, "weekday": 6}
+      ],
+      "expected": {"send_reminder": false, "reason": "matching_preference", "preference_id": 3, "mode": "mute", "scope": "weekly"}
+    },
+    {
+      "name": "mute permanent",
+      "day": "2027-02-01",
+      "preferences": [
+        {"id": 7, "mode": "mute", "scope": "permanent", "start_date": null, "end_date": null, "weekday": null}
+      ],
+      "expected": {"send_reminder": false, "reason": "matching_preference", "preference_id": 7, "mode": "mute", "scope": "permanent"}
+    },
+    {
+      "name": "unmute ponctuel plus récent qu'un mute permanent : le plus récent gagne",
+      "day": "2026-12-09",
+      "preferences": [
+        {"id": 1, "mode": "mute", "scope": "permanent", "start_date": null, "end_date": null, "weekday": null},
+        {"id": 2, "mode": "unmute", "scope": "single_date", "start_date": "2026-12-09", "end_date": "2026-12-09", "weekday": null}
+      ],
+      "expected": {"send_reminder": true, "reason": "matching_preference", "preference_id": 2, "mode": "unmute", "scope": "single_date"}
+    },
+    {
+      "name": "mute permanent plus récent qu'un unmute ponctuel : le plus récent gagne",
+      "day": "2026-12-09",
+      "preferences": [
+        {"id": 2, "mode": "mute", "scope": "permanent", "start_date": null, "end_date": null, "weekday": null},
+        {"id": 1, "mode": "unmute", "scope": "single_date", "start_date": "2026-12-09", "end_date": "2026-12-09", "weekday": null}
+      ],
+      "expected": {"send_reminder": false, "reason": "matching_preference", "preference_id": 2, "mode": "mute", "scope": "permanent"}
+    },
+    {
+      "name": "préférence révoquée ignorée, la précédente s'applique",
+      "day": "2026-12-09",
+      "preferences": [
+        {"id": 1, "mode": "mute", "scope": "weekly", "start_date": null, "end_date": null, "weekday": 2},
+        {"id": 2, "mode": "unmute", "scope": "permanent", "start_date": null, "end_date": null, "weekday": null, "revoked_at": "2026-12-08T10:00:00+01:00"}
+      ],
+      "expected": {"send_reminder": false, "reason": "matching_preference", "preference_id": 1, "mode": "mute", "scope": "weekly"}
+    },
+    {
+      "name": "répartition privée du dimanche : jamais soumise aux préférences",
+      "day": "2026-12-13",
+      "kind": "assignment",
+      "preferences": [
+        {"id": 1, "mode": "mute", "scope": "permanent", "start_date": null, "end_date": null, "weekday": null}
+      ],
+      "expected": {"send_reminder": true, "reason": "not_subject_to_preferences", "preference_id": null, "mode": null, "scope": null}
+    },
+    {
+      "name": "message de groupe : jamais soumis aux préférences",
+      "day": "2026-12-14",
+      "kind": "group",
+      "preferences": [
+        {"id": 1, "mode": "mute", "scope": "permanent", "start_date": null, "end_date": null, "weekday": null}
+      ],
+      "expected": {"send_reminder": true, "reason": "not_subject_to_preferences", "preference_id": null, "mode": null, "scope": null}
+    },
+    {
+      "name": "rappel du grand ménage soumis au mute",
+      "day": "2026-12-14",
+      "kind": "cleaning_reminder",
+      "preferences": [
+        {"id": 1, "mode": "mute", "scope": "single_date", "start_date": "2026-12-14", "end_date": "2026-12-14", "weekday": null}
+      ],
+      "expected": {"send_reminder": false, "reason": "matching_preference", "preference_id": 1, "mode": "mute", "scope": "single_date"}
+    },
+    {
+      "name": "mode invalide sur une préférence applicable : erreur",
+      "day": "2026-12-09",
+      "preferences": [
+        {"id": 1, "mode": "silence", "scope": "permanent", "start_date": null, "end_date": null, "weekday": null}
+      ],
+      "expected": {"error": true}
+    },
+    {
+      "name": "mode invalide sur une préférence non applicable : ignorée",
+      "day": "2026-12-10",
+      "preferences": [
+        {"id": 1, "mode": "silence", "scope": "single_date", "start_date": "2026-12-09", "end_date": "2026-12-09", "weekday": null}
+      ],
+      "expected": {"send_reminder": true, "reason": "no_matching_preference", "preference_id": null, "mode": null, "scope": null}
+    },
+    {
+      "name": "type de livraison inconnu : erreur",
+      "day": "2026-12-09",
+      "kind": "laundry_bell",
+      "preferences": [],
+      "expected": {"error": true}
+    },
+    {
+      "name": "portée inconnue : jamais applicable",
+      "day": "2026-12-09",
+      "preferences": [
+        {"id": 1, "mode": "mute", "scope": "monthly", "start_date": null, "end_date": null, "weekday": null}
+      ],
+      "expected": {"send_reminder": true, "reason": "no_matching_preference", "preference_id": null, "mode": null, "scope": null}
+    }
+  ]
+}

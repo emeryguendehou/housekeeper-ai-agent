@@ -1,0 +1,21 @@
+# Les versions majeures et mineures de Baileys et des images de base sont choisies à la main.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "@whiskeysockets/baileys"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: docker
+    directories: [/app, /engine, /stt, /classifier]
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

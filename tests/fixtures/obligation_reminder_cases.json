@@ -1,0 +1,6060 @@
+{
+  "_format": "obligation_reminder_cases_v1",
+  "_note": "Généré par make_obligation_reminder_fixtures.py. Ne pas éditer.",
+  "hours": [
+    {
+      "day": "2026-12-07",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-08",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-09",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-10",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-11",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-12",
+      "not_before": "10:00"
+    },
+    {
+      "day": "2026-12-13",
+      "not_before": "10:00"
+    },
+    {
+      "day": "2026-12-14",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-15",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-16",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-17",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-18",
+      "not_before": "18:00"
+    },
+    {
+      "day": "2026-12-19",
+      "not_before": "10:00"
+    },
+    {
+      "day": "2026-12-20",
+      "not_before": "10:00"
+    }
+  ],
+  "weeks": [
+    {
+      "day": "2026-11-22",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-11-23",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-11-24",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-11-25",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-11-26",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-11-27",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-11-28",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-11-29",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-11-30",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-01",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-02",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-03",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-04",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-05",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-06",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-07",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-08",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-09",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-10",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-11",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-12",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-13",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-14",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-15",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-16",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-17",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-18",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-19",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-20",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-21",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-22",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-23",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-24",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-25",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-26",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2026-12-27",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-28",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-29",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-30",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2026-12-31",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-01",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-02",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-03",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-04",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-05",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-06",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-07",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-08",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-09",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-10",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-11",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-12",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-13",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-14",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-15",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-16",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-17",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-18",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-19",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-20",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-21",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-22",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-23",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-01-24",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-25",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-26",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-27",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-28",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-29",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-30",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-01-31",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-01",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-02",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-03",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-04",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-05",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-06",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-07",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-08",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-09",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-10",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-11",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-12",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-13",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-14",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-15",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-16",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-17",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-18",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-19",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-20",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-02-21",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-22",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-23",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-24",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-25",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-26",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-27",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-02-28",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-01",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-02",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-03",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-04",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-05",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-06",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-07",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-08",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-09",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-10",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-11",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-12",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-13",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-14",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-15",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-16",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-17",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-18",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-19",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-20",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-21",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-22",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-23",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-24",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-25",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-26",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-27",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-03-28",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-29",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-30",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-03-31",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-01",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-02",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-03",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-04",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-05",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-06",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-07",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-08",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-09",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-10",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-11",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-12",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-13",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-14",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-15",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-16",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-17",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-18",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-19",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-20",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-21",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-22",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-23",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-24",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-04-25",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-26",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-27",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-28",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-29",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-04-30",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-01",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-02",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-03",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-04",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-05",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-06",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-07",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-08",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-09",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-10",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-11",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-12",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-13",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-14",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-15",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-16",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-17",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-18",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-19",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-20",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-21",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-22",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-23",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-24",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-25",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-26",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-27",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-28",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-29",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-05-30",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-05-31",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-06-01",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-06-02",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-06-03",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-06-04",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-06-05",
+      "grand_menage_week": true
+    },
+    {
+      "day": "2027-06-06",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-06-07",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-06-08",
+      "grand_menage_week": false
+    },
+    {
+      "day": "2027-06-09",
+      "grand_menage_week": false
+    }
+  ],
+  "saturdays": [
+    {
+      "day": "2026-11-22",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2026-11-28",
+      "eligible": false,
+      "holder": null,
+      "reason": "before_start"
+    },
+    {
+      "day": "2026-12-03",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2026-12-05",
+      "eligible": false,
+      "holder": null,
+      "reason": "before_start"
+    },
+    {
+      "day": "2026-12-12",
+      "eligible": false,
+      "holder": null,
+      "reason": "before_start"
+    },
+    {
+      "day": "2026-12-14",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2026-12-19",
+      "eligible": false,
+      "holder": null,
+      "reason": "before_start"
+    },
+    {
+      "day": "2026-12-25",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2026-12-26",
+      "eligible": true,
+      "holder": "Bruno",
+      "reason": null
+    },
+    {
+      "day": "2027-01-02",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-01-05",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-01-09",
+      "eligible": true,
+      "holder": "Chris",
+      "reason": null
+    },
+    {
+      "day": "2027-01-16",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-01-23",
+      "eligible": true,
+      "holder": "Alex",
+      "reason": null
+    },
+    {
+      "day": "2027-01-27",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-01-30",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-02-06",
+      "eligible": true,
+      "holder": "Bruno",
+      "reason": null
+    },
+    {
+      "day": "2027-02-07",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-02-13",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-02-18",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-02-20",
+      "eligible": true,
+      "holder": "Chris",
+      "reason": null
+    },
+    {
+      "day": "2027-02-27",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-03-01",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-03-06",
+      "eligible": true,
+      "holder": "Alex",
+      "reason": null
+    },
+    {
+      "day": "2027-03-12",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-03-13",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-03-20",
+      "eligible": true,
+      "holder": "Bruno",
+      "reason": null
+    },
+    {
+      "day": "2027-03-23",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-03-27",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-04-03",
+      "eligible": true,
+      "holder": "Chris",
+      "reason": null
+    },
+    {
+      "day": "2027-04-10",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-04-14",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-04-17",
+      "eligible": true,
+      "holder": "Alex",
+      "reason": null
+    },
+    {
+      "day": "2027-04-24",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-04-25",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-05-01",
+      "eligible": true,
+      "holder": "Bruno",
+      "reason": null
+    },
+    {
+      "day": "2027-05-06",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-05-08",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-05-15",
+      "eligible": true,
+      "holder": "Chris",
+      "reason": null
+    },
+    {
+      "day": "2027-05-17",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-05-22",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-05-28",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-05-29",
+      "eligible": true,
+      "holder": "Alex",
+      "reason": null
+    },
+    {
+      "day": "2027-06-05",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-06-08",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-06-12",
+      "eligible": true,
+      "holder": "Bruno",
+      "reason": null
+    },
+    {
+      "day": "2027-06-19",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-06-26",
+      "eligible": true,
+      "holder": "Chris",
+      "reason": null
+    },
+    {
+      "day": "2027-06-30",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-07-03",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-07-10",
+      "eligible": true,
+      "holder": "Alex",
+      "reason": null
+    },
+    {
+      "day": "2027-07-11",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-07-17",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-07-22",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-07-24",
+      "eligible": true,
+      "holder": "Bruno",
+      "reason": null
+    },
+    {
+      "day": "2027-07-31",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-08-02",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-08-07",
+      "eligible": true,
+      "holder": "Chris",
+      "reason": null
+    },
+    {
+      "day": "2027-08-13",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-08-14",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-08-21",
+      "eligible": true,
+      "holder": "Alex",
+      "reason": null
+    },
+    {
+      "day": "2027-08-24",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    },
+    {
+      "day": "2027-08-28",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-09-04",
+      "eligible": true,
+      "holder": "Bruno",
+      "reason": null
+    },
+    {
+      "day": "2027-09-11",
+      "eligible": false,
+      "holder": null,
+      "reason": "grand_menage_week"
+    },
+    {
+      "day": "2027-09-15",
+      "eligible": false,
+      "holder": null,
+      "reason": "not_saturday"
+    }
+  ],
+  "cadence": [
+    {
+      "name": "aucun passage noté",
+      "events": [],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-13"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-14"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-15"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-16"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-17"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-20"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-08",
+          "due": null
+        },
+        {
+          "day": "2026-12-09",
+          "due": null
+        },
+        {
+          "day": "2026-12-10",
+          "due": null
+        },
+        {
+          "day": "2026-12-11",
+          "due": null
+        },
+        {
+          "day": "2026-12-12",
+          "due": null
+        },
+        {
+          "day": "2026-12-13",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-14",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|final|start"
+          }
+        },
+        {
+          "day": "2026-12-15",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-14",
+            "source": "missed",
+            "deadline": "2026-12-16",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-14|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-16",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-14",
+            "source": "missed",
+            "deadline": "2026-12-16",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-14|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": null,
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-18|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|final|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alex passe le 12/12",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-15"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-16"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-17"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-20"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-21"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-22"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-24"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-10",
+          "due": null
+        },
+        {
+          "day": "2026-12-11",
+          "due": null
+        },
+        {
+          "day": "2026-12-12",
+          "due": null
+        },
+        {
+          "day": "2026-12-13",
+          "due": null
+        },
+        {
+          "day": "2026-12-14",
+          "due": null
+        },
+        {
+          "day": "2026-12-15",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-12",
+            "source": "passage",
+            "deadline": "2026-12-16",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-12|first|passage"
+          }
+        },
+        {
+          "day": "2026-12-16",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-12",
+            "source": "passage",
+            "deadline": "2026-12-16",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-12|final|passage"
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-20",
+            "source": "missed",
+            "deadline": "2026-12-22",
+            "last_done_day": "2026-12-12",
+            "missed_count": 1,
+            "state_ref": "Bruno|2026-12-20|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-20",
+            "source": "missed",
+            "deadline": "2026-12-22",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-20|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": "2026-12-12",
+            "missed_count": 1,
+            "state_ref": "Chris|2026-12-22|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-22|final|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alex le 12/12 puis Bruno le 15/12 (repart le décompte)",
+      "events": [
+        {
+          "id": 2,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Bruno",
+          "declared_by": "Bruno"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-20"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-21"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-22"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-24"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-25"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-26"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-10",
+          "due": null
+        },
+        {
+          "day": "2026-12-11",
+          "due": null
+        },
+        {
+          "day": "2026-12-12",
+          "due": null
+        },
+        {
+          "day": "2026-12-13",
+          "due": null
+        },
+        {
+          "day": "2026-12-14",
+          "due": null
+        },
+        {
+          "day": "2026-12-15",
+          "due": null
+        },
+        {
+          "day": "2026-12-16",
+          "due": null
+        },
+        {
+          "day": "2026-12-17",
+          "due": null
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-15",
+            "source": "passage",
+            "deadline": "2026-12-19",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-15|first|passage"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-15",
+            "source": "passage",
+            "deadline": "2026-12-19",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-15|final|passage"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-19",
+            "source": "missed",
+            "deadline": "2026-12-21",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-19|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-19",
+            "source": "missed",
+            "deadline": "2026-12-21",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-19|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-21",
+            "source": "missed",
+            "deadline": "2026-12-23",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-21|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-21",
+            "source": "missed",
+            "deadline": "2026-12-23",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-21|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-23",
+            "source": "missed",
+            "deadline": "2026-12-25",
+            "last_done_day": "2026-12-15",
+            "missed_count": 1,
+            "state_ref": "Chris|2026-12-23|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-25",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-23",
+            "source": "missed",
+            "deadline": "2026-12-25",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-23|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-26",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-25",
+            "source": "missed",
+            "deadline": "2026-12-27",
+            "last_done_day": "2026-12-15",
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-25|first|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "passage annulé : le décompte revient au passage précédent",
+      "events": [
+        {
+          "id": 4,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 5,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Bruno",
+          "declared_by": "Bruno"
+        }
+      ],
+      "voided": [
+        5
+      ],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-15"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-16"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-17"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-20"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-21"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-22"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-24"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-25"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-26"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-10",
+          "due": null
+        },
+        {
+          "day": "2026-12-11",
+          "due": null
+        },
+        {
+          "day": "2026-12-12",
+          "due": null
+        },
+        {
+          "day": "2026-12-13",
+          "due": null
+        },
+        {
+          "day": "2026-12-14",
+          "due": null
+        },
+        {
+          "day": "2026-12-15",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-12",
+            "source": "passage",
+            "deadline": "2026-12-16",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-12|first|passage"
+          }
+        },
+        {
+          "day": "2026-12-16",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-12",
+            "source": "passage",
+            "deadline": "2026-12-16",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-12|final|passage"
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-20",
+            "source": "missed",
+            "deadline": "2026-12-22",
+            "last_done_day": "2026-12-12",
+            "missed_count": 1,
+            "state_ref": "Bruno|2026-12-20|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-20",
+            "source": "missed",
+            "deadline": "2026-12-22",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-20|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": "2026-12-12",
+            "missed_count": 1,
+            "state_ref": "Chris|2026-12-22|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-22|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-25",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-24",
+            "source": "missed",
+            "deadline": "2026-12-26",
+            "last_done_day": "2026-12-12",
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-24|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-26",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-24",
+            "source": "missed",
+            "deadline": "2026-12-26",
+            "last_done_day": "2026-12-12",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-24|final|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "trois passages en semaine de grand ménage",
+      "events": [
+        {
+          "id": 6,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Bruno",
+          "declared_by": "Bruno"
+        },
+        {
+          "id": 8,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-20",
+          "performed_by": "Chris",
+          "declared_by": "Chris"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-24"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-25"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-26"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-27"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-28"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-29"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-30"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-31"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2027-01-01"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2027-01-02"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2027-01-03"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-12",
+          "due": null
+        },
+        {
+          "day": "2026-12-13",
+          "due": null
+        },
+        {
+          "day": "2026-12-14",
+          "due": null
+        },
+        {
+          "day": "2026-12-15",
+          "due": null
+        },
+        {
+          "day": "2026-12-16",
+          "due": null
+        },
+        {
+          "day": "2026-12-17",
+          "due": null
+        },
+        {
+          "day": "2026-12-18",
+          "due": null
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-16",
+            "source": "passage",
+            "deadline": "2026-12-20",
+            "last_done_day": "2026-12-16",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|first|passage"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": null
+        },
+        {
+          "day": "2026-12-21",
+          "due": null
+        },
+        {
+          "day": "2026-12-22",
+          "due": null
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-20",
+            "source": "passage",
+            "deadline": "2026-12-24",
+            "last_done_day": "2026-12-20",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-20|first|passage"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-20",
+            "source": "passage",
+            "deadline": "2026-12-24",
+            "last_done_day": "2026-12-20",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-20|final|passage"
+          }
+        },
+        {
+          "day": "2026-12-25",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-24",
+            "source": "missed",
+            "deadline": "2026-12-26",
+            "last_done_day": "2026-12-20",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-24|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-26",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-24",
+            "source": "missed",
+            "deadline": "2026-12-26",
+            "last_done_day": "2026-12-20",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-24|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-27",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-26",
+            "source": "missed",
+            "deadline": "2026-12-28",
+            "last_done_day": "2026-12-20",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-26|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-28",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-26",
+            "source": "missed",
+            "deadline": "2026-12-28",
+            "last_done_day": "2026-12-20",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-26|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-29",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-28",
+            "source": "missed",
+            "deadline": "2026-12-30",
+            "last_done_day": "2026-12-20",
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-28|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-30",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-28",
+            "source": "missed",
+            "deadline": "2026-12-30",
+            "last_done_day": "2026-12-20",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-28|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-31",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-30",
+            "source": "missed",
+            "deadline": "2027-01-01",
+            "last_done_day": "2026-12-20",
+            "missed_count": 1,
+            "state_ref": "Bruno|2026-12-30|first|missed"
+          }
+        },
+        {
+          "day": "2027-01-01",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-30",
+            "source": "missed",
+            "deadline": "2027-01-01",
+            "last_done_day": "2026-12-20",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-30|final|missed"
+          }
+        },
+        {
+          "day": "2027-01-02",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2027-01-01",
+            "source": "missed",
+            "deadline": "2027-01-03",
+            "last_done_day": "2026-12-20",
+            "missed_count": 1,
+            "state_ref": "Chris|2027-01-01|first|missed"
+          }
+        },
+        {
+          "day": "2027-01-03",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2027-01-01",
+            "source": "missed",
+            "deadline": "2027-01-03",
+            "last_done_day": "2026-12-20",
+            "missed_count": 0,
+            "state_ref": "Chris|2027-01-01|final|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "personne ne déclare : les tours tournent et les oublis s'ajoutent",
+      "events": [],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-13"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-14"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-15"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-16"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-17"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-20"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-21"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-22"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-24"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-25"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-26"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-27"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-28"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-29"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-30"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-31"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2027-01-01"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2027-01-02"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2027-01-03"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2027-01-04"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2027-01-05"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-13",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-14",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|final|start"
+          }
+        },
+        {
+          "day": "2026-12-15",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-14",
+            "source": "missed",
+            "deadline": "2026-12-16",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-14|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-16",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-14",
+            "source": "missed",
+            "deadline": "2026-12-16",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-14|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": null,
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-18|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-20",
+            "source": "missed",
+            "deadline": "2026-12-22",
+            "last_done_day": null,
+            "missed_count": 1,
+            "state_ref": "Bruno|2026-12-20|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-20",
+            "source": "missed",
+            "deadline": "2026-12-22",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-20|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": null,
+            "missed_count": 1,
+            "state_ref": "Chris|2026-12-22|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-22|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-25",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-24",
+            "source": "missed",
+            "deadline": "2026-12-26",
+            "last_done_day": null,
+            "missed_count": 2,
+            "state_ref": "Alex|2026-12-24|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-26",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-24",
+            "source": "missed",
+            "deadline": "2026-12-26",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-24|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-27",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-26",
+            "source": "missed",
+            "deadline": "2026-12-28",
+            "last_done_day": null,
+            "missed_count": 2,
+            "state_ref": "Bruno|2026-12-26|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-28",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-26",
+            "source": "missed",
+            "deadline": "2026-12-28",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-26|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-29",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-28",
+            "source": "missed",
+            "deadline": "2026-12-30",
+            "last_done_day": null,
+            "missed_count": 2,
+            "state_ref": "Chris|2026-12-28|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-30",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-28",
+            "source": "missed",
+            "deadline": "2026-12-30",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-28|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-31",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-30",
+            "source": "missed",
+            "deadline": "2027-01-01",
+            "last_done_day": null,
+            "missed_count": 3,
+            "state_ref": "Alex|2026-12-30|first|missed"
+          }
+        },
+        {
+          "day": "2027-01-01",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-30",
+            "source": "missed",
+            "deadline": "2027-01-01",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-30|final|missed"
+          }
+        },
+        {
+          "day": "2027-01-02",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2027-01-01",
+            "source": "missed",
+            "deadline": "2027-01-03",
+            "last_done_day": null,
+            "missed_count": 3,
+            "state_ref": "Bruno|2027-01-01|first|missed"
+          }
+        },
+        {
+          "day": "2027-01-03",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2027-01-01",
+            "source": "missed",
+            "deadline": "2027-01-03",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2027-01-01|final|missed"
+          }
+        },
+        {
+          "day": "2027-01-04",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2027-01-03",
+            "source": "missed",
+            "deadline": "2027-01-05",
+            "last_done_day": null,
+            "missed_count": 3,
+            "state_ref": "Chris|2027-01-03|first|missed"
+          }
+        },
+        {
+          "day": "2027-01-05",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2027-01-03",
+            "source": "missed",
+            "deadline": "2027-01-05",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2027-01-03|final|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "rappel jamais parti : aucun tour manqué",
+      "events": [],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-16"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-17"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-20"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-21"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-22"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-24"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-13",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-14",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-15",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-15",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-16",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-16",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-17",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-17",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|final|start"
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-17",
+            "source": "missed",
+            "deadline": "2026-12-19",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-17|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-17",
+            "source": "missed",
+            "deadline": "2026-12-19",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-17|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-19",
+            "source": "missed",
+            "deadline": "2026-12-21",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-19|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-19",
+            "source": "missed",
+            "deadline": "2026-12-21",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-19|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-21",
+            "source": "missed",
+            "deadline": "2026-12-23",
+            "last_done_day": null,
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-21|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-21",
+            "source": "missed",
+            "deadline": "2026-12-23",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-21|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-23",
+            "source": "missed",
+            "deadline": "2026-12-25",
+            "last_done_day": null,
+            "missed_count": 1,
+            "state_ref": "Bruno|2026-12-23|first|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "second rappel non parti : le tour reste manqué",
+      "events": [],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-13"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-15"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-16"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-17"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-20"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-13",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-14",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|final|start"
+          }
+        },
+        {
+          "day": "2026-12-15",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-14",
+            "source": "missed",
+            "deadline": "2026-12-16",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-14|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-16",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-14",
+            "source": "missed",
+            "deadline": "2026-12-16",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-14|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": null,
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-18|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|final|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "déclaration tardive de l'ancien titulaire",
+      "events": [
+        {
+          "id": 9,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-13"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-14"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-20"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-21"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-22"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-24"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-25"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-26"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-27"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-28"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-13",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-14",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|final|start"
+          }
+        },
+        {
+          "day": "2026-12-15",
+          "due": null
+        },
+        {
+          "day": "2026-12-16",
+          "due": null
+        },
+        {
+          "day": "2026-12-17",
+          "due": null
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-15",
+            "source": "passage",
+            "deadline": "2026-12-19",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-15|first|passage"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-15",
+            "source": "passage",
+            "deadline": "2026-12-19",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-15|final|passage"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-19",
+            "source": "missed",
+            "deadline": "2026-12-21",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-19|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-19",
+            "source": "missed",
+            "deadline": "2026-12-21",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-19|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-21",
+            "source": "missed",
+            "deadline": "2026-12-23",
+            "last_done_day": "2026-12-15",
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-21|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-21",
+            "source": "missed",
+            "deadline": "2026-12-23",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-21|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-23",
+            "source": "missed",
+            "deadline": "2026-12-25",
+            "last_done_day": "2026-12-15",
+            "missed_count": 1,
+            "state_ref": "Bruno|2026-12-23|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-25",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-23",
+            "source": "missed",
+            "deadline": "2026-12-25",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-23|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-26",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-25",
+            "source": "missed",
+            "deadline": "2026-12-27",
+            "last_done_day": "2026-12-15",
+            "missed_count": 1,
+            "state_ref": "Chris|2026-12-25|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-27",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-25",
+            "source": "missed",
+            "deadline": "2026-12-27",
+            "last_done_day": "2026-12-15",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-25|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-28",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-27",
+            "source": "missed",
+            "deadline": "2026-12-29",
+            "last_done_day": "2026-12-15",
+            "missed_count": 2,
+            "state_ref": "Alex|2026-12-27|first|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "une autre personne déclare pendant le tour",
+      "events": [
+        {
+          "id": 10,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Chris",
+          "declared_by": "Chris"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-16"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-17"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-20"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-21"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-22"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-24"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-25"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-26"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-27"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-28"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-13",
+          "due": null
+        },
+        {
+          "day": "2026-12-14",
+          "due": null
+        },
+        {
+          "day": "2026-12-15",
+          "due": null
+        },
+        {
+          "day": "2026-12-16",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-13",
+            "source": "passage",
+            "deadline": "2026-12-17",
+            "last_done_day": "2026-12-13",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-13|first|passage"
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-13",
+            "source": "passage",
+            "deadline": "2026-12-17",
+            "last_done_day": "2026-12-13",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-13|final|passage"
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-17",
+            "source": "missed",
+            "deadline": "2026-12-19",
+            "last_done_day": "2026-12-13",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-17|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-17",
+            "source": "missed",
+            "deadline": "2026-12-19",
+            "last_done_day": "2026-12-13",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-17|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-19",
+            "source": "missed",
+            "deadline": "2026-12-21",
+            "last_done_day": "2026-12-13",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-19|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-19",
+            "source": "missed",
+            "deadline": "2026-12-21",
+            "last_done_day": "2026-12-13",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-19|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-21",
+            "source": "missed",
+            "deadline": "2026-12-23",
+            "last_done_day": "2026-12-13",
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-21|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-21",
+            "source": "missed",
+            "deadline": "2026-12-23",
+            "last_done_day": "2026-12-13",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-21|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-23",
+            "source": "missed",
+            "deadline": "2026-12-25",
+            "last_done_day": "2026-12-13",
+            "missed_count": 1,
+            "state_ref": "Bruno|2026-12-23|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-25",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-23",
+            "source": "missed",
+            "deadline": "2026-12-25",
+            "last_done_day": "2026-12-13",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-23|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-26",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-25",
+            "source": "missed",
+            "deadline": "2026-12-27",
+            "last_done_day": "2026-12-13",
+            "missed_count": 1,
+            "state_ref": "Chris|2026-12-25|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-27",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-25",
+            "source": "missed",
+            "deadline": "2026-12-27",
+            "last_done_day": "2026-12-13",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-25|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-28",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-27",
+            "source": "missed",
+            "deadline": "2026-12-29",
+            "last_done_day": "2026-12-13",
+            "missed_count": 2,
+            "state_ref": "Alex|2026-12-27|first|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "deux tours manqués par la même personne : aucun rattrapage",
+      "events": [
+        {
+          "id": 11,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Bruno",
+          "declared_by": "Bruno"
+        },
+        {
+          "id": 12,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-18",
+          "performed_by": "Chris",
+          "declared_by": "Chris"
+        },
+        {
+          "id": 13,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-26",
+          "performed_by": "Bruno",
+          "declared_by": "Bruno"
+        },
+        {
+          "id": 14,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-29",
+          "performed_by": "Chris",
+          "declared_by": "Chris"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-13"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-14"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-21"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-22"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-24"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-25"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2027-01-01"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2027-01-02"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2027-01-03"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2027-01-04"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-13",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-14",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|final|start"
+          }
+        },
+        {
+          "day": "2026-12-15",
+          "due": null
+        },
+        {
+          "day": "2026-12-16",
+          "due": null
+        },
+        {
+          "day": "2026-12-17",
+          "due": null
+        },
+        {
+          "day": "2026-12-18",
+          "due": null
+        },
+        {
+          "day": "2026-12-19",
+          "due": null
+        },
+        {
+          "day": "2026-12-20",
+          "due": null
+        },
+        {
+          "day": "2026-12-21",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-18",
+            "source": "passage",
+            "deadline": "2026-12-22",
+            "last_done_day": "2026-12-18",
+            "missed_count": 1,
+            "state_ref": "Alex|2026-12-18|first|passage"
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-18",
+            "source": "passage",
+            "deadline": "2026-12-22",
+            "last_done_day": "2026-12-18",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|final|passage"
+          }
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": "2026-12-18",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-22|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": "2026-12-18",
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-22|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-25",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-24",
+            "source": "missed",
+            "deadline": "2026-12-26",
+            "last_done_day": "2026-12-18",
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-24|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-26",
+          "due": null
+        },
+        {
+          "day": "2026-12-27",
+          "due": null
+        },
+        {
+          "day": "2026-12-28",
+          "due": null
+        },
+        {
+          "day": "2026-12-29",
+          "due": null
+        },
+        {
+          "day": "2026-12-30",
+          "due": null
+        },
+        {
+          "day": "2026-12-31",
+          "due": null
+        },
+        {
+          "day": "2027-01-01",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-29",
+            "source": "passage",
+            "deadline": "2027-01-02",
+            "last_done_day": "2026-12-29",
+            "missed_count": 2,
+            "state_ref": "Alex|2026-12-29|first|passage"
+          }
+        },
+        {
+          "day": "2027-01-02",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-29",
+            "source": "passage",
+            "deadline": "2027-01-02",
+            "last_done_day": "2026-12-29",
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-29|final|passage"
+          }
+        },
+        {
+          "day": "2027-01-03",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2027-01-02",
+            "source": "missed",
+            "deadline": "2027-01-04",
+            "last_done_day": "2026-12-29",
+            "missed_count": 1,
+            "state_ref": "Bruno|2027-01-02|first|missed"
+          }
+        },
+        {
+          "day": "2027-01-04",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2027-01-02",
+            "source": "missed",
+            "deadline": "2027-01-04",
+            "last_done_day": "2026-12-29",
+            "missed_count": 0,
+            "state_ref": "Bruno|2027-01-02|final|missed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "remise à zéro : les oublis d'avant ne comptent plus",
+      "events": [],
+      "voided": [],
+      "baselines": [
+        {
+          "obligation": "vacuum_regular",
+          "after_event_id": 0,
+          "created_at": "2026-12-18T10:00:00+01:00"
+        }
+      ],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-13"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-14"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-15"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-16"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-17"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-18"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-19"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-20"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-21"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-22"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-23"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Chris",
+          "day": "2026-12-24"
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-13",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|first|start"
+          }
+        },
+        {
+          "day": "2026-12-14",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-10",
+            "source": "start",
+            "deadline": "2026-12-14",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-10|final|start"
+          }
+        },
+        {
+          "day": "2026-12-15",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-14",
+            "source": "missed",
+            "deadline": "2026-12-16",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-14|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-16",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-14",
+            "source": "missed",
+            "deadline": "2026-12-16",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-14|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-16",
+            "source": "missed",
+            "deadline": "2026-12-18",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-16|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "due": {
+            "holder": "Alex",
+            "stage": "first",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "due": {
+            "holder": "Alex",
+            "stage": "final",
+            "ref_day": "2026-12-18",
+            "source": "missed",
+            "deadline": "2026-12-20",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Alex|2026-12-18|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "due": {
+            "holder": "Bruno",
+            "stage": "first",
+            "ref_day": "2026-12-20",
+            "source": "missed",
+            "deadline": "2026-12-22",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-20|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "due": {
+            "holder": "Bruno",
+            "stage": "final",
+            "ref_day": "2026-12-20",
+            "source": "missed",
+            "deadline": "2026-12-22",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Bruno|2026-12-20|final|missed"
+          }
+        },
+        {
+          "day": "2026-12-23",
+          "due": {
+            "holder": "Chris",
+            "stage": "first",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": null,
+            "missed_count": 1,
+            "state_ref": "Chris|2026-12-22|first|missed"
+          }
+        },
+        {
+          "day": "2026-12-24",
+          "due": {
+            "holder": "Chris",
+            "stage": "final",
+            "ref_day": "2026-12-22",
+            "source": "missed",
+            "deadline": "2026-12-24",
+            "last_done_day": null,
+            "missed_count": 0,
+            "state_ref": "Chris|2026-12-22|final|missed"
+          }
+        }
+      ]
+    }
+  ],
+  "states": [
+    {
+      "name": "avant tout rappel",
+      "day": "2026-12-13",
+      "events": [],
+      "voided": [],
+      "reminders": [],
+      "vacuum": "Alex",
+      "laundry": "Bruno",
+      "laundry_saturday": "2026-12-26"
+    },
+    {
+      "name": "Alex n'a rien déclaré",
+      "day": "2026-12-15",
+      "events": [],
+      "voided": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-13"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-14"
+        }
+      ],
+      "vacuum": "Bruno",
+      "laundry": "Bruno",
+      "laundry_saturday": "2026-12-26"
+    },
+    {
+      "name": "le rappel du jour ne change rien",
+      "day": "2026-12-15",
+      "events": [],
+      "voided": [],
+      "reminders": [
+        {
+          "obligation": "vacuum_regular",
+          "member": "Alex",
+          "day": "2026-12-13"
+        },
+        {
+          "obligation": "vacuum_regular",
+          "member": "Bruno",
+          "day": "2026-12-15"
+        }
+      ],
+      "vacuum": "Bruno",
+      "laundry": "Bruno",
+      "laundry_saturday": "2026-12-26"
+    },
+    {
+      "name": "après le premier samedi des textiles",
+      "day": "2026-12-27",
+      "events": [],
+      "voided": [],
+      "reminders": [],
+      "vacuum": "Alex",
+      "laundry": "Chris",
+      "laundry_saturday": "2027-01-09"
+    },
+    {
+      "name": "samedi 9 janvier",
+      "day": "2027-01-09",
+      "events": [],
+      "voided": [],
+      "reminders": [],
+      "vacuum": "Alex",
+      "laundry": "Chris",
+      "laundry_saturday": "2027-01-09"
+    }
+  ],
+  "retard": [
+    {
+      "name": "trois tours d'Alex : Bruno et Chris à 3",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 15,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 16,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 17,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "history": [],
+      "day": "2026-12-12",
+      "candidates": [
+        {
+          "obligation": "dishwasher",
+          "member": "Bruno",
+          "level": 3,
+          "faits": 0,
+          "top": 3,
+          "leaders": [
+            "Alex"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Bruno|0|3|0"
+        },
+        {
+          "obligation": "dishwasher",
+          "member": "Chris",
+          "level": 3,
+          "faits": 0,
+          "top": 3,
+          "leaders": [
+            "Alex"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Chris|0|3|0"
+        }
+      ],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|3|3|0"
+        },
+        "Bruno": {
+          "level": 3,
+          "state_ref": "Bruno|0|3|0"
+        },
+        "Chris": {
+          "level": 3,
+          "state_ref": "Chris|0|3|0"
+        }
+      }
+    },
+    {
+      "name": "deux tours seulement : rien",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 15,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 16,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "history": [],
+      "day": "2026-12-12",
+      "candidates": [],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|2|2|0"
+        },
+        "Bruno": {
+          "level": 2,
+          "state_ref": "Bruno|0|2|0"
+        },
+        "Chris": {
+          "level": 2,
+          "state_ref": "Chris|0|2|0"
+        }
+      }
+    },
+    {
+      "name": "Bruno a pris un tour : seul Chris reste à 3",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 15,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 16,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 17,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 18,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Bruno",
+          "declared_by": "Bruno"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "history": [],
+      "day": "2026-12-12",
+      "candidates": [
+        {
+          "obligation": "dishwasher",
+          "member": "Chris",
+          "level": 3,
+          "faits": 0,
+          "top": 3,
+          "leaders": [
+            "Alex"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Chris|0|3|0"
+        }
+      ],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|3|3|0"
+        },
+        "Bruno": {
+          "level": 2,
+          "state_ref": "Bruno|1|3|0"
+        },
+        "Chris": {
+          "level": 3,
+          "state_ref": "Chris|0|3|0"
+        }
+      }
+    },
+    {
+      "name": "poubelles : quatre tours d'Alex, Bruno et Chris à 4",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 19,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 20,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 21,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 22,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "history": [],
+      "day": "2026-12-12",
+      "candidates": [
+        {
+          "obligation": "bins",
+          "member": "Bruno",
+          "level": 4,
+          "faits": 0,
+          "top": 4,
+          "leaders": [
+            "Alex"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Bruno|0|4|0"
+        },
+        {
+          "obligation": "bins",
+          "member": "Chris",
+          "level": 4,
+          "faits": 0,
+          "top": 4,
+          "leaders": [
+            "Alex"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Chris|0|4|0"
+        }
+      ],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|4|4|0"
+        },
+        "Bruno": {
+          "level": 4,
+          "state_ref": "Bruno|0|4|0"
+        },
+        "Chris": {
+          "level": 4,
+          "state_ref": "Chris|0|4|0"
+        }
+      }
+    },
+    {
+      "name": "message déjà parti au niveau 3, même écart : rien pour Bruno",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 15,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 16,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 17,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "history": [
+        {
+          "obligation": "dishwasher",
+          "member": "Bruno",
+          "level": 3,
+          "epoch": 0,
+          "day": "2026-12-11"
+        }
+      ],
+      "day": "2026-12-13",
+      "candidates": [
+        {
+          "obligation": "dishwasher",
+          "member": "Chris",
+          "level": 3,
+          "faits": 0,
+          "top": 3,
+          "leaders": [
+            "Alex"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Chris|0|3|0"
+        }
+      ],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|3|3|0"
+        },
+        "Bruno": {
+          "level": 3,
+          "state_ref": "Bruno|0|3|0"
+        },
+        "Chris": {
+          "level": 3,
+          "state_ref": "Chris|0|3|0"
+        }
+      }
+    },
+    {
+      "name": "écart passé à 4 mais moins de 3 jours après : rien",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 15,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 16,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 17,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 23,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "history": [
+        {
+          "obligation": "dishwasher",
+          "member": "Bruno",
+          "level": 3,
+          "epoch": 0,
+          "day": "2026-12-11"
+        }
+      ],
+      "day": "2026-12-13",
+      "candidates": [
+        {
+          "obligation": "dishwasher",
+          "member": "Chris",
+          "level": 4,
+          "faits": 0,
+          "top": 4,
+          "leaders": [
+            "Alex"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Chris|0|4|0"
+        }
+      ],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|4|4|0"
+        },
+        "Bruno": {
+          "level": 4,
+          "state_ref": "Bruno|0|4|0"
+        },
+        "Chris": {
+          "level": 4,
+          "state_ref": "Chris|0|4|0"
+        }
+      }
+    },
+    {
+      "name": "écart passé à 4 et 3 jours après : un nouveau message",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 15,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 16,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 17,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 23,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "history": [
+        {
+          "obligation": "dishwasher",
+          "member": "Bruno",
+          "level": 3,
+          "epoch": 0,
+          "day": "2026-12-11"
+        }
+      ],
+      "day": "2026-12-14",
+      "candidates": [
+        {
+          "obligation": "dishwasher",
+          "member": "Bruno",
+          "level": 4,
+          "faits": 0,
+          "top": 4,
+          "leaders": [
+            "Alex"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Bruno|0|4|0"
+        },
+        {
+          "obligation": "dishwasher",
+          "member": "Chris",
+          "level": 4,
+          "faits": 0,
+          "top": 4,
+          "leaders": [
+            "Alex"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Chris|0|4|0"
+        }
+      ],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|4|4|0"
+        },
+        "Bruno": {
+          "level": 4,
+          "state_ref": "Bruno|0|4|0"
+        },
+        "Chris": {
+          "level": 4,
+          "state_ref": "Chris|0|4|0"
+        }
+      }
+    },
+    {
+      "name": "égalité en tête : deux meneurs",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 24,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 25,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 26,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 27,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Chris",
+          "declared_by": "Chris"
+        },
+        {
+          "id": 28,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Chris",
+          "declared_by": "Chris"
+        },
+        {
+          "id": 29,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Chris",
+          "declared_by": "Chris"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "history": [],
+      "day": "2026-12-13",
+      "candidates": [
+        {
+          "obligation": "dishwasher",
+          "member": "Bruno",
+          "level": 3,
+          "faits": 0,
+          "top": 3,
+          "leaders": [
+            "Alex",
+            "Chris"
+          ],
+          "epoch": 0,
+          "since": "2026-11-30",
+          "state_ref": "Bruno|0|3|0"
+        }
+      ],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|3|3|0"
+        },
+        "Bruno": {
+          "level": 3,
+          "state_ref": "Bruno|0|3|0"
+        },
+        "Chris": {
+          "level": 0,
+          "state_ref": "Chris|3|3|0"
+        }
+      }
+    },
+    {
+      "name": "après une remise à zéro : le décompte repart, texte depuis le 14/12",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 15,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 16,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 17,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 30,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Bruno",
+          "declared_by": "Bruno"
+        },
+        {
+          "id": 31,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Bruno",
+          "declared_by": "Bruno"
+        },
+        {
+          "id": 32,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-17",
+          "performed_by": "Bruno",
+          "declared_by": "Bruno"
+        }
+      ],
+      "voided": [],
+      "baselines": [
+        {
+          "obligation": "dishwasher",
+          "after_event_id": 17,
+          "created_at": "2026-12-14T10:00:00+01:00"
+        }
+      ],
+      "history": [
+        {
+          "obligation": "dishwasher",
+          "member": "Bruno",
+          "level": 3,
+          "epoch": 0,
+          "day": "2026-12-11"
+        }
+      ],
+      "day": "2026-12-18",
+      "candidates": [
+        {
+          "obligation": "dishwasher",
+          "member": "Alex",
+          "level": 3,
+          "faits": 0,
+          "top": 3,
+          "leaders": [
+            "Bruno"
+          ],
+          "epoch": 17,
+          "since": "2026-12-14",
+          "state_ref": "Alex|0|3|17"
+        },
+        {
+          "obligation": "dishwasher",
+          "member": "Chris",
+          "level": 3,
+          "faits": 0,
+          "top": 3,
+          "leaders": [
+            "Bruno"
+          ],
+          "epoch": 17,
+          "since": "2026-12-14",
+          "state_ref": "Chris|0|3|17"
+        }
+      ],
+      "positions": {
+        "Alex": {
+          "level": 3,
+          "state_ref": "Alex|0|3|17"
+        },
+        "Bruno": {
+          "level": 0,
+          "state_ref": "Bruno|3|3|17"
+        },
+        "Chris": {
+          "level": 3,
+          "state_ref": "Chris|0|3|17"
+        }
+      }
+    },
+    {
+      "name": "tour annulé : l'écart baisse",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 33,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 34,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 35,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [
+        35
+      ],
+      "baselines": [],
+      "history": [],
+      "day": "2026-12-12",
+      "candidates": [],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|2|2|0"
+        },
+        "Bruno": {
+          "level": 2,
+          "state_ref": "Bruno|0|2|0"
+        },
+        "Chris": {
+          "level": 2,
+          "state_ref": "Chris|0|2|0"
+        }
+      }
+    },
+    {
+      "name": "l'aspirateur n'a pas de message de déséquilibre",
+      "obligation": "vacuum_regular",
+      "events": [
+        {
+          "id": 36,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 37,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        },
+        {
+          "id": 38,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex",
+          "declared_by": "Alex"
+        }
+      ],
+      "voided": [],
+      "baselines": [],
+      "history": [],
+      "day": "2026-12-12",
+      "candidates": [],
+      "positions": {
+        "Alex": {
+          "level": 0,
+          "state_ref": "Alex|3|3|0"
+        },
+        "Bruno": {
+          "level": 3,
+          "state_ref": "Bruno|0|3|0"
+        },
+        "Chris": {
+          "level": 3,
+          "state_ref": "Chris|0|3|0"
+        }
+      }
+    }
+  ],
+  "texts": {
+    "laundry": {
+      "Alex": "Alex, cette semaine c'est à toi de laver les textiles de la maison, à faire aujourd'hui au plus tard.",
+      "Bruno": "Bruno, cette semaine c'est à toi de laver les textiles de la maison, à faire aujourd'hui au plus tard.",
+      "Chris": "Chris, cette semaine c'est à toi de laver les textiles de la maison, à faire aujourd'hui au plus tard."
+    },
+    "vacuum": [
+      {
+        "name": "Alex",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain lundi 14 décembre, aucun passage n'est encore noté."
+      },
+      {
+        "name": "Alex",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Alex",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain mercredi 16 décembre, le dernier passage date de samedi 12 décembre."
+      },
+      {
+        "name": "Alex",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Alex",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, aucun passage n'est encore noté. C'est la semaine de grand ménage, ne le remets pas à demain."
+      },
+      {
+        "name": "Alex",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Alex",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, le dernier passage date de samedi 12 décembre. C'est la semaine de grand ménage, ne le remets pas à demain."
+      },
+      {
+        "name": "Alex",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Alex",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, aucun passage n'est encore noté. C'est la semaine de grand ménage, ne le remets pas à demain. Tu comptes un tour d'aspirateur manqué."
+      },
+      {
+        "name": "Alex",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Alex",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, le dernier passage date de samedi 12 décembre. C'est la semaine de grand ménage, ne le remets pas à demain. Tu comptes un tour d'aspirateur manqué."
+      },
+      {
+        "name": "Alex",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Alex",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain lundi 14 décembre, aucun passage n'est encore noté. Tu comptes 2 tours d'aspirateur manqués."
+      },
+      {
+        "name": "Alex",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Alex",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain mercredi 16 décembre, le dernier passage date de samedi 12 décembre. Tu comptes 2 tours d'aspirateur manqués."
+      },
+      {
+        "name": "Alex",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Alex, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Bruno",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain lundi 14 décembre, aucun passage n'est encore noté."
+      },
+      {
+        "name": "Bruno",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Bruno",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain mercredi 16 décembre, le dernier passage date de samedi 12 décembre."
+      },
+      {
+        "name": "Bruno",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Bruno",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, aucun passage n'est encore noté. C'est la semaine de grand ménage, ne le remets pas à demain."
+      },
+      {
+        "name": "Bruno",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Bruno",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, le dernier passage date de samedi 12 décembre. C'est la semaine de grand ménage, ne le remets pas à demain."
+      },
+      {
+        "name": "Bruno",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Bruno",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, aucun passage n'est encore noté. C'est la semaine de grand ménage, ne le remets pas à demain. Tu comptes un tour d'aspirateur manqué."
+      },
+      {
+        "name": "Bruno",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Bruno",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, le dernier passage date de samedi 12 décembre. C'est la semaine de grand ménage, ne le remets pas à demain. Tu comptes un tour d'aspirateur manqué."
+      },
+      {
+        "name": "Bruno",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Bruno",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain lundi 14 décembre, aucun passage n'est encore noté. Tu comptes 2 tours d'aspirateur manqués."
+      },
+      {
+        "name": "Bruno",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Bruno",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain mercredi 16 décembre, le dernier passage date de samedi 12 décembre. Tu comptes 2 tours d'aspirateur manqués."
+      },
+      {
+        "name": "Bruno",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Bruno, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Chris",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain lundi 14 décembre, aucun passage n'est encore noté."
+      },
+      {
+        "name": "Chris",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Chris",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain mercredi 16 décembre, le dernier passage date de samedi 12 décembre."
+      },
+      {
+        "name": "Chris",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 0,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Chris",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, aucun passage n'est encore noté. C'est la semaine de grand ménage, ne le remets pas à demain."
+      },
+      {
+        "name": "Chris",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Chris",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, le dernier passage date de samedi 12 décembre. C'est la semaine de grand ménage, ne le remets pas à demain."
+      },
+      {
+        "name": "Chris",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 0,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Chris",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, aucun passage n'est encore noté. C'est la semaine de grand ménage, ne le remets pas à demain. Tu comptes un tour d'aspirateur manqué."
+      },
+      {
+        "name": "Chris",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Chris",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui même, le dernier passage date de samedi 12 décembre. C'est la semaine de grand ménage, ne le remets pas à demain. Tu comptes un tour d'aspirateur manqué."
+      },
+      {
+        "name": "Chris",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": true,
+        "missed": 1,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Chris",
+        "last_day": null,
+        "final": false,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain lundi 14 décembre, aucun passage n'est encore noté. Tu comptes 2 tours d'aspirateur manqués."
+      },
+      {
+        "name": "Chris",
+        "last_day": null,
+        "final": true,
+        "day": "2026-12-13",
+        "deadline": "2026-12-14",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien, aucun passage n'est encore noté, à faire aujourd'hui au plus tard."
+      },
+      {
+        "name": "Chris",
+        "last_day": "2026-12-12",
+        "final": false,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien aujourd'hui, ou au plus tard demain mercredi 16 décembre, le dernier passage date de samedi 12 décembre. Tu comptes 2 tours d'aspirateur manqués."
+      },
+      {
+        "name": "Chris",
+        "last_day": "2026-12-12",
+        "final": true,
+        "day": "2026-12-15",
+        "deadline": "2026-12-16",
+        "grand_menage": false,
+        "missed": 2,
+        "body": "Chris, c'est ton tour de passer l'aspirateur d'entretien, le dernier passage date de samedi 12 décembre, à faire aujourd'hui au plus tard."
+      }
+    ],
+    "retard": [
+      {
+        "obligation": "bins",
+        "name": "Chris",
+        "level": 1,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-11-30",
+        "body": "Chris, tu as sorti les poubelles une fois de moins qu'Alex depuis le 30 novembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Chris",
+        "level": 1,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-12-14",
+        "body": "Chris, tu as sorti les poubelles une fois de moins qu'Alex depuis le 14 décembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Chris",
+        "level": 3,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-11-30",
+        "body": "Chris, tu as sorti les poubelles 3 fois de moins qu'Alex depuis le 30 novembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Chris",
+        "level": 3,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-12-14",
+        "body": "Chris, tu as sorti les poubelles 3 fois de moins qu'Alex depuis le 14 décembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Chris",
+        "level": 4,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-11-30",
+        "body": "Chris, tu as sorti les poubelles 4 fois de moins qu'Alex depuis le 30 novembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Chris",
+        "level": 4,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-12-14",
+        "body": "Chris, tu as sorti les poubelles 4 fois de moins qu'Alex depuis le 14 décembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Alex",
+        "level": 1,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-11-30",
+        "body": "Alex, tu as sorti les poubelles une fois de moins que Bruno depuis le 30 novembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Alex",
+        "level": 1,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-12-14",
+        "body": "Alex, tu as sorti les poubelles une fois de moins que Bruno depuis le 14 décembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Alex",
+        "level": 3,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-11-30",
+        "body": "Alex, tu as sorti les poubelles 3 fois de moins que Bruno depuis le 30 novembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Alex",
+        "level": 3,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-12-14",
+        "body": "Alex, tu as sorti les poubelles 3 fois de moins que Bruno depuis le 14 décembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Alex",
+        "level": 4,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-11-30",
+        "body": "Alex, tu as sorti les poubelles 4 fois de moins que Bruno depuis le 30 novembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Alex",
+        "level": 4,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-12-14",
+        "body": "Alex, tu as sorti les poubelles 4 fois de moins que Bruno depuis le 14 décembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Bruno",
+        "level": 1,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-11-30",
+        "body": "Bruno, tu as sorti les poubelles une fois de moins qu'Alex et Chris depuis le 30 novembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Bruno",
+        "level": 1,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-12-14",
+        "body": "Bruno, tu as sorti les poubelles une fois de moins qu'Alex et Chris depuis le 14 décembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Bruno",
+        "level": 3,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-11-30",
+        "body": "Bruno, tu as sorti les poubelles 3 fois de moins qu'Alex et Chris depuis le 30 novembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Bruno",
+        "level": 3,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-12-14",
+        "body": "Bruno, tu as sorti les poubelles 3 fois de moins qu'Alex et Chris depuis le 14 décembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Bruno",
+        "level": 4,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-11-30",
+        "body": "Bruno, tu as sorti les poubelles 4 fois de moins qu'Alex et Chris depuis le 30 novembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "bins",
+        "name": "Bruno",
+        "level": 4,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-12-14",
+        "body": "Bruno, tu as sorti les poubelles 4 fois de moins qu'Alex et Chris depuis le 14 décembre, la prochaine est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Chris",
+        "level": 1,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-11-30",
+        "body": "Chris, tu as vidé le lave-vaisselle une fois de moins qu'Alex depuis le 30 novembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Chris",
+        "level": 1,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-12-14",
+        "body": "Chris, tu as vidé le lave-vaisselle une fois de moins qu'Alex depuis le 14 décembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Chris",
+        "level": 3,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-11-30",
+        "body": "Chris, tu as vidé le lave-vaisselle 3 fois de moins qu'Alex depuis le 30 novembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Chris",
+        "level": 3,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-12-14",
+        "body": "Chris, tu as vidé le lave-vaisselle 3 fois de moins qu'Alex depuis le 14 décembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Chris",
+        "level": 4,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-11-30",
+        "body": "Chris, tu as vidé le lave-vaisselle 4 fois de moins qu'Alex depuis le 30 novembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Chris",
+        "level": 4,
+        "leaders": [
+          "Alex"
+        ],
+        "since": "2026-12-14",
+        "body": "Chris, tu as vidé le lave-vaisselle 4 fois de moins qu'Alex depuis le 14 décembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Alex",
+        "level": 1,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-11-30",
+        "body": "Alex, tu as vidé le lave-vaisselle une fois de moins que Bruno depuis le 30 novembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Alex",
+        "level": 1,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-12-14",
+        "body": "Alex, tu as vidé le lave-vaisselle une fois de moins que Bruno depuis le 14 décembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Alex",
+        "level": 3,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-11-30",
+        "body": "Alex, tu as vidé le lave-vaisselle 3 fois de moins que Bruno depuis le 30 novembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Alex",
+        "level": 3,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-12-14",
+        "body": "Alex, tu as vidé le lave-vaisselle 3 fois de moins que Bruno depuis le 14 décembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Alex",
+        "level": 4,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-11-30",
+        "body": "Alex, tu as vidé le lave-vaisselle 4 fois de moins que Bruno depuis le 30 novembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Alex",
+        "level": 4,
+        "leaders": [
+          "Bruno"
+        ],
+        "since": "2026-12-14",
+        "body": "Alex, tu as vidé le lave-vaisselle 4 fois de moins que Bruno depuis le 14 décembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Bruno",
+        "level": 1,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-11-30",
+        "body": "Bruno, tu as vidé le lave-vaisselle une fois de moins qu'Alex et Chris depuis le 30 novembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Bruno",
+        "level": 1,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-12-14",
+        "body": "Bruno, tu as vidé le lave-vaisselle une fois de moins qu'Alex et Chris depuis le 14 décembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Bruno",
+        "level": 3,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-11-30",
+        "body": "Bruno, tu as vidé le lave-vaisselle 3 fois de moins qu'Alex et Chris depuis le 30 novembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Bruno",
+        "level": 3,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-12-14",
+        "body": "Bruno, tu as vidé le lave-vaisselle 3 fois de moins qu'Alex et Chris depuis le 14 décembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Bruno",
+        "level": 4,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-11-30",
+        "body": "Bruno, tu as vidé le lave-vaisselle 4 fois de moins qu'Alex et Chris depuis le 30 novembre, le prochain est peut-être pour toi."
+      },
+      {
+        "obligation": "dishwasher",
+        "name": "Bruno",
+        "level": 4,
+        "leaders": [
+          "Alex",
+          "Chris"
+        ],
+        "since": "2026-12-14",
+        "body": "Bruno, tu as vidé le lave-vaisselle 4 fois de moins qu'Alex et Chris depuis le 14 décembre, le prochain est peut-être pour toi."
+      }
+    ]
+  }
+}

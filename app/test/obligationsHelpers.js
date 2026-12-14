@@ -1,0 +1,93 @@
+// Aides de test des obligations (étape E2). Pas un fichier de test : le
+// motif « test/**/*.test.js » ne le lance pas.
+// Schéma issu de obligations_admin.py migrate (fixture partagée) ; aucune
+// donnée réelle, aucun numéro.
+
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+export const FIXTURES =
+  process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
+
+export const CONFIG_DIR = process.env.HK_CONFIG_DIR || '/app/config';
+
+export const OB_SCHEMA = readFileSync(join(FIXTURES, 'obligations_schema.sql'), 'utf8');
+
+export const OBLIGATIONS_FILE = join(CONFIG_DIR, 'obligations.json');
+export const SEED_FILE = join(CONFIG_DIR, 'obligations_seed.json');
+export const HANDBOOK_PATH = join(CONFIG_DIR, 'cleaning_handbook.json');
+
+export const CASES = JSON.parse(readFileSync(join(FIXTURES, 'obligation_cases.json'), 'utf8'));
+
+const STAMP = '2026-12-09T12:00:00+01:00';
+let counter = 0;
+
+export function addOperation(db, key = 'op-test', kind = 'seed') {
+  db.prepare(`INSERT OR IGNORE INTO ob_admin_ops
+    (operation_key, kind, payload_json, reason, token, applied_at)
+    VALUES (?, ?, '{}', 'test', 't', ?)`).run(key, kind, STAMP);
+}
+
+// Base en mémoire avec les tables ob_* et l'amorçage décidé le 09/12/2026
+// (config/obligations_seed.json), comme obligations_admin.py seed.
+export function makeObligationsDb({ seed = true } = {}) {
+  const db = new DatabaseSync(':memory:');
+  db.exec(OB_SCHEMA);
+  addOperation(db);
+
+  if (seed) {
+    const data = JSON.parse(readFileSync(SEED_FILE, 'utf8'));
+
+    for (const event of data.events) {
+      counter += 1;
+      db.prepare(`INSERT INTO ob_events
+        (event_key, obligation, action, day, performed_by, declared_by, source,
+         operation_key, created_at)
+        VALUES (?, ?, 'done', ?, ?, ?, 'seed', 'op-test', ?)`)
+        .run(`seed:${event.obligation}:${event.day}:${event.member}`, event.obligation,
+          event.day, event.member, event.member, STAMP);
+    }
+  }
+
+  return db;
+}
+
+export function addDone(db, obligation, member, day, { by = member } = {}) {
+  counter += 1;
+  db.prepare(`INSERT INTO ob_events
+    (event_key, obligation, action, day, performed_by, declared_by, source,
+     source_ref, created_at)
+    VALUES (?, ?, 'done', ?, ?, ?, 'private', ?, ?)`)
+    .run(`done:${obligation}:t${counter}`, obligation, day, member, by, `ref${counter}`, STAMP);
+
+  return Number(db.prepare('SELECT max(id) AS id FROM ob_events').get().id);
+}
+
+export function addNeed(db, obligation, day, by) {
+  counter += 1;
+  db.prepare(`INSERT INTO ob_events
+    (event_key, obligation, action, day, performed_by, declared_by, source,
+     source_ref, created_at)
+    VALUES (?, ?, 'need', ?, NULL, ?, 'private', ?, ?)`)
+    .run(`need:${obligation}:t${counter}`, obligation, day, by, `ref${counter}`, STAMP);
+}
+
+export function setSwitch(db, name, enabled) {
+  db.prepare(`INSERT INTO ob_switches (name, enabled, operation_key, updated_at)
+    VALUES (?, ?, 'op-test', ?)
+    ON CONFLICT(name) DO UPDATE SET enabled = excluded.enabled`)
+    .run(name, enabled ? 1 : 0, STAMP);
+}
+
+// Contenu des tables ob_* (pour prouver qu'un outil ne modifie rien).
+export function obSnapshot(db) {
+  return JSON.stringify(
+    ['ob_admin_ops', 'ob_admin_changes', 'ob_switches', 'ob_events',
+      'ob_event_voids', 'ob_calendar_overrides', 'ob_baselines']
+      .map((table) => db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all())
+  );
+}

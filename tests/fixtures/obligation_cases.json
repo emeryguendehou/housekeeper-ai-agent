@@ -1,0 +1,4547 @@
+{
+  "_format": "obligation_cases_v1",
+  "_note": "Généré par make_obligation_fixtures.py. Ne pas éditer.",
+  "config": {
+    "order": [
+      "Alex",
+      "Bruno",
+      "Chris"
+    ],
+    "shutters_anchor": {
+      "day": "2026-11-30",
+      "member": "Alex"
+    },
+    "retard_threshold": 3,
+    "retard_alert_obligations": [
+      "bins",
+      "dishwasher"
+    ]
+  },
+  "calendar": [
+    {
+      "day": "2026-11-23",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-11-24",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-11-25",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-11-26",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-11-27",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-11-28",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-11-29",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-11-30",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-01",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-02",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-03",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-04",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-05",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-06",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-07",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-08",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-09",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-10",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-11",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-12",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-13",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-14",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-15",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-16",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-17",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-18",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-19",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-20",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-21",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-22",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-23",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-24",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-25",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-26",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-27",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-28",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2026-12-29",
+      "holder": "Chris"
+    },
+    {
+      "day": "2026-12-30",
+      "holder": "Alex"
+    },
+    {
+      "day": "2026-12-31",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-01",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-02",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-03",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-04",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-05",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-06",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-07",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-08",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-09",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-10",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-11",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-12",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-13",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-14",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-15",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-16",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-17",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-18",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-19",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-20",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-21",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-22",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-23",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-24",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-25",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-26",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-27",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-28",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-01-29",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-01-30",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-01-31",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-01",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-02-02",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-02-03",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-04",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-02-05",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-02-06",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-07",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-02-08",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-02-09",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-10",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-02-11",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-02-12",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-13",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-02-14",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-02-15",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-16",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-02-17",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-02-18",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-19",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-02-20",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-02-21",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-22",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-02-23",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-02-24",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-25",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-02-26",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-02-27",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-02-28",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-03-01",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-03-02",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-03-03",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-03-04",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-03-05",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-03-06",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-03-07",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-03-08",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-03-09",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-03-10",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-03-11",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-03-12",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-03-13",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-03-14",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-03-15",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-03-16",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-03-17",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-03-18",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-03-19",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-03-20",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-03-21",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-03-22",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-03-26",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-03-27",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-03-28",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-03-29",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-03-30",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-10-29",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-10-30",
+      "holder": "Bruno"
+    },
+    {
+      "day": "2027-10-31",
+      "holder": "Chris"
+    },
+    {
+      "day": "2027-11-01",
+      "holder": "Alex"
+    },
+    {
+      "day": "2027-11-02",
+      "holder": "Bruno"
+    }
+  ],
+  "calendar_overrides": [
+    {
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        }
+      ],
+      "day": "2026-12-14",
+      "expected": {
+        "day": "2026-12-14",
+        "scheduled": "Chris",
+        "holder": "Chris",
+        "replaced": false
+      }
+    },
+    {
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        }
+      ],
+      "day": "2026-12-15",
+      "expected": {
+        "day": "2026-12-15",
+        "scheduled": "Alex",
+        "holder": "Chris",
+        "replaced": true
+      }
+    },
+    {
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        }
+      ],
+      "day": "2026-12-16",
+      "expected": {
+        "day": "2026-12-16",
+        "scheduled": "Bruno",
+        "holder": "Bruno",
+        "replaced": false
+      }
+    },
+    {
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        }
+      ],
+      "day": "2026-12-17",
+      "expected": {
+        "day": "2026-12-17",
+        "scheduled": "Chris",
+        "holder": "Chris",
+        "replaced": false
+      }
+    },
+    {
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        }
+      ],
+      "day": "2026-12-18",
+      "expected": {
+        "day": "2026-12-18",
+        "scheduled": "Alex",
+        "holder": "Alex",
+        "replaced": false
+      }
+    }
+  ],
+  "turns": [
+    {
+      "name": "vide",
+      "obligation": "bins",
+      "events": [],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": null,
+        "dernier_jour": null,
+        "dernier_passage": {
+          "Alex": null,
+          "Bruno": null,
+          "Chris": null
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "amorcage_poubelles",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 5,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 6,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 7,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 8,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 9,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 10,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 2,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-08",
+        "dernier_passage": {
+          "Alex": "2026-12-08",
+          "Bruno": "2026-12-02",
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "amorcage_lave_vaisselle",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 5,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 6,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 7,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 8,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 9,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 10,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "dishwasher",
+        "faits": {
+          "Alex": 2,
+          "Bruno": 2,
+          "Chris": 2
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-06",
+        "dernier_passage": {
+          "Alex": "2026-12-04",
+          "Bruno": "2026-12-05",
+          "Chris": "2026-12-06"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "amorcage_poubelles_au_05_12",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": "2026-12-05",
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-05",
+        "dernier_passage": {
+          "Alex": "2026-11-30",
+          "Bruno": "2026-12-02",
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "meme_personne_deux_fois",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 11,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 12,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 4,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 3,
+          "Chris": 3
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-10",
+        "dernier_passage": {
+          "Alex": "2026-12-10",
+          "Bruno": "2026-12-02",
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": [
+        {
+          "member": "Bruno",
+          "retard": 3
+        },
+        {
+          "member": "Chris",
+          "retard": 3
+        }
+      ]
+    },
+    {
+      "name": "annulation_du_dernier",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [
+        4
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-05",
+        "dernier_passage": {
+          "Alex": "2026-11-30",
+          "Bruno": "2026-12-02",
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "annulation_au_milieu",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [
+        2
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 2,
+          "Bruno": 0,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 2,
+          "Chris": 1
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-08",
+        "dernier_passage": {
+          "Alex": "2026-12-08",
+          "Bruno": null,
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "remise_a_zero",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 4,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-08",
+        "dernier_passage": {
+          "Alex": "2026-12-08",
+          "Bruno": "2026-12-02",
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 4
+      },
+      "alerts": []
+    },
+    {
+      "name": "remise_a_zero_puis_un_passage",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 11,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 4,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 1,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 0,
+          "Chris": 1
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-09",
+        "dernier_passage": {
+          "Alex": "2026-12-08",
+          "Bruno": "2026-12-09",
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 4
+      },
+      "alerts": []
+    },
+    {
+      "name": "signalement_ignore",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 11,
+          "obligation": "bins",
+          "action": "need",
+          "day": "2026-12-09",
+          "performed_by": null
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 2,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-08",
+        "dernier_passage": {
+          "Alex": "2026-12-08",
+          "Bruno": "2026-12-02",
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "retard_au_seuil",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "dishwasher",
+        "faits": {
+          "Alex": 3,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 3,
+          "Chris": 3
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-03",
+        "dernier_passage": {
+          "Alex": "2026-12-03",
+          "Bruno": null,
+          "Chris": null
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": [
+        {
+          "member": "Bruno",
+          "retard": 3
+        },
+        {
+          "member": "Chris",
+          "retard": 3
+        }
+      ]
+    },
+    {
+      "name": "retard_sous_le_seuil",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "dishwasher",
+        "faits": {
+          "Alex": 2,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 2,
+          "Chris": 2
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-02",
+        "dernier_passage": {
+          "Alex": "2026-12-02",
+          "Bruno": null,
+          "Chris": null
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "egalite_trois_vers_deux",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 1,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 0,
+          "Chris": 1
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-12",
+        "dernier_passage": {
+          "Alex": null,
+          "Bruno": "2026-12-12",
+          "Chris": null
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "evenement_apres_le_jour",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-11-30",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": "2026-12-01",
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-11-30",
+        "dernier_passage": {
+          "Alex": "2026-11-30",
+          "Bruno": null,
+          "Chris": null
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_00",
+      "obligation": "vacuum_regular",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 2,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 3,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 5,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 8,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 9,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 10,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 11,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-19",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 12,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-21",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [
+        4,
+        7
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "vacuum_regular",
+        "faits": {
+          "Alex": 2,
+          "Bruno": 3,
+          "Chris": 5
+        },
+        "retard": {
+          "Alex": 3,
+          "Bruno": 2,
+          "Chris": 0
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-21",
+        "dernier_passage": {
+          "Alex": "2026-12-13",
+          "Bruno": "2026-12-21",
+          "Chris": "2026-12-16"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_01",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 4,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 3,
+          "Bruno": 1,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 2,
+          "Chris": 3
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-05",
+        "dernier_passage": {
+          "Alex": "2026-12-05",
+          "Bruno": "2026-12-04",
+          "Chris": null
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_02",
+      "obligation": "vacuum_regular",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 2,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 5,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 7,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 8,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 9,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-14",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 10,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-14",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 11,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 12,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-18",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 13,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-21",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 14,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-23",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 15,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-24",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 16,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-27",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 17,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-29",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "vacuum_regular",
+        "faits": {
+          "Alex": 3,
+          "Bruno": 6,
+          "Chris": 8
+        },
+        "retard": {
+          "Alex": 5,
+          "Bruno": 2,
+          "Chris": 0
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-29",
+        "dernier_passage": {
+          "Alex": "2026-12-21",
+          "Bruno": "2026-12-29",
+          "Chris": "2026-12-27"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_03",
+      "obligation": "vacuum_regular",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 4,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [
+        1,
+        2,
+        3
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "vacuum_regular",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 1,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-07",
+        "dernier_passage": {
+          "Alex": null,
+          "Bruno": null,
+          "Chris": "2026-12-07"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_04",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 5,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-14",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-17",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 8,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-19",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 9,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-22",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [
+        1,
+        5,
+        9
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 4,
+          "Bruno": 2,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 2,
+          "Chris": 4
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-19",
+        "dernier_passage": {
+          "Alex": "2026-12-19",
+          "Bruno": "2026-12-10",
+          "Chris": null
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": [
+        {
+          "member": "Chris",
+          "retard": 4
+        }
+      ]
+    },
+    {
+      "name": "alea_05",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 4,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-06",
+        "dernier_passage": {
+          "Alex": "2026-12-02",
+          "Bruno": "2026-12-04",
+          "Chris": "2026-12-06"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 4
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_06",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 5,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 8,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 9,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 10,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-14",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 11,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 12,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-17",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 13,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-20",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 14,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-23",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 15,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-25",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [
+        9,
+        15
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 6,
+          "Bruno": 3,
+          "Chris": 4
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 3,
+          "Chris": 2
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-23",
+        "dernier_passage": {
+          "Alex": "2026-12-20",
+          "Bruno": "2026-12-10",
+          "Chris": "2026-12-23"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": [
+        {
+          "member": "Bruno",
+          "retard": 3
+        }
+      ]
+    },
+    {
+      "name": "alea_07",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 5,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 6,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 7,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 8,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 9,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 10,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 11,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 12,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-17",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 13,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-17",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 14,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-19",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 15,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-21",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 16,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-22",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 17,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-22",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 18,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-22",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [
+        12,
+        16
+      ],
+      "baseline_after_id": 8,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 2,
+          "Bruno": 3,
+          "Chris": 3
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-22",
+        "dernier_passage": {
+          "Alex": "2026-12-22",
+          "Bruno": "2026-12-21",
+          "Chris": "2026-12-19"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 8
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_08",
+      "obligation": "vacuum_regular",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [
+        1
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "vacuum_regular",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": null,
+        "dernier_jour": null,
+        "dernier_passage": {
+          "Alex": null,
+          "Bruno": null,
+          "Chris": null
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_09",
+      "obligation": "vacuum_regular",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 3,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 4,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 5,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 6,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 7,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [
+        1,
+        3,
+        7
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "vacuum_regular",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 1,
+          "Chris": 2
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 1,
+          "Chris": 0
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-10",
+        "dernier_passage": {
+          "Alex": "2026-12-09",
+          "Bruno": "2026-12-10",
+          "Chris": "2026-12-07"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_10",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 3,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 5,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 3,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 1,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 1
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-11",
+        "dernier_passage": {
+          "Alex": "2026-12-08",
+          "Bruno": "2026-12-11",
+          "Chris": "2026-12-07"
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 3
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_11",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 2,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 4,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 5,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 6,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 8,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-14",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 9,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-14",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 10,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 11,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-17",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 12,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-19",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 13,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-19",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [
+        10
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "dishwasher",
+        "faits": {
+          "Alex": 4,
+          "Bruno": 3,
+          "Chris": 5
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 2,
+          "Chris": 0
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-19",
+        "dernier_passage": {
+          "Alex": "2026-12-19",
+          "Bruno": "2026-12-19",
+          "Chris": "2026-12-14"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_12",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 2,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 3,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 5,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 6,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 8,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 9,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 10,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 11,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-14",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 12,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 13,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-18",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 14,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-20",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 15,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-21",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 16,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-22",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 17,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-25",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "dishwasher",
+        "faits": {
+          "Alex": 3,
+          "Bruno": 6,
+          "Chris": 8
+        },
+        "retard": {
+          "Alex": 5,
+          "Bruno": 2,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-25",
+        "dernier_passage": {
+          "Alex": "2026-12-08",
+          "Bruno": "2026-12-22",
+          "Chris": "2026-12-25"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": [
+        {
+          "member": "Alex",
+          "retard": 5
+        }
+      ]
+    },
+    {
+      "name": "alea_13",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 2,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 5,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 6,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 7,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 8,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 9,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 10,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 11,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [
+        5,
+        7
+      ],
+      "baseline_after_id": 4,
+      "on_day": null,
+      "expected": {
+        "obligation": "dishwasher",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 1,
+          "Chris": 3
+        },
+        "retard": {
+          "Alex": 2,
+          "Bruno": 2,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-12",
+        "dernier_passage": {
+          "Alex": "2026-12-10",
+          "Bruno": "2026-12-07",
+          "Chris": "2026-12-12"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 4
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_14",
+      "obligation": "vacuum_regular",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 2,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [
+        2
+      ],
+      "baseline_after_id": 2,
+      "on_day": null,
+      "expected": {
+        "obligation": "vacuum_regular",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 1,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-05",
+        "dernier_passage": {
+          "Alex": null,
+          "Bruno": "2026-12-03",
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 2
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_15",
+      "obligation": "vacuum_regular",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "vacuum_regular",
+        "faits": {
+          "Alex": 2,
+          "Bruno": 0,
+          "Chris": 2
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 2,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-08",
+        "dernier_passage": {
+          "Alex": "2026-12-06",
+          "Bruno": null,
+          "Chris": "2026-12-08"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_16",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 2,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 4,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 5,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 4,
+      "on_day": null,
+      "expected": {
+        "obligation": "dishwasher",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-11",
+        "dernier_passage": {
+          "Alex": "2026-12-11",
+          "Bruno": null,
+          "Chris": "2026-12-09"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 4
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_17",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 4,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 5,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 6,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 8,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 9,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 10,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 11,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 12,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-17",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 13,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-17",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 14,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-20",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 15,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-20",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 16,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-22",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [
+        8,
+        15
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "dishwasher",
+        "faits": {
+          "Alex": 6,
+          "Bruno": 5,
+          "Chris": 3
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 1,
+          "Chris": 3
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-22",
+        "dernier_passage": {
+          "Alex": "2026-12-17",
+          "Bruno": "2026-12-22",
+          "Chris": "2026-12-16"
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": [
+        {
+          "member": "Chris",
+          "retard": 3
+        }
+      ]
+    },
+    {
+      "name": "alea_18",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 3,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 4,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 5,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 8,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-18",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 9,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-18",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 10,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-19",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 11,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-22",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 12,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-23",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 13,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-25",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 14,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-27",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 15,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-27",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 16,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-27",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [
+        8,
+        11
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 3,
+          "Bruno": 6,
+          "Chris": 5
+        },
+        "retard": {
+          "Alex": 3,
+          "Bruno": 0,
+          "Chris": 1
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-27",
+        "dernier_passage": {
+          "Alex": "2026-12-12",
+          "Bruno": "2026-12-27",
+          "Chris": "2026-12-27"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_19",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 2,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 5,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 2,
+          "Chris": 2
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-09",
+        "dernier_passage": {
+          "Alex": "2026-12-05",
+          "Bruno": "2026-12-09",
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_20",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 5,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 7,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 8,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-14",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 9,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 10,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-17",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 11,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-20",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 12,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-22",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 13,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-23",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 14,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-23",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 15,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-26",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 16,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-29",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 17,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2027-01-01",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 18,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2027-01-03",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 3,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 6,
+          "Bruno": 4,
+          "Chris": 5
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 2,
+          "Chris": 1
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2027-01-03",
+        "dernier_passage": {
+          "Alex": "2026-12-29",
+          "Bruno": "2027-01-03",
+          "Chris": "2026-12-22"
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 3
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_21",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 1,
+          "Chris": 1
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-02",
+        "dernier_passage": {
+          "Alex": "2026-12-02",
+          "Bruno": null,
+          "Chris": null
+        },
+        "prochain": "Bruno",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_22",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 5,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 7,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 8,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 9,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 10,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [
+        1,
+        8,
+        10
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 1,
+          "Bruno": 3,
+          "Chris": 3
+        },
+        "retard": {
+          "Alex": 2,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-13",
+        "dernier_passage": {
+          "Alex": "2026-12-13",
+          "Bruno": "2026-12-10",
+          "Chris": "2026-12-07"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_23",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-01",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 2,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 4,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 5,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [
+        4,
+        6
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 2,
+          "Chris": 2
+        },
+        "retard": {
+          "Alex": 2,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-09",
+        "dernier_passage": {
+          "Alex": null,
+          "Bruno": "2026-12-04",
+          "Chris": "2026-12-09"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_24",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 5,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 8,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 9,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 10,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [
+        1,
+        2
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 4,
+          "Bruno": 3,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 1,
+          "Chris": 3
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-15",
+        "dernier_passage": {
+          "Alex": "2026-12-15",
+          "Bruno": "2026-12-13",
+          "Chris": "2026-12-09"
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": [
+        {
+          "member": "Chris",
+          "retard": 3
+        }
+      ]
+    },
+    {
+      "name": "alea_25",
+      "obligation": "bins",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 4,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-06",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 5,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 6,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 7,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 8,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 9,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-13",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 10,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 11,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 12,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-18",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 13,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-19",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 14,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-22",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 15,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-24",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 16,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-26",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 17,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-27",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 18,
+          "obligation": "bins",
+          "action": "done",
+          "day": "2026-12-29",
+          "performed_by": "Bruno"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "bins",
+        "faits": {
+          "Alex": 5,
+          "Bruno": 8,
+          "Chris": 5
+        },
+        "retard": {
+          "Alex": 3,
+          "Bruno": 0,
+          "Chris": 3
+        },
+        "dernier": "Bruno",
+        "dernier_jour": "2026-12-29",
+        "dernier_passage": {
+          "Alex": "2026-12-24",
+          "Bruno": "2026-12-29",
+          "Chris": "2026-12-27"
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": [
+        {
+          "member": "Alex",
+          "retard": 3
+        },
+        {
+          "member": "Chris",
+          "retard": 3
+        }
+      ]
+    },
+    {
+      "name": "alea_26",
+      "obligation": "vacuum_regular",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 2,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-04",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 3,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 4,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 5,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 6,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-14",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 8,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-15",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 9,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 10,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-16",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 11,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-18",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 12,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-18",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 13,
+          "obligation": "vacuum_regular",
+          "action": "done",
+          "day": "2026-12-20",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "vacuum_regular",
+        "faits": {
+          "Alex": 4,
+          "Bruno": 5,
+          "Chris": 4
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 0,
+          "Chris": 1
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-20",
+        "dernier_passage": {
+          "Alex": "2026-12-20",
+          "Bruno": "2026-12-18",
+          "Chris": "2026-12-18"
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_27",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-02",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 2,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-05",
+        "dernier_passage": {
+          "Alex": "2026-12-02",
+          "Bruno": null,
+          "Chris": "2026-12-05"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 2
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_28",
+      "obligation": "dishwasher",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 2,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 3,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 4,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-07",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 5,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-10",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "dishwasher",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Chris"
+        }
+      ],
+      "voided_ids": [],
+      "baseline_after_id": 5,
+      "on_day": null,
+      "expected": {
+        "obligation": "dishwasher",
+        "faits": {
+          "Alex": 0,
+          "Bruno": 0,
+          "Chris": 1
+        },
+        "retard": {
+          "Alex": 1,
+          "Bruno": 1,
+          "Chris": 0
+        },
+        "dernier": "Chris",
+        "dernier_jour": "2026-12-12",
+        "dernier_passage": {
+          "Alex": "2026-12-07",
+          "Bruno": "2026-12-03",
+          "Chris": "2026-12-12"
+        },
+        "prochain": "Alex",
+        "remise_a_zero_apres": 5
+      },
+      "alerts": []
+    },
+    {
+      "name": "alea_29",
+      "obligation": "laundry",
+      "events": [
+        {
+          "id": 1,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-03",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 2,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-05",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 3,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-08",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 4,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-09",
+          "performed_by": "Bruno"
+        },
+        {
+          "id": 5,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Chris"
+        },
+        {
+          "id": 6,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-11",
+          "performed_by": "Alex"
+        },
+        {
+          "id": 7,
+          "obligation": "laundry",
+          "action": "done",
+          "day": "2026-12-12",
+          "performed_by": "Alex"
+        }
+      ],
+      "voided_ids": [
+        2,
+        4,
+        5
+      ],
+      "baseline_after_id": 0,
+      "on_day": null,
+      "expected": {
+        "obligation": "laundry",
+        "faits": {
+          "Alex": 3,
+          "Bruno": 1,
+          "Chris": 0
+        },
+        "retard": {
+          "Alex": 0,
+          "Bruno": 2,
+          "Chris": 3
+        },
+        "dernier": "Alex",
+        "dernier_jour": "2026-12-12",
+        "dernier_passage": {
+          "Alex": "2026-12-12",
+          "Bruno": "2026-12-08",
+          "Chris": null
+        },
+        "prochain": "Chris",
+        "remise_a_zero_apres": 0
+      },
+      "alerts": []
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+// P10 : « efface mes données ».
+//
+// - demande reconnue par le code (jamais par Gemini), réservée à la personne
+//   elle-même (identité vérifiée par le runtime avant l'appel), en privé, par
+//   écrit ;
+// - confirmation explicite « oui efface » dans les 10 minutes avant tout
+//   effacement ; tout autre message abandonne la demande ;
+// - supprime ses échanges privés : hk_conversation_log (conversation privée,
+//   réactions en contexte comprises) et ses références, agent_turns de sa
+//   conversation privée, vocaux gardés pour les essais ;
+// - ne touche jamais aux tâches, tours, déclarations, journaux d'audit, aux
+//   échanges du groupe ni aux données d'un autre ;
+// - interrupteur data.erase (fermé par défaut) ; hk_erasure_log garde la date
+//   et les nombres, jamais un texte ni un numéro.
+
+import { foldText } from './groupGate.js';
+import { loadSwitches } from './obligations.js';
+
+export const ERASE_SWITCH = 'data.erase';
+export const CONFIRM_TTL_MS = 10 * 60 * 1000;
+
+export const ERASE_TEXTS = Object.freeze({
+  confirm:
+    'Je peux effacer tes échanges privés avec moi (historique, réactions et vocaux gardés). ' +
+    'C\'est définitif. Les tâches, les tours et les déclarations restent. ' +
+    'Les messages restent sur vos téléphones et dans les anciennes sauvegardes du PC. ' +
+    'Pour confirmer, écris « oui efface » dans les 10 minutes.',
+  done: 'C\'est effacé. Les tâches, les tours et les déclarations ne changent pas.',
+  cancelled: 'Rien n\'est effacé.',
+  writeRequest: 'Pour effacer tes données, écris-moi « efface mes données ».',
+  writeConfirm: 'Écris « oui efface » pour confirmer, je ne l\'accepte pas en vocal.',
+  group: 'Envoie-moi cette demande en privé.'
+});
+
+const REQUEST = /^(?:[a-z0-9 ]{0,40} )?(?:efface|effacer|supprime|supprimer) (?:toutes )?mes donnees(?: [a-z0-9 ]{0,30})?$/;
+const CONFIRM = /^oui (?:efface|effacer|supprime)(?: (?:toutes )?mes donnees)?$/;
+const REFUSE = new Set(['non', 'non merci', 'annule', 'annuler', 'stop']);
+
+// « request », « confirm », « refuse » ou null. Les mentions (@…) d'un message
+// du groupe sont ignorées.
+export function classifyErasure(text) {
+  const flat = foldText(String(text ?? '').replace(/@\S+/g, ' '))
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+  if (!flat || flat.length > 80) return null;
+  if (CONFIRM.test(flat)) return 'confirm';
+  if (REQUEST.test(flat)) return 'request';
+  if (REFUSE.has(flat)) return 'refuse';
+
+  return null;
+}
+
+export function initializeDataErasure(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS hk_erase_request (
+      member_id INTEGER PRIMARY KEY,
+      requested_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS hk_erasure_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      member_id INTEGER NOT NULL,
+      happened_at TEXT NOT NULL,
+      conversation_lines INTEGER NOT NULL,
+      turns INTEGER NOT NULL,
+      voice_files INTEGER NOT NULL
+    );
+  `);
+}
+
+// Fermé en cas de doute.
+export function erasureOn(db) {
+  try {
+    return loadSwitches(db)[ERASE_SWITCH] === true;
+  } catch {
+    return false;
+  }
+}
+
+function present(db, name) {
+  return Boolean(db.prepare(
+    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?"
+  ).get(name));
+}
+
+// Effacement en base, en une transaction. chatKeys : clés de SA conversation
+// privée (son numéro et son @lid vérifié), jamais une clé de groupe.
+function eraseRows(db, { memberId, chatKeys, now }) {
+  const keys = [...new Set(chatKeys.filter(
+    (key) => typeof key === 'string' && key && !key.startsWith('group:')
+  ))];
+  const counts = { lines: 0, turns: 0 };
+
+  // Les lignes supprimées sont remplacées par des zéros dans le fichier.
+  db.exec('PRAGMA secure_delete = ON');
+  db.exec('BEGIN IMMEDIATE');
+
+  try {
+    if (present(db, 'hk_conversation_log')) {
+      if (present(db, 'hk_bot_message_refs')) {
+        db.prepare(`
+          DELETE FROM hk_bot_message_refs WHERE log_ref IN (
+            SELECT msg_ref FROM hk_conversation_log
+            WHERE scope = 'private' AND conversation_member_id = ? AND msg_ref IS NOT NULL)
+        `).run(memberId);
+      }
+
+      counts.lines = Number(db.prepare(`
+        DELETE FROM hk_conversation_log
+        WHERE scope = 'private' AND conversation_member_id = ?
+      `).run(memberId).changes);
+    }
+
+    if (present(db, 'agent_turns')) {
+      const remove = db.prepare('DELETE FROM agent_turns WHERE chat_key = ?');
+
+      for (const key of keys) counts.turns += Number(remove.run(key).changes);
+    }
+
+    db.prepare('DELETE FROM hk_erase_request WHERE member_id = ?').run(memberId);
+    db.prepare(`
+      INSERT INTO hk_erasure_log
+        (member_id, happened_at, conversation_lines, turns, voice_files)
+      VALUES (?, ?, ?, ?, 0)
+    `).run(memberId, now.toISOString(), counts.lines, counts.turns);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+
+  // Vide le journal d'écriture anticipée, qui garde des copies des pages.
+  try {
+    db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+  } catch {
+    // Base occupée : fait au prochain point de contrôle.
+  }
+
+  return counts;
+}
+
+// Message privé d'un membre vérifié. Retourne null si le message ne concerne
+// pas l'effacement (la demande en cours est alors abandonnée), sinon
+// { reply, erased }. eraseVoice() supprime ses vocaux gardés et en retourne le
+// nombre ; il n'est appelé qu'après l'effacement en base.
+export function handleErasure(db, {
+  text, memberId, chatKeys, voice = false, now = new Date(), eraseVoice = () => 0
+}) {
+  if (!Number.isSafeInteger(memberId)) return null;
+
+  const kind = classifyErasure(text);
+  const row = db.prepare(
+    'SELECT requested_at FROM hk_erase_request WHERE member_id = ?'
+  ).get(memberId);
+  const age = row ? now.getTime() - Date.parse(row.requested_at) : NaN;
+  const pending = age >= 0 && age <= CONFIRM_TTL_MS;
+  const forget = () => db.prepare(
+    'DELETE FROM hk_erase_request WHERE member_id = ?'
+  ).run(memberId);
+
+  if (kind === 'confirm' && pending) {
+    if (voice) return { reply: ERASE_TEXTS.writeConfirm, erased: false };
+
+    const counts = eraseRows(db, { memberId, chatKeys, now });
+    const files = eraseVoice();
+
+    if (files) {
+      db.prepare(`
+        UPDATE hk_erasure_log SET voice_files = ?
+        WHERE id = (SELECT MAX(id) FROM hk_erasure_log WHERE member_id = ?)
+      `).run(files, memberId);
+    }
+
+    return { reply: ERASE_TEXTS.done, erased: true, counts: { ...counts, voice: files } };
+  }
+
+  if (row) forget();
+
+  // « oui efface mes données » sans demande en cours : on repart de la demande.
+  if (kind === 'request' || (kind === 'confirm' && /donn/i.test(foldText(text)))) {
+    if (voice) return { reply: ERASE_TEXTS.writeRequest, erased: false };
+
+    db.prepare(
+      'INSERT INTO hk_erase_request (member_id, requested_at) VALUES (?, ?)'
+    ).run(memberId, now.toISOString());
+
+    return { reply: ERASE_TEXTS.confirm, erased: false };
+  }
+
+  if (kind === 'refuse' && pending) return { reply: ERASE_TEXTS.cancelled, erased: false };
+
+  return null;
+}

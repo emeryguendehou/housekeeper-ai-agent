@@ -1,0 +1,99 @@
+{
+  "_format": "obligations_seed_v1",
+  "source": "Historique fictif de démonstration",
+  "events": [
+    {
+      "obligation": "bins",
+      "day": "2026-11-29",
+      "member": "Alex"
+    },
+    {
+      "obligation": "dishwasher",
+      "day": "2026-11-29",
+      "member": "Alex"
+    },
+    {
+      "obligation": "bins",
+      "day": "2026-12-01",
+      "member": "Bruno"
+    },
+    {
+      "obligation": "dishwasher",
+      "day": "2026-12-01",
+      "member": "Bruno"
+    },
+    {
+      "obligation": "dishwasher",
+      "day": "2026-12-02",
+      "member": "Chris"
+    },
+    {
+      "obligation": "dishwasher",
+      "day": "2026-12-03",
+      "member": "Alex"
+    },
+    {
+      "obligation": "bins",
+      "day": "2026-12-04",
+      "member": "Chris"
+    },
+    {
+      "obligation": "dishwasher",
+      "day": "2026-12-04",
+      "member": "Bruno"
+    },
+    {
+      "obligation": "dishwasher",
+      "day": "2026-12-05",
+      "member": "Chris"
+    },
+    {
+      "obligation": "bins",
+      "day": "2026-12-08",
+      "member": "Alex"
+    }
+  ],
+  "no_events": {
+    "shutters": "Calendaire : ancre et ordre dans config/obligations.json.",
+    "vacuum_regular": "Aucun passage dans l’historique : on part de zéro, premier titulaire Alex.",
+    "laundry": "Aucun lavage dans l’historique : départ défini dans config/obligations.json."
+  },
+  "controle": {
+    "bins": {
+      "faits": {
+        "Alex": 2,
+        "Bruno": 1,
+        "Chris": 1
+      },
+      "dernier": "Alex",
+      "prochain": "Bruno"
+    },
+    "dishwasher": {
+      "faits": {
+        "Alex": 2,
+        "Bruno": 2,
+        "Chris": 2
+      },
+      "dernier": "Chris",
+      "prochain": "Alex"
+    },
+    "vacuum_regular": {
+      "faits": {
+        "Alex": 0,
+        "Bruno": 0,
+        "Chris": 0
+      },
+      "dernier": null,
+      "prochain": "Alex"
+    },
+    "laundry": {
+      "faits": {
+        "Alex": 0,
+        "Bruno": 0,
+        "Chris": 0
+      },
+      "dernier": null,
+      "prochain": "Alex"
+    }
+  }
+}

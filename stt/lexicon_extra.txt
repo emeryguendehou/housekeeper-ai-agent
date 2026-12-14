@@ -1,0 +1,62 @@
+# Vocabulaire ajouté au dictionnaire français du filtre de plausibilité
+# (stt/server.py). Un mot par ligne, minuscules, sans accents, lettres a-z.
+# Les lignes qui commencent par # sont ignorées.
+
+# Le foyer (prénoms des membres, variantes d'écriture que whisper produit).
+alex
+bruno
+chris
+
+# Familier parlé et interjections qui n'ont pas leur place dans un dictionnaire.
+ok
+okay
+okey
+ouais
+ouai
+ouaip
+ouep
+yep
+yes
+nan
+hmm
+hmmm
+mmm
+mm
+hm
+euh
+heu
+bah
+ben
+bof
+pfff
+pff
+chut
+hein
+tiens
+
+# Mots étrangers et marques d'usage courant dans une maison.
+wifi
+internet
+whatsapp
+google
+netflix
+amazon
+week
+end
+weekend
+lave
+vaisselle
+sopalin
+tupperware
+airbnb
+bye
+bisous
+
+# Mots du ménage du foyer.
+serpilliere
+aspirateur
+vitres
+poubelles
+volets
+toilettes
+textiles

@@ -1,0 +1,51 @@
+{
+  "_note": "C2 (tâche non finie à l'échéance). Cas communs à engine/cleaning_outcomes.py et app/src/cleaningOutcomes.js : les deux implémentations doivent donner exactement les valeurs attendues ici (écrites à la main, pas générées). Jours AAAA-MM-JJ, heures de Paris.",
+  "cycles": {
+    "c1213": {"sunday": "2026-12-13", "saturday": "2026-12-19", "deadline": "2026-12-19"},
+    "c1227": {"sunday": "2026-12-27", "saturday": "2027-01-02", "deadline": "2026-12-31"},
+    "c0110": {"sunday": "2027-01-10", "saturday": "2027-01-16", "deadline": "2027-01-16"}
+  },
+  "declarable": [
+    {"name": "avant le premier cycle", "today": "2026-12-12", "cycles": ["c1213", "c1227", "c0110"], "current": null, "previous": null},
+    {"name": "dimanche du premier cycle", "today": "2026-12-13", "cycles": ["c1213", "c1227", "c0110"], "current": "2026-12-13", "previous": null},
+    {"name": "samedi technique du premier cycle", "today": "2026-12-19", "cycles": ["c1213", "c1227", "c0110"], "current": "2026-12-13", "previous": null},
+    {"name": "entre deux cycles", "today": "2026-12-20", "cycles": ["c1213", "c1227", "c0110"], "current": null, "previous": "2026-12-13"},
+    {"name": "cycle de fin d'année, le premier cycle reste déclarable", "today": "2026-12-27", "cycles": ["c1213", "c1227", "c0110"], "current": "2026-12-27", "previous": "2026-12-13"},
+    {"name": "dernier jour de la fenêtre du premier cycle", "today": "2027-01-02", "cycles": ["c1213", "c1227", "c0110"], "current": "2026-12-27", "previous": "2026-12-13"},
+    {"name": "le premier cycle est clos", "today": "2027-01-03", "cycles": ["c1213", "c1227", "c0110"], "current": null, "previous": "2026-12-27"},
+    {"name": "cycle de janvier", "today": "2027-01-10", "cycles": ["c1213", "c1227", "c0110"], "current": "2027-01-10", "previous": "2026-12-27"},
+    {"name": "après le dernier cycle connu", "today": "2027-03-01", "cycles": ["c1213", "c1227", "c0110"], "current": null, "previous": "2027-01-10"},
+    {"name": "aucun cycle", "today": "2026-12-15", "cycles": [], "current": null, "previous": null},
+    {"name": "cycles donnés dans le désordre", "today": "2027-01-03", "cycles": ["c0110", "c1213", "c1227"], "current": null, "previous": "2026-12-27"}
+  ],
+  "outcomes": [
+    {"name": "ouverte avant l'échéance", "today": "2026-12-15", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "pending"}}, "task": "kitchen", "expected": "a_faire"},
+    {"name": "en cours avant l'échéance", "today": "2026-12-15", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "in_progress"}}, "task": "kitchen", "expected": "a_faire"},
+    {"name": "ouverte le jour de l'échéance", "today": "2026-12-19", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "pending"}}, "task": "kitchen", "expected": "a_faire"},
+    {"name": "ouverte le jour de l'échéance de fête", "today": "2026-12-31", "cycle": "c1227", "declarable": true, "tasks": {"kitchen": {"status": "pending"}}, "task": "kitchen", "expected": "a_faire"},
+    {"name": "faite le jour de l'échéance à 23:50", "today": "2026-12-20", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "completed", "completed_at": "2026-12-19T23:50:00+01:00"}}, "task": "kitchen", "expected": "faite_a_temps"},
+    {"name": "faite le lendemain à 00:05", "today": "2026-12-20", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "completed", "completed_at": "2026-12-20T00:05:00+01:00"}}, "task": "kitchen", "expected": "faite_en_retard"},
+    {"name": "faite en UTC, déjà le lendemain à Paris", "today": "2026-12-21", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "completed", "completed_at": "2026-12-19T23:30:00Z"}}, "task": "kitchen", "expected": "faite_en_retard"},
+    {"name": "faite en UTC, encore le jour de l'échéance à Paris", "today": "2026-12-21", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "completed", "completed_at": "2026-12-19T22:30:00Z"}}, "task": "kitchen", "expected": "faite_a_temps"},
+    {"name": "fête, faite le 31 au soir", "today": "2027-01-01", "cycle": "c1227", "declarable": true, "tasks": {"kitchen": {"status": "completed", "completed_at": "2026-12-31T19:00:00+01:00"}}, "task": "kitchen", "expected": "faite_a_temps"},
+    {"name": "fête, faite le 1er janvier avant le samedi technique", "today": "2027-01-02", "cycle": "c1227", "declarable": true, "tasks": {"kitchen": {"status": "completed", "completed_at": "2027-01-01T10:00:00+01:00"}}, "task": "kitchen", "expected": "faite_en_retard"},
+    {"name": "faite en retard dans un cycle devenu clos", "today": "2027-01-10", "cycle": "c1213", "declarable": false, "tasks": {"kitchen": {"status": "completed", "completed_at": "2026-12-22T10:00:00+01:00"}}, "task": "kitchen", "expected": "faite_en_retard"},
+    {"name": "faite, jour seul (sans heure)", "today": "2026-12-21", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "completed", "completed_at": "2026-12-20"}}, "task": "kitchen", "expected": "faite_en_retard"},
+    {"name": "faite sans horodatage, jamais en retard", "today": "2026-12-21", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "completed"}}, "task": "kitchen", "expected": "faite_a_temps"},
+    {"name": "faite avec un horodatage sans fuseau, jamais en retard", "today": "2026-12-21", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "completed", "completed_at": "2026-12-25T10:00:00"}}, "task": "kitchen", "expected": "faite_a_temps"},
+    {"name": "faite et vérifiée en retard", "today": "2026-12-23", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "verified", "completed_at": "2026-12-21T09:00:00+01:00"}}, "task": "kitchen", "expected": "faite_en_retard"},
+    {"name": "ouverte après l'échéance, cycle encore déclarable", "today": "2026-12-20", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "pending"}}, "task": "kitchen", "expected": "en_retard"},
+    {"name": "en cours après l'échéance, cycle encore déclarable", "today": "2026-12-28", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "in_progress"}}, "task": "kitchen", "expected": "en_retard"},
+    {"name": "dernier jour déclarable du premier cycle", "today": "2027-01-02", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "pending"}}, "task": "kitchen", "expected": "en_retard"},
+    {"name": "fête, en retard dès le 1er janvier", "today": "2027-01-01", "cycle": "c1227", "declarable": true, "tasks": {"kitchen": {"status": "pending"}}, "task": "kitchen", "expected": "en_retard"},
+    {"name": "ouverte, cycle clos", "today": "2027-01-03", "cycle": "c1213", "declarable": false, "tasks": {"kitchen": {"status": "pending"}}, "task": "kitchen", "expected": "non_faite_close"},
+    {"name": "cycle futur, pas encore déclarable, pas en retard", "today": "2026-12-05", "cycle": "c1213", "declarable": false, "tasks": {"kitchen": {"status": "pending"}}, "task": "kitchen", "expected": "a_faire"},
+    {"name": "serpillière en attente de l'aspirateur", "today": "2026-12-16", "cycle": "c1213", "declarable": true, "tasks": {"mop": {"status": "pending"}, "vacuum_deep": {"status": "pending"}}, "task": "mop", "expected": "bloquee_par_aspirateur"},
+    {"name": "serpillière sans aspirateur dans le cycle", "today": "2026-12-16", "cycle": "c1213", "declarable": true, "tasks": {"mop": {"status": "pending"}}, "task": "mop", "expected": "bloquee_par_aspirateur"},
+    {"name": "serpillière libre, aspirateur fait", "today": "2026-12-16", "cycle": "c1213", "declarable": true, "tasks": {"mop": {"status": "pending"}, "vacuum_deep": {"status": "completed", "completed_at": "2026-12-15T10:00:00+01:00"}}, "task": "mop", "expected": "a_faire"},
+    {"name": "serpillière après l'échéance, aspirateur pas fait, cycle déclarable : le retard prime", "today": "2026-12-20", "cycle": "c1213", "declarable": true, "tasks": {"mop": {"status": "pending"}, "vacuum_deep": {"status": "pending"}}, "task": "mop", "expected": "en_retard"},
+    {"name": "serpillière après l'échéance, aspirateur pas fait, cycle clos", "today": "2027-01-03", "cycle": "c1213", "declarable": false, "tasks": {"mop": {"status": "pending"}, "vacuum_deep": {"status": "pending"}}, "task": "mop", "expected": "non_faite_close"},
+    {"name": "l'aspirateur n'est jamais bloqué par la serpillière", "today": "2026-12-16", "cycle": "c1213", "declarable": true, "tasks": {"mop": {"status": "pending"}, "vacuum_deep": {"status": "pending"}}, "task": "vacuum_deep", "expected": "a_faire"},
+    {"name": "tâche annulée", "today": "2026-12-16", "cycle": "c1213", "declarable": true, "tasks": {"kitchen": {"status": "cancelled"}}, "task": "kitchen", "expected": null}
+  ]
+}

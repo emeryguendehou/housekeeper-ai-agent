@@ -1,0 +1,8 @@
+{
+  "_format": "Numéro WhatsApp de chaque membre au format international : chiffres uniquement, sans +, sans espaces, sans le 0 initial du numéro national. France : 33 puis les 9 chiffres qui suivent le 0. Laisser \"\" si inconnu. Droits du fichier : 600. Ne jamais publier ce fichier une fois rempli.",
+  "members": [
+    { "name": "Alex", "phone": "" },
+    { "name": "Bruno", "phone": "" },
+    { "name": "Chris", "phone": "" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "_format": "initiative_v1",
+  "_statut": "Valeurs d’exemple, à adapter.",
+  "max_per_member_per_day": 1,
+  "max_per_member_per_7_days": 3,
+  "priority": [
+    "agreement_expiring",
+    "rule_vote_pending",
+    "overdue_task",
+    "mop_blocked",
+    "commitment_day"
+  ],
+  "preference_blocks": [
+    "overdue_task",
+    "mop_blocked"
+  ],
+  "overdue_task": {
+    "repeat": "once",
+    "_note": "Valeur d’exemple, à adapter."
+  },
+  "mop_blocked": {
+    "skip_when_cleaning_reminder": true,
+    "_note": "Valeur d’exemple, à adapter."
+  }
+}

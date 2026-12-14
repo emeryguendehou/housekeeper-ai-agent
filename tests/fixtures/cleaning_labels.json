@@ -1,0 +1,26 @@
+{
+  "bathroom": {
+    "label": "Salle de bain",
+    "de": "de la salle de bain"
+  },
+  "kitchen": {
+    "label": "Cuisine",
+    "de": "de la cuisine"
+  },
+  "common": {
+    "label": "Salon et espaces communs",
+    "de": "du salon et des espaces communs"
+  },
+  "toilets": {
+    "label": "Toilettes",
+    "de": "des toilettes"
+  },
+  "vacuum_deep": {
+    "label": "Aspirateur dans toute la maison",
+    "de": "de l'aspirateur dans toute la maison"
+  },
+  "mop": {
+    "label": "Serpillière dans tout l'appartement, salle de bain et toilettes comprises",
+    "de": "de la serpillière dans tout l'appartement, salle de bain et toilettes comprises"
+  }
+}

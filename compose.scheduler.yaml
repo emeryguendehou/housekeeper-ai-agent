@@ -1,0 +1,55 @@
+
+name: housekeeper-scheduler
+
+services:
+  scheduler:
+    build:
+      context: .
+      dockerfile: engine/Dockerfile.scheduler
+
+    container_name: housekeeper-scheduler
+
+    restart: unless-stopped
+
+    # Rotation des journaux Docker (50 Mo au plus par service).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+    environment:
+      TZ: Europe/Paris
+      SCHEDULER_APPLY: ${SCHEDULER_APPLY:-false}
+      # Préparation quotidienne des envois (prepare-production), heure de Paris.
+      NOTIFY_PREPARE_AT: ${NOTIFY_PREPARE_AT:-09:45}
+
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+
+    # Fichiers créés dans data/ : 600, dossiers 700.
+    command: ["sh", "-c", "umask 077 && exec python -u /workspace/engine/scheduler_daemon.py"]
+
+    volumes:
+      - ./engine:/workspace/engine:ro
+      - ./data:/workspace/data:rw
+      - ./config:/workspace/config:ro
+
+    network_mode: none
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    mem_limit: 256m
+
+    cpus: 0.50
+
+    stop_grace_period: 15s
+

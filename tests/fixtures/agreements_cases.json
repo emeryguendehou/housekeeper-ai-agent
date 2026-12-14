@@ -1,0 +1,6571 @@
+{
+ "_note": "Généré par make_agreements_fixtures.py. Ne pas éditer.",
+ "approvers": [
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [],
+   "label": "trois counterparty proposant 1 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    2
+   ],
+   "label": "trois counterparty proposant 1 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    3
+   ],
+   "label": "trois counterparty proposant 1 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    3
+   ],
+   "label": "trois counterparty proposant 1 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    2,
+    3
+   ],
+   "label": "trois counterparty proposant 1 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [],
+   "label": "trois counterparty proposant 2 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [],
+   "label": "trois counterparty proposant 2 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    3
+   ],
+   "label": "trois counterparty proposant 2 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    1,
+    3
+   ],
+   "label": "trois counterparty proposant 2 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    1,
+    3
+   ],
+   "label": "trois counterparty proposant 2 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [],
+   "label": "trois counterparty proposant 3 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    2
+   ],
+   "label": "trois counterparty proposant 3 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [],
+   "label": "trois counterparty proposant 3 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "trois counterparty proposant 3 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    1,
+    2
+   ],
+   "label": "trois counterparty proposant 3 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    2,
+    3
+   ],
+   "label": "trois others proposant 1 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    2,
+    3
+   ],
+   "label": "trois others proposant 1 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    2,
+    3
+   ],
+   "label": "trois others proposant 1 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    2,
+    3
+   ],
+   "label": "trois others proposant 1 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    2,
+    3
+   ],
+   "label": "trois others proposant 1 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    1,
+    3
+   ],
+   "label": "trois others proposant 2 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    1,
+    3
+   ],
+   "label": "trois others proposant 2 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    1,
+    3
+   ],
+   "label": "trois others proposant 2 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    1,
+    3
+   ],
+   "label": "trois others proposant 2 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    1,
+    3
+   ],
+   "label": "trois others proposant 2 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    1,
+    2
+   ],
+   "label": "trois others proposant 3 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    1,
+    2
+   ],
+   "label": "trois others proposant 3 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    1,
+    2
+   ],
+   "label": "trois others proposant 3 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    1,
+    2
+   ],
+   "label": "trois others proposant 3 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    1,
+    2
+   ],
+   "label": "trois others proposant 3 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [],
+   "label": "trois admin proposant 1 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [],
+   "label": "trois admin proposant 1 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [],
+   "label": "trois admin proposant 1 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [],
+   "label": "trois admin proposant 1 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [],
+   "label": "trois admin proposant 1 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 2 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 2 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 2 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 2 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 2 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 3 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 3 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 3 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 3 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "trois admin proposant 3 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [],
+   "label": "sans Chris counterparty proposant 1 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Chris counterparty proposant 1 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [],
+   "label": "sans Chris counterparty proposant 1 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [],
+   "label": "sans Chris counterparty proposant 1 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Chris counterparty proposant 1 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [],
+   "label": "sans Chris counterparty proposant 2 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [],
+   "label": "sans Chris counterparty proposant 2 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [],
+   "label": "sans Chris counterparty proposant 2 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris counterparty proposant 2 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris counterparty proposant 2 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    2
+   ],
+   "label": "sans Chris others proposant 1 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Chris others proposant 1 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Chris others proposant 1 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Chris others proposant 1 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Chris others proposant 1 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris others proposant 2 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris others proposant 2 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris others proposant 2 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris others proposant 2 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris others proposant 2 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [],
+   "label": "sans Chris admin proposant 1 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [],
+   "label": "sans Chris admin proposant 1 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [],
+   "label": "sans Chris admin proposant 1 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [],
+   "label": "sans Chris admin proposant 1 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [],
+   "label": "sans Chris admin proposant 1 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 1
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris admin proposant 2 concernés []",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris admin proposant 2 concernés [2]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris admin proposant 2 concernés [3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris admin proposant 2 concernés [1, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    1
+   ],
+   "label": "sans Chris admin proposant 2 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 1,
+     "name": "Alex"
+    },
+    {
+     "id": 2,
+     "name": "Bruno"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [],
+   "label": "sans Alex counterparty proposant 2 concernés []",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [],
+   "label": "sans Alex counterparty proposant 2 concernés [2]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    3
+   ],
+   "label": "sans Alex counterparty proposant 2 concernés [3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    3
+   ],
+   "label": "sans Alex counterparty proposant 2 concernés [1, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    3
+   ],
+   "label": "sans Alex counterparty proposant 2 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [],
+   "label": "sans Alex counterparty proposant 3 concernés []",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Alex counterparty proposant 3 concernés [2]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [],
+   "label": "sans Alex counterparty proposant 3 concernés [3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [],
+   "label": "sans Alex counterparty proposant 3 concernés [1, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Alex counterparty proposant 3 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "counterparty",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    3
+   ],
+   "label": "sans Alex others proposant 2 concernés []",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    3
+   ],
+   "label": "sans Alex others proposant 2 concernés [2]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    3
+   ],
+   "label": "sans Alex others proposant 2 concernés [3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    3
+   ],
+   "label": "sans Alex others proposant 2 concernés [1, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    3
+   ],
+   "label": "sans Alex others proposant 2 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": [
+    2
+   ],
+   "label": "sans Alex others proposant 3 concernés []",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Alex others proposant 3 concernés [2]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Alex others proposant 3 concernés [3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Alex others proposant 3 concernés [1, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": [
+    2
+   ],
+   "label": "sans Alex others proposant 3 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "others",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": null,
+   "label": "sans Alex admin proposant 2 concernés []",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": null,
+   "label": "sans Alex admin proposant 2 concernés [2]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": null,
+   "label": "sans Alex admin proposant 2 concernés [3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": null,
+   "label": "sans Alex admin proposant 2 concernés [1, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": null,
+   "label": "sans Alex admin proposant 2 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 2
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [],
+   "expected": null,
+   "label": "sans Alex admin proposant 3 concernés []",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    2
+   ],
+   "expected": null,
+   "label": "sans Alex admin proposant 3 concernés [2]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    3
+   ],
+   "expected": null,
+   "label": "sans Alex admin proposant 3 concernés [3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    3
+   ],
+   "expected": null,
+   "label": "sans Alex admin proposant 3 concernés [1, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  },
+  {
+   "admin": "Alex",
+   "counterparty": [
+    1,
+    2,
+    3
+   ],
+   "expected": null,
+   "label": "sans Alex admin proposant 3 concernés [1, 2, 3]",
+   "members": [
+    {
+     "id": 2,
+     "name": "Bruno"
+    },
+    {
+     "id": 3,
+     "name": "Chris"
+    }
+   ],
+   "mode": "admin",
+   "proposer": 3
+  }
+ ],
+ "cleaning_texts": [
+  {
+   "args": [
+    "bathroom",
+    "2026-12-05"
+   ],
+   "expected": "la salle de bain",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "bathroom",
+    "2026-12-05"
+   ],
+   "expected": "de la salle de bain",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "bathroom",
+    "kitchen",
+    "2026-12-05"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche de la salle de bain contre sa tâche de la cuisine pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "bathroom",
+    "2026-12-05"
+   ],
+   "expected": "Alex dit avoir fait la salle de bain à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "bathroom",
+    "2026-12-05"
+   ],
+   "expected": "Chris conteste ton témoignage pour la salle de bain. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "bathroom",
+    "2026-12-05"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle de la salle de bain.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "bathroom",
+    "2026-12-05"
+   ],
+   "expected": "C'est confirmé, la tâche de la salle de bain est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "bathroom",
+    "2026-12-05"
+   ],
+   "expected": "C'est accepté, la tâche de la salle de bain redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-05"
+   ],
+   "expected": "la cuisine",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-05"
+   ],
+   "expected": "de la cuisine",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "kitchen",
+    "common",
+    "2026-12-05"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche de la cuisine contre sa tâche du salon et des espaces communs pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "kitchen",
+    "2026-12-05"
+   ],
+   "expected": "Alex dit avoir fait la cuisine à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "kitchen",
+    "2026-12-05"
+   ],
+   "expected": "Chris conteste ton témoignage pour la cuisine. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-05"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle de la cuisine.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-05"
+   ],
+   "expected": "C'est confirmé, la tâche de la cuisine est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-05"
+   ],
+   "expected": "C'est accepté, la tâche de la cuisine redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-05"
+   ],
+   "expected": "le salon et les espaces communs",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-05"
+   ],
+   "expected": "du salon et des espaces communs",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "common",
+    "toilets",
+    "2026-12-05"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche du salon et des espaces communs contre sa tâche des toilettes pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "common",
+    "2026-12-05"
+   ],
+   "expected": "Alex dit avoir fait le salon et les espaces communs à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "common",
+    "2026-12-05"
+   ],
+   "expected": "Chris conteste ton témoignage pour le salon et les espaces communs. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-05"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle du salon et des espaces communs.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-05"
+   ],
+   "expected": "C'est confirmé, la tâche du salon et des espaces communs est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-05"
+   ],
+   "expected": "C'est accepté, la tâche du salon et des espaces communs redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-05"
+   ],
+   "expected": "les toilettes",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-05"
+   ],
+   "expected": "des toilettes",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "toilets",
+    "vacuum_deep",
+    "2026-12-05"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche des toilettes contre sa tâche de l'aspirateur dans toute la maison pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "toilets",
+    "2026-12-05"
+   ],
+   "expected": "Alex dit avoir fait les toilettes à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "toilets",
+    "2026-12-05"
+   ],
+   "expected": "Chris conteste ton témoignage pour les toilettes. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-05"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle des toilettes.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-05"
+   ],
+   "expected": "C'est confirmé, la tâche des toilettes est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-05"
+   ],
+   "expected": "C'est accepté, la tâche des toilettes redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-05"
+   ],
+   "expected": "l'aspirateur dans toute la maison",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-05"
+   ],
+   "expected": "de l'aspirateur dans toute la maison",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "vacuum_deep",
+    "mop",
+    "2026-12-05"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche de l'aspirateur dans toute la maison contre sa tâche de la serpillière dans tout l'appartement, salle de bain et toilettes comprises pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "vacuum_deep",
+    "2026-12-05"
+   ],
+   "expected": "Alex dit avoir fait l'aspirateur dans toute la maison à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "vacuum_deep",
+    "2026-12-05"
+   ],
+   "expected": "Chris conteste ton témoignage pour l'aspirateur dans toute la maison. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-05"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle de l'aspirateur dans toute la maison.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-05"
+   ],
+   "expected": "C'est confirmé, la tâche de l'aspirateur dans toute la maison est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-05"
+   ],
+   "expected": "C'est accepté, la tâche de l'aspirateur dans toute la maison redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-05"
+   ],
+   "expected": "la serpillière dans tout l'appartement, salle de bain et toilettes comprises",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-05"
+   ],
+   "expected": "de la serpillière dans tout l'appartement, salle de bain et toilettes comprises",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "mop",
+    "bathroom",
+    "2026-12-05"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche de la serpillière dans tout l'appartement, salle de bain et toilettes comprises contre sa tâche de la salle de bain pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "mop",
+    "2026-12-05"
+   ],
+   "expected": "Alex dit avoir fait la serpillière dans tout l'appartement, salle de bain et toilettes comprises à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "mop",
+    "2026-12-05"
+   ],
+   "expected": "Chris conteste ton témoignage pour la serpillière dans tout l'appartement, salle de bain et toilettes comprises. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-05"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle de la serpillière dans tout l'appartement, salle de bain et toilettes comprises.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-05"
+   ],
+   "expected": "C'est confirmé, la tâche de la serpillière dans tout l'appartement, salle de bain et toilettes comprises est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-05"
+   ],
+   "expected": "C'est accepté, la tâche de la serpillière dans tout l'appartement, salle de bain et toilettes comprises redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "bathroom",
+    "2026-12-19"
+   ],
+   "expected": "la salle de bain et les textiles",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "bathroom",
+    "2026-12-19"
+   ],
+   "expected": "de la salle de bain et des textiles",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "bathroom",
+    "kitchen",
+    "2026-12-19"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche de la salle de bain et des textiles contre sa tâche de la cuisine pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "bathroom",
+    "2026-12-19"
+   ],
+   "expected": "Alex dit avoir fait la salle de bain et les textiles à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "bathroom",
+    "2026-12-19"
+   ],
+   "expected": "Chris conteste ton témoignage pour la salle de bain et les textiles. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "bathroom",
+    "2026-12-19"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle de la salle de bain et des textiles.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "bathroom",
+    "2026-12-19"
+   ],
+   "expected": "C'est confirmé, la tâche de la salle de bain et des textiles est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "bathroom",
+    "2026-12-19"
+   ],
+   "expected": "C'est accepté, la tâche de la salle de bain et des textiles redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-19"
+   ],
+   "expected": "la cuisine",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-19"
+   ],
+   "expected": "de la cuisine",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "kitchen",
+    "common",
+    "2026-12-19"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche de la cuisine contre sa tâche du salon et des espaces communs pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "kitchen",
+    "2026-12-19"
+   ],
+   "expected": "Alex dit avoir fait la cuisine à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "kitchen",
+    "2026-12-19"
+   ],
+   "expected": "Chris conteste ton témoignage pour la cuisine. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-19"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle de la cuisine.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-19"
+   ],
+   "expected": "C'est confirmé, la tâche de la cuisine est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "kitchen",
+    "2026-12-19"
+   ],
+   "expected": "C'est accepté, la tâche de la cuisine redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-19"
+   ],
+   "expected": "le salon et les espaces communs",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-19"
+   ],
+   "expected": "du salon et des espaces communs",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "common",
+    "toilets",
+    "2026-12-19"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche du salon et des espaces communs contre sa tâche des toilettes pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "common",
+    "2026-12-19"
+   ],
+   "expected": "Alex dit avoir fait le salon et les espaces communs à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "common",
+    "2026-12-19"
+   ],
+   "expected": "Chris conteste ton témoignage pour le salon et les espaces communs. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-19"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle du salon et des espaces communs.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-19"
+   ],
+   "expected": "C'est confirmé, la tâche du salon et des espaces communs est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "common",
+    "2026-12-19"
+   ],
+   "expected": "C'est accepté, la tâche du salon et des espaces communs redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-19"
+   ],
+   "expected": "les toilettes",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-19"
+   ],
+   "expected": "des toilettes",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "toilets",
+    "vacuum_deep",
+    "2026-12-19"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche des toilettes contre sa tâche de l'aspirateur dans toute la maison pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "toilets",
+    "2026-12-19"
+   ],
+   "expected": "Alex dit avoir fait les toilettes à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "toilets",
+    "2026-12-19"
+   ],
+   "expected": "Chris conteste ton témoignage pour les toilettes. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-19"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle des toilettes.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-19"
+   ],
+   "expected": "C'est confirmé, la tâche des toilettes est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "toilets",
+    "2026-12-19"
+   ],
+   "expected": "C'est accepté, la tâche des toilettes redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-19"
+   ],
+   "expected": "l'aspirateur dans toute la maison",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-19"
+   ],
+   "expected": "de l'aspirateur dans toute la maison",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "vacuum_deep",
+    "mop",
+    "2026-12-19"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche de l'aspirateur dans toute la maison contre sa tâche de la serpillière dans tout l'appartement, salle de bain et toilettes comprises pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "vacuum_deep",
+    "2026-12-19"
+   ],
+   "expected": "Alex dit avoir fait l'aspirateur dans toute la maison à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "vacuum_deep",
+    "2026-12-19"
+   ],
+   "expected": "Chris conteste ton témoignage pour l'aspirateur dans toute la maison. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-19"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle de l'aspirateur dans toute la maison.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-19"
+   ],
+   "expected": "C'est confirmé, la tâche de l'aspirateur dans toute la maison est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "vacuum_deep",
+    "2026-12-19"
+   ],
+   "expected": "C'est accepté, la tâche de l'aspirateur dans toute la maison redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-19"
+   ],
+   "expected": "la serpillière dans tout l'appartement, salle de bain et toilettes comprises",
+   "fn": "taskThe"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-19"
+   ],
+   "expected": "de la serpillière dans tout l'appartement, salle de bain et toilettes comprises",
+   "fn": "taskOf"
+  },
+  {
+   "args": [
+    "Bruno",
+    "vendredi 18 décembre à 20h",
+    "mop",
+    "bathroom",
+    "2026-12-19"
+   ],
+   "expected": "Bruno te propose d'échanger ta tâche de la serpillière dans tout l'appartement, salle de bain et toilettes comprises contre sa tâche de la salle de bain et des textiles pour ce grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningSwapRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "mop",
+    "2026-12-19"
+   ],
+   "expected": "Alex dit avoir fait la serpillière dans tout l'appartement, salle de bain et toilettes comprises à ta place. Tu confirmes ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "replacementRequestText"
+  },
+  {
+   "args": [
+    "Chris",
+    "vendredi 18 décembre à 20h",
+    "mop",
+    "2026-12-19"
+   ],
+   "expected": "Chris conteste ton témoignage pour la serpillière dans tout l'appartement, salle de bain et toilettes comprises. Si tu es d'accord, la tâche redevient à faire. Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "contestRequestText"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-19"
+   ],
+   "expected": "C'est fait, pour ce grand ménage ta tâche devient celle de la serpillière dans tout l'appartement, salle de bain et toilettes comprises.",
+   "fn": "cleaningSwapResultText"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-19"
+   ],
+   "expected": "C'est confirmé, la tâche de la serpillière dans tout l'appartement, salle de bain et toilettes comprises est notée comme faite.",
+   "fn": "replacementDoneText"
+  },
+  {
+   "args": [
+    "mop",
+    "2026-12-19"
+   ],
+   "expected": "C'est accepté, la tâche de la serpillière dans tout l'appartement, salle de bain et toilettes comprises redevient à faire.",
+   "fn": "contestDoneText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h",
+    "Bruno"
+   ],
+   "expected": "Alex propose un échange du grand ménage avec Bruno. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningThirdRequestText"
+  },
+  {
+   "args": [
+    "Alex",
+    "vendredi 18 décembre à 20h"
+   ],
+   "expected": "Alex te propose d'annuler l'échange du grand ménage. Tu es d'accord ? Réponds-moi d'ici vendredi 18 décembre à 20h.",
+   "fn": "cleaningRevertRequestText"
+  },
+  {
+   "args": [],
+   "expected": "C'est fait, l'échange est annulé et les tâches reviennent comme avant.",
+   "fn": "cleaningRevertedText"
+  },
+  {
+   "args": [
+    "Bruno"
+   ],
+   "expected": "Bruno n'a pas confirmé, rien ne change.",
+   "fn": "replacementRefusedText"
+  },
+  {
+   "args": [
+    "Chris"
+   ],
+   "expected": "Chris maintient son témoignage, rien ne change.",
+   "fn": "contestRefusedText"
+  },
+  {
+   "args": [],
+   "expected": "La demande n'a pas pu aboutir, la situation a changé entre-temps.",
+   "fn": "claimFailedText"
+  }
+ ],
+ "config": [
+  {
+   "config": {},
+   "label": "valeurs du code",
+   "ok": true
+  },
+  {
+   "config": {},
+   "label": "vide",
+   "ok": true
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "others",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "approbation others",
+   "ok": true
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "admin",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "approbation admin",
+   "ok": true
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "majority",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "approbation inconnue",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 48,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "expiration 48 h",
+   "ok": true
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 0,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "expiration 0",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 169,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "expiration 169",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": "24",
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "expiration texte",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": true,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "expiration booléen",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24.5,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "expiration décimale",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "16:30"
+   },
+   "label": "limite volets 16:30",
+   "ok": true
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "5pm"
+   },
+   "label": "limite volets mal écrite",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "24:00"
+   },
+   "label": "limite volets 24:00",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 30,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "horizon 30",
+   "ok": true
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 0,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "horizon 0",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 61,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "horizon 61",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "all",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "portée du ménage",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "proposer",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "annulation proposant",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 5,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "en attente par proposant 5",
+   "ok": true
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 0,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "en attente par proposant 0",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 0,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "en attente par votant 0",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": true,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "annonce dans le groupe",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": true,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "message à l'expiration",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "09:30",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "messages 09:30",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "11:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "messages 11:00",
+   "ok": true
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "21:00",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "messages jusqu'à 21:00",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "20:00",
+    "message_latest": "10:30",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "messages inversés",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 6,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "plafond de messages 6",
+   "ok": true
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 0,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "plafond de messages 0",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": " ",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "administrateur vide",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": 3,
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "administrateur nombre",
+   "ok": false
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00",
+    "surprise": 1
+   },
+   "label": "clé inconnue",
+   "ok": false
+  },
+  {
+   "config": {
+    "_note": "ok",
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "label": "clé de commentaire",
+   "ok": true
+  },
+  {
+   "config": [],
+   "label": "liste au lieu d'un objet",
+   "ok": false
+  }
+ ],
+ "expiry": [
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T10:00:00.000Z",
+   "expected": "2026-12-15T10:00:00.000Z",
+   "first_day": "2026-12-22",
+   "limit": "2026-12-21T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T10:00:00.000Z",
+   "expected": "2026-12-14T16:00:00.000Z",
+   "first_day": "2026-12-15",
+   "limit": "2026-12-14T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T10:00:00.000Z",
+   "expected": null,
+   "first_day": "2026-12-14",
+   "limit": "2026-12-13T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T15:59:59.000Z",
+   "expected": "2026-12-14T16:00:00.000Z",
+   "first_day": "2026-12-15",
+   "limit": "2026-12-14T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T16:00:00.000Z",
+   "expected": null,
+   "first_day": "2026-12-15",
+   "limit": "2026-12-14T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T16:00:01.000Z",
+   "expected": null,
+   "first_day": "2026-12-15",
+   "limit": "2026-12-14T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T20:00:00.000Z",
+   "expected": null,
+   "first_day": "2026-12-15",
+   "limit": "2026-12-14T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T20:00:00.000Z",
+   "expected": "2026-12-15T16:00:00.000Z",
+   "first_day": "2026-12-16",
+   "limit": "2026-12-15T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T08:15:30.000Z",
+   "expected": "2026-12-15T08:15:30.000Z",
+   "first_day": "2026-12-16",
+   "limit": "2026-12-15T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 48,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-14T08:15:30.000Z",
+   "expected": "2026-12-15T16:00:00.000Z",
+   "first_day": "2026-12-16",
+   "limit": "2026-12-15T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "16:30"
+   },
+   "created": "2026-12-14T08:15:30.000Z",
+   "expected": "2026-12-15T08:15:30.000Z",
+   "first_day": "2026-12-30",
+   "limit": "2026-12-29T15:30:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-03-27T10:00:00.000Z",
+   "expected": "2026-03-28T10:00:00.000Z",
+   "first_day": "2026-03-29",
+   "limit": "2026-03-28T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-03-28T10:00:00.000Z",
+   "expected": "2026-03-29T10:00:00.000Z",
+   "first_day": "2026-03-30",
+   "limit": "2026-03-29T15:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-10-24T10:00:00.000Z",
+   "expected": "2026-10-25T10:00:00.000Z",
+   "first_day": "2026-10-26",
+   "limit": "2026-10-25T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-10-25T10:00:00.000Z",
+   "expected": "2026-10-25T16:00:00.000Z",
+   "first_day": "2026-10-26",
+   "limit": "2026-10-25T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-31T10:00:00.000Z",
+   "expected": "2026-12-31T16:00:00.000Z",
+   "first_day": "2027-01-01",
+   "limit": "2026-12-31T16:00:00.000Z"
+  },
+  {
+   "config": {
+    "admin_member": "Alex",
+    "announce_in_group": false,
+    "approval": "counterparty",
+    "cleaning_limit_time": "20:00",
+    "cleaning_scope": "current_cycle",
+    "expiry_hours": 24,
+    "max_messages_per_member_per_day": 4,
+    "max_pending_per_proposer": 3,
+    "max_pending_per_voter": 2,
+    "message_earliest": "10:00",
+    "message_latest": "20:50",
+    "message_on_expiry": false,
+    "revert_approval": "same_as_creation",
+    "shutters_horizon_days": 14,
+    "shutters_limit_time": "17:00"
+   },
+   "created": "2026-12-30T10:00:00.000Z",
+   "expected": "2026-12-31T10:00:00.000Z",
+   "first_day": "2027-01-01",
+   "limit": "2026-12-31T16:00:00.000Z"
+  }
+ ],
+ "initiative_config": [
+  {
+   "config": {},
+   "label": "valeurs du code",
+   "ok": true
+  },
+  {
+   "config": {},
+   "label": "vide",
+   "ok": true
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 2,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "2 par jour",
+   "ok": true
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 0,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "0 par jour",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 4,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "4 par jour",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 5,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "5 sur 7 jours",
+   "ok": true
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 22,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "22 sur 7 jours",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 2,
+    "max_per_member_per_day": 3,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "jour supérieur à la semaine",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": "1",
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "jour texte",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": true,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "jour booléen",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "commitment_day",
+     "mop_blocked",
+     "overdue_task",
+     "rule_vote_pending",
+     "agreement_expiring"
+    ]
+   },
+   "label": "priorité inversée",
+   "ok": true
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "overdue_task",
+     "mop_blocked"
+    ]
+   },
+   "label": "priorité incomplète",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "overdue_task",
+     "overdue_task",
+     "overdue_task",
+     "overdue_task",
+     "overdue_task"
+    ]
+   },
+   "label": "priorité avec doublon",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "blocage vide",
+   "ok": true
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "tout"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "blocage inconnu",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "mop_blocked",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "blocage en double",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "daily"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "retard répété",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "_note": "ok",
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "retard avec note",
+   "ok": true
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once",
+     "when": "x"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "retard clé inconnue",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": false
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "serpillière sans rappel faux",
+   "ok": true
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": "oui"
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "serpillière texte",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {},
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "serpillière vide",
+   "ok": false
+  },
+  {
+   "config": {
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ],
+    "surprise": 1
+   },
+   "label": "clé inconnue",
+   "ok": false
+  },
+  {
+   "config": {
+    "_note": "ok",
+    "max_per_member_per_7_days": 3,
+    "max_per_member_per_day": 1,
+    "mop_blocked": {
+     "skip_when_cleaning_reminder": true
+    },
+    "overdue_task": {
+     "repeat": "once"
+    },
+    "preference_blocks": [
+     "overdue_task",
+     "mop_blocked"
+    ],
+    "priority": [
+     "agreement_expiring",
+     "rule_vote_pending",
+     "overdue_task",
+     "mop_blocked",
+     "commitment_day"
+    ]
+   },
+   "label": "clé de commentaire",
+   "ok": true
+  },
+  {
+   "config": [],
+   "label": "liste au lieu d'un objet",
+   "ok": false
+  }
+ ],
+ "initiative_parity": {
+  "days": [
+   {
+    "bodies": {},
+    "day": "2026-12-14",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-15",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-16",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-17",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-18",
+    "keys": [],
+    "refs": [],
+    "skipped": [
+     "mop_blocked|Bruno|cleaning_reminder_planned"
+    ]
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-19",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {
+     "ob:initiative:overdue_task:2026-12-13_bathroom:m1": "Alex, la tâche salle de bain et textiles du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-13_mop:m3": "Chris, la tâche serpillière du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-13_vacuum_deep:m2": "Bruno, la tâche aspirateur du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici."
+    },
+    "day": "2026-12-20",
+    "keys": [
+     "ob:initiative:overdue_task:2026-12-13_bathroom:m1",
+     "ob:initiative:overdue_task:2026-12-13_mop:m3",
+     "ob:initiative:overdue_task:2026-12-13_vacuum_deep:m2"
+    ],
+    "refs": [
+     "overdue_task|2026-12-13|bathroom|Alex|2026-12-19",
+     "overdue_task|2026-12-13|mop|Chris|2026-12-19",
+     "overdue_task|2026-12-13|vacuum_deep|Bruno|2026-12-19"
+    ],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-21",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-22",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-23",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-24",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-25",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-26",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-27",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-28",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {
+     "ob:initiative:mop_blocked:2026-12-27:m3": "Chris, la serpillière attend que l'aspirateur soit passé, pense à le faire d'ici mercredi 30 décembre."
+    },
+    "day": "2026-12-29",
+    "keys": [
+     "ob:initiative:mop_blocked:2026-12-27:m3"
+    ],
+    "refs": [
+     "mop_blocked|2026-12-27|Chris|2026-12-30"
+    ],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-30",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2026-12-31",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-01",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-02",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {
+     "ob:initiative:overdue_task:2026-12-27_bathroom:m3": "Chris, la tâche salle de bain et textiles du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-27_common:m2": "Bruno, la tâche salon et espaces communs du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-27_kitchen:m1": "Alex, la tâche cuisine du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-27_mop:m1": "Alex, la tâche serpillière du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-27_toilets:m2": "Bruno, la tâche toilettes du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-27_vacuum_deep:m3": "Chris, la tâche aspirateur du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici."
+    },
+    "day": "2027-01-03",
+    "keys": [
+     "ob:initiative:overdue_task:2026-12-27_bathroom:m3",
+     "ob:initiative:overdue_task:2026-12-27_common:m2",
+     "ob:initiative:overdue_task:2026-12-27_kitchen:m1",
+     "ob:initiative:overdue_task:2026-12-27_mop:m1",
+     "ob:initiative:overdue_task:2026-12-27_toilets:m2",
+     "ob:initiative:overdue_task:2026-12-27_vacuum_deep:m3"
+    ],
+    "refs": [
+     "overdue_task|2026-12-27|bathroom|Chris|2026-12-30",
+     "overdue_task|2026-12-27|common|Bruno|2026-12-30",
+     "overdue_task|2026-12-27|kitchen|Alex|2026-12-30",
+     "overdue_task|2026-12-27|mop|Alex|2026-12-30",
+     "overdue_task|2026-12-27|toilets|Bruno|2026-12-30",
+     "overdue_task|2026-12-27|vacuum_deep|Chris|2026-12-30"
+    ],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-04",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-05",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-06",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-07",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-08",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-09",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-10",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-11",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-12",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-13",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-14",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-15",
+    "keys": [],
+    "refs": [],
+    "skipped": [
+     "mop_blocked|Alex|cleaning_reminder_planned"
+    ]
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-16",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {
+     "ob:initiative:overdue_task:2027-01-10_bathroom:m2": "Bruno, la tâche salle de bain et textiles du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2027-01-10_common:m1": "Alex, la tâche salon et espaces communs du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2027-01-10_kitchen:m3": "Chris, la tâche cuisine du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2027-01-10_mop:m2": "Bruno, la tâche serpillière du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2027-01-10_toilets:m3": "Chris, la tâche toilettes du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2027-01-10_vacuum_deep:m1": "Alex, la tâche aspirateur du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici."
+    },
+    "day": "2027-01-17",
+    "keys": [
+     "ob:initiative:overdue_task:2027-01-10_bathroom:m2",
+     "ob:initiative:overdue_task:2027-01-10_common:m1",
+     "ob:initiative:overdue_task:2027-01-10_kitchen:m3",
+     "ob:initiative:overdue_task:2027-01-10_mop:m2",
+     "ob:initiative:overdue_task:2027-01-10_toilets:m3",
+     "ob:initiative:overdue_task:2027-01-10_vacuum_deep:m1"
+    ],
+    "refs": [
+     "overdue_task|2027-01-10|bathroom|Bruno|2027-01-16",
+     "overdue_task|2027-01-10|common|Alex|2027-01-16",
+     "overdue_task|2027-01-10|kitchen|Chris|2027-01-16",
+     "overdue_task|2027-01-10|mop|Bruno|2027-01-16",
+     "overdue_task|2027-01-10|toilets|Chris|2027-01-16",
+     "overdue_task|2027-01-10|vacuum_deep|Alex|2027-01-16"
+    ],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-18",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-19",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   },
+   {
+    "bodies": {},
+    "day": "2027-01-20",
+    "keys": [],
+    "refs": [],
+    "skipped": []
+   }
+  ],
+  "overrides": [
+   {
+    "cycle_sunday": "2026-12-27",
+    "deadline_day": "2026-12-30",
+    "kind": "holiday"
+   }
+  ],
+  "tasks": [
+   {
+    "assigned_to": "Alex",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2026-12-19T12:00:00+01:00",
+    "id": "cleaning:2026-12-13:bathroom",
+    "status": "pending",
+    "task_code": "bathroom"
+   },
+   {
+    "assigned_to": "Alex",
+    "completed_at": "2026-12-21T10:00:00+01:00",
+    "completed_by": "Alex",
+    "due_at": "2026-12-19T12:00:00+01:00",
+    "id": "cleaning:2026-12-13:toilets",
+    "status": "completed",
+    "task_code": "toilets"
+   },
+   {
+    "assigned_to": "Bruno",
+    "completed_at": "2026-12-18T20:00:00+01:00",
+    "completed_by": "Bruno",
+    "due_at": "2026-12-19T12:00:00+01:00",
+    "id": "cleaning:2026-12-13:kitchen",
+    "status": "completed",
+    "task_code": "kitchen"
+   },
+   {
+    "assigned_to": "Bruno",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2026-12-19T12:00:00+01:00",
+    "id": "cleaning:2026-12-13:vacuum_deep",
+    "status": "pending",
+    "task_code": "vacuum_deep"
+   },
+   {
+    "assigned_to": "Chris",
+    "completed_at": "2026-12-19T19:00:00+01:00",
+    "completed_by": "Chris",
+    "due_at": "2026-12-19T12:00:00+01:00",
+    "id": "cleaning:2026-12-13:common",
+    "status": "completed",
+    "task_code": "common"
+   },
+   {
+    "assigned_to": "Chris",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2026-12-19T12:00:00+01:00",
+    "id": "cleaning:2026-12-13:mop",
+    "status": "pending",
+    "task_code": "mop"
+   },
+   {
+    "assigned_to": "Alex",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-02T12:00:00+01:00",
+    "id": "cleaning:2026-12-27:kitchen",
+    "status": "pending",
+    "task_code": "kitchen"
+   },
+   {
+    "assigned_to": "Alex",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-02T12:00:00+01:00",
+    "id": "cleaning:2026-12-27:mop",
+    "status": "pending",
+    "task_code": "mop"
+   },
+   {
+    "assigned_to": "Bruno",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-02T12:00:00+01:00",
+    "id": "cleaning:2026-12-27:common",
+    "status": "pending",
+    "task_code": "common"
+   },
+   {
+    "assigned_to": "Bruno",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-02T12:00:00+01:00",
+    "id": "cleaning:2026-12-27:toilets",
+    "status": "pending",
+    "task_code": "toilets"
+   },
+   {
+    "assigned_to": "Chris",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-02T12:00:00+01:00",
+    "id": "cleaning:2026-12-27:bathroom",
+    "status": "pending",
+    "task_code": "bathroom"
+   },
+   {
+    "assigned_to": "Chris",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-02T12:00:00+01:00",
+    "id": "cleaning:2026-12-27:vacuum_deep",
+    "status": "pending",
+    "task_code": "vacuum_deep"
+   },
+   {
+    "assigned_to": "Alex",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-16T12:00:00+01:00",
+    "id": "cleaning:2027-01-10:common",
+    "status": "pending",
+    "task_code": "common"
+   },
+   {
+    "assigned_to": "Alex",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-16T12:00:00+01:00",
+    "id": "cleaning:2027-01-10:vacuum_deep",
+    "status": "pending",
+    "task_code": "vacuum_deep"
+   },
+   {
+    "assigned_to": "Bruno",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-16T12:00:00+01:00",
+    "id": "cleaning:2027-01-10:bathroom",
+    "status": "pending",
+    "task_code": "bathroom"
+   },
+   {
+    "assigned_to": "Bruno",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-16T12:00:00+01:00",
+    "id": "cleaning:2027-01-10:mop",
+    "status": "pending",
+    "task_code": "mop"
+   },
+   {
+    "assigned_to": "Chris",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-16T12:00:00+01:00",
+    "id": "cleaning:2027-01-10:kitchen",
+    "status": "pending",
+    "task_code": "kitchen"
+   },
+   {
+    "assigned_to": "Chris",
+    "completed_at": null,
+    "completed_by": null,
+    "due_at": "2027-01-16T12:00:00+01:00",
+    "id": "cleaning:2027-01-10:toilets",
+    "status": "pending",
+    "task_code": "toilets"
+   }
+  ]
+ },
+ "revert_required": [
+  {
+   "expected": null,
+   "label": "contrepartie annulation par 1",
+   "original": {
+    "approval_mode": "counterparty",
+    "proposer_member_id": 2,
+    "required_json": "[3]"
+   },
+   "proposer": 1
+  },
+  {
+   "expected": [
+    3
+   ],
+   "label": "contrepartie annulation par 2",
+   "original": {
+    "approval_mode": "counterparty",
+    "proposer_member_id": 2,
+    "required_json": "[3]"
+   },
+   "proposer": 2
+  },
+  {
+   "expected": [
+    2
+   ],
+   "label": "contrepartie annulation par 3",
+   "original": {
+    "approval_mode": "counterparty",
+    "proposer_member_id": 2,
+    "required_json": "[3]"
+   },
+   "proposer": 3
+  },
+  {
+   "expected": [
+    2,
+    3
+   ],
+   "label": "autres annulation par 1",
+   "original": {
+    "approval_mode": "others",
+    "proposer_member_id": 2,
+    "required_json": "[1, 3]"
+   },
+   "proposer": 1
+  },
+  {
+   "expected": [
+    1,
+    3
+   ],
+   "label": "autres annulation par 2",
+   "original": {
+    "approval_mode": "others",
+    "proposer_member_id": 2,
+    "required_json": "[1, 3]"
+   },
+   "proposer": 2
+  },
+  {
+   "expected": [
+    1,
+    2
+   ],
+   "label": "autres annulation par 3",
+   "original": {
+    "approval_mode": "others",
+    "proposer_member_id": 2,
+    "required_json": "[1, 3]"
+   },
+   "proposer": 3
+  },
+  {
+   "expected": [],
+   "label": "administrateur annulation par 1",
+   "original": {
+    "approval_mode": "admin",
+    "proposer_member_id": 2,
+    "required_json": "[1]"
+   },
+   "proposer": 1
+  },
+  {
+   "expected": [
+    1
+   ],
+   "label": "administrateur annulation par 2",
+   "original": {
+    "approval_mode": "admin",
+    "proposer_member_id": 2,
+    "required_json": "[1]"
+   },
+   "proposer": 2
+  },
+  {
+   "expected": [
+    1
+   ],
+   "label": "administrateur annulation par 3",
+   "original": {
+    "approval_mode": "admin",
+    "proposer_member_id": 2,
+    "required_json": "[1]"
+   },
+   "proposer": 3
+  }
+ ],
+ "shutters": [
+  {
+   "day": "2026-12-14",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Alex, demain mardi 15 décembre, c'est à toi d'ouvrir les volets.",
+     "delivery_day": "2026-12-14",
+     "delivery_key": "ob:shutters:eve:2026-12-15:m1",
+     "kind": "calendar_reminder",
+     "member_id": 1,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Alex|Alex",
+     "target_day": "2026-12-15"
+    }
+   ],
+   "done_days": [],
+   "label": "sans remplacement, un lundi",
+   "notes": [],
+   "overrides": []
+  },
+  {
+   "day": "2026-12-13",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Chris, demain lundi 14 décembre, c'est à toi d'ouvrir les volets.",
+     "delivery_day": "2026-12-13",
+     "delivery_key": "ob:shutters:eve:2026-12-14:m3",
+     "kind": "calendar_reminder",
+     "member_id": 3,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Chris|Chris",
+     "target_day": "2026-12-14"
+    },
+    {
+     "audience": "group",
+     "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris.",
+     "delivery_day": "2026-12-13",
+     "delivery_key": "ob:shutters:week:2026-12-14",
+     "kind": "weekly_planning",
+     "member_id": null,
+     "not_before": "10:05",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 0,
+     "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+     "target_day": "2026-12-14"
+    }
+   ],
+   "done_days": [],
+   "label": "sans remplacement, un dimanche",
+   "notes": [],
+   "overrides": []
+  },
+  {
+   "day": "2026-12-20",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Alex, demain lundi 21 décembre, c'est à toi d'ouvrir les volets.",
+     "delivery_day": "2026-12-20",
+     "delivery_key": "ob:shutters:eve:2026-12-21:m1",
+     "kind": "calendar_reminder",
+     "member_id": 1,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Alex|Alex",
+     "target_day": "2026-12-21"
+    },
+    {
+     "audience": "group",
+     "body": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex.",
+     "delivery_day": "2026-12-20",
+     "delivery_key": "ob:shutters:week:2026-12-21",
+     "kind": "weekly_planning",
+     "member_id": null,
+     "not_before": "10:05",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 0,
+     "state_ref": "Alex,Bruno,Chris,Alex,Bruno,Chris,Alex",
+     "target_day": "2026-12-21"
+    }
+   ],
+   "done_days": [],
+   "label": "sans remplacement, le dimanche suivant",
+   "notes": [],
+   "overrides": []
+  },
+  {
+   "day": "2026-12-14",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Chris, demain mardi 15 décembre, c'est à toi d'ouvrir les volets, à la place d'Alex.",
+     "delivery_day": "2026-12-14",
+     "delivery_key": "ob:shutters:eve:2026-12-15:m3",
+     "kind": "calendar_reminder",
+     "member_id": 3,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Chris|Alex",
+     "target_day": "2026-12-15"
+    }
+   ],
+   "done_days": [],
+   "label": "la veille remplacée",
+   "notes": [],
+   "overrides": [
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-15",
+     "member": "Chris",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    }
+   ]
+  },
+  {
+   "day": "2026-12-14",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Chris, demain mardi 15 décembre, c'est à toi d'ouvrir les volets, à la place d'Alex.",
+     "delivery_day": "2026-12-14",
+     "delivery_key": "ob:shutters:eve:2026-12-15:m3",
+     "kind": "calendar_reminder",
+     "member_id": 3,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Chris|Alex",
+     "target_day": "2026-12-15"
+    }
+   ],
+   "done_days": [],
+   "label": "une veille échangée, premier jour",
+   "notes": [],
+   "overrides": [
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-15",
+     "member": "Chris",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    },
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-17",
+     "member": "Alex",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    }
+   ]
+  },
+  {
+   "day": "2026-12-16",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Alex, demain jeudi 17 décembre, c'est à toi d'ouvrir les volets, à la place de Chris.",
+     "delivery_day": "2026-12-16",
+     "delivery_key": "ob:shutters:eve:2026-12-17:m1",
+     "kind": "calendar_reminder",
+     "member_id": 1,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Alex|Chris",
+     "target_day": "2026-12-17"
+    }
+   ],
+   "done_days": [],
+   "label": "une veille échangée, second jour",
+   "notes": [],
+   "overrides": [
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-15",
+     "member": "Chris",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    },
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-17",
+     "member": "Alex",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    }
+   ]
+  },
+  {
+   "day": "2026-12-14",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Alex, demain mardi 15 décembre, c'est à toi d'ouvrir les volets.",
+     "delivery_day": "2026-12-14",
+     "delivery_key": "ob:shutters:eve:2026-12-15:m1",
+     "kind": "calendar_reminder",
+     "member_id": 1,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Alex|Alex",
+     "target_day": "2026-12-15"
+    }
+   ],
+   "done_days": [],
+   "label": "remplacement révoqué",
+   "notes": [],
+   "overrides": [
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-15",
+     "member": "Chris",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": "2026-12-14T09:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "day": "2026-12-13",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Chris, demain lundi 14 décembre, c'est à toi d'ouvrir les volets.",
+     "delivery_day": "2026-12-13",
+     "delivery_key": "ob:shutters:eve:2026-12-14:m3",
+     "kind": "calendar_reminder",
+     "member_id": 3,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Chris|Chris",
+     "target_day": "2026-12-14"
+    },
+    {
+     "audience": "group",
+     "body": "🪟 Volets cette semaine. Lundi Chris, mardi Chris, mercredi Bruno, jeudi Alex, vendredi Alex, samedi Bruno, dimanche Chris.",
+     "delivery_day": "2026-12-13",
+     "delivery_key": "ob:shutters:week:2026-12-14",
+     "kind": "weekly_planning",
+     "member_id": null,
+     "not_before": "10:05",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 0,
+     "state_ref": "Chris,Chris,Bruno,Alex,Alex,Bruno,Chris",
+     "target_day": "2026-12-14"
+    }
+   ],
+   "done_days": [],
+   "label": "dimanche avec échange dans la semaine",
+   "notes": [],
+   "overrides": [
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-15",
+     "member": "Chris",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    },
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-17",
+     "member": "Alex",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    }
+   ]
+  },
+  {
+   "day": "2026-12-20",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Bruno, demain lundi 21 décembre, c'est à toi d'ouvrir les volets, à la place d'Alex.",
+     "delivery_day": "2026-12-20",
+     "delivery_key": "ob:shutters:eve:2026-12-21:m2",
+     "kind": "calendar_reminder",
+     "member_id": 2,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Bruno|Alex",
+     "target_day": "2026-12-21"
+    },
+    {
+     "audience": "group",
+     "body": "🪟 Volets cette semaine. Lundi Bruno, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex.",
+     "delivery_day": "2026-12-20",
+     "delivery_key": "ob:shutters:week:2026-12-21",
+     "kind": "weekly_planning",
+     "member_id": null,
+     "not_before": "10:05",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 0,
+     "state_ref": "Bruno,Bruno,Chris,Alex,Bruno,Chris,Alex",
+     "target_day": "2026-12-21"
+    }
+   ],
+   "done_days": [],
+   "label": "dimanche avec échange le lundi",
+   "notes": [],
+   "overrides": [
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-21",
+     "member": "Bruno",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    }
+   ]
+  },
+  {
+   "day": "2026-12-14",
+   "deliveries": [],
+   "done_days": [
+    "2026-12-15"
+   ],
+   "label": "veille déjà faite",
+   "notes": [
+    {
+     "day": "2026-12-15",
+     "kind": "calendar_reminder",
+     "reason": "already_done"
+    }
+   ],
+   "overrides": [
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-15",
+     "member": "Chris",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    }
+   ]
+  },
+  {
+   "day": "2026-12-14",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Bruno, demain mardi 15 décembre, c'est à toi d'ouvrir les volets, à la place d'Alex.",
+     "delivery_day": "2026-12-14",
+     "delivery_key": "ob:shutters:eve:2026-12-15:m2",
+     "kind": "calendar_reminder",
+     "member_id": 2,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Bruno|Alex",
+     "target_day": "2026-12-15"
+    }
+   ],
+   "done_days": [],
+   "label": "remplaçant égal au titulaire prévu",
+   "notes": [],
+   "overrides": [
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2026-12-15",
+     "member": "Bruno",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    }
+   ]
+  },
+  {
+   "day": "2026-12-31",
+   "deliveries": [
+    {
+     "audience": "member",
+     "body": "🪟 Alex, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets, à la place de Chris.",
+     "delivery_day": "2026-12-31",
+     "delivery_key": "ob:shutters:eve:2027-01-01:m1",
+     "kind": "calendar_reminder",
+     "member_id": 1,
+     "not_before": "18:00",
+     "obligation": "shutters",
+     "preference_scope": "shutters",
+     "priority": 1,
+     "state_ref": "Alex|Chris",
+     "target_day": "2027-01-01"
+    }
+   ],
+   "done_days": [],
+   "label": "passage d'année",
+   "notes": [],
+   "overrides": [
+    {
+     "agreement_id": 1,
+     "created_at": "2026-12-10T10:00:00.000Z",
+     "day": "2027-01-01",
+     "member": "Alex",
+     "obligation": "shutters",
+     "operation_key": null,
+     "origin": "agreement",
+     "revoked_at": null
+    }
+   ]
+  }
+ ],
+ "states": [
+  {
+   "expected": "pending",
+   "label": "en cours",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": "2026-12-15T10:00:00.000Z",
+    "status": "pending"
+   }
+  },
+  {
+   "expected": "expired",
+   "label": "échue pile",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": "2026-12-14T10:00:00.000Z",
+    "status": "pending"
+   }
+  },
+  {
+   "expected": "expired",
+   "label": "échue",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": "2026-12-14T09:59:59.999Z",
+    "status": "pending"
+   }
+  },
+  {
+   "expected": "expired",
+   "label": "décalage horaire",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": "2026-12-14T11:00:00+01:00",
+    "status": "pending"
+   }
+  },
+  {
+   "expected": "expired",
+   "label": "sans échéance",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": null,
+    "status": "pending"
+   }
+  },
+  {
+   "expected": "applied",
+   "label": "appliquée",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": "2026-12-13T10:00:00.000Z",
+    "status": "applied"
+   }
+  },
+  {
+   "expected": "rejected",
+   "label": "refusée",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": "2026-12-20T10:00:00.000Z",
+    "status": "rejected"
+   }
+  },
+  {
+   "expected": "withdrawn",
+   "label": "retirée",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": "2026-12-20T10:00:00.000Z",
+    "status": "withdrawn"
+   }
+  },
+  {
+   "expected": "failed",
+   "label": "échouée",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": "2026-12-20T10:00:00.000Z",
+    "status": "failed"
+   }
+  },
+  {
+   "expected": "reverted",
+   "label": "annulée",
+   "now": "2026-12-14T10:00:00.000Z",
+   "row": {
+    "expires_at": "2026-12-20T10:00:00.000Z",
+    "status": "reverted"
+   }
+  }
+ ],
+ "swap_applies_until": [
+  {
+   "expected": "2027-01-10",
+   "frozen": [],
+   "label": "sans gel"
+  },
+  {
+   "expected": "2027-01-24",
+   "frozen": [
+    "2027-01-24"
+   ],
+   "label": "gel du 24/01"
+  },
+  {
+   "expected": "2027-03-07",
+   "frozen": [
+    "2027-01-24",
+    "2027-02-07",
+    "2027-02-21",
+    "2027-03-07"
+   ],
+   "label": "gels jusqu'au 07/03"
+  }
+ ],
+ "texts": {
+  "limit": [
+   {
+    "expected": "lundi 21 décembre à 17h",
+    "instant": "2026-12-21T16:00:00.000Z"
+   },
+   {
+    "expected": "lundi 21 décembre à 17h05",
+    "instant": "2026-12-21T16:05:00.000Z"
+   },
+   {
+    "expected": "lundi 30 mars à 17h",
+    "instant": "2026-03-30T15:00:00.000Z"
+   },
+   {
+    "expected": "vendredi 1er janvier à 0h30",
+    "instant": "2026-12-31T23:30:00.000Z"
+   },
+   {
+    "expected": "vendredi 1er janvier à 9h",
+    "instant": "2027-01-01T08:00:00.000Z"
+   }
+  ],
+  "long_day": [
+   {
+    "day": "2026-12-22",
+    "expected": "mardi 22 décembre"
+   },
+   {
+    "day": "2026-12-24",
+    "expected": "jeudi 24 décembre"
+   },
+   {
+    "day": "2027-01-01",
+    "expected": "vendredi 1er janvier"
+   },
+   {
+    "day": "2026-12-01",
+    "expected": "mardi 1er décembre"
+   },
+   {
+    "day": "2026-02-15",
+    "expected": "dimanche 15 février"
+   }
+  ],
+  "request": [
+   {
+    "day": "2026-12-22",
+    "expected": "Bruno te propose de prendre les volets mardi 22 décembre à sa place. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "kind": "shutters_replace",
+    "limit": "lundi 21 décembre à 17h",
+    "proposer": "Bruno"
+   },
+   {
+    "expected": "Bruno te propose d'échanger, tu ouvrirais les volets mardi 22 décembre et lui jeudi 24 décembre. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "give_day": "2026-12-24",
+    "kind": "shutters_swap",
+    "limit": "lundi 21 décembre à 17h",
+    "proposer": "Bruno",
+    "take_day": "2026-12-22"
+   },
+   {
+    "expected": "Bruno te propose d'annuler l'échange des volets. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "kind": "revert",
+    "limit": "lundi 21 décembre à 17h",
+    "proposer": "Bruno"
+   },
+   {
+    "expected": "Bruno propose un échange de volets avec Chris. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "kind": "shutters_swap",
+    "limit": "lundi 21 décembre à 17h",
+    "other": "Chris",
+    "proposer": "Bruno",
+    "third": true
+   },
+   {
+    "day": "2026-12-22",
+    "expected": "Alex te propose de prendre les volets mardi 22 décembre à sa place. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "kind": "shutters_replace",
+    "limit": "lundi 21 décembre à 17h",
+    "proposer": "Alex"
+   },
+   {
+    "expected": "Alex te propose d'échanger, tu ouvrirais les volets mardi 22 décembre et lui jeudi 24 décembre. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "give_day": "2026-12-24",
+    "kind": "shutters_swap",
+    "limit": "lundi 21 décembre à 17h",
+    "proposer": "Alex",
+    "take_day": "2026-12-22"
+   },
+   {
+    "expected": "Alex te propose d'annuler l'échange des volets. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "kind": "revert",
+    "limit": "lundi 21 décembre à 17h",
+    "proposer": "Alex"
+   },
+   {
+    "expected": "Alex propose un échange de volets avec Bruno. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "kind": "shutters_swap",
+    "limit": "lundi 21 décembre à 17h",
+    "other": "Bruno",
+    "proposer": "Alex",
+    "third": true
+   },
+   {
+    "day": "2026-12-22",
+    "expected": "Chris te propose de prendre les volets mardi 22 décembre à sa place. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "kind": "shutters_replace",
+    "limit": "lundi 21 décembre à 17h",
+    "proposer": "Chris"
+   },
+   {
+    "expected": "Chris te propose d'échanger, tu ouvrirais les volets mardi 22 décembre et lui jeudi 24 décembre. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "give_day": "2026-12-24",
+    "kind": "shutters_swap",
+    "limit": "lundi 21 décembre à 17h",
+    "proposer": "Chris",
+    "take_day": "2026-12-22"
+   },
+   {
+    "expected": "Chris te propose d'annuler l'échange des volets. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "kind": "revert",
+    "limit": "lundi 21 décembre à 17h",
+    "proposer": "Chris"
+   },
+   {
+    "expected": "Chris propose un échange de volets avec Alex. Tu es d'accord ? Réponds-moi d'ici lundi 21 décembre à 17h.",
+    "kind": "shutters_swap",
+    "limit": "lundi 21 décembre à 17h",
+    "other": "Alex",
+    "proposer": "Chris",
+    "third": true
+   }
+  ],
+  "result": [
+   {
+    "day": "2026-12-22",
+    "expected": "C'est fait, tu ouvres les volets mardi 22 décembre à la place d'Alex.",
+    "fn": "taker",
+    "name": "Alex"
+   },
+   {
+    "day": "2026-12-22",
+    "expected": "C'est fait, Alex ouvre les volets mardi 22 décembre à ta place.",
+    "fn": "relieved",
+    "name": "Alex"
+   },
+   {
+    "expected": "C'est fait, tu ouvres les volets mardi 22 décembre à la place d'Alex et Alex ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "swap",
+    "give_day": "2026-12-24",
+    "other": "Alex",
+    "take_day": "2026-12-22"
+   },
+   {
+    "day": "2026-12-24",
+    "expected": "C'est fait, tu ouvres les volets jeudi 24 décembre à la place d'Alex.",
+    "fn": "taker",
+    "name": "Alex"
+   },
+   {
+    "day": "2026-12-24",
+    "expected": "C'est fait, Alex ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "relieved",
+    "name": "Alex"
+   },
+   {
+    "expected": "C'est fait, tu ouvres les volets jeudi 24 décembre à la place d'Alex et Alex ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "swap",
+    "give_day": "2026-12-24",
+    "other": "Alex",
+    "take_day": "2026-12-24"
+   },
+   {
+    "day": "2027-01-01",
+    "expected": "C'est fait, tu ouvres les volets vendredi 1er janvier à la place d'Alex.",
+    "fn": "taker",
+    "name": "Alex"
+   },
+   {
+    "day": "2027-01-01",
+    "expected": "C'est fait, Alex ouvre les volets vendredi 1er janvier à ta place.",
+    "fn": "relieved",
+    "name": "Alex"
+   },
+   {
+    "expected": "C'est fait, tu ouvres les volets vendredi 1er janvier à la place d'Alex et Alex ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "swap",
+    "give_day": "2026-12-24",
+    "other": "Alex",
+    "take_day": "2027-01-01"
+   },
+   {
+    "expected": "Alex n'a pas accepté l'échange, rien ne change.",
+    "fn": "refused",
+    "name": "Alex"
+   },
+   {
+    "day": "2026-12-22",
+    "expected": "C'est fait, tu ouvres les volets mardi 22 décembre à la place de Bruno.",
+    "fn": "taker",
+    "name": "Bruno"
+   },
+   {
+    "day": "2026-12-22",
+    "expected": "C'est fait, Bruno ouvre les volets mardi 22 décembre à ta place.",
+    "fn": "relieved",
+    "name": "Bruno"
+   },
+   {
+    "expected": "C'est fait, tu ouvres les volets mardi 22 décembre à la place de Bruno et Bruno ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "swap",
+    "give_day": "2026-12-24",
+    "other": "Bruno",
+    "take_day": "2026-12-22"
+   },
+   {
+    "day": "2026-12-24",
+    "expected": "C'est fait, tu ouvres les volets jeudi 24 décembre à la place de Bruno.",
+    "fn": "taker",
+    "name": "Bruno"
+   },
+   {
+    "day": "2026-12-24",
+    "expected": "C'est fait, Bruno ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "relieved",
+    "name": "Bruno"
+   },
+   {
+    "expected": "C'est fait, tu ouvres les volets jeudi 24 décembre à la place de Bruno et Bruno ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "swap",
+    "give_day": "2026-12-24",
+    "other": "Bruno",
+    "take_day": "2026-12-24"
+   },
+   {
+    "day": "2027-01-01",
+    "expected": "C'est fait, tu ouvres les volets vendredi 1er janvier à la place de Bruno.",
+    "fn": "taker",
+    "name": "Bruno"
+   },
+   {
+    "day": "2027-01-01",
+    "expected": "C'est fait, Bruno ouvre les volets vendredi 1er janvier à ta place.",
+    "fn": "relieved",
+    "name": "Bruno"
+   },
+   {
+    "expected": "C'est fait, tu ouvres les volets vendredi 1er janvier à la place de Bruno et Bruno ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "swap",
+    "give_day": "2026-12-24",
+    "other": "Bruno",
+    "take_day": "2027-01-01"
+   },
+   {
+    "expected": "Bruno n'a pas accepté l'échange, rien ne change.",
+    "fn": "refused",
+    "name": "Bruno"
+   },
+   {
+    "day": "2026-12-22",
+    "expected": "C'est fait, tu ouvres les volets mardi 22 décembre à la place de Chris.",
+    "fn": "taker",
+    "name": "Chris"
+   },
+   {
+    "day": "2026-12-22",
+    "expected": "C'est fait, Chris ouvre les volets mardi 22 décembre à ta place.",
+    "fn": "relieved",
+    "name": "Chris"
+   },
+   {
+    "expected": "C'est fait, tu ouvres les volets mardi 22 décembre à la place de Chris et Chris ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "swap",
+    "give_day": "2026-12-24",
+    "other": "Chris",
+    "take_day": "2026-12-22"
+   },
+   {
+    "day": "2026-12-24",
+    "expected": "C'est fait, tu ouvres les volets jeudi 24 décembre à la place de Chris.",
+    "fn": "taker",
+    "name": "Chris"
+   },
+   {
+    "day": "2026-12-24",
+    "expected": "C'est fait, Chris ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "relieved",
+    "name": "Chris"
+   },
+   {
+    "expected": "C'est fait, tu ouvres les volets jeudi 24 décembre à la place de Chris et Chris ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "swap",
+    "give_day": "2026-12-24",
+    "other": "Chris",
+    "take_day": "2026-12-24"
+   },
+   {
+    "day": "2027-01-01",
+    "expected": "C'est fait, tu ouvres les volets vendredi 1er janvier à la place de Chris.",
+    "fn": "taker",
+    "name": "Chris"
+   },
+   {
+    "day": "2027-01-01",
+    "expected": "C'est fait, Chris ouvre les volets vendredi 1er janvier à ta place.",
+    "fn": "relieved",
+    "name": "Chris"
+   },
+   {
+    "expected": "C'est fait, tu ouvres les volets vendredi 1er janvier à la place de Chris et Chris ouvre les volets jeudi 24 décembre à ta place.",
+    "fn": "swap",
+    "give_day": "2026-12-24",
+    "other": "Chris",
+    "take_day": "2027-01-01"
+   },
+   {
+    "expected": "Chris n'a pas accepté l'échange, rien ne change.",
+    "fn": "refused",
+    "name": "Chris"
+   },
+   {
+    "expected": "L'échange n'a pas pu se faire, la situation a changé entre-temps.",
+    "fn": "failed"
+   },
+   {
+    "expected": "C'est fait, l'échange est annulé et les volets reviennent comme avant.",
+    "fn": "reverted"
+   }
+  ],
+  "shutters": [
+   {
+    "day": "2026-12-12",
+    "expected": "🪟 Alex, demain samedi 12 décembre, c'est à toi d'ouvrir les volets.",
+    "fn": "eve",
+    "name": "Alex",
+    "replaced": null
+   },
+   {
+    "day": "2026-12-14",
+    "expected": "🪟 Bruno, demain lundi 14 décembre, c'est à toi d'ouvrir les volets, à la place d'Alex.",
+    "fn": "eve",
+    "name": "Bruno",
+    "replaced": "Alex"
+   },
+   {
+    "day": "2026-12-16",
+    "expected": "🪟 Chris, demain mercredi 16 décembre, c'est à toi d'ouvrir les volets, à la place de Bruno.",
+    "fn": "eve",
+    "name": "Chris",
+    "replaced": "Bruno"
+   },
+   {
+    "day": "2027-01-01",
+    "expected": "🪟 Alex, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets.",
+    "fn": "eve",
+    "name": "Alex",
+    "replaced": null
+   },
+   {
+    "day": "2027-02-01",
+    "expected": "🪟 Chris, demain lundi 1er février, c'est à toi d'ouvrir les volets, à la place d'Alex.",
+    "fn": "eve",
+    "name": "Chris",
+    "replaced": "Alex"
+   },
+   {
+    "expected": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex.",
+    "fn": "planning",
+    "holders": [
+     "Alex",
+     "Bruno",
+     "Chris",
+     "Alex",
+     "Bruno",
+     "Chris",
+     "Alex"
+    ]
+   }
+  ]
+ }
+}

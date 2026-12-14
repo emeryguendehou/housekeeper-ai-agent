@@ -1,0 +1,90 @@
+{
+  "intro_Bruno": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹",
+  "announce_2026-12-19": "🧹 C'est parti pour le grand ménage, à faire d'ici le samedi 19 décembre.\nAlex s'occupe de la salle de bain et des textiles, ainsi que des toilettes.\nBruno s'occupe de la cuisine et de l'aspirateur dans toute la maison.\nChris s'occupe du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises.",
+  "assign_Bruno": "🧹 Bruno, pour ce grand ménage tu t'occupes de la cuisine et de l'aspirateur dans toute la maison. C'est à faire d'ici le samedi 19 décembre.",
+  "remind_Chris_2026-12-14": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message.",
+  "remind_Alex_2026-12-19": "🔔 Petit rappel pour le grand ménage, tu t'occupes des toilettes, à faire aujourd'hui au plus tard, samedi 19 décembre. Si c'est déjà fait, ignore ce message.",
+  "french_day_2027-01-01": "vendredi 1er janvier",
+  "announce_holiday_2026-12-31": "🧹 C'est parti pour le grand ménage, à faire d'ici le jeudi 31 décembre.\nLes jours de fête il n'y a pas de ménage, tout doit être fini avant.\nAlex s'occupe de la salle de bain et des textiles, ainsi que des toilettes.\nBruno s'occupe de la cuisine et de l'aspirateur dans toute la maison.\nChris s'occupe du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises.",
+  "assign_holiday_Bruno": "🧹 Bruno, pour ce grand ménage tu t'occupes de la cuisine et de l'aspirateur dans toute la maison. C'est à faire d'ici le jeudi 31 décembre. Les jours de fête il n'y a pas de ménage, tout doit être fini avant.",
+  "monthly_sections": {
+    "bathroom": [],
+    "kitchen": [
+      "fenêtre et volet"
+    ],
+    "common": [
+      "portes et cadres",
+      "porte donnant sur le balcon et volet",
+      "balcon",
+      "plafonds"
+    ],
+    "toilets": [],
+    "vacuum_deep": [],
+    "mop": []
+  },
+  "assign_monthly_Chris": "🧹 Chris, pour ce grand ménage tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises. C'est à faire d'ici le samedi 16 janvier. C'est la semaine de grand ménage, avec en plus ce mois-ci les tâches mensuelles du salon et des espaces communs (portes et cadres, porte donnant sur le balcon et volet, balcon, plafonds).",
+  "monthly_templates": {
+    "private": "C'est la semaine de grand ménage, avec en plus ce mois-ci les tâches mensuelles {taches}.",
+    "item": "{tache} ({sujets})",
+    "announce": "C'est la semaine de grand ménage, avec en plus ce mois-ci les tâches mensuelles."
+  },
+  "monthly_sentence_one_task": "C'est la semaine de grand ménage, avec en plus ce mois-ci les tâches mensuelles du salon et des espaces communs (portes et cadres, porte donnant sur le balcon et volet, balcon, plafonds).",
+  "monthly_sentence_two_tasks": "C'est la semaine de grand ménage, avec en plus ce mois-ci les tâches mensuelles de la cuisine (fenêtre et volet) et du salon et des espaces communs (portes et cadres, porte donnant sur le balcon et volet, balcon, plafonds).",
+  "monthly_announce_with": "C'est la semaine de grand ménage, avec en plus ce mois-ci les tâches mensuelles.",
+  "monthly_announce_without": null,
+  "announce_monthly_2027-01-16": "🧹 C'est parti pour le grand ménage, à faire d'ici le samedi 16 janvier.\nC'est la semaine de grand ménage, avec en plus ce mois-ci les tâches mensuelles.\nAlex s'occupe de la salle de bain et des textiles, ainsi que des toilettes.\nBruno s'occupe de la cuisine et de l'aspirateur dans toute la maison.\nChris s'occupe du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises.",
+  "remind_Bruno_2026-12-31": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire aujourd'hui au plus tard, jeudi 31 décembre. Si c'est déjà fait, ignore ce message.",
+  "remind_templates": {
+    "later": "d'ici le {jour}",
+    "today": "aujourd'hui au plus tard, {jour}"
+  },
+  "remind_Bruno_2026-12-16": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message.",
+  "remind_variants_Bruno_2026-12-16": [
+    {
+      "task_ids": "[\"cleaning:2026-12-13:kitchen\"]",
+      "fingerprint": "859244eb08c337c3828de5d179d05c6e9471cf57e4f726db6a747cf1a07f6b19",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "task_ids": "[\"cleaning:2026-12-13:vacuum_deep\"]",
+      "fingerprint": "31aeea2f8f60adf0ff02cc167bc055e710efb923e6d8d5437406be9d0a0a242e",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de l'aspirateur dans toute la maison, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "remind_Bruno_2026-12-19": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire aujourd'hui au plus tard, samedi 19 décembre. Si c'est déjà fait, ignore ce message.",
+  "remind_variants_Bruno_2026-12-19": [
+    {
+      "task_ids": "[\"cleaning:2026-12-13:kitchen\"]",
+      "fingerprint": "859244eb08c337c3828de5d179d05c6e9471cf57e4f726db6a747cf1a07f6b19",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine, à faire aujourd'hui au plus tard, samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "task_ids": "[\"cleaning:2026-12-13:vacuum_deep\"]",
+      "fingerprint": "31aeea2f8f60adf0ff02cc167bc055e710efb923e6d8d5437406be9d0a0a242e",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de l'aspirateur dans toute la maison, à faire aujourd'hui au plus tard, samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "holiday_note_generic": "Les jours de fête il n'y a pas de ménage, tout doit être fini avant.",
+  "holiday_note_named": {
+    "label": "les fêtes de Noël et du Nouvel An",
+    "note": "Pas de ménage pendant les fêtes de Noël et du Nouvel An, tout doit être fini avant."
+  },
+  "holiday_label_max": 80,
+  "fingerprint": {
+    "tasks": [
+      {
+        "id": "cleaning:2026-12-13:kitchen",
+        "task_code": "kitchen",
+        "assigned_to": "Bruno",
+        "due_at": "2026-12-19T12:00:00+01:00"
+      },
+      {
+        "id": "cleaning:2026-12-13:vacuum_deep",
+        "task_code": "vacuum_deep",
+        "assigned_to": "Bruno",
+        "due_at": "2026-12-19T12:00:00+01:00"
+      }
+    ],
+    "sha256": "dcd6862c4691b434f9404bcc3f172b119c69ac8d697832d876d1193d5d28ea77"
+  }
+}

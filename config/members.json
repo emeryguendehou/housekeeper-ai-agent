@@ -1,0 +1,19 @@
+{
+  "members": [
+    {
+      "id": 1,
+      "name": "Alex",
+      "active": true
+    },
+    {
+      "id": 2,
+      "name": "Bruno",
+      "active": true
+    },
+    {
+      "id": 3,
+      "name": "Chris",
+      "active": true
+    }
+  ]
+}

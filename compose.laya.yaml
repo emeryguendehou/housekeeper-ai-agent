@@ -1,0 +1,92 @@
+
+# Service de classification Laya (mode observation).
+# À utiliser avec compose.yaml (réseau laya_internal défini là-bas) :
+#   docker compose -f compose.yaml -f compose.laya.yaml up -d laya
+#
+# - API HTTP interne : http://laya:8088 (GET /healthz, POST /v1/classify)
+# - Réseau `laya_internal` uniquement (internal: true) : aucun accès Internet, aucun port publié.
+# - Code et têtes supervisées montés en lecture seule ; cache HF : sous-dossier `hub` seul, en lecture
+#   seule (le jeton Hugging Face à la racine du volume n'est pas visible).
+# - Une seule instance du modèle (~4,8 Go) : ne pas lancer en même temps le test E2E
+#   ou un benchmark — WSL dispose de 7,6 Gio.
+
+services:
+  laya:
+    build:
+      context: ./classifier
+    image: housekeeper-bot-laya:latest
+
+    container_name: housekeeper-laya
+
+    restart: unless-stopped
+
+    # Rotation des journaux Docker (50 Mo au plus par service).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+    command: ["python", "-m", "housekeeper_classifier.server"]
+    working_dir: /srv/classifier
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+
+    environment:
+      HOME: /tmp
+      HF_HOME: /tmp/hf
+      HF_HUB_CACHE: /models/hub
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_TOKEN_PATH: /tmp/no-hf-token
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      CLASSIFIER_HOST: 0.0.0.0
+      CLASSIFIER_PORT: "8088"
+      CLASSIFIER_MAX_TEXT_CHARS: "1000"
+
+    volumes:
+      # Uniquement le code, la configuration et les têtes livrées (jamais classifier/ en entier :
+      # classifier/private_import/ contient des données privées).
+      - type: bind
+        source: ./classifier/housekeeper_classifier
+        target: /srv/classifier/housekeeper_classifier
+        read_only: true
+      - type: bind
+        source: ./classifier/config
+        target: /srv/classifier/config
+        read_only: true
+      - type: bind
+        source: ./classifier/artifacts/laya_policy_dev
+        target: /srv/classifier/artifacts/laya_policy_dev
+        read_only: true
+      - type: volume
+        source: laya_models
+        target: /models/hub
+        read_only: true
+        volume:
+          subpath: hub
+
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+
+    networks:
+      - laya_internal
+    expose:
+      - "8088"
+
+    mem_limit: 6g
+    memswap_limit: 6g
+    cpus: 4
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8088/healthz', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 240s
+
+volumes:
+  laya_models:

@@ -1,0 +1,7 @@
+{
+  "_note": "Valeur d’exemple, à adapter.",
+  "quiet_minutes": 5,
+  "max_wait_minutes": 10,
+  "max_age_hours": 24,
+  "correction_max_age_days": 14
+}

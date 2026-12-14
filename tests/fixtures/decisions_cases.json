@@ -1,0 +1,3500 @@
+{
+  "_note": "Généré par make_decision_fixtures.py. Ne pas éditer.",
+  "approvers": [
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [],
+      "expected": [
+        2,
+        3
+      ],
+      "label": "trois others déclarant 1 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1
+      ],
+      "expected": [
+        2,
+        3
+      ],
+      "label": "trois others déclarant 1 désignés [1]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        2
+      ],
+      "expected": [
+        2,
+        3
+      ],
+      "label": "trois others déclarant 1 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        2,
+        3
+      ],
+      "label": "trois others déclarant 1 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        2,
+        3
+      ],
+      "label": "trois others déclarant 1 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [],
+      "expected": [
+        1,
+        3
+      ],
+      "label": "trois others déclarant 2 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1,
+        3
+      ],
+      "label": "trois others déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1,
+        3
+      ],
+      "label": "trois others déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        1,
+        3
+      ],
+      "label": "trois others déclarant 2 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1,
+        3
+      ],
+      "label": "trois others déclarant 2 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [],
+      "expected": [
+        1,
+        2
+      ],
+      "label": "trois others déclarant 3 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        3
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "label": "trois others déclarant 3 désignés [3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "label": "trois others déclarant 3 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "label": "trois others déclarant 3 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "label": "trois others déclarant 3 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [],
+      "expected": [],
+      "label": "trois admin déclarant 1 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1
+      ],
+      "expected": [],
+      "label": "trois admin déclarant 1 désignés [1]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        2
+      ],
+      "expected": [],
+      "label": "trois admin déclarant 1 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [],
+      "label": "trois admin déclarant 1 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [],
+      "label": "trois admin déclarant 1 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 2 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 2 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 2 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 3 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 3 désignés [3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 3 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 3 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "trois admin déclarant 3 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [],
+      "expected": [],
+      "label": "trois affected déclarant 1 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1
+      ],
+      "expected": [],
+      "label": "trois affected déclarant 1 désignés [1]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "label": "trois affected déclarant 1 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        3
+      ],
+      "label": "trois affected déclarant 1 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        2,
+        3
+      ],
+      "label": "trois affected déclarant 1 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [],
+      "expected": [],
+      "label": "trois affected déclarant 2 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [],
+      "label": "trois affected déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [],
+      "label": "trois affected déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        1,
+        3
+      ],
+      "label": "trois affected déclarant 2 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1,
+        3
+      ],
+      "label": "trois affected déclarant 2 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [],
+      "expected": [],
+      "label": "trois affected déclarant 3 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        3
+      ],
+      "expected": [],
+      "label": "trois affected déclarant 3 désignés [3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "label": "trois affected déclarant 3 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "trois affected déclarant 3 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "label": "trois affected déclarant 3 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [],
+      "expected": [
+        2
+      ],
+      "label": "sans Chris others déclarant 1 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Chris others déclarant 1 désignés [1]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Chris others déclarant 1 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Chris others déclarant 1 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Chris others déclarant 1 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris others déclarant 2 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris others déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris others déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris others déclarant 2 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris others déclarant 2 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [],
+      "expected": [],
+      "label": "sans Chris admin déclarant 1 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1
+      ],
+      "expected": [],
+      "label": "sans Chris admin déclarant 1 désignés [1]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        2
+      ],
+      "expected": [],
+      "label": "sans Chris admin déclarant 1 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [],
+      "label": "sans Chris admin déclarant 1 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [],
+      "label": "sans Chris admin déclarant 1 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris admin déclarant 2 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris admin déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris admin déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris admin déclarant 2 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris admin déclarant 2 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [],
+      "expected": [],
+      "label": "sans Chris affected déclarant 1 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1
+      ],
+      "expected": [],
+      "label": "sans Chris affected déclarant 1 désignés [1]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Chris affected déclarant 1 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [],
+      "label": "sans Chris affected déclarant 1 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 1,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Chris affected déclarant 1 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [],
+      "expected": [],
+      "label": "sans Chris affected déclarant 2 désignés []",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [],
+      "label": "sans Chris affected déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [],
+      "label": "sans Chris affected déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris affected déclarant 2 désignés [1, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "label": "sans Chris affected déclarant 2 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 1,
+          "name": "Alex"
+        },
+        {
+          "id": 2,
+          "name": "Bruno"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [],
+      "expected": [
+        3
+      ],
+      "label": "sans Alex others déclarant 2 désignés []",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        3
+      ],
+      "label": "sans Alex others déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [
+        3
+      ],
+      "label": "sans Alex others déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        3
+      ],
+      "label": "sans Alex others déclarant 2 désignés [1, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        3
+      ],
+      "label": "sans Alex others déclarant 2 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [],
+      "expected": [
+        2
+      ],
+      "label": "sans Alex others déclarant 3 désignés []",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        3
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Alex others déclarant 3 désignés [3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Alex others déclarant 3 désignés [2]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Alex others déclarant 3 désignés [1, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Alex others déclarant 3 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "others"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [],
+      "expected": null,
+      "label": "sans Alex admin déclarant 2 désignés []",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": null,
+      "label": "sans Alex admin déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": null,
+      "label": "sans Alex admin déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": null,
+      "label": "sans Alex admin déclarant 2 désignés [1, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": null,
+      "label": "sans Alex admin déclarant 2 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [],
+      "expected": null,
+      "label": "sans Alex admin déclarant 3 désignés []",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        3
+      ],
+      "expected": null,
+      "label": "sans Alex admin déclarant 3 désignés [3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        2
+      ],
+      "expected": null,
+      "label": "sans Alex admin déclarant 3 désignés [2]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": null,
+      "label": "sans Alex admin déclarant 3 désignés [1, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": null,
+      "label": "sans Alex admin déclarant 3 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "admin"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [],
+      "expected": [],
+      "label": "sans Alex affected déclarant 2 désignés []",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [],
+      "label": "sans Alex affected déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        2
+      ],
+      "expected": [],
+      "label": "sans Alex affected déclarant 2 désignés [2]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [
+        3
+      ],
+      "label": "sans Alex affected déclarant 2 désignés [1, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 2,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        3
+      ],
+      "label": "sans Alex affected déclarant 2 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [],
+      "expected": [],
+      "label": "sans Alex affected déclarant 3 désignés []",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        3
+      ],
+      "expected": [],
+      "label": "sans Alex affected déclarant 3 désignés [3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Alex affected déclarant 3 désignés [2]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        3
+      ],
+      "expected": [],
+      "label": "sans Alex affected déclarant 3 désignés [1, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    },
+    {
+      "admin": "Alex",
+      "declarer": 3,
+      "designated": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        2
+      ],
+      "label": "sans Alex affected déclarant 3 désignés [1, 2, 3]",
+      "members": [
+        {
+          "id": 2,
+          "name": "Bruno"
+        },
+        {
+          "id": 3,
+          "name": "Chris"
+        }
+      ],
+      "mode": "affected"
+    }
+  ],
+  "config": [
+    {
+      "config": {},
+      "label": "valeurs du code",
+      "ok": true
+    },
+    {
+      "config": {},
+      "label": "vide",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "admin",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "approbation admin",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "affected",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "approbation affected",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "majority",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "approbation inconnue",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "any",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "canal any",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "private",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "canal inconnu",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "owner",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "retrait owner",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "admin",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "retrait admin",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "nobody",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "retrait inconnu",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 24,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "expiration 24 h",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 0,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "expiration 0",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": "72",
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "expiration texte",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": true,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "expiration booléen",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72.5,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "expiration décimale",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 7,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "exception 7 jours",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 400,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "exception 400 jours",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 0,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "engagement 0 jour",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 0,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "rétrodatage 0",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 40,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "rétrodatage 40",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 0,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "plafond par membre 0",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 51,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "liste 51",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 100,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "contexte 100",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 24,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "conservation 24 mois",
+      "ok": true
+    },
+    {
+      "config": {
+        "admin_member": " ",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "administrateur vide",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": 3,
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "administrateur nombre",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "confirm",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "enregistrement confirm",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "witness",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "exception pour un autre",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "skip",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "effet sur les messages",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "automatic",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "effet sur les tours",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "swap",
+        "vote_change": "final"
+      },
+      "label": "volets",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "editable"
+      },
+      "label": "vote modifiable",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [
+          "x"
+        ],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "effets non vides",
+      "ok": false
+    },
+    {
+      "config": {
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "surprise": 1,
+        "vote_change": "final"
+      },
+      "label": "clé inconnue",
+      "ok": false
+    },
+    {
+      "config": {
+        "_note": "ok",
+        "admin_member": "Alex",
+        "backdate_max_days": 7,
+        "commitment_max_days": 31,
+        "context_max_chars": 2000,
+        "effects": [],
+        "exception_for": "self",
+        "exception_max_days": 31,
+        "list_max_results": 20,
+        "max_active_per_member": 20,
+        "message_effect": "none",
+        "proposal_expiry_hours": 72,
+        "recording": "direct",
+        "retention_months": 12,
+        "rule_approval": "others",
+        "rule_channel": "group",
+        "rule_revocation": "same_as_creation",
+        "rule_turn_effect": "information",
+        "shutters_exception": "note_only",
+        "vote_change": "final"
+      },
+      "label": "clé de commentaire",
+      "ok": true
+    },
+    {
+      "config": [],
+      "label": "liste au lieu d'un objet",
+      "ok": false
+    }
+  ],
+  "states": [
+    {
+      "expected": "pending",
+      "label": "proposition en cours",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": "2026-12-17T10:00:00.000Z",
+        "revokes_id": null,
+        "status": "proposed",
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "expired",
+      "label": "proposition échue pile",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": "2026-12-14T10:00:00.000Z",
+        "revokes_id": null,
+        "status": "proposed",
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "expired",
+      "label": "proposition échue",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": "2026-12-14T09:59:59.999Z",
+        "revokes_id": null,
+        "status": "proposed",
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "expired",
+      "label": "proposition avec décalage horaire",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": "2026-12-14T11:00:00+01:00",
+        "revokes_id": null,
+        "status": "proposed",
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "expired",
+      "label": "proposition sans échéance",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": null,
+        "revokes_id": null,
+        "status": "proposed",
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "upcoming",
+      "label": "à venir",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": null,
+        "revokes_id": null,
+        "status": "active",
+        "valid_from": "2026-12-15",
+        "valid_to": "2026-12-20"
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "in_force",
+      "label": "premier jour",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": null,
+        "revokes_id": null,
+        "status": "active",
+        "valid_from": "2026-12-14",
+        "valid_to": "2026-12-20"
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "in_force",
+      "label": "dernier jour",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": null,
+        "revokes_id": null,
+        "status": "active",
+        "valid_from": "2026-12-10",
+        "valid_to": "2026-12-14"
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "ended",
+      "label": "lendemain de la fin",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": null,
+        "revokes_id": null,
+        "status": "active",
+        "valid_from": "2026-12-10",
+        "valid_to": "2026-12-13"
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "in_force",
+      "label": "sans fin",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": null,
+        "revokes_id": null,
+        "status": "active",
+        "valid_from": "2026-12-01",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "upcoming",
+      "label": "sans fin à venir",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": null,
+        "revokes_id": null,
+        "status": "active",
+        "valid_from": "2027-01-01",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "ended",
+      "label": "un retrait approuvé",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": null,
+        "revokes_id": 4,
+        "status": "active",
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "rejected",
+      "label": "refusée",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": "2026-12-17T10:00:00.000Z",
+        "revokes_id": null,
+        "status": "rejected",
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "withdrawn",
+      "label": "retirée",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": "2026-12-17T10:00:00.000Z",
+        "revokes_id": null,
+        "status": "withdrawn",
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      },
+      "today": "2026-12-14"
+    },
+    {
+      "expected": "revoked",
+      "label": "révoquée",
+      "now": "2026-12-14T10:00:00.000Z",
+      "row": {
+        "expires_at": null,
+        "revokes_id": null,
+        "status": "revoked",
+        "valid_from": "2026-12-14",
+        "valid_to": "2027-01-01"
+      },
+      "today": "2026-12-14"
+    }
+  ]
+}

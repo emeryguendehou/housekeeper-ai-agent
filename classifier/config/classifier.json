@@ -1,0 +1,12 @@
+{
+  "_comment": "Stratégie retenue sur dev (prédictions hors échantillon du 2e pli) : Laya 0.5.5 + têtes supervisées, question binaire, contexte minimal. Voir reports/REPORT.md.",
+  "model": {
+    "vegaml": true,
+    "threads": 4,
+    "calibration_dir": "artifacts/laya_policy_dev",
+    "require_fitted_heads": true
+  },
+  "strategy": "binary",
+  "use_context": true,
+  "ask_intent": false
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-14",
+    "weekday": "lundi",
+    "not_before": "18:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-15",
+    "weekday": "mardi",
+    "not_before": "18:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-16",
+    "weekday": "mercredi",
+    "not_before": "18:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-17",
+    "weekday": "jeudi",
+    "not_before": "18:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-18",
+    "weekday": "vendredi",
+    "not_before": "18:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-19",
+    "weekday": "samedi",
+    "not_before": "10:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-20",
+    "weekday": "dimanche",
+    "not_before": "10:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-28",
+    "weekday": "lundi",
+    "not_before": "18:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-30",
+    "weekday": "mercredi",
+    "not_before": "18:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2026-12-31",
+    "weekday": "jeudi (échéance des fêtes)",
+    "not_before": "18:00"
+  },
+  {
+    "kind": "cleaning_reminder",
+    "delivery_day": "2027-01-02",
+    "weekday": "samedi",
+    "not_before": "10:00"
+  },
+  {
+    "kind": "cleaning_announcement",
+    "delivery_day": "2026-12-13",
+    "weekday": "dimanche",
+    "not_before": "10:00"
+  },
+  {
+    "kind": "cleaning_assignment",
+    "delivery_day": "2026-12-13",
+    "weekday": "dimanche",
+    "not_before": "10:00"
+  },
+  {
+    "kind": "introduction",
+    "delivery_day": "2026-12-13",
+    "weekday": "dimanche",
+    "not_before": "10:00"
+  },
+  {
+    "kind": "cleaning_announcement",
+    "delivery_day": "2026-12-27",
+    "weekday": "dimanche",
+    "not_before": "10:00"
+  },
+  {
+    "kind": "cleaning_assignment",
+    "delivery_day": "2026-12-27",
+    "weekday": "dimanche",
+    "not_before": "10:00"
+  },
+  {
+    "kind": "introduction",
+    "delivery_day": "2026-12-27",
+    "weekday": "dimanche",
+    "not_before": "10:00"
+  },
+  {
+    "kind": "introduction",
+    "delivery_day": "2026-12-14",
+    "weekday": "lundi (présentation rejouée)",
+    "not_before": "10:00"
+  }
+]

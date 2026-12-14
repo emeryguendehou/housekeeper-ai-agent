@@ -1,0 +1,475 @@
+{
+  "2026-12-13": [
+    {
+      "delivery_key": "prod:announce:2026-12-13:group",
+      "kind": "cleaning_announcement",
+      "member": null,
+      "body": "🧹 C'est parti pour le grand ménage, à faire d'ici le samedi 19 décembre.\nAlex s'occupe de la salle de bain et des textiles, ainsi que des toilettes.\nBruno s'occupe de la cuisine et de l'aspirateur dans toute la maison.\nChris s'occupe du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises."
+    },
+    {
+      "delivery_key": "prod:assign:2026-12-13:m1",
+      "kind": "cleaning_assignment",
+      "member": "Alex",
+      "body": "🧹 Alex, pour ce grand ménage tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes. C'est à faire d'ici le samedi 19 décembre."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:assign:2026-12-13:m2",
+      "kind": "cleaning_assignment",
+      "member": "Bruno",
+      "body": "🧹 Bruno, pour ce grand ménage tu t'occupes de la cuisine et de l'aspirateur dans toute la maison. C'est à faire d'ici le samedi 19 décembre."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:assign:2026-12-13:m3",
+      "kind": "cleaning_assignment",
+      "member": "Chris",
+      "body": "🧹 Chris, pour ce grand ménage tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises. C'est à faire d'ici le samedi 19 décembre."
+    }
+  ],
+  "2026-12-14": [
+    {
+      "delivery_key": "prod:remind:2026-12-14:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-14:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-14:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2026-12-15": [],
+  "2026-12-16": [
+    {
+      "delivery_key": "prod:remind:2026-12-16:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-16:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-16:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2026-12-17": [],
+  "2026-12-18": [
+    {
+      "delivery_key": "prod:remind:2026-12-18:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-18:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-18:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire d'ici le samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2026-12-19": [
+    {
+      "delivery_key": "prod:remind:2026-12-19:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes, à faire aujourd'hui au plus tard, samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-19:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire aujourd'hui au plus tard, samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-19:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire aujourd'hui au plus tard, samedi 19 décembre. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2026-12-27": [
+    {
+      "delivery_key": "prod:announce:2026-12-27:group",
+      "kind": "cleaning_announcement",
+      "member": null,
+      "body": "🧹 C'est parti pour le grand ménage, à faire d'ici le jeudi 31 décembre.\nPas de ménage pendant les fêtes de Noël et du Nouvel An, tout doit être fini avant.\nChris s'occupe de la salle de bain et des textiles, ainsi que de l'aspirateur dans toute la maison.\nAlex s'occupe de la cuisine et de la serpillière dans tout l'appartement, salle de bain et toilettes comprises.\nBruno s'occupe du salon et des espaces communs, ainsi que des toilettes."
+    },
+    {
+      "delivery_key": "prod:assign:2026-12-27:m1",
+      "kind": "cleaning_assignment",
+      "member": "Alex",
+      "body": "🧹 Alex, pour ce grand ménage tu t'occupes de la cuisine et de la serpillière dans tout l'appartement, salle de bain et toilettes comprises. C'est à faire d'ici le jeudi 31 décembre. Pas de ménage pendant les fêtes de Noël et du Nouvel An, tout doit être fini avant."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:assign:2026-12-27:m2",
+      "kind": "cleaning_assignment",
+      "member": "Bruno",
+      "body": "🧹 Bruno, pour ce grand ménage tu t'occupes du salon et des espaces communs, ainsi que des toilettes. C'est à faire d'ici le jeudi 31 décembre. Pas de ménage pendant les fêtes de Noël et du Nouvel An, tout doit être fini avant."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:assign:2026-12-27:m3",
+      "kind": "cleaning_assignment",
+      "member": "Chris",
+      "body": "🧹 Chris, pour ce grand ménage tu t'occupes de la salle de bain et des textiles, ainsi que de l'aspirateur dans toute la maison. C'est à faire d'ici le jeudi 31 décembre. Pas de ménage pendant les fêtes de Noël et du Nouvel An, tout doit être fini avant."
+    }
+  ],
+  "2026-12-28": [
+    {
+      "delivery_key": "prod:remind:2026-12-28:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire d'ici le jeudi 31 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-28:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que des toilettes, à faire d'ici le jeudi 31 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-28:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que de l'aspirateur dans toute la maison, à faire d'ici le jeudi 31 décembre. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2026-12-29": [],
+  "2026-12-30": [
+    {
+      "delivery_key": "prod:remind:2026-12-30:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire d'ici le jeudi 31 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-30:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que des toilettes, à faire d'ici le jeudi 31 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-30:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que de l'aspirateur dans toute la maison, à faire d'ici le jeudi 31 décembre. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2026-12-31": [
+    {
+      "delivery_key": "prod:remind:2026-12-31:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire aujourd'hui au plus tard, jeudi 31 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-31:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que des toilettes, à faire aujourd'hui au plus tard, jeudi 31 décembre. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2026-12-31:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que de l'aspirateur dans toute la maison, à faire aujourd'hui au plus tard, jeudi 31 décembre. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2027-01-01": [],
+  "2027-01-02": [],
+  "2027-01-24": [
+    {
+      "delivery_key": "prod:announce:2027-01-24:group",
+      "kind": "cleaning_announcement",
+      "member": null,
+      "body": "🧹 C'est parti pour le grand ménage, à faire d'ici le samedi 30 janvier.\nAlex s'occupe de la salle de bain et des textiles, ainsi que des toilettes.\nBruno s'occupe de la cuisine et de l'aspirateur dans toute la maison.\nChris s'occupe du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises."
+    },
+    {
+      "delivery_key": "prod:assign:2027-01-24:m1",
+      "kind": "cleaning_assignment",
+      "member": "Alex",
+      "body": "🧹 Alex, pour ce grand ménage tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes. C'est à faire d'ici le samedi 30 janvier."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:assign:2027-01-24:m2",
+      "kind": "cleaning_assignment",
+      "member": "Bruno",
+      "body": "🧹 Bruno, pour ce grand ménage tu t'occupes de la cuisine et de l'aspirateur dans toute la maison. C'est à faire d'ici le samedi 30 janvier."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:assign:2027-01-24:m3",
+      "kind": "cleaning_assignment",
+      "member": "Chris",
+      "body": "🧹 Chris, pour ce grand ménage tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises. C'est à faire d'ici le samedi 30 janvier."
+    }
+  ],
+  "2027-01-25": [
+    {
+      "delivery_key": "prod:remind:2027-01-25:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes, à faire d'ici le samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2027-01-25:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire d'ici le samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2027-01-25:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire d'ici le samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2027-01-26": [],
+  "2027-01-27": [
+    {
+      "delivery_key": "prod:remind:2027-01-27:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes, à faire d'ici le samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2027-01-27:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire d'ici le samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2027-01-27:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire d'ici le samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2027-01-28": [],
+  "2027-01-29": [
+    {
+      "delivery_key": "prod:remind:2027-01-29:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes, à faire d'ici le samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2027-01-29:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire d'ici le samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2027-01-29:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire d'ici le samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    }
+  ],
+  "2027-01-30": [
+    {
+      "delivery_key": "prod:remind:2027-01-30:m1",
+      "kind": "cleaning_reminder",
+      "member": "Alex",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la salle de bain et des textiles, ainsi que des toilettes, à faire aujourd'hui au plus tard, samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m2",
+      "kind": "introduction",
+      "member": "Bruno",
+      "body": "Salut Bruno 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2027-01-30:m2",
+      "kind": "cleaning_reminder",
+      "member": "Bruno",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes de la cuisine et de l'aspirateur dans toute la maison, à faire aujourd'hui au plus tard, samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    },
+    {
+      "delivery_key": "prod:intro:m3",
+      "kind": "introduction",
+      "member": "Chris",
+      "body": "Salut Chris 👋 Moi c'est Housekeeper, l'assistant ménage de l'appart, créé par Alex. Je t'écrirai ici pour le grand ménage, pour t'envoyer ta répartition et quelques rappels. Tu peux aussi me parler directement si tu as une question. Pense à enregistrer ce numéro sous « Housekeeper Bot » pour me reconnaître 🧹"
+    },
+    {
+      "delivery_key": "prod:remind:2027-01-30:m3",
+      "kind": "cleaning_reminder",
+      "member": "Chris",
+      "body": "🔔 Petit rappel pour le grand ménage, tu t'occupes du salon et des espaces communs, ainsi que de la serpillière dans tout l'appartement, salle de bain et toilettes comprises, à faire aujourd'hui au plus tard, samedi 30 janvier. Si c'est déjà fait, ignore ce message."
+    }
+  ]
+}

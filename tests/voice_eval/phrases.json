@@ -1,0 +1,29 @@
+{
+  "_note": "Phrases du foyer servant à produire des vocaux de synthèse (aucune voix réelle). Aucun chiffre : la référence est comparée mot à mot.",
+  "phrases": [
+    {"id": "p01", "text": "c'est fait j'ai sorti les poubelles"},
+    {"id": "p02", "text": "j'ai vidé le lave-vaisselle"},
+    {"id": "p03", "text": "je ne peux pas faire les volets demain"},
+    {"id": "p04", "text": "qui doit passer l'aspirateur"},
+    {"id": "p05", "text": "j'ai fait la serpillière dans la cuisine"},
+    {"id": "p06", "text": "c'est fait pour la salle de bain"},
+    {"id": "p07", "text": "le grand ménage c'est samedi"},
+    {"id": "p08", "text": "j'ai nettoyé les toilettes ce matin"},
+    {"id": "p09", "text": "Chris a déjà sorti les poubelles"},
+    {"id": "p10", "text": "Bruno peut passer l'aspirateur à ma place"},
+    {"id": "p11", "text": "j'ai plié les textiles et rangé le salon"},
+    {"id": "p12", "text": "est-ce que c'est mon tour pour le lave-vaisselle"},
+    {"id": "p13", "text": "Alex a fini la cuisine hier soir"},
+    {"id": "p14", "text": "je ferai les volets en rentrant ce soir"},
+    {"id": "p15", "text": "c'est qui qui doit faire la serpillière cette semaine"},
+    {"id": "p16", "text": "j'ai lancé une machine de textiles"},
+    {"id": "p17", "text": "je suis en retard pour la salle de bain je le fais demain"},
+    {"id": "p18", "text": "oui c'est bon j'ai tout rangé"},
+    {"id": "p19", "text": "quelle tâche me reste-t-il pour le grand ménage"},
+    {"id": "p20", "text": "j'ai terminé le salon et la cuisine"},
+    {"id": "p21", "text": "peux-tu me rappeler de sortir les poubelles ce soir"},
+    {"id": "p22", "text": "non je n'ai pas encore passé l'aspirateur"},
+    {"id": "p23", "text": "c'est fait"},
+    {"id": "p24", "text": "merci c'est noté"}
+  ]
+}

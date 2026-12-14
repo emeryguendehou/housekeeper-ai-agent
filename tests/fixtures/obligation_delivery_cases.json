@@ -1,0 +1,1761 @@
+{
+  "_format": "obligation_delivery_cases_v1",
+  "_note": "Généré par make_obligation_delivery_fixtures.py. Ne pas éditer.",
+  "settings": {
+    "eve_not_before": "18:00",
+    "planning_not_before": "10:05",
+    "daily_cap": 3,
+    "window_start": "10:00",
+    "window_end": "21:00"
+  },
+  "text_cases": [
+    {
+      "name": "Alex",
+      "replaced": null,
+      "target_day": "2026-12-12",
+      "body": "🪟 Alex, demain samedi 12 décembre, c'est à toi d'ouvrir les volets."
+    },
+    {
+      "name": "Alex",
+      "replaced": "Bruno",
+      "target_day": "2026-12-12",
+      "body": "🪟 Alex, demain samedi 12 décembre, c'est à toi d'ouvrir les volets, à la place de Bruno."
+    },
+    {
+      "name": "Alex",
+      "replaced": "Chris",
+      "target_day": "2026-12-12",
+      "body": "🪟 Alex, demain samedi 12 décembre, c'est à toi d'ouvrir les volets, à la place de Chris."
+    },
+    {
+      "name": "Bruno",
+      "replaced": null,
+      "target_day": "2026-12-12",
+      "body": "🪟 Bruno, demain samedi 12 décembre, c'est à toi d'ouvrir les volets."
+    },
+    {
+      "name": "Bruno",
+      "replaced": "Alex",
+      "target_day": "2026-12-12",
+      "body": "🪟 Bruno, demain samedi 12 décembre, c'est à toi d'ouvrir les volets, à la place d'Alex."
+    },
+    {
+      "name": "Bruno",
+      "replaced": "Chris",
+      "target_day": "2026-12-12",
+      "body": "🪟 Bruno, demain samedi 12 décembre, c'est à toi d'ouvrir les volets, à la place de Chris."
+    },
+    {
+      "name": "Chris",
+      "replaced": null,
+      "target_day": "2026-12-12",
+      "body": "🪟 Chris, demain samedi 12 décembre, c'est à toi d'ouvrir les volets."
+    },
+    {
+      "name": "Chris",
+      "replaced": "Alex",
+      "target_day": "2026-12-12",
+      "body": "🪟 Chris, demain samedi 12 décembre, c'est à toi d'ouvrir les volets, à la place d'Alex."
+    },
+    {
+      "name": "Chris",
+      "replaced": "Bruno",
+      "target_day": "2026-12-12",
+      "body": "🪟 Chris, demain samedi 12 décembre, c'est à toi d'ouvrir les volets, à la place de Bruno."
+    },
+    {
+      "name": "Alex",
+      "replaced": null,
+      "target_day": "2027-01-01",
+      "body": "🪟 Alex, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets."
+    },
+    {
+      "name": "Alex",
+      "replaced": "Bruno",
+      "target_day": "2027-01-01",
+      "body": "🪟 Alex, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets, à la place de Bruno."
+    },
+    {
+      "name": "Alex",
+      "replaced": "Chris",
+      "target_day": "2027-01-01",
+      "body": "🪟 Alex, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets, à la place de Chris."
+    },
+    {
+      "name": "Bruno",
+      "replaced": null,
+      "target_day": "2027-01-01",
+      "body": "🪟 Bruno, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets."
+    },
+    {
+      "name": "Bruno",
+      "replaced": "Alex",
+      "target_day": "2027-01-01",
+      "body": "🪟 Bruno, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets, à la place d'Alex."
+    },
+    {
+      "name": "Bruno",
+      "replaced": "Chris",
+      "target_day": "2027-01-01",
+      "body": "🪟 Bruno, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets, à la place de Chris."
+    },
+    {
+      "name": "Chris",
+      "replaced": null,
+      "target_day": "2027-01-01",
+      "body": "🪟 Chris, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets."
+    },
+    {
+      "name": "Chris",
+      "replaced": "Alex",
+      "target_day": "2027-01-01",
+      "body": "🪟 Chris, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets, à la place d'Alex."
+    },
+    {
+      "name": "Chris",
+      "replaced": "Bruno",
+      "target_day": "2027-01-01",
+      "body": "🪟 Chris, demain vendredi 1er janvier, c'est à toi d'ouvrir les volets, à la place de Bruno."
+    }
+  ],
+  "cases": [
+    {
+      "delivery_day": "2026-12-12",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-13:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-13",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain dimanche 13 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-13",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-14:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2026-12-14",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 14 décembre, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2026-12-14",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2026-12-14",
+          "not_before": "10:05",
+          "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-14",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-15:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2026-12-15",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain mardi 15 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-15",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-16:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-16",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain mercredi 16 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-16",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-17:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2026-12-17",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain jeudi 17 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-17",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-18:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2026-12-18",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain vendredi 18 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-18",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-19:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-19",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain samedi 19 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-19",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-20:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2026-12-20",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain dimanche 20 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-20",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-21:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2026-12-21",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain lundi 21 décembre, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2026-12-21",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2026-12-21",
+          "not_before": "10:05",
+          "state_ref": "Alex,Bruno,Chris,Alex,Bruno,Chris,Alex",
+          "body": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-21",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-22:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-22",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain mardi 22 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-27",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-28:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-28",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain lundi 28 décembre, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2026-12-28",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2026-12-28",
+          "not_before": "10:05",
+          "state_ref": "Bruno,Chris,Alex,Bruno,Chris,Alex,Bruno",
+          "body": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Alex, jeudi Bruno, vendredi Chris, samedi Alex, dimanche Bruno."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-03",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-01-04:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-01-04",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 4 janvier, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-01-04",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-01-04",
+          "not_before": "10:05",
+          "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-10",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-01-11:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-01-11",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain lundi 11 janvier, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-01-11",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-01-11",
+          "not_before": "10:05",
+          "state_ref": "Alex,Bruno,Chris,Alex,Bruno,Chris,Alex",
+          "body": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-17",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-01-18:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-01-18",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain lundi 18 janvier, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-01-18",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-01-18",
+          "not_before": "10:05",
+          "state_ref": "Bruno,Chris,Alex,Bruno,Chris,Alex,Bruno",
+          "body": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Alex, jeudi Bruno, vendredi Chris, samedi Alex, dimanche Bruno."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-24",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-01-25:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-01-25",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 25 janvier, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-01-25",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-01-25",
+          "not_before": "10:05",
+          "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-31",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-02-01:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-02-01",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain lundi 1er février, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-02-01",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-02-01",
+          "not_before": "10:05",
+          "state_ref": "Alex,Bruno,Chris,Alex,Bruno,Chris,Alex",
+          "body": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-02-07",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-02-08:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-02-08",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain lundi 8 février, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-02-08",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-02-08",
+          "not_before": "10:05",
+          "state_ref": "Bruno,Chris,Alex,Bruno,Chris,Alex,Bruno",
+          "body": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Alex, jeudi Bruno, vendredi Chris, samedi Alex, dimanche Bruno."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-02-14",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-02-15:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-02-15",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 15 février, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-02-15",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-02-15",
+          "not_before": "10:05",
+          "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-02-21",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-02-22:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-02-22",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain lundi 22 février, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-02-22",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-02-22",
+          "not_before": "10:05",
+          "state_ref": "Alex,Bruno,Chris,Alex,Bruno,Chris,Alex",
+          "body": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-02-28",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-01:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-03-01",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain lundi 1er mars, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-03-01",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-03-01",
+          "not_before": "10:05",
+          "state_ref": "Bruno,Chris,Alex,Bruno,Chris,Alex,Bruno",
+          "body": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Alex, jeudi Bruno, vendredi Chris, samedi Alex, dimanche Bruno."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-25",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-26:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-03-26",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain vendredi 26 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-26",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-27:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-03-27",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain samedi 27 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-27",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-28:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-03-28",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain dimanche 28 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-28",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-29:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-03-29",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 29 mars, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-03-29",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-03-29",
+          "not_before": "10:05",
+          "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-29",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-30:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-03-30",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain mardi 30 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-30",
+      "overrides": [],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-31:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-03-31",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain mercredi 31 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-12",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-13:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-13",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain dimanche 13 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-13",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-14:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2026-12-14",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 14 décembre, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2026-12-14",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2026-12-14",
+          "not_before": "10:05",
+          "state_ref": "Chris,Chris,Bruno,Chris,Alex,Bruno,Alex",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Chris, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-14",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-15:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2026-12-15",
+          "not_before": "18:00",
+          "state_ref": "Chris|Alex",
+          "body": "🪟 Chris, demain mardi 15 décembre, c'est à toi d'ouvrir les volets, à la place d'Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-15",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-16:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-16",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain mercredi 16 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-16",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-17:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2026-12-17",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain jeudi 17 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-17",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-18:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2026-12-18",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain vendredi 18 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-18",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-19:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-19",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain samedi 19 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-19",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-20:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2026-12-20",
+          "not_before": "18:00",
+          "state_ref": "Alex|Chris",
+          "body": "🪟 Alex, demain dimanche 20 décembre, c'est à toi d'ouvrir les volets, à la place de Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-20",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-21:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2026-12-21",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain lundi 21 décembre, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2026-12-21",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2026-12-21",
+          "not_before": "10:05",
+          "state_ref": "Alex,Bruno,Chris,Alex,Bruno,Chris,Alex",
+          "body": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-21",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-22:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-22",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain mardi 22 décembre, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2026-12-27",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2026-12-28:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2026-12-28",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain lundi 28 décembre, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2026-12-28",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2026-12-28",
+          "not_before": "10:05",
+          "state_ref": "Bruno,Chris,Alex,Bruno,Chris,Alex,Bruno",
+          "body": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Alex, jeudi Bruno, vendredi Chris, samedi Alex, dimanche Bruno."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-03",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-01-04:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-01-04",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 4 janvier, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-01-04",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-01-04",
+          "not_before": "10:05",
+          "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-10",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-01-11:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-01-11",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain lundi 11 janvier, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-01-11",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-01-11",
+          "not_before": "10:05",
+          "state_ref": "Alex,Bruno,Chris,Alex,Bruno,Chris,Alex",
+          "body": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-17",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-01-18:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-01-18",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain lundi 18 janvier, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-01-18",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-01-18",
+          "not_before": "10:05",
+          "state_ref": "Bruno,Chris,Alex,Bruno,Chris,Alex,Bruno",
+          "body": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Alex, jeudi Bruno, vendredi Chris, samedi Alex, dimanche Bruno."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-24",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-01-25:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-01-25",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 25 janvier, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-01-25",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-01-25",
+          "not_before": "10:05",
+          "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-01-31",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-02-01:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-02-01",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain lundi 1er février, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-02-01",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-02-01",
+          "not_before": "10:05",
+          "state_ref": "Alex,Bruno,Chris,Alex,Bruno,Chris,Alex",
+          "body": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-02-07",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-02-08:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-02-08",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain lundi 8 février, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-02-08",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-02-08",
+          "not_before": "10:05",
+          "state_ref": "Bruno,Chris,Alex,Bruno,Chris,Alex,Bruno",
+          "body": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Alex, jeudi Bruno, vendredi Chris, samedi Alex, dimanche Bruno."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-02-14",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-02-15:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-02-15",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 15 février, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-02-15",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-02-15",
+          "not_before": "10:05",
+          "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-02-21",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-02-22:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-02-22",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain lundi 22 février, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-02-22",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-02-22",
+          "not_before": "10:05",
+          "state_ref": "Alex,Bruno,Chris,Alex,Bruno,Chris,Alex",
+          "body": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Chris, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-02-28",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-01:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-03-01",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain lundi 1er mars, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-03-01",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-03-01",
+          "not_before": "10:05",
+          "state_ref": "Bruno,Chris,Alex,Bruno,Chris,Alex,Bruno",
+          "body": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Alex, jeudi Bruno, vendredi Chris, samedi Alex, dimanche Bruno."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-25",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-26:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-03-26",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain vendredi 26 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-26",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-27:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-03-27",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain samedi 27 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-27",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-28:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-03-28",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain dimanche 28 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-28",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-29:m3",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Chris",
+          "target_day": "2027-03-29",
+          "not_before": "18:00",
+          "state_ref": "Chris|Chris",
+          "body": "🪟 Chris, demain lundi 29 mars, c'est à toi d'ouvrir les volets."
+        },
+        {
+          "delivery_key": "ob:shutters:week:2027-03-29",
+          "kind": "weekly_planning",
+          "audience": "group",
+          "member": null,
+          "target_day": "2027-03-29",
+          "not_before": "10:05",
+          "state_ref": "Chris,Alex,Bruno,Chris,Alex,Bruno,Chris",
+          "body": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Bruno, dimanche Chris."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-29",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-30:m1",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Alex",
+          "target_day": "2027-03-30",
+          "not_before": "18:00",
+          "state_ref": "Alex|Alex",
+          "body": "🪟 Alex, demain mardi 30 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "delivery_day": "2027-03-30",
+      "overrides": [
+        {
+          "obligation": "shutters",
+          "day": "2026-12-15",
+          "member": "Chris",
+          "revoked_at": null
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-16",
+          "member": "Alex",
+          "revoked_at": "2026-12-10T10:00:00+01:00"
+        },
+        {
+          "obligation": "shutters",
+          "day": "2026-12-20",
+          "member": "Alex",
+          "revoked_at": null
+        }
+      ],
+      "deliveries": [
+        {
+          "delivery_key": "ob:shutters:eve:2027-03-31:m2",
+          "kind": "calendar_reminder",
+          "audience": "member",
+          "member": "Bruno",
+          "target_day": "2027-03-31",
+          "not_before": "18:00",
+          "state_ref": "Bruno|Bruno",
+          "body": "🪟 Bruno, demain mercredi 31 mars, c'est à toi d'ouvrir les volets."
+        }
+      ],
+      "notes": []
+    }
+  ]
+}

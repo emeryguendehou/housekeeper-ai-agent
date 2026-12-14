@@ -1,0 +1,4 @@
+# Ne jamais envoyer les données privées au démon Docker (contexte de build)
+private_import/
+**/private_import/
+__pycache__/

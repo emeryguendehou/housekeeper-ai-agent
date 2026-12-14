@@ -1,0 +1,11 @@
+{
+  "_comment": "Seuils de la politique explicite. binary/context : choisis sur DEV uniquement (prédictions hors échantillon), évalués sur TEST. Les autres entrées sont fournies pour comparaison. forwarding_enabled doit rester false tant que les conditions du rapport ne sont pas remplies.",
+  "forwarding_enabled": false,
+  "default": {"relevant_min_p": 0.9, "irrelevant_min_p": 0.9, "respect_native_route": true},
+  "policies": {
+    "binary/context": {"relevant_min_p": 0.8, "irrelevant_min_p": 0.75, "respect_native_route": true},
+    "binary/message_only": {"relevant_min_p": 0.9, "irrelevant_min_p": 0.8, "respect_native_route": true},
+    "ternary/context": {"relevant_min_p": 0.75, "irrelevant_min_p": 0.5, "respect_native_route": false},
+    "hierarchical/context": {"relevant_min_p": 0.85, "irrelevant_min_p": 0.5, "respect_native_route": false}
+  }
+}

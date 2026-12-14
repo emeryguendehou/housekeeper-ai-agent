@@ -1,0 +1,717 @@
+{
+  "version": "2026-12-13.1",
+  "status": "checklist d’un appartement réel, à adapter",
+  "sources": [],
+  "notes": [
+    "Sections « une fois par mois » : à faire lors du premier grand ménage de chaque mois, par la personne qui a la tâche correspondante.",
+    "La serpillière couvre toutes les pièces listées, salle de bain et toilettes comprises.",
+    "La serpillière ne peut être déclarée faite qu’une fois l’aspirateur du même cycle passé.",
+    "Pendant le grand ménage, les textiles de la maison font partie de la tâche salle de bain."
+  ],
+  "general": {
+    "title": "Répartition des chiffons",
+    "items": [
+      "Chiffons noirs et gris : salon, entrée, cuisine et autres espaces communs.",
+      "Chiffons colorés (hors bleu cyan) : salle de bain et toilettes uniquement.",
+      "Chiffons bleu cyan : vitres et portes vitrées, ainsi que le miroir de la salle d’eau.",
+      "Torchons blancs et verts : usages de cuisine, principalement pour se sécher les mains ; ne pas les utiliser pour le ménage.",
+      "Éponges : utiliser une éponge dédiée à la salle de bain et une autre dédiée aux toilettes ; ne jamais utiliser la même éponge pour les deux."
+    ],
+    "products_reference": "“Multi Cleaner”, savon noir, St Marc, Cillit Bang, Chanteclair, Spray liquide vaisselle (boîte Super Finn, contenu jaune), Superfinn Anticalcaire (contenu bleu), Mister Bling, Gel WC Harpic Pin (/W5) et Lab31 écran."
+  },
+  "tasks": {
+    "bathroom": {
+      "label_document": "SALLE DE BAIN",
+      "size": "heavy",
+      "sections": [
+        {
+          "title": "Panneau vitré gauche",
+          "products": "Mister Bling nettoyant à vitres + chiffon bleu cyan propre / raclette",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver le panneau vitré gauche, à l’intérieur et à l’extérieur."
+          ]
+        },
+        {
+          "title": "Baignoire, murs et robinetterie",
+          "products": "Superfinn Anticalcaire (contenu bleu) + éponge salle de bain dédiée / chiffon coloré",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver l’intérieur de la baignoire et tous ses rebords.",
+            "Laver les murs autour de la baignoire.",
+            "Nettoyer la douchière.",
+            "Nettoyer le robinet de la baignoire.",
+            "Laver les carreaux de la façade verticale de la baignoire, juste sous le panneau vitré gauche."
+          ]
+        },
+        {
+          "title": "Lavabo",
+          "products": "Superfinn Anticalcaire (contenu bleu) + chiffon coloré / petite brosse",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver le lavabo, ses rebords et ses coins.",
+            "Nettoyer le robinet.",
+            "Retirer et nettoyer le bouchon, dessus et dessous, puis nettoyer la partie située sous le bouchon."
+          ]
+        },
+        {
+          "title": "Meuble du lavabo et rangement",
+          "products": "Nettoyant ménager Multi Cleaner 750 ml (déjà en stock) + chiffon coloré",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer la façade, les côtés visibles, le dessus, le dessous accessible, les rebords et les surfaces de rangement du meuble.",
+            "Nettoyer le pèse-personne rangé sous le lavabo, dessus, dessous et côtés visibles."
+          ]
+        },
+        {
+          "title": "Miroir",
+          "products": "Mister Bling nettoyant à vitres + chiffon bleu cyan propre et sec",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver le miroir et finir avec un chiffon propre et sec pour éviter les traces."
+          ]
+        },
+        {
+          "title": "Radiateur",
+          "products": "Nettoyant ménager Multi Cleaner 750 ml (déjà en stock) sur chiffon coloré légèrement humide",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer le radiateur et ses surfaces accessibles."
+          ]
+        },
+        {
+          "title": "Machine à laver",
+          "products": "Nettoyant ménager Multi Cleaner 750 ml (déjà en stock) + chiffon coloré",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer le dessus, la façade, le côté visible et le dessous accessible de la machine à laver.",
+            "Nettoyer le hublot, y compris la vitre et son pourtour.",
+            "Écarter délicatement le joint gris du hublot et nettoyer le pli, les coins et les rebords ; bien sécher ensuite.",
+            "Nettoyer le câble accessible de la machine à laver avec un chiffon légèrement humide, sans pulvériser de produit dessus."
+          ]
+        },
+        {
+          "title": "Plinthes et moulures",
+          "products": "Nettoyant ménager Multi Cleaner 750 ml (déjà en stock) + chiffon coloré",
+          "frequency": "each_cycle",
+          "items": [
+            "Dépoussiérer puis nettoyer toutes les plinthes et moulures de la salle de bain."
+          ]
+        },
+        {
+          "title": "Savon",
+          "products": "Spray liquide vaisselle (boîte Super Finn, contenu jaune) + eau",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver et remplir le distributeur de savon à mains si nécessaire."
+          ]
+        },
+        {
+          "title": "Final",
+          "products": "Cillit Bang Anti-Bactérien sans javel (déjà en stock), si nécessaire",
+          "frequency": "each_cycle",
+          "items": [
+            "Vider la poubelle et la nettoyer si elle est sale.",
+            "Si un produit utilisé dans la salle de bain est vide ou presque vide, le signaler dans le groupe."
+          ]
+        },
+        {
+          "title": "Textiles",
+          "frequency": "each_cycle",
+          "items": [
+            "Les textiles de la maison font partie de la tâche salle de bain."
+          ]
+        }
+      ],
+      "verification_questions": [
+        {
+          "id": "sdb-bouchon",
+          "text": "As-tu retiré et nettoyé le bouchon du lavabo, dessus et dessous, ainsi que la partie en dessous ?"
+        },
+        {
+          "id": "sdb-joint-hublot",
+          "text": "As-tu écarté le joint gris du hublot de la machine à laver pour nettoyer le pli, puis bien séché ?"
+        },
+        {
+          "id": "sdb-plinthes",
+          "text": "As-tu dépoussiéré et nettoyé les plinthes et les moulures de la salle de bain ?"
+        },
+        {
+          "id": "sdb-facade-baignoire",
+          "text": "As-tu lavé les carreaux de la façade de la baignoire, juste sous le panneau vitré ?"
+        },
+        {
+          "id": "sdb-pese-personne",
+          "text": "As-tu nettoyé le pèse-personne rangé sous le lavabo ?"
+        },
+        {
+          "id": "sdb-miroir-sec",
+          "text": "As-tu fini le miroir avec un chiffon bleu cyan propre et sec pour ne pas laisser de traces ?"
+        },
+        {
+          "id": "sdb-textiles",
+          "text": "As-tu fait aussi les textiles de la maison ?"
+        }
+      ]
+    },
+    "toilets": {
+      "label_document": "TOILETTES",
+      "size": "light",
+      "sections": [
+        {
+          "title": "Cuvette et chasse d’eau",
+          "products": "Gel WC Harpic Pin (/W5) + Cillit Bang Anti-Bactérien sans javel (déjà en stock) + chiffon coloré",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver toutes les surfaces extérieures de la cuvette.",
+            "Laver l’intérieur de la cuvette jusqu’au fond avec le gel WC et la brosse.",
+            "Laver l’abattant et le siège, au-dessus et en dessous.",
+            "Laver le pied de la cuvette et la zone de sol autour du pied avec un chiffon.",
+            "Nettoyer le bouton ou la commande de chasse d’eau."
+          ]
+        },
+        {
+          "title": "Porte, porte-papier, prises et interrupteur",
+          "products": "Multi Cleaner / Cillit Bang selon la surface + chiffon coloré",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer le porte-papier toilette et remettre un rouleau si nécessaire.",
+            "Nettoyer la poignée et les surfaces de la porte.",
+            "Nettoyer le dessus de l’interrupteur et le dessus des prises ; ne jamais pulvériser directement dessus."
+          ]
+        },
+        {
+          "title": "Plinthes et moulures",
+          "products": "Nettoyant ménager Multi Cleaner 750 ml (déjà en stock) + chiffon coloré",
+          "frequency": "each_cycle",
+          "items": [
+            "Dépoussiérer puis nettoyer toutes les plinthes et moulures des toilettes."
+          ]
+        },
+        {
+          "title": "Final",
+          "products": "Cillit Bang Anti-Bactérien sans javel (déjà en stock), si nécessaire",
+          "frequency": "each_cycle",
+          "items": [
+            "Vider la poubelle et la nettoyer si elle est sale.",
+            "Si un produit utilisé dans les toilettes est vide ou presque vide, le signaler dans le groupe."
+          ]
+        }
+      ],
+      "verification_questions": [
+        {
+          "id": "wc-pied",
+          "text": "As-tu lavé le pied de la cuvette et le sol autour avec un chiffon ?"
+        },
+        {
+          "id": "wc-abattant-dessous",
+          "text": "As-tu lavé l’abattant et le siège aussi en dessous ?"
+        },
+        {
+          "id": "wc-chasse",
+          "text": "As-tu nettoyé le bouton de la chasse d’eau ?"
+        },
+        {
+          "id": "wc-plinthes",
+          "text": "As-tu dépoussiéré et nettoyé les plinthes et les moulures des toilettes ?"
+        },
+        {
+          "id": "wc-interrupteur",
+          "text": "As-tu nettoyé l’interrupteur et le dessus des prises, sans pulvériser directement dessus ?"
+        }
+      ]
+    },
+    "kitchen": {
+      "label_document": "CUISINE",
+      "size": "heavy",
+      "sections": [
+        {
+          "title": "Plans de travail et comptoirs",
+          "products": "Multi Cleaner (déjà en stock) + chiffon noir/gris ; Chanteclair Dégraissant Universel si gras",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer toutes les surfaces de dessus.",
+            "Nettoyer tous les rebords : dessus, dessous accessible et tranche verticale d’environ 4 cm entre le mur et la surface supérieure.",
+            "Nettoyer les côtés et les dessous accessibles des comptoirs."
+          ]
+        },
+        {
+          "title": "Évier et égouttoir métallique",
+          "products": "Spray liquide vaisselle (boîte Super Finn, contenu jaune) + brosse de vaisselle",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver l’évier, la surface métallique à droite et le robinet, en insistant dans les coins.",
+            "Nettoyer le siphon / la zone d’évacuation où passe l’eau.",
+            "Retirer le bouchon-filtre qui retient les déchets et laver son dessus et son dessous."
+          ]
+        },
+        {
+          "title": "Murs, carreaux et zone de cuisson",
+          "products": "Multi Cleaner ; Chanteclair Dégraissant Universel si gras (déjà en stock)",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer le mur derrière l’évier.",
+            "Nettoyer toutes les surfaces à carreaux de la cuisine.",
+            "Nettoyer la plaque carrée derrière la plaque de cuisson et la surface métallique juste au-dessus.",
+            "Nettoyer la plaque de cuisson avec un produit compatible."
+          ]
+        },
+        {
+          "title": "Fenêtre",
+          "products": "Mister Bling nettoyant à vitres + chiffon bleu cyan / raclette ; Multi Cleaner pour le cadre",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer la face intérieure de la vitre.",
+            "Nettoyer le cadre intérieur : dessus, dessous, côtés et rebords accessibles."
+          ]
+        },
+        {
+          "title": "Hotte",
+          "products": "Chanteclair Dégraissant Universel au bicarbonate (déjà en stock) + chiffon noir/gris",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer le dessus et le dessous de la partie vitrée de la hotte.",
+            "Nettoyer la façade et la zone des boutons ; bien dégraisser les boutons sans pulvériser directement dessus.",
+            "Nettoyer toutes les surfaces fixées sous la hotte : autour des boutons, autour du filtre, dessous, côtés et rebords accessibles.",
+            "Nettoyer les câbles accessibles de la hotte avec un chiffon légèrement humide, sans pulvériser de produit dessus."
+          ]
+        },
+        {
+          "title": "Filtre de hotte",
+          "products": "Spray liquide vaisselle (boîte Super Finn, contenu jaune) + eau chaude",
+          "frequency": "each_cycle",
+          "items": [
+            "Retirer le filtre en glissant le petit embout puis en tirant vers la droite.",
+            "Faire tremper 5 minutes dans de l’eau savonneuse, puis rincer soigneusement et laisser sécher."
+          ]
+        },
+        {
+          "title": "Four",
+          "products": "Chanteclair Dégraissant Universel (déjà en stock) + chiffon noir/gris",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer l’intérieur du four lorsque nécessaire avec le Chanteclair ; essuyer/rincer ensuite selon les instructions du produit.",
+            "Nettoyer la façade, le dessus accessible, les côtés accessibles et les rebords.",
+            "Nettoyer et dégraisser soigneusement les boutons de commande sans pulvériser directement dessus.",
+            "Nettoyer le câble accessible du four, s’il l’est, avec un chiffon légèrement humide."
+          ]
+        },
+        {
+          "title": "Réfrigérateur et congélateur",
+          "products": "Multi Cleaner à l’extérieur ; Spray liquide vaisselle (boîte Super Finn, contenu jaune) très dilué à l’intérieur",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer la façade, le dessus accessible et les deux côtés du réfrigérateur pour enlever traces et poussière.",
+            "Nettoyer le dessous accessible et les rebords accessibles du réfrigérateur.",
+            "Nettoyer l’intérieur du réfrigérateur et du congélateur lorsque nécessaire avec une solution douce compatible alimentaire.",
+            "Nettoyer les câbles accessibles du réfrigérateur avec un chiffon légèrement humide."
+          ]
+        },
+        {
+          "title": "Lave-vaisselle",
+          "products": "Multi Cleaner à l’extérieur ; Spray liquide vaisselle (boîte Super Finn, contenu jaune) dilué sur le pourtour intérieur",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer la façade, le dessus accessible, les côtés accessibles, le dessous accessible et les rebords.",
+            "Ouvrir la porte et nettoyer la façade métallique intérieure tout autour, sans nettoyer les paniers à cette étape.",
+            "Nettoyer les câbles accessibles avec un chiffon légèrement humide."
+          ]
+        },
+        {
+          "title": "Micro-ondes",
+          "products": "Multi Cleaner à l’extérieur ; Spray liquide vaisselle (boîte Super Finn, contenu jaune) très dilué à l’intérieur",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer le dessus, la façade, les côtés, le dessous accessible et les rebords du micro-ondes.",
+            "Nettoyer l’intérieur du micro-ondes.",
+            "Nettoyer le câble accessible avec un chiffon légèrement humide ; ne pas pulvériser dans les aérations ni sur le câble."
+          ]
+        },
+        {
+          "title": "Meubles et rangements de cuisine",
+          "products": "Multi Cleaner ; Chanteclair Dégraissant Universel si graisse tenace",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer toutes les façades et poignées pour retirer graisse, éclaboussures et traces de doigts.",
+            "Nettoyer le dessus de tous les meubles, surtout les meubles hauts.",
+            "Nettoyer le dessous des meubles hauts pour retirer les dépôts de graisse.",
+            "Nettoyer les côtés visibles, y compris ceux tournés vers le salon dans la cuisine américaine.",
+            "Nettoyer les étagères, niches, rebords et leurs dessous accessibles.",
+            "Trier rapidement les plats et ustensiles si quelque chose est mal rangé."
+          ]
+        },
+        {
+          "title": "Poubelles",
+          "products": "Cillit Bang Anti-Bactérien sans javel (déjà en stock) + chiffon noir/gris",
+          "frequency": "each_cycle",
+          "items": [
+            "Vider puis laver l’intérieur et l’extérieur des deux poubelles.",
+            "Nettoyer la pédale de la poubelle organique.",
+            "Nettoyer la surface située sous les poubelles : sol ou tablette selon l’emplacement."
+          ]
+        },
+        {
+          "title": "Plinthes et moulures",
+          "products": "Multi Cleaner (déjà en stock) + chiffon noir/gris",
+          "frequency": "each_cycle",
+          "items": [
+            "Dépoussiérer puis nettoyer toutes les plinthes et moulures de la cuisine."
+          ]
+        },
+        {
+          "title": "Une fois par mois",
+          "products": "Fenêtre et volet — Mister Bling pour le verre ; Multi Cleaner pour cadre, volet et boîtier",
+          "frequency": "monthly",
+          "items": [
+            "Ouvrir la fenêtre et nettoyer sa face extérieure.",
+            "Nettoyer entièrement le cadre de la fenêtre : dessus, dessous, côtés et rebords.",
+            "Nettoyer le volet de la cuisine.",
+            "Nettoyer le boîtier du volet situé à l’intérieur du logement : façade, dessus, dessous et côtés accessibles.",
+            "Nettoyer la tige qui permet d’ouvrir et de fermer le volet."
+          ]
+        },
+        {
+          "title": "Savon et remplissages",
+          "products": "Spray liquide vaisselle (boîte Super Finn, contenu jaune) + eau",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver et remplir les distributeurs de savon à mains et de savon à vaisselle.",
+            "Si un produit utilisé dans la cuisine est vide ou presque vide, le signaler dans le groupe."
+          ]
+        }
+      ],
+      "verification_questions": [
+        {
+          "id": "cui-filtre-evier",
+          "text": "As-tu retiré et lavé le bouchon-filtre de l’évier, dessus et dessous ?"
+        },
+        {
+          "id": "cui-filtre-hotte",
+          "text": "As-tu fait tremper puis rincé le filtre de la hotte ?"
+        },
+        {
+          "id": "cui-dessous-meubles-hauts",
+          "text": "As-tu nettoyé le dessous des meubles hauts, là où la graisse se dépose ?"
+        },
+        {
+          "id": "cui-tranche-comptoir",
+          "text": "As-tu nettoyé la tranche des comptoirs entre le mur et le plan de travail ?"
+        },
+        {
+          "id": "cui-pedale-poubelle",
+          "text": "As-tu lavé les deux poubelles, la pédale de la poubelle organique et la surface en dessous ?"
+        },
+        {
+          "id": "cui-plinthes",
+          "text": "As-tu dépoussiéré et nettoyé les plinthes et les moulures de la cuisine ?"
+        }
+      ]
+    },
+    "common": {
+      "label_document": "SALON, ENTRÉE, SURFACES COMMUNES ET BALCON",
+      "size": "heavy",
+      "sections": [
+        {
+          "title": "Table en bois",
+          "products": "Savon noir magique (déjà en stock), très dilué si bois verni/protégé + chiffon noir/gris",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer le plateau, les bords, le dessous accessible, les pieds et les supports de la table. Sur bois verni/protégé : savon noir très dilué ; sécher aussitôt. Si le bois est brut ou si tu as un doute, utiliser seulement un chiffon à peine humide.",
+            "Nettoyer les chaises : dossier + assise + pieds) et les retourner sur les tables."
+          ]
+        },
+        {
+          "title": "Meubles du salon",
+          "products": "Multi Cleaner sur plastique/revêtement ; savon noir très dilué sur bois verni/protégé",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer les façades, dessus, dessous accessibles, côtés visibles, rebords, pieds, socles et supports de tous les meubles.",
+            "Nettoyer les pieds, les supports et le dessous de l’assise des chaises.",
+            "Nettoyer les étagères du meuble de rangement : dessus, dessous, côtés et rebords.",
+            "Nettoyer les côtés visibles du meuble de rangement."
+          ]
+        },
+        {
+          "title": "Meuble TV et appareils",
+          "products": "Multi Cleaner sur chiffon ; écran TV — Lab31 nettoyant écran 2-en-1",
+          "frequency": "each_cycle",
+          "items": [
+            "Dépoussiérer le meuble TV, y compris dessus, dessous accessible, côtés, pieds, supports et rebords.",
+            "Épousseter et nettoyer l’écran et le cadre de la télévision ; ne jamais pulvériser directement sur l’écran.",
+            "Nettoyer les appareils posés sur ou autour du meuble TV, dessus, dessous et côtés accessibles.",
+            "Nettoyer les câbles accessibles des appareils et de la télévision avec un chiffon sec ou légèrement humide ; ne pas toucher les connecteurs avec du produit.",
+            "Nettoyer le boîtier de fibre optique situé à gauche du meuble TV, sous la prise : dessus, façade, côtés et dessous accessibles."
+          ]
+        },
+        {
+          "title": "Imprimante",
+          "products": "Chiffon noir/gris sec ou très légèrement humide, sans produit",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer la façade, le dessus, les côtés et le dessous accessible de l’imprimante.",
+            "Nettoyer son câble accessible sans pulvériser de produit dessus."
+          ]
+        },
+        {
+          "title": "Canapé— Aspirateur / brosse adaptée",
+          "products": "",
+          "frequency": "each_cycle",
+          "items": [
+            "Dépoussiérer le canapé si nécessaire, y compris les recoins et le dessous accessible."
+          ]
+        },
+        {
+          "title": "Radiateurs",
+          "products": "Multi Cleaner (déjà en stock) sur chiffon noir/gris légèrement humide",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer les radiateurs du salon et des espaces communs, ainsi que leurs surfaces accessibles."
+          ]
+        },
+        {
+          "title": "Interphone, prises et interrupteurs",
+          "products": "Chiffon noir/gris sec ou très légèrement humide, sans pulvérisation",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer l’interphone : façade, dessus, côtés et dessous accessible ; ne jamais pulvériser directement dessus.",
+            "Nettoyer le dessus de toutes les prises électriques et de tous les interrupteurs ; ne jamais pulvériser directement dessus."
+          ]
+        },
+        {
+          "title": "Entrée et penderie",
+          "products": "Multi Cleaner ; savon noir très dilué seulement sur bois verni/protégé",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer les portes de la penderie située à gauche, y compris façades, poignées, dessus, dessous accessible, côtés et rebords.",
+            "Nettoyer la porte d’entrée, ses deux faces accessibles, ses rebords et sa poignée.",
+            "Nettoyer le meuble à chaussures : façade, dessus, dessous accessible, côtés, rebords, pieds et supports.",
+            "Ranger les chaussures et les objets présents dans l’entrée.",
+            "Nettoyer les traces visibles sur les murs si le revêtement le permet."
+          ]
+        },
+        {
+          "title": "Compteur électrique",
+          "products": "Chiffon noir/gris légèrement humide ; Multi Cleaner uniquement sur le plateau métallique",
+          "frequency": "each_cycle",
+          "items": [
+            "Nettoyer le plateau métallique du compteur électrique : surface, dessus, dessous accessible et rebords, sans pulvériser près des éléments électriques."
+          ]
+        },
+        {
+          "title": "Plinthes et moulures",
+          "products": "Multi Cleaner (déjà en stock) + chiffon noir/gris",
+          "frequency": "each_cycle",
+          "items": [
+            "Dépoussiérer puis nettoyer toutes les plinthes et moulures du salon, de l’entrée et des espaces communs."
+          ]
+        },
+        {
+          "title": "Une fois par mois",
+          "products": "Portes et cadres — Multi Cleaner (déjà en stock) + chiffon noir/gris",
+          "frequency": "monthly",
+          "items": [
+            "Nettoyer le dessus des portes des espaces communs des deux côtés.",
+            "Pour les portes des chambres, nettoyer le dessus uniquement du côté donnant sur l’espace commun.",
+            "Nettoyer les façades des portes des espaces communs des deux côtés.",
+            "Pour les portes des chambres, nettoyer uniquement la façade donnant sur l’espace commun.",
+            "Nettoyer les cadres de portes : dessus, côtés, dessous accessibles et rebords."
+          ]
+        },
+        {
+          "title": "Une fois par mois",
+          "products": "Porte donnant sur le balcon et volet — Mister Bling + chiffon bleu cyan / raclette pour le verre ; Multi Cleaner pour cadre, volet et boîtier",
+          "frequency": "monthly",
+          "items": [
+            "Ouvrir la porte donnant sur le balcon et nettoyer sa face extérieure.",
+            "Nettoyer les parties vitrées de la porte, intérieur et extérieur accessibles.",
+            "Nettoyer entièrement le cadre : dessus, dessous, côtés et rebords.",
+            "Nettoyer le volet.",
+            "Nettoyer le boîtier du volet situé à l’intérieur du logement : façade, dessus, dessous et côtés accessibles.",
+            "Nettoyer la tige qui permet d’ouvrir et de fermer le volet."
+          ]
+        },
+        {
+          "title": "Balcon",
+          "products": "Une fois par mois — Multi Cleaner / savon noir magique ; Mister Bling + chiffon bleu cyan pour les vitres",
+          "frequency": "monthly",
+          "items": [
+            "Balayer le sol du balcon, y compris les coins et les bords, s’il est sale.",
+            "Nettoyer les garde-corps.",
+            "Nettoyer les rebords du balcon afin qu’ils restent blancs et sans taches.",
+            "Nettoyer les meubles du balcon : dessus, dessous accessible, façades, côtés, pieds et supports.",
+            "Nettoyer les vitres du garde-corps : le dessus et la face intérieure uniquement, pas la face extérieure."
+          ]
+        },
+        {
+          "title": "Une fois par mois",
+          "products": "Plafonds— Plumeau / tête télescopique / aspirateur",
+          "frequency": "monthly",
+          "items": [
+            "Inspecter les plafonds de toutes les pièces et enlever les toiles d’araignée, surtout dans les angles et le long des murs.",
+            "Si un produit utilisé dans le salon, l’entrée, les espaces communs ou le balcon est vide ou presque vide, le signaler dans le groupe."
+          ]
+        }
+      ],
+      "verification_questions": [
+        {
+          "id": "sal-chaises",
+          "text": "As-tu nettoyé les chaises (dossier, assise, pieds) et les as-tu retournées sur la table ?"
+        },
+        {
+          "id": "sal-cables-tv",
+          "text": "As-tu dépoussiéré les câbles et les appareils autour du meuble TV, et le boîtier fibre ?"
+        },
+        {
+          "id": "sal-prises",
+          "text": "As-tu nettoyé l’interphone, les prises et les interrupteurs, sans pulvériser directement dessus ?"
+        },
+        {
+          "id": "sal-entree",
+          "text": "As-tu nettoyé la porte d’entrée, la penderie et le meuble à chaussures ?"
+        },
+        {
+          "id": "sal-plinthes",
+          "text": "As-tu dépoussiéré et nettoyé les plinthes et les moulures du salon, de l’entrée et des couloirs ?"
+        },
+        {
+          "id": "sal-compteur",
+          "text": "As-tu nettoyé le plateau métallique du compteur électrique ?"
+        }
+      ]
+    },
+    "vacuum_deep": {
+      "label_document": "ASPIRATEUR",
+      "size": "light",
+      "sections": [
+        {
+          "title": "Pièces à faire— Aspirateur",
+          "products": "",
+          "frequency": "each_cycle",
+          "items": [
+            "Passer l’aspirateur dans le salon, la cuisine, la salle de bain, les toilettes, l’entrée et les couloirs.",
+            "Passer l’aspirateur le long des murs et des plinthes.",
+            "Passer l’aspirateur sous tous les meubles accessibles.",
+            "Passer l’aspirateur sous le lavabo de la salle de bain.",
+            "Passer l’aspirateur sous le canapé et dans ses recoins.",
+            "Passer l’aspirateur dans les coins et les endroits difficiles d’accès avec l’embout adapté."
+          ]
+        },
+        {
+          "title": "Rails de la porte donnant sur le balcon",
+          "products": "Aspirateur + Multi Cleaner sur chiffon noir/gris",
+          "frequency": "each_cycle",
+          "items": [
+            "Passer l’aspirateur dans les rails avec un embout fin.",
+            "Passer ensuite un chiffon dans les rails, y compris dans les zones difficiles d’accès."
+          ]
+        },
+        {
+          "title": "Nettoyage de l’aspirateur après usage",
+          "products": "Multi Cleaner sur chiffon noir/gris légèrement humide",
+          "frequency": "each_cycle",
+          "items": [
+            "Vider le bac ou vérifier le sac si nécessaire.",
+            "Essuyer le boîtier principal : dessus, dessous accessible, façade, côtés et rebords.",
+            "Essuyer le câble sur toute sa longueur accessible.",
+            "Essuyer les tuyaux et accessoires utilisés.",
+            "Ne jamais pulvériser directement sur l’aspirateur, le câble ou les connecteurs.",
+            "Ranger l’aspirateur correctement après utilisation."
+          ]
+        }
+      ],
+      "verification_questions": [
+        {
+          "id": "asp-plinthes",
+          "text": "As-tu bien passé l’aspirateur le long des murs et des plinthes ?"
+        },
+        {
+          "id": "asp-rails",
+          "text": "As-tu aspiré puis essuyé les rails de la porte du balcon ?"
+        },
+        {
+          "id": "asp-sous-meubles",
+          "text": "As-tu passé l’aspirateur sous les meubles, sous le lavabo et sous le canapé ?"
+        },
+        {
+          "id": "asp-entretien",
+          "text": "As-tu vidé le bac et essuyé l’aspirateur, son câble et ses accessoires avant de le ranger ?"
+        }
+      ]
+    },
+    "mop": {
+      "label_document": "SERPILLIÈRE",
+      "size": "light",
+      "sections": [
+        {
+          "title": "Sols",
+          "products": "St Marc Côtes Bretonnes “Nettoie & fait briller” (déjà en stock)",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver le sol du salon, de la cuisine, de la salle de bain, des toilettes, de l’entrée et des couloirs.",
+            "Laver le sol le long des murs et des plinthes.",
+            "Laver sous tous les meubles accessibles.",
+            "Insister dans les coins et les zones de passage.",
+            "Éviter de trop mouiller les surfaces sensibles."
+          ]
+        },
+        {
+          "title": "Linge de ménage",
+          "products": "Lessive machine adaptée",
+          "frequency": "each_cycle",
+          "items": [
+            "Laver les torchons, chiffons, serpillières et tapis de bain lorsque le seau est plein.",
+            "Sécher, plier et ranger le linge propre au bon endroit dans la cuisine."
+          ]
+        }
+      ],
+      "verification_questions": [
+        {
+          "id": "mop-plinthes",
+          "text": "As-tu lavé le sol le long des murs et des plinthes ?"
+        },
+        {
+          "id": "mop-sous-meubles",
+          "text": "As-tu passé la serpillière sous les meubles accessibles ?"
+        },
+        {
+          "id": "mop-toutes-pieces",
+          "text": "As-tu fait toutes les pièces : salon, cuisine, salle de bain, toilettes, entrée et couloirs ?"
+        },
+        {
+          "id": "mop-linge",
+          "text": "As-tu mis la serpillière et les chiffons sales dans le seau, et lancé la machine s’il était plein ?"
+        }
+      ]
+    }
+  },
+  "daily_gestures": {
+    "Cuisine et vaisselle": [
+      "Réserver les torchons blancs et verts aux usages de la cuisine, principalement pour se sécher les mains ; ne pas les utiliser comme chiffons de ménage.",
+      "Vider le lave-vaisselle lorsqu’un cycle est terminé et ranger la vaisselle.",
+      "Mettre la vaisselle sale dans le lave-vaisselle au fur et à mesure.",
+      "Lancer le lave-vaisselle lorsqu’il est plein.",
+      "Ne pas laisser de vaisselle sale s’accumuler dans l’évier.",
+      "Essuyer rapidement le plan de travail, la plaque de cuisson et l’évier après utilisation s’ils sont sales.",
+      "Vider les poubelles lorsqu’elles sont Presque pleines et remettre un sac propre."
+    ],
+    "Tissus communs et machine à laver": [
+      "Mettre les torchons, chiffons, serpillières et tapis de bain sales dans le seau prévu.",
+      "Lancer la machine à laver lorsque le seau est plein.",
+      "Vider la machine à laver dès que le cycle est terminé.",
+      "Faire sécher le linge de ménage après lavage.",
+      "Sécher, plier et ranger le linge propre au bon endroit dans la cuisine."
+    ],
+    "Espaces communs": [
+      "Ranger les objets utilisés et ne pas laisser d’affaires traîner dans les espaces communs.",
+      "Nettoyer immédiatement les liquides renversés, miettes ou salissures visibles.",
+      "Laisser les surfaces utilisées propres après usage.",
+      "Aérer les pièces lorsque nécessaire."
+    ],
+    "Salle de bain et toilettes": [
+      "Rincer ou essuyer les traces visibles dans la baignoire et le lavabo après utilisation si nécessaire.",
+      "Laisser le lavabo et les toilettes propres après utilisation.",
+      "Remettre du papier toilette lorsqu’un rouleau est terminé ou presque terminé.",
+      "Après s’être brossé les dents ou avoir utilisé le lavabo, l’essuyer avec un chiffon gris ou le chiffon adapté au ménage pour qu’il ne reste ni eau ni saleté autour ; mettre le chiffon au linge sale s’il est trop sale ou trop mouillé. (Ajout demandé oralement par Alex le 08/12/2026, à reporter dans le document.)"
+    ]
+  }
+}

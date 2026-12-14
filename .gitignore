@@ -1,0 +1,53 @@
+# Secrets
+/secrets/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+creds.json
+credentials*.json
+
+# Données et session WhatsApp
+/data/
+/backups/
+/logs/
+**/whatsapp-session/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+
+# Numéros des membres
+config/identities.local.json
+
+# Données privées et modèles
+**/private_import/
+classifier/artifacts/
+*.npz
+*.bin
+*.gguf
+*.safetensors
+*.pt
+*.onnx
+
+# Audio, archives, documents
+*.ogg
+*.opus
+*.wav
+*.mp3
+*.m4a
+*.zip
+*.tar
+*.tar.gz
+*.docx
+*.odt
+
+# Fabriqué par stt/build_lexicon.py (GPL-2+, non redistribué)
+stt/lexicon_fr.txt
+
+# Produits
+node_modules/
+__pycache__/
+*.pyc
+*.log

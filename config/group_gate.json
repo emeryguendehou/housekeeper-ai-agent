@@ -1,0 +1,85 @@
+{
+  "statut": "proposition à valider",
+  "note": "Le champ statut et la mention « proposition à valider » restent tels quels parce que les tests les vérifient. Ce fichier ne contient ni phrase de déclaration ni identifiant : seulement des mots-clés de filtrage et des seuils. L'interprétation du langage naturel reste celle de Gemini.",
+  "version": 1,
+  "g0": {
+    "history_grace_seconds": 120
+  },
+  "g3": {
+    "min_chars": 1,
+    "max_chars": 500,
+    "block_urls": true,
+    "url_tlds": [
+      "com",
+      "fr",
+      "net",
+      "org",
+      "io",
+      "be",
+      "ch",
+      "app",
+      "co",
+      "me",
+      "ly",
+      "gl",
+      "link",
+      "dev",
+      "info",
+      "eu"
+    ]
+  },
+  "g4": {
+    "lexicon": [
+      "poubelle",
+      "poubelles",
+      "volet",
+      "volets",
+      "lave-vaisselle",
+      "vaisselle",
+      "aspirateur",
+      "aspi",
+      "serpillière",
+      "salle de bain",
+      "toilettes",
+      "wc",
+      "linge",
+      "textile",
+      "textiles",
+      "torchon",
+      "torchons",
+      "serviette",
+      "serviettes",
+      "ménage",
+      "salon",
+      "à qui le tour",
+      "ton tour",
+      "mon tour"
+    ],
+    "lexicon_note": "Mots entiers, sans tenir compte de la casse ni des accents. « cuisine » est volontairement absent (décision du plan, §5.1).",
+    "completion_verbs": [
+      "fait",
+      "fini",
+      "terminé",
+      "sorti",
+      "vidé",
+      "passé",
+      "ouvert",
+      "lavé",
+      "nettoyé"
+    ],
+    "completion_verbs_note": "Mots entiers, sans tenir compte de la casse, accents respectés (« passé » n'est pas « passe »). Ne compte que s'il existe un signal ouvert ou une tâche du grand ménage ouverte (règle c2).",
+    "need_open_hours": 12,
+    "followup_minutes": 10
+  },
+  "g5": {
+    "per_author_per_hour": 20,
+    "per_group_per_hour": 60,
+    "direct_per_author_per_hour": 10,
+    "direct_per_group_per_hour": 20,
+    "direct_note": "Proposition à valider (C10). Limite de sécurité des messages adressés directement au bot (mention ou réponse à l'un de ses messages) : 10 par heure et par auteur, 20 par heure pour le groupe. Les limites per_author_per_hour et per_group_per_hour ci-dessus ne concernent que les messages passifs (mots du ménage). En service."
+  },
+  "g6": {
+    "history_minutes": 10,
+    "text_replies_per_hour": 6
+  }
+}

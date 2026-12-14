@@ -1,0 +1,165 @@
+{
+  "comment": "Cas communs Python (notification_manager.recipient_gap_minutes, planned_send_times) et JS (productionOutboxSender.recipientGapOptions, plannedSendTimes). Ne jamais ajuster un résultat attendu pour faire passer un test : décision d'Alex du 10/12, au moins 10 minutes entre deux messages au même destinataire.",
+  "env": [
+    {"value": null, "minutes": 10, "invalid": false},
+    {"value": "", "minutes": 10, "invalid": false},
+    {"value": "   ", "minutes": 10, "invalid": false},
+    {"value": "10", "minutes": 10, "invalid": false},
+    {"value": "0", "minutes": 0, "invalid": false},
+    {"value": "5", "minutes": 5, "invalid": false},
+    {"value": " 15 ", "minutes": 15, "invalid": false},
+    {"value": "120", "minutes": 120, "invalid": false},
+    {"value": "121", "minutes": 10, "invalid": true},
+    {"value": "1000", "minutes": 10, "invalid": true},
+    {"value": "-1", "minutes": 10, "invalid": true},
+    {"value": "10.5", "minutes": 10, "invalid": true},
+    {"value": "1e1", "minutes": 10, "invalid": true},
+    {"value": "dix", "minutes": 10, "invalid": true}
+  ],
+  "schedules": [
+    {
+      "label": "dimanche 13/12, Bruno ou Chris : présentation puis répartition",
+      "gap_minutes": 10,
+      "messages": [
+        {"kind": "introduction", "delivery_day": "2026-12-13"},
+        {"kind": "cleaning_assignment", "delivery_day": "2026-12-13"}
+      ],
+      "expected": [
+        {"at": "10:00", "delayed": false, "in_window": true},
+        {"at": "10:10", "delayed": true, "in_window": true}
+      ]
+    },
+    {
+      "label": "dimanche 13/12, Alex : une seule répartition",
+      "gap_minutes": 10,
+      "messages": [
+        {"kind": "cleaning_assignment", "delivery_day": "2026-12-13"}
+      ],
+      "expected": [
+        {"at": "10:00", "delayed": false, "in_window": true}
+      ]
+    },
+    {
+      "label": "dimanche 13/12, le groupe : une seule annonce",
+      "gap_minutes": 10,
+      "messages": [
+        {"kind": "cleaning_announcement", "delivery_day": "2026-12-13"}
+      ],
+      "expected": [
+        {"at": "10:00", "delayed": false, "in_window": true}
+      ]
+    },
+    {
+      "label": "dimanche 27/12 : mêmes heures, sans nouvelle présentation",
+      "gap_minutes": 10,
+      "messages": [
+        {"kind": "cleaning_assignment", "delivery_day": "2026-12-27"}
+      ],
+      "expected": [
+        {"at": "10:00", "delayed": false, "in_window": true}
+      ]
+    },
+    {
+      "label": "lundi 14/12 : présentation rejouée le matin puis rappel, le rappel de 18:00 n'est pas retardé",
+      "gap_minutes": 10,
+      "messages": [
+        {"kind": "introduction", "delivery_day": "2026-12-14"},
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"}
+      ],
+      "expected": [
+        {"at": "10:00", "delayed": false, "in_window": true},
+        {"at": "18:00", "delayed": false, "in_window": true}
+      ]
+    },
+    {
+      "label": "deux rappels de semaine à la même personne : espacés dès 18:00",
+      "gap_minutes": 10,
+      "messages": [
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"},
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"}
+      ],
+      "expected": [
+        {"at": "18:00", "delayed": false, "in_window": true},
+        {"at": "18:10", "delayed": true, "in_window": true}
+      ]
+    },
+    {
+      "label": "samedi 19/12 : rappel à 10:00 comme avant",
+      "gap_minutes": 10,
+      "messages": [
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-19"}
+      ],
+      "expected": [
+        {"at": "10:00", "delayed": false, "in_window": true}
+      ]
+    },
+    {
+      "label": "trois messages le même jour : 10:00, 10:10, 10:20",
+      "gap_minutes": 10,
+      "messages": [
+        {"kind": "introduction", "delivery_day": "2026-12-13"},
+        {"kind": "cleaning_assignment", "delivery_day": "2026-12-13"},
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-13"}
+      ],
+      "expected": [
+        {"at": "10:00", "delayed": false, "in_window": true},
+        {"at": "10:10", "delayed": true, "in_window": true},
+        {"at": "10:20", "delayed": true, "in_window": true}
+      ]
+    },
+    {
+      "label": "écart désactivé (0) : aucun délai",
+      "gap_minutes": 0,
+      "messages": [
+        {"kind": "introduction", "delivery_day": "2026-12-13"},
+        {"kind": "cleaning_assignment", "delivery_day": "2026-12-13"}
+      ],
+      "expected": [
+        {"at": "10:00", "delayed": false, "in_window": true},
+        {"at": "10:00", "delayed": false, "in_window": true}
+      ]
+    },
+    {
+      "label": "écart de 5 minutes",
+      "gap_minutes": 5,
+      "messages": [
+        {"kind": "introduction", "delivery_day": "2026-12-13"},
+        {"kind": "cleaning_assignment", "delivery_day": "2026-12-13"}
+      ],
+      "expected": [
+        {"at": "10:00", "delayed": false, "in_window": true},
+        {"at": "10:05", "delayed": true, "in_window": true}
+      ]
+    },
+    {
+      "label": "fin de fenêtre : un message à 21:00 ou après ne part pas ce jour-là",
+      "gap_minutes": 120,
+      "messages": [
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"},
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"},
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"}
+      ],
+      "expected": [
+        {"at": "18:00", "delayed": false, "in_window": true},
+        {"at": "20:00", "delayed": true, "in_window": true},
+        {"at": "22:00", "delayed": true, "in_window": false}
+      ]
+    },
+    {
+      "label": "pile à 21:00 : hors fenêtre",
+      "gap_minutes": 60,
+      "messages": [
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"},
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"},
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"},
+        {"kind": "cleaning_reminder", "delivery_day": "2026-12-14"}
+      ],
+      "expected": [
+        {"at": "18:00", "delayed": false, "in_window": true},
+        {"at": "19:00", "delayed": true, "in_window": true},
+        {"at": "20:00", "delayed": true, "in_window": true},
+        {"at": "21:00", "delayed": true, "in_window": false}
+      ]
+    }
+  ]
+}
