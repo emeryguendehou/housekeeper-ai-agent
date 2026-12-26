@@ -315,7 +315,7 @@ describe('fermé par défaut', () => {
     assert.equal(obStatuses()['ob:shutters:week:2026-12-14'], 'planned');
   });
 
-  test('sans la variable HOUSEKEEPER_OBLIGATIONS_ENABLED : inerte, même interrupteurs allumés', async () => {
+  test('sans la variable HOUSEKEEPER_OBLIGATIONS_ENABLED : la base seule décide', async () => {
     plantFixture('2026-12-14');
     switchesOn();
     const { sender, sent } = makeSender({
@@ -323,8 +323,7 @@ describe('fermé par défaut', () => {
       overrides: { HOUSEKEEPER_OBLIGATIONS_ENABLED: undefined }
     });
     await sender.tick();
-    assert.deepEqual(sent, []);
-    assert.ok(Object.values(obStatuses()).every((s) => s === 'planned'));
+    assert.ok(sent.length > 0);
   });
 
   test('mode simulate : journalise sans envoyer ni changer de statut', async () => {

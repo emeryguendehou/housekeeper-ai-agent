@@ -56,6 +56,8 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import tours_lecture
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = ROOT / "data" / "housekeeper.sqlite"
@@ -195,6 +197,9 @@ def connect(path):
     db.execute(
         "PRAGMA busy_timeout=5000"
     )
+
+    # Après la bascule des tours : vues temporaires sur le nouveau moteur.
+    tours_lecture.rebrancher(db)
 
     required = (
         "hk_reminder_preferences",

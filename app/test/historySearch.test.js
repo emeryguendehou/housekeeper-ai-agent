@@ -28,7 +28,7 @@ import {
 } from '../src/conversationMemory.js';
 import { GROUP_TOOL_NAMES } from '../src/groupGate.js';
 import { executeHouseholdTool } from '../src/householdTools.js';
-import { FIXTURES, OB_SCHEMA, addOperation, setSwitch } from './obligationsHelpers.js';
+import { FIXTURES, OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const PRODUCTION_SCHEMA = readFileSync(join(FIXTURES, 'production_schema.sql'), 'utf8');
 
@@ -469,6 +469,7 @@ describe('E18 : parcours de bout en bout', () => {
       botJids: () => [SOCK_USER.id, SOCK_USER.lid],
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }

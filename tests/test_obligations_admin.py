@@ -1242,6 +1242,11 @@ class InertTests(unittest.TestCase):
             # F6 : decisions_admin.py ne cite obligations_admin.py que dans un
             # message de refus (revert d'une opération de décisions) ; aucun import.
             ENGINE / "decisions_admin.py",
+            # E01 story 1.2 : scripts/ancien_plan.py relit l'ancien plan (lecture
+            # seule, copie de la base) pour le comparer au nouveau calcul des
+            # tours ; il importe obligation_rules et lit config/obligations.json,
+            # voulu par le plan. Il refuse la vraie base.
+            ROOT / "scripts" / "ancien_plan.py",
             # F7a et F8a : agreements_admin.py ne cite obligations_admin.py que
             # dans des messages (migration préalable, refus d'une opération
             # d'accords) ; initiative_prepare.py n'y fait qu'une référence de

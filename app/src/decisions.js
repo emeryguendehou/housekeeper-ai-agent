@@ -16,8 +16,7 @@
 //   calculé, un retard, une répartition du grand ménage ou un rappel.
 // - États CALCULÉS à la lecture (effectiveState), jamais écrits par une tâche
 //   planifiée : proposition échue, décision terminée, décision à venir.
-// - Fermé en cas de doute : interrupteur éteint, variable d'environnement
-//   fausse, table absente ou erreur, rien n'est déclaré ni exécuté.
+// - Fermé en cas de doute : interrupteur éteint, table absente ou erreur, rien n'est déclaré ni exécuté.
 // - Aucune écriture hors des fonctions de ce module, appelées dans la
 //   transaction d'executeWrite (householdTools.js) ; ces fonctions
 //   n'ouvrent jamais de transaction.
@@ -33,8 +32,7 @@ import { foldText } from './groupGate.js';
 import {
   loadObligationConfig,
   loadSwitches,
-  obligationNames,
-  obligationsEnvEnabled
+  obligationNames
 } from './obligations.js';
 
 // Lu à chaque appel : la configuration se change sans reconstruire l'agent.
@@ -326,9 +324,7 @@ function decisionSubjects() {
 
 // Fonctionnalités actives pour ce message : null (tout fermé) ou
 // { notes: true, rules: bool, subjects: [...] }. Fermé en cas de doute.
-export function decisionFeatures(db, env = process.env) {
-  if (!obligationsEnvEnabled(env)) return null;
-
+export function decisionFeatures(db) {
   try {
     const switches = loadSwitches(db);
 

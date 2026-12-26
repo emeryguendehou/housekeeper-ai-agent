@@ -25,7 +25,8 @@ Chaque outil correspond à une action métier : consulter les tâches ou les tou
 
 - Nombre de tours d'outils limité par message, délai maximal par appel.
 - Liste de modèles avec repli sur le suivant en cas d'indisponibilité.
-- Fonctions nouvelles derrière des interrupteurs, éteints par défaut. Éteintes, elles ne changent pas le prompt.
+- Un interrupteur par fonction, éteint par défaut. Éteinte, une fonction ne change pas le prompt.
+- Messages reçus et réponses suivis en base : après une coupure, le travail reprend sans double envoi d’un message au sort incertain.
 - Des tests comparent le prompt et les textes à des références, pour voir toute dérive.
 
 ## Voix

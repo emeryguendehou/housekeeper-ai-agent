@@ -200,9 +200,16 @@ class E01Texts(unittest.TestCase):
             texts.vacuum_text("Alex", day="2026-12-14", deadline="2026-12-16"))
 
         for bad in ({}, {"day": "2026-12-13"},
-                    {"day": "2026-12-14", "deadline": "2026-12-14"}):
+                    {"day": "2026-12-14", "deadline": "2026-12-13"}):
             with self.assertRaises(ValueError, msg=bad):
                 texts.vacuum_text("Alex", **bad)
+
+        # Premier rappel le jour même de l'échéance (agent éteint le soir du tour) : aucune erreur.
+        self.assertEqual(
+            texts.vacuum_text("Alex", "2026-12-12", day="2026-12-14", deadline="2026-12-14"),
+            "Alex, c'est ton tour de passer l'aspirateur d'entretien "
+            "aujourd'hui même, le dernier passage date de samedi 12 décembre.",
+        )
 
         self.assertTrue(
             texts.vacuum_text("Alex", "2026-12-12", True).endswith(

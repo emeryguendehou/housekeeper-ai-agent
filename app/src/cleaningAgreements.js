@@ -22,6 +22,8 @@ import {
   reopenCore
 } from './completionFlow.js';
 import { localDueDay } from './productionOutboxSender.js';
+import { basculeActive } from './tours/lecture.js';
+import { consigner, echangerGrandMenage, revertirEchange } from './tours/service.js';
 
 export const CLEANING_SWAP_TABLES = Object.freeze([
   'tm_tasks', 'hk_task_reassignments', 'hk_cycle_swaps'
@@ -141,7 +143,11 @@ export function checkSwap(db, { items, cycleSunday = null, today, time, limitTim
   const fixed = swapAppliesUntil(db);
   const appliesUntil = fixed > current.sunday ? fixed : current.sunday;
 
-  if (laterCycleTasks(db, current.sunday, appliesUntil)) return { refusal: 'later_cycle_ready' };
+  // Après la bascule, les cycles suivants sont déjà figés et posés : l'échange permute le cycle
+  // figé suivant (seule exception au gel), il n'est donc plus refusé pour cette raison.
+  if (!basculeActive(db) && laterCycleTasks(db, current.sunday, appliesUntil)) {
+    return { refusal: 'later_cycle_ready' };
+  }
 
   return { cycle: current, size, items: checked, appliesUntil };
 }
@@ -157,6 +163,18 @@ function reassign(db, { taskId, from, to, updatedAt }) {
 
 // À appeler dans la transaction du vote, après checkSwap.
 export function applySwap(db, { agreementId, checked, updatedAt, createdAt }) {
+  if (basculeActive(db)) {
+    echangerGrandMenage(db, {
+      accordId: agreementId,
+      items: checked.items.map(({ taskId, from, to }) => ({ taskId, from, to })),
+      taille: checked.size,
+      stamp: createdAt,
+      acteur: checked.items[0].from
+    });
+
+    return agreementId;
+  }
+
   for (const item of checked.items) {
     reassign(db, { ...item, updatedAt });
     db.prepare(`
@@ -180,6 +198,8 @@ export function applySwap(db, { agreementId, checked, updatedAt, createdAt }) {
 // Annulation d'un échange appliqué : refusée dès que l'état a bougé.
 // items : ceux de l'échange d'origine (from, to en prénoms).
 export function checkSwapRevert(db, { agreementId, items, today, time, limitTime }) {
+  if (basculeActive(db)) return checkSwapRevertTours(db, { agreementId, items, today, time, limitTime });
+
   const swap = db.prepare(
     'SELECT * FROM hk_cycle_swaps WHERE agreement_id = ? AND reverted_at IS NULL'
   ).get(agreementId);
@@ -220,7 +240,45 @@ export function checkSwapRevert(db, { agreementId, items, today, time, limitTime
   return { cycle: current, swapId: Number(swap.id), items };
 }
 
+// Après la bascule : l'échange est lu dans le journal des tours (événements « échangé » de l'accord,
+// pas encore annulés). Mêmes refus qu'avant, sauf ceux des cycles suivants (le cycle figé suivant
+// est restitué avec le cycle en cours ; revertirEchange refuse si un de ses tours a bougé).
+function checkSwapRevertTours(db, { agreementId, items, today, time, limitTime }) {
+  const echanges = db.prepare(`
+    SELECT e.id, c.dimanche FROM tr_evenements e LEFT JOIN tr_cycles c ON c.id = e.cycle_id
+    WHERE e.action = 'échangé' AND e.cle LIKE ?
+      AND NOT EXISTS (SELECT 1 FROM tr_evenements r WHERE r.cle = 'annule:' || e.cle)
+  `).all(`echange:${agreementId}:%`);
+
+  if (!echanges.length) return { refusal: 'no_swap' };
+
+  const origin = echanges.map((e) => e.dimanche).filter(Boolean).sort()[0];
+  const { current } = acceptedCycles(db, today);
+
+  if (!current || current.sunday !== origin) return { refusal: 'no_cycle' };
+
+  if (pastLimit(current.deadline, today, time, limitTime)) return { refusal: 'too_late' };
+
+  for (const item of items) {
+    const task = current.tasks.find((t) => t.id === item.taskId);
+
+    if (!task || task.assigned_to !== item.to || !OPEN.includes(task.status)) {
+      return { refusal: 'state_changed' };
+    }
+  }
+
+  return { cycle: current, swapId: agreementId, items };
+}
+
 export function applySwapRevert(db, { agreementId, checked, updatedAt, revertedAt }) {
+  if (basculeActive(db)) {
+    revertirEchange(db, {
+      accordId: agreementId, stamp: revertedAt, acteur: checked.items[0].from
+    });
+
+    return;
+  }
+
   for (const item of checked.items) {
     reassign(db, { taskId: item.taskId, from: item.to, to: item.from, updatedAt });
   }
@@ -339,6 +397,20 @@ export function checkContest(db, { cycleSunday, taskId, responsible, eventKey, t
 // Réouverture par le chemin de l'annulation, au nom du responsable (rôle
 // responsible : le schéma de hk_completion_reversals ne change pas).
 export function applyContest(db, { checked, responsible, messageKey, stamp }) {
+  // Après la bascule, la contestation est d'abord consignée avec le cycle en cours (E01-REQ-29),
+  // puis le tour est rouvert par le même chemin que l'annulation.
+  if (basculeActive(db)) {
+    consigner(db, {
+      action: 'contesté',
+      acteur: responsible,
+      jour: String(stamp).slice(0, 10),
+      taskId: checked.task.id,
+      motif: 'témoignage contesté',
+      cle: `conteste:${checked.completion.event_key}`,
+      stamp
+    });
+  }
+
   reopenCore(db, {
     task: checked.task,
     generation: checked.completion.generation,

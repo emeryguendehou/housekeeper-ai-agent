@@ -43,7 +43,7 @@ import { createGroupFlow, hasOpenCleaningTask, hasOpenNeed } from '../src/groupF
 import { createGroupGateObserver } from '../src/groupIdentity.js';
 import { TOOL_DECLARATIONS, executeHouseholdTool, initializeHouseholdTools } from '../src/householdTools.js';
 import { sourceRef } from '../src/completionFlow.js';
-import { OB_SCHEMA, addOperation, setSwitch } from './obligationsHelpers.js';
+import { OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
@@ -321,7 +321,9 @@ describe('evaluateGate : ordre des règles', () => {
     const text = (t, extra = {}) => ({ content: { ...base().content, text: t, ...extra } });
 
     assert.equal(run({ fromMe: true, author: { ok: false, reason: 'unknown' } }), 'g0_from_me');
-    assert.equal(run({ type: 'append' }), 'g0_not_notify');
+    // « append » : message arrivé pendant une coupure, traité comme « notify ».
+    assert.equal(run({ type: 'append' }), 'c1_lexicon');
+    assert.equal(run({ type: 'history' }), 'g0_not_notify');
     assert.equal(run({ timestampSeconds: Date.parse(NOW) / 1000 - 121 }), 'g0_history');
     assert.equal(run({ timestampSeconds: Date.parse(NOW) / 1000 - 119 }), 'c1_lexicon');
     assert.equal(run({ duplicate: true }), 'g0_duplicate');
@@ -643,7 +645,7 @@ describe('les 20 cas du plan §5.3 (createGroupFlow, base SQLite)', () => {
     const startedAtMs = now.getTime();
 
     assert.equal(reasonOf({ text: 'la poubelle', key: { fromMe: true } }), 'g0_from_me');
-    assert.equal(reasonOf({ text: 'la poubelle' }, { type: 'append' }), 'g0_not_notify');
+    assert.equal(reasonOf({ text: 'la poubelle' }, { type: 'history' }), 'g0_not_notify');
     assert.equal(reasonOf({ text: 'la poubelle', ts: startedAtMs / 1000 - 300 }), 'g0_history');
     assert.equal(reasonOf({ text: 'la poubelle', ts: startedAtMs / 1000 - 100 }), 'c1_lexicon');
     // Sans horodatage : jamais traité comme historique.
@@ -797,6 +799,7 @@ describe('parcours de bout en bout dans le groupe', () => {
       botJids,
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }
@@ -958,11 +961,10 @@ describe('parcours de bout en bout dans le groupe', () => {
     assert.equal(ignoredOnly.calls.models, 0);
   });
 
-  test('les trois conditions du live : une seule manquante et rien ne part chez Gemini', async () => {
+  test('interrupteur group.gate éteint : rien ne part chez Gemini ; allumé : un appel', async () => {
     const text = 'la poubelle est pleine';
-    const runAttempt = async (env, withSwitch) => {
-      for (const [name, value] of Object.entries(env)) process.env[name] = value;
-      withDb((handle) => setSwitch(handle, 'group.gate', withSwitch));
+    const attempt = async (on) => {
+      withDb((handle) => setSwitch(handle, 'group.gate', on));
 
       const { runtime, calls } = makeRuntime([{ text: 'NO_REPLY' }]);
 
@@ -971,30 +973,14 @@ describe('parcours de bout en bout dans le groupe', () => {
       return calls;
     };
 
-    // Mode shadow, off, ou live sans interrupteur, ou live sans GEMINI_AGENT_GROUP_ENABLED.
-    for (const [env, sw, label] of [
-      [{ HOUSEKEEPER_GROUP_GATE_MODE: 'shadow' }, true, 'shadow'],
-      [{ HOUSEKEEPER_GROUP_GATE_MODE: 'off' }, true, 'off'],
-      [{ HOUSEKEEPER_GROUP_GATE_MODE: 'live' }, false, 'interrupteur éteint'],
-      [{ HOUSEKEEPER_GROUP_GATE_MODE: 'live', GEMINI_AGENT_GROUP_ENABLED: 'false' }, true, 'variable fausse'],
-      [{ HOUSEKEEPER_GROUP_GATE_MODE: 'inconnu', GEMINI_AGENT_GROUP_ENABLED: 'true' }, true, 'mode inconnu']
-    ]) {
-      const calls = await runAttempt({ GEMINI_AGENT_GROUP_ENABLED: 'true', ...env }, sw);
+    const closed = await attempt(false);
 
-      assert.equal(calls.generate.length, 0, label);
-      assert.deepEqual(calls.sent, [], label);
-      assert.equal(calls.models, 0, label);
-    }
+    assert.equal(closed.generate.length, 0);
+    assert.deepEqual(closed.sent, []);
+    assert.equal(closed.models, 0);
+    assert.equal(withDb((handle) => handle.prepare('SELECT COUNT(*) AS n FROM agent_turns').get().n), 0);
 
-    // Test n°20 : GEMINI_AGENT_GROUP_ENABLED=true et mode off : aucune écriture non plus.
-    const off = withDb((handle) => handle.prepare('SELECT COUNT(*) AS n FROM agent_turns').get().n);
-
-    assert.equal(off, 0);
-
-    // Les trois réunies : un appel.
-    const calls = await runAttempt({ HOUSEKEEPER_GROUP_GATE_MODE: 'live', GEMINI_AGENT_GROUP_ENABLED: 'true' }, true);
-
-    assert.equal(calls.generate.length, 1);
+    assert.equal((await attempt(true)).generate.length, 1);
   });
 
   test('stats : live à moitié ouvert compté comme shadow avec le motif de fermeture', async () => {

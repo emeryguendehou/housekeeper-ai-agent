@@ -8,9 +8,9 @@
 //   runtime, livraisons du groupe de nm_delivery, identifiants du bot fournis
 //   par la configuration) ;
 // - les compteurs de hk_group_gate_stats (par motif, sans texte ni numéro) ;
-// - l'ouverture du live : GEMINI_AGENT_GROUP_ENABLED=true ET mode live ET
-//   interrupteur group.gate allumé en base. Dans tous les autres cas, rien ne
-//   part chez Gemini et aucune réponse n'est envoyée.
+// - l'ouverture du live : interrupteur group.gate (fonction
+//   conversation_groupe) allumé en base. Sinon rien ne part chez Gemini et
+//   aucune réponse n'est envoyée.
 //
 // Les modes : off (rien, pas même un compteur), shadow (décision calculée et
 // comptée, aucun appel, aucune réponse), live (la décision peut ouvrir un appel
@@ -21,6 +21,7 @@
 // L'état (limites horaires,
 // messages vus ou retenus) reste en mémoire et ne contient aucun texte.
 
+import { basculeActive } from './tours/lecture.js';
 import {
   GROUP_GATE_SWITCH,
   createGateState,
@@ -65,9 +66,15 @@ function tablePresent(db, name) {
 export function hasOpenNeed(db, nowMs, hours) {
   if (!obligationTablesPresent(db)) return false;
 
+  // Après la bascule, les « fait » sont lus dans les tours : leurs identifiants
+  // ne se comparent plus à ceux des besoins, on compare les heures.
+  const bascule = basculeActive(db);
   const events = loadEvents(db);
   const voided = new Set(loadVoidIds(db));
   const since = nowMs - hours * HOUR_MS;
+  const apres = (done, need) => (bascule
+    ? Date.parse(done.created_at) > Date.parse(need.created_at)
+    : done.id > need.id);
 
   return events.some((need) =>
     need.action === 'need' &&
@@ -77,13 +84,14 @@ export function hasOpenNeed(db, nowMs, hours) {
       done.obligation === need.obligation &&
       done.action === 'done' &&
       !voided.has(done.id) &&
-      done.id > need.id));
+      apres(done, need)));
 }
 
 // L'auteur a une tâche du grand ménage ouverte (à faire ou en cours) dans le
 // cycle en cours : du dimanche au samedi qui contient aujourd'hui. Les tâches
 // annulées ne comptent pas.
 export function hasOpenCleaningTask(db, memberName, today) {
+  basculeActive(db);
   if (!memberName || !tablePresent(db, 'tm_tasks')) return false;
 
   const rows = db.prepare(`
@@ -192,14 +200,21 @@ export function createGroupFlow({
     );
   }
 
+  // Message déjà traité : wa_entree (hors « reçu », pas encore traité) ou
+  // agent_processed (avant E01). Table absente tolérée.
   function alreadyProcessed(key) {
-    try {
-      return Boolean(db.prepare(
-        'SELECT 1 FROM agent_processed WHERE message_key = ?'
-      ).get(`${key.remoteJid}:${key.id}`));
-    } catch {
-      return false;
-    }
+    const id = `${key.remoteJid}:${key.id}`;
+
+    return [
+      "SELECT 1 FROM wa_entree WHERE message_id = ? AND etat != 'reçu'",
+      'SELECT 1 FROM agent_processed WHERE message_key = ?'
+    ].some((sql) => {
+      try {
+        return Boolean(db.prepare(sql).get(id));
+      } catch {
+        return false;
+      }
+    });
   }
 
   // Les trois conditions du live, relues à chaque message (arrêt immédiat en
@@ -343,7 +358,7 @@ export function createGroupFlow({
       const nowMs = clock().getTime();
 
       if (key.fromMe === true) return no('from_me');
-      if ((options.type ?? 'notify') !== 'notify') return no('not_notify');
+      if (!['notify', 'append'].includes(options.type ?? 'notify')) return no('not_notify');
 
       const ts = messageTimestampSeconds(message);
 

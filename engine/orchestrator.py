@@ -44,6 +44,8 @@ from cleaning_rules import (
 )
 from cleaning_variants import VARIANTS_START
 
+import tours_lecture
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "engine"
@@ -263,11 +265,35 @@ def run_once(db_path, day, apply):
 
     sunday = current_cleaning_week(day)
 
-    variants_result = variants_freeze_step(db_path, day, apply)
+    # Après la bascule des tours, le nouveau moteur fige et crée les tours :
+    # ni gel des variantes ni génération ici. Journalisé, sans erreur ; le
+    # scheduler (annonces et rappels) continue de lire les tours par les vues.
+    bascule = tours_lecture.bascule_faite_pour(db_path)
+
+    if bascule:
+        print(
+            "Bascule des tours faite : gel et génération du grand ménage "
+            "laissés au nouveau moteur.",
+            file=sys.stderr,
+        )
+
+        variants_result = {
+            "status": "skipped",
+            "message": "bascule des tours faite",
+        }
+
+    else:
+        variants_result = variants_freeze_step(db_path, day, apply)
 
     generator_result = None
 
-    if sunday is not None:
+    if bascule and sunday is not None:
+        generator_result = {
+            "status": "skipped",
+            "message": "bascule des tours faite",
+        }
+
+    elif sunday is not None:
 
         generator_result = execute_component(
             generator_command(

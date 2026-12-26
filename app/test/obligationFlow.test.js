@@ -140,18 +140,17 @@ describe('éteint par défaut', () => {
     assert.equal(obSnapshot(db), before);
   });
 
-  test('variable d\'environnement fausse : fermé même avec tous les interrupteurs allumés', () => {
+  test('l\'ancienne variable ne compte plus : la base décide', () => {
     allOn();
     setSwitch(db, 'cleaning.cancel', true);
     setSwitch(db, 'reactions', true);
+    const expected = [obligationFeatures(db), writeFeatures(db)];
     process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'false';
 
-    assert.deepEqual(obligationFeatures(db), { turns: [], handbook: null });
-    assert.deepEqual(writeFeatures(db), {
-      declare: [], signal: [], cancel: { obligations: [], cleaning: false }, reactions: false
-    });
-    assert.equal(declare('Alex', { obligation: 'dishwasher' }).error,
-      'Cet outil n’est pas disponible pour le moment.');
+    assert.ok(expected[0].turns.length > 0);
+    assert.equal(expected[1].reactions, true);
+    assert.deepEqual([obligationFeatures(db), writeFeatures(db)], expected);
+    process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'true';
   });
 
   test('seule l\'obligation allumée est déclarable', () => {

@@ -18,7 +18,7 @@ import {
   loadDoneEmojis
 } from '../src/reactionDone.js';
 import { initializeReactionContext } from '../src/reactionContext.js';
-import { CONFIG_DIR, OB_SCHEMA, addDone, addOperation, setSwitch } from './obligationsHelpers.js';
+import { CONFIG_DIR, OB_SCHEMA, addDone, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
@@ -159,6 +159,7 @@ describe('C6 : réaction « c\'est fait »', () => {
       groupParticipants: async () => [{ id: ALEX }, { id: BRUNO }, { id: CHRIS }],
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }
@@ -244,7 +245,7 @@ describe('C6 : réaction « c\'est fait »', () => {
     assert.equal(task(BATH).status, 'pending');
     assert.deepEqual(calls.sent, []);
     assert.deepEqual(produced(), []);
-    assert.deepEqual(query('SELECT * FROM agent_processed'), []);
+    assert.deepEqual(query('SELECT * FROM wa_entree'), []);
   });
 
   test('une tâche : déclarée, ✅ sur le message du bot, puis retirée et annulée ; idempotent', async () => {
@@ -790,11 +791,11 @@ describe('C6 : réaction « c\'est fait »', () => {
     assert.equal(calls.sent.length, 2);
     assert.equal(task(BATH).status, 'pending');
 
-    const { n } = query(`SELECT count(*) AS n FROM agent_processed
-      WHERE message_key LIKE 'reaction:%' AND message_key NOT LIKE '%@%'`)[0];
+    const { n } = query(`SELECT count(*) AS n FROM wa_entree
+      WHERE message_id LIKE 'reaction:%' AND message_id NOT LIKE '%@%'`)[0];
     assert.equal(n, 2);
     const stored = JSON.stringify([notes(), query('SELECT * FROM hk_bot_message_refs'),
-      query("SELECT * FROM agent_processed WHERE message_key LIKE 'reaction:%'")]);
+      query("SELECT message_id, chat, etat FROM wa_entree WHERE message_id LIKE 'reaction:%'")]);
     assert.ok(!/33600000|120363|@s\.whatsapp|@lid|@g\.us/.test(stored), 'aucun numéro stocké');
   });
 
@@ -855,6 +856,7 @@ describe('C6 : réaction « c\'est fait »', () => {
         client: { transcribe: async () => ({ ok: false, reason: 'unclear' }) }
       }
     });
+    repliAnciensNoms(dbFile);
 
     await runtime.handleVoice({
       key: { remoteJid: ALEX, fromMe: false, id: 'V1' },

@@ -18,7 +18,8 @@ import { applyReaction, initializeReactionDone } from '../src/reactionDone.js';
 import { createAgentRuntime } from '../src/agentRuntime.js';
 import { initializeDoneAnnounce, loadAnnounceConfig } from '../src/doneAnnounce.js';
 import {
-  CONFIG_DIR, FIXTURES, OB_SCHEMA, addOperation, setSwitch
+  CONFIG_DIR, FIXTURES, OB_SCHEMA, addOperation, setSwitch,
+  repliAnciensNoms
 } from './obligationsHelpers.js';
 
 const PRODUCTION_SCHEMA = readFileSync(join(FIXTURES, 'production_schema.sql'), 'utf8');
@@ -584,6 +585,7 @@ describe('P16 : parcours par la conversation', () => {
         groupJid: GROUP,
         dbFile
       });
+      repliAnciensNoms(dbFile);
 
       await runtime.handleMessage({
         key: { remoteJid: JID.Alex, fromMe: false, id: 'PRIV1' },

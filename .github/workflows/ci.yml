@@ -33,6 +33,9 @@ jobs:
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
         env:
           TZ: Europe/Paris
+      - run: python3 -m unittest discover -s tests/surveillance -p 'test_*.py'
+        env:
+          TZ: Europe/Paris
 
   tests-agent:
     runs-on: ubuntu-latest
@@ -44,9 +47,10 @@ jobs:
       - run: docker build -t housekeeper-agent-test ./app
       - run: >-
           docker run --rm --network none -e TZ=Europe/Paris
-          -e HK_FIXTURES_DIR=/tests/fixtures
+          -e HK_FIXTURES_DIR=/tests/fixtures -e HOUSEKEEPER_REGLES_DIR=/app/regles
           -v "$PWD/app/src":/app/src:ro -v "$PWD/app/test":/app/test:ro
           -v "$PWD/app/tools":/app/tools:ro -v "$PWD/config":/app/config:ro
+          -v "$PWD/schema":/app/schema:ro -v "$PWD/regles":/app/regles:ro
           -v "$PWD/tests/fixtures":/tests/fixtures:ro -w /app
           housekeeper-agent-test sh -c 'node --test test/*.test.js'
 

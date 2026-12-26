@@ -10,8 +10,7 @@
 // - une annulation n'a aucun point d'accroche : la file est comparée à l'état
 //   de la base à chaque passage. Avant l'envoi, la ligne est retirée ; après
 //   l'envoi, un message correctif est mis en file, groupé de la même façon ;
-// - fermé par défaut : HOUSEKEEPER_OBLIGATIONS_ENABLED=true ET interrupteur
-//   announce.done ; mode, envoi au groupe et pause ceux du transport ;
+// - fermé par défaut : interrupteur announce.done (fonction annonce_faits) ; mode, envoi au groupe et pause ceux du transport ;
 // - réservation avant l'envoi ; un envoi ambigu n'est jamais renvoyé ;
 // - texte stocké sans salutation ni numéro (greeting.js l'ajoute à l'envoi),
 //   journal sans texte ni identifiant.
@@ -21,6 +20,7 @@
 // créées par l'agent à son démarrage.
 
 import { readFileSync } from 'node:fs';
+import { basculeActive } from './tours/lecture.js';
 
 import {
   CLEANING_CODES,
@@ -29,7 +29,7 @@ import {
 } from './completionFlow.js';
 import { greetDelivery, readParticipants } from './greeting.js';
 import { taskThe } from './obligationTexts.js';
-import { loadSwitches, obligationsEnvEnabled } from './obligations.js';
+import { loadSwitches } from './obligations.js';
 import { coverActive } from './reactionSender.js';
 
 export const ANNOUNCE_SWITCH = 'announce.done';
@@ -66,6 +66,7 @@ function deedObject(task, due) {
 
 // Jour d'échéance de la ligne du grand ménage visée par une couverture.
 function dueDay(db, cover) {
+  basculeActive(db);
   const cleaning = /^cleaning:(.+):g\d+$/.exec(cover);
 
   if (!cleaning) return null;
@@ -153,9 +154,7 @@ function tablesPresent(db) {
   `).get().n === 2;
 }
 
-export function announceOn(db, env = process.env) {
-  if (!obligationsEnvEnabled(env)) return false;
-
+export function announceOn(db) {
   try {
     return loadSwitches(db)[ANNOUNCE_SWITCH] === true && tablesPresent(db);
   } catch {
@@ -170,6 +169,7 @@ export function announceOn(db, env = process.env) {
 // Ce que la base dit d'une déclaration : qui l'a faite, quoi, et à la place de
 // qui (remplacement). null : plus en vigueur, ou non annoncée (volets).
 function factsOf(db, cover) {
+  basculeActive(db);
   if (!coverActive(db, cover)) return null;
 
   const cleaning = /^cleaning:(.+):g\d+$/.exec(cover);
@@ -209,11 +209,11 @@ function insertItem(db, { kind, cover, member, responsible, task, queuedAt }) {
 // covers : couvertures des déclarations faites depuis une conversation privée.
 // À appeler dans la transaction de la déclaration. Ne lève jamais : l'annonce
 // ne doit pas faire perdre un « c'est fait ».
-export function noteDoneAnnounce(db, covers, { now = new Date(), env = process.env } = {}) {
+export function noteDoneAnnounce(db, covers, { now = new Date() } = {}) {
   let added = 0;
 
   try {
-    if (!Array.isArray(covers) || !announceOn(db, env)) return 0;
+    if (!Array.isArray(covers) || !announceOn(db)) return 0;
 
     for (const cover of covers) {
       const facts = factsOf(db, cover);
@@ -237,6 +237,7 @@ export function noteDoneAnnounce(db, covers, { now = new Date(), env = process.e
 
 // Tâche annulée par l'administrateur : rien à corriger auprès du groupe.
 function taskCancelled(db, cover) {
+  basculeActive(db);
   const cleaning = /^cleaning:(.+):g\d+$/.exec(cover);
 
   return Boolean(cleaning) && db.prepare(
@@ -490,7 +491,7 @@ export function createDoneAnnouncer({
   tickMs = MINUTE_MS,
   configFile = undefined
 }) {
-  const enabled = obligationsEnvEnabled(env) && options.mode !== 'off';
+  const enabled = options.mode !== 'off';
   const simulated = new Set();
   const deferred = new Set();
   let startupDone = false;
@@ -523,7 +524,7 @@ export function createDoneAnnouncer({
   // À chaque passage, même hors fenêtre : l'heure d'une annulation est ainsi
   // celle de sa mise en file.
   function prepare(db, now) {
-    if (!enabled || !announceOn(db, env)) return;
+    if (!enabled || !announceOn(db)) return;
 
     const config = loadConfig();
 
@@ -605,7 +606,7 @@ export function createDoneAnnouncer({
   async function pass(db, today) {
     const idle = { ran: false };
 
-    if (!enabled || !options.groupEnabled || !announceOn(db, env)) return idle;
+    if (!enabled || !options.groupEnabled || !announceOn(db)) return idle;
 
     const config = loadConfig();
 

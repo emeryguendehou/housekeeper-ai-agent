@@ -1,0 +1,147 @@
+{
+  "fonctions": [
+    {
+      "nom": "conversation_privee",
+      "libelle": "conversation privée",
+      "anciens": [],
+      "variables": {"GEMINI_AGENT_ENABLED": "true", "GEMINI_AGENT_PRIVATE_ENABLED": "true"}
+    },
+    {
+      "nom": "conversation_groupe",
+      "libelle": "conversation de groupe",
+      "anciens": ["group.gate"],
+      "variables": {
+        "GEMINI_AGENT_ENABLED": "true",
+        "GEMINI_AGENT_GROUP_ENABLED": "true",
+        "HOUSEKEEPER_GROUP_GATE_MODE": "live"
+      }
+    },
+    {
+      "nom": "declarations",
+      "libelle": "déclarations",
+      "anciens": ["cleaning.cancel"],
+      "variables": {"HOUSEKEEPER_MEMORY_WRITES": "true", "HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "reactions",
+      "libelle": "réactions",
+      "anciens": ["reactions", "reactions.done", "reactions.context"],
+      "variables": {"HOUSEKEEPER_MEMORY_WRITES": "true", "HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "boutons",
+      "libelle": "boutons",
+      "anciens": ["buttons.done"],
+      "variables": {"HOUSEKEEPER_MEMORY_WRITES": "true", "HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "vocaux",
+      "libelle": "vocaux",
+      "anciens": ["voice.transcribe"],
+      "variables": {}
+    },
+    {
+      "nom": "cahier",
+      "libelle": "cahier de ménage",
+      "anciens": ["handbook.read"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "memoire",
+      "libelle": "mémoire",
+      "anciens": ["memory.week", "memory.search"],
+      "variables": {}
+    },
+    {
+      "nom": "volets",
+      "libelle": "volets",
+      "anciens": ["shutters.tools", "shutters.reminders", "shutters.planning", "obligations.prepare"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "poubelles",
+      "libelle": "poubelles",
+      "anciens": ["bins.tools", "bins.retard", "obligations.prepare"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "lave_vaisselle",
+      "libelle": "lave-vaisselle",
+      "anciens": ["dishwasher.tools", "dishwasher.retard", "obligations.prepare"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "aspirateur_entretien",
+      "libelle": "aspirateur d'entretien",
+      "anciens": ["vacuum_regular.tools", "vacuum_regular.reminders", "obligations.prepare"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "textiles",
+      "libelle": "textiles",
+      "anciens": ["laundry.tools", "laundry.reminders", "obligations.prepare"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "echanges_remplacements",
+      "libelle": "échanges et remplacements",
+      "anciens": [
+        "agreements",
+        "agreements.shutters",
+        "agreements.group",
+        "agreements.cleaning",
+        "cleaning.replacement",
+        "cleaning.contest",
+        "obligations.prepare"
+      ],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "initiatives",
+      "libelle": "initiatives",
+      "anciens": [
+        "initiative",
+        "initiative.overdue_task",
+        "initiative.mop_blocked",
+        "obligations.prepare"
+      ],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "decisions",
+      "libelle": "décisions",
+      "anciens": ["decisions.notes", "decisions.rules"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "retards_menage",
+      "libelle": "retards du grand ménage",
+      "anciens": ["cleaning.overdue"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "annonce_faits",
+      "libelle": "annonce des tâches faites",
+      "anciens": ["announce.done"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "bilans",
+      "libelle": "bilans",
+      "anciens": ["digest.weekly", "digest.monthly"],
+      "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
+    },
+    {
+      "nom": "suivi",
+      "libelle": "suivi",
+      "anciens": ["health.report", "trace.log"],
+      "variables": {}
+    },
+    {
+      "nom": "donnees",
+      "libelle": "données",
+      "anciens": ["data.erase", "data.purge"],
+      "variables": {}
+    }
+  ]
+}

@@ -21,12 +21,12 @@ import { createMetrics } from './observation/metrics.js';
 import { createObserver } from './observation/observer.js';
 import { createJournal } from './observation/journal.js';
 
-import { reconnectDelay } from './reconnect.js';
 import { createSendLimiter } from './sendLimiter.js';
 import { createButtonTestRunner, createButtonTransport } from './doneButtons.js';
 import { createTestOutboxSender } from './testOutboxSender.js';
 import { createProductionOutboxSender } from './productionOutboxSender.js';
 import { createAgentRuntime } from './agentRuntime.js';
+import { createWhatsAppSession } from './whatsappSession.js';
 
 // ============================================================
 // CONFIGURATION
@@ -107,87 +107,38 @@ const observer = createObserver({
   startedAt: Date.now()
 });
 
-let activeSocket = null;
-let reconnectTimer = null;
-let consecutiveFailures = 0;
-
 // ============================================================
-// TRANSPORT DE PRODUCTION (phase 4)
+// SESSION ET TRANSPORTS (créés une seule fois pour tout le processus)
 // ============================================================
 
-// Socket connecté (connection === 'open') et son envoi contrôlé.
-let productionTransport = null;
-
+let session;
+let agent;
+let testSender;
 let productionSender;
+let buttonTest;
 
-// P9 : un seul plafond de rythme pour tous les envois, partagé par toutes les
-// connexions successives.
+// P9 : un seul plafond de rythme pour tous les envois. La connexion est choisie
+// au moment de l'envoi : la session la recrée après une coupure.
 const sendLimiter = createSendLimiter();
+
+const controlledSendMessage = sendLimiter.wrap(
+  (jid, content, options) => session.envoyer(jid, content, options)
+);
+
+const isConnected = () => session.ouvert();
+
+// Plafond de l'heure ou du jour atteint : les messages restent planned.
+const canSendScheduled = () => session.ouvert() && !sendLimiter.saturated();
 
 // Lecture seule, pour les mentions des messages du groupe (greeting.js) :
 // adresse sous laquelle le groupe désigne chacun (numéro ou @lid).
 async function readGroupParticipants() {
-  if (
-    !productionTransport ||
-    activeSocket !== productionTransport.socket
-  ) {
-    return null;
-  }
+  if (!session.ouvert()) return null;
 
-  const metadata =
-    await productionTransport.socket.groupMetadata(ALLOWED_GROUP_ID);
+  const metadata = await session.socket().groupMetadata(ALLOWED_GROUP_ID);
 
   return metadata?.participants ?? null;
 }
-
-try {
-  // Une seule instance pour tout le processus (boucle de 60 s),
-  // indépendante des reconnexions. off par défaut.
-  productionSender = createProductionOutboxSender({
-    sendMessage: (jid, content, options) => {
-      if (
-        !productionTransport ||
-        activeSocket !== productionTransport.socket
-      ) {
-        throw new Error('Transport WhatsApp indisponible.');
-      }
-
-      return productionTransport.send(jid, content, options);
-    },
-    // Plafond de l'heure ou du jour atteint : les messages restent planned.
-    isConnected: () => Boolean(
-      productionTransport &&
-      productionTransport.open &&
-      activeSocket === productionTransport.socket &&
-      !sendLimiter.saturated()
-    ),
-    groupJid: ALLOWED_GROUP_ID,
-    groupParticipants: readGroupParticipants
-  });
-} catch (error) {
-  console.error(
-    '❌ Configuration du transport de production invalide :',
-    error.message
-  );
-  process.exit(1);
-}
-
-// P19 : essai des boutons, déclenché seulement par scripts/button_test.py, vers
-// la conversation privée d'Alex, par la connexion en marche.
-const buttonTest = createButtonTestRunner({
-  send: (jid, content, options) => {
-    if (!productionTransport || activeSocket !== productionTransport.socket) {
-      throw new Error('Transport WhatsApp indisponible.');
-    }
-
-    return productionTransport.send(jid, content, options);
-  },
-  isConnected: () => Boolean(
-    productionTransport?.open &&
-    activeSocket === productionTransport.socket &&
-    !sendLimiter.saturated()
-  )
-});
 
 // ============================================================
 // EXTRACTION DES TEXTES
@@ -308,7 +259,7 @@ function diagnoseIncoming(event) {
         hasContent: Boolean(message.message),
         hasText: Boolean(extractText(message.message)),
         canReachAgent:
-          event?.type === 'notify' &&
+          (event?.type === 'notify' || event?.type === 'append') &&
           key.fromMe !== true &&
           Boolean(extractText(message.message))
       })
@@ -320,17 +271,10 @@ function diagnoseIncoming(event) {
 // CONNEXION WHATSAPP
 // ============================================================
 
-async function startWhatsApp() {
-  console.log(
-    '🧹 Housekeeper AI Agent : démarrage...'
-  );
-
-  if (RECEIVE_DIAGNOSTICS) {
-    console.log(
-      '🔎 Diagnostics de réception WhatsApp activés.'
-    );
-  }
-
+// Une connexion Baileys. Capacités sortantes limitées au transport créé ici :
+// relayMessage n'est utilisé que pour les messages à boutons (P19) ; il est lié
+// avant le verrouillage des méthodes publiques.
+async function creerSocket() {
   const { state, saveCreds } =
     await useMultiFileAuthState(AUTH_PATH);
 
@@ -341,44 +285,9 @@ async function startWhatsApp() {
     syncFullHistory: false
   });
 
-  // Capacités sortantes limitées aux transports
-  // explicitement créés ci-dessous.
-  // relayMessage n'est utilisé que pour les messages à boutons (P19) ; il est
-  // lié ici, avant le verrouillage des méthodes publiques.
-  const controlledSendMessage =
-    sendLimiter.wrap(createButtonTransport({
-      sendMessage: socket.sendMessage.bind(socket),
-      relayMessage: socket.relayMessage.bind(socket)
-    }));
-
-  const testSender = createTestOutboxSender({
-    sendMessage: controlledSendMessage,
-    isConnected: () => activeSocket === socket
-  });
-
-  productionTransport = {
-    socket,
-    send: controlledSendMessage,
-    open: false
-  };
-
-  const agent = createAgentRuntime({
-    fetchImpl: approvedGeminiFetch,
-    sendMessage: controlledSendMessage,
-    isConnected: () => activeSocket === socket,
-    groupJid: ALLOWED_GROUP_ID,
-    // C10 : identifiants du bot lus sur la connexion (numéro et @lid), relus
-    // à chaque message ; jamais journalisés. HOUSEKEEPER_BOT_JIDS reste un
-    // secours facultatif, lu par agentRuntime.js.
-    botJids: () => [socket.user?.id, socket.user?.lid],
-    // C6 : mention de la personne dans la réponse à une réaction.
-    groupParticipants: readGroupParticipants,
-    // Vocaux : téléchargement en mémoire seulement (jamais sur disque). Aucun
-    // renvoi de média (reuploadRequest) : un vocal expiré est simplement ignoré.
-    // Sans effet tant que l'interrupteur voice.transcribe est éteint.
-    voice: {
-      download: (message) => downloadMediaMessage(message, 'buffer', {})
-    }
+  const send = createButtonTransport({
+    sendMessage: socket.sendMessage.bind(socket),
+    relayMessage: socket.relayMessage.bind(socket)
   });
 
   // Les méthodes publiques restent verrouillées.
@@ -388,80 +297,77 @@ async function startWhatsApp() {
     );
   });
 
-  activeSocket = socket;
-
   socket.ev.on('creds.update', saveCreds);
 
-  // ==========================================================
-  // MESSAGES ENTRANTS
-  // ==========================================================
+  return { socket, send };
+}
 
-  socket.ev.on('messages.upsert', (event) => {
-    if (activeSocket !== socket) {
-      return;
-    }
+// ==========================================================
+// MESSAGES ENTRANTS
+// ==========================================================
 
-    // Diagnostic avant toute condition d'autorisation.
-    diagnoseIncoming(event);
+function onMessages(event) {
+  // Diagnostic avant toute condition d'autorisation.
+  diagnoseIncoming(event);
 
-    if (
-      !observationConfig.observationEnabled &&
-      event.type === 'notify'
-    ) {
-      for (const message of event.messages || []) {
-        if (message.key.fromMe) continue;
-
-        if (
-          message.key.remoteJid !== ALLOWED_GROUP_ID
-        ) continue;
-
-        if (!message.message) continue;
-
-        console.log(
-          `📨 Nouveau message du groupe autorisé ` +
-          `(${messageKind(message.message)})`
-        );
-      }
-    }
-
-    // Le traitement Laya reste indépendant.
-    observer.handleUpsert(event).catch((error) => {
-      console.error(
-        '❌ Erreur du mode observation :',
-        error.name
-      );
-    });
-
-    // Ne pas retraiter les anciens historiques.
-    if (event.type !== 'notify') {
-      return;
-    }
-
-    if (!agent.enabled) {
-      return;
-    }
-
+  if (
+    !observationConfig.observationEnabled &&
+    event.type === 'notify'
+  ) {
     for (const message of event.messages || []) {
-      if (message.key?.fromMe) {
-        continue;
-      }
+      if (message.key.fromMe) continue;
 
+      if (
+        message.key.remoteJid !== ALLOWED_GROUP_ID
+      ) continue;
+
+      if (!message.message) continue;
+
+      console.log(
+        `📨 Nouveau message du groupe autorisé ` +
+        `(${messageKind(message.message)})`
+      );
+    }
+  }
+
+  // Le traitement Laya reste indépendant.
+  observer.handleUpsert(event).catch((error) => {
+    console.error(
+      '❌ Erreur du mode observation :',
+      error.name
+    );
+  });
+
+  // « append » : messages arrivés pendant une coupure. Les anciens historiques
+  // sont écartés par agentRuntime.js (âge et doublons).
+  if (event.type !== 'notify' && event.type !== 'append') {
+    return;
+  }
+
+  const options = { type: event.type };
+
+  for (const message of event.messages || []) {
+    if (message.key?.fromMe) {
+      continue;
+    }
+
+    try {
       const text = extractText(message.message);
 
       if (!text) {
-        // Vocal : ignoré (comme toujours) sauf si l'interrupteur
-        // voice.transcribe est allumé ; agent.handleVoice ne fait alors rien
-        // d'autre que de décider, sans jamais bloquer ni lever.
+        // Vocal : ignoré (comme toujours) sauf si la fonction vocaux est
+        // allumée ; agent.handleVoice ne fait alors rien d'autre que de
+        // décider, sans jamais bloquer ni lever.
         if (messageKind(message.message) === 'vocal') {
-          agent.handleVoice(message, { type: event.type });
+          agent.handleVoice(message, options);
         }
 
         // C6 : une réaction peut valoir « c'est fait » ; agent.handleReaction
-        // ne fait rien tant que l'interrupteur reactions.done est éteint.
+        // ne fait rien tant que la fonction réactions est éteinte.
         if (message.message) {
-          agent.handleReaction(message, { type: event.type });
+          agent.handleReaction(message, options);
           // P19 : appui sur un bouton du bot ; rien pour un autre message.
-          agent.handleButton(message, { type: event.type });
+          agent.handleButton(message, options);
         }
 
         continue;
@@ -469,139 +375,149 @@ async function startWhatsApp() {
 
       // Les autorisations finales sont appliquées
       // dans agentRuntime.js, pas dans ce diagnostic.
-      agent.handleMessage(message, text);
+      agent.handleMessage(message, text, options);
+    } catch (error) {
+      console.error(`❌ Message entrant non traité (${error.name}).`);
     }
+  }
+}
+
+// ==========================================================
+// ÉTAT DE LA CONNEXION
+// ==========================================================
+
+function onQr(qr) {
+  console.log(
+    '\n📱 Scanne ce QR code avec WhatsApp :\n'
+  );
+
+  qrcode.generate(qr, { small: true });
+}
+
+function onOpen() {
+  console.log('✅ WhatsApp connecté !');
+  console.log('🧹 Housekeeper AI Agent prêt.');
+
+  console.log(
+    observationConfig.observationEnabled
+      ? '👁️ Mode observation Laya : activé.'
+      : '👁️ Mode observation Laya : désactivé.'
+  );
+
+  if (observationConfig.observationEnabled) {
+    console.log(
+      journal
+        ? '📝 Journal local observation : activé.'
+        : '📝 Journal local observation : désactivé.'
+    );
+  }
+
+  console.log(
+    testSender.active
+      ? '🧪 Tests WhatsApp ponctuels : activés.'
+      : '🔇 Tests WhatsApp ponctuels : désactivés.'
+  );
+
+  console.log(
+    productionSender.mode === 'off'
+      ? '🔇 Transport de production : désactivé.'
+      : `📮 Transport de production : ${productionSender.mode}.`
+  );
+
+  if (testSender.active) {
+    testSender.sendSelected().catch((error) => {
+      console.error(
+        '❌ Erreur du transport de test :',
+        error.name
+      );
+    });
+  }
+
+  // Démarre une seule fois ; les ticks suivants vérifient
+  // la connexion à chaque passage.
+  productionSender.start();
+  buttonTest.start();
+
+  // Réponses en attente et traitements interrompus par la coupure.
+  agent.reconnexion().catch((error) => {
+    console.error(`❌ Reprise après coupure échouée (${error.name}).`);
   });
+}
 
-  // ==========================================================
-  // ÉTAT DE LA CONNEXION
-  // ==========================================================
+function start() {
+  console.log(
+    '🧹 Housekeeper AI Agent : démarrage...'
+  );
 
-  socket.ev.on('connection.update', (update) => {
-    if (activeSocket !== socket) {
-      return;
-    }
+  if (RECEIVE_DIAGNOSTICS) {
+    console.log(
+      '🔎 Diagnostics de réception WhatsApp activés.'
+    );
+  }
 
-    const {
-      connection,
-      qr,
-      lastDisconnect
-    } = update;
+  session = createWhatsAppSession({
+    creerSocket,
+    codeDeconnecte: DisconnectReason.loggedOut,
+    onMessages,
+    onOpen,
+    onQr,
+    onClose: (statusCode) => {
+      agent.coupure();
 
-    if (qr) {
-      console.log(
-        '\n📱 Scanne ce QR code avec WhatsApp :\n'
-      );
-
-      qrcode.generate(qr, { small: true });
-    }
-
-    if (connection === 'open') {
-      consecutiveFailures = 0;
-
-      if (productionTransport?.socket === socket) {
-        productionTransport.open = true;
-      }
-
-      console.log('✅ WhatsApp connecté !');
-      console.log('🧹 Housekeeper AI Agent prêt.');
-
-      console.log(
-        observationConfig.observationEnabled
-          ? '👁️ Mode observation Laya : activé.'
-          : '👁️ Mode observation Laya : désactivé.'
-      );
-
-      if (observationConfig.observationEnabled) {
-        console.log(
-          journal
-            ? '📝 Journal local observation : activé.'
-            : '📝 Journal local observation : désactivé.'
-        );
-      }
-
-      console.log(
-        testSender.active
-          ? '🧪 Tests WhatsApp ponctuels : activés.'
-          : '🔇 Tests WhatsApp ponctuels : désactivés.'
-      );
-
-      console.log(
-        agent.enabled
-          ? '🧠 Agent Gemini conversationnel : activé.'
-          : '🔇 Agent Gemini conversationnel : désactivé.'
-      );
-
-      console.log(
-        productionSender.mode === 'off'
-          ? '🔇 Transport de production : désactivé.'
-          : `📮 Transport de production : ${productionSender.mode}.`
-      );
-
-      if (testSender.active) {
-        testSender.sendSelected().catch((error) => {
-          console.error(
-            '❌ Erreur du transport de test :',
-            error.name
-          );
-        });
-      }
-
-      // Démarre une seule fois ; les ticks suivants vérifient
-      // la connexion à chaque passage.
-      productionSender.start();
-      buttonTest.start();
-    }
-
-    if (connection === 'close') {
-      const statusCode =
-        lastDisconnect?.error?.output?.statusCode;
-
-      console.log(
-        '⚠️ Connexion WhatsApp fermée. Code :',
-        statusCode ?? 'inconnu'
-      );
-
-      activeSocket = null;
-
-      if (productionTransport?.socket === socket) {
-        productionTransport.open = false;
-      }
-
+      // Appareil déconnecté : le processus reste en vie, sinon Docker le
+      // relancerait en boucle.
       if (statusCode === DisconnectReason.loggedOut) {
-        console.log(
-          '❌ Session déconnectée. ' +
-          'Une nouvelle association est nécessaire.'
-        );
-        return;
-      }
-
-      if (statusCode === 405) {
-        console.log(
-          'ℹ️ Code 405 : vérifier la compatibilité Baileys.'
-        );
-      }
-
-      if (!reconnectTimer) {
-        consecutiveFailures += 1;
-
-        const delayMs = reconnectDelay(
-          consecutiveFailures
-        );
-
-        reconnectTimer = setTimeout(() => {
-          reconnectTimer = null;
-
-          startWhatsApp().catch((error) => {
-            console.error(
-              '❌ Erreur de reconnexion :',
-              error.message
-            );
-          });
-        }, delayMs);
+        setInterval(() => {}, 60 * 60 * 1000);
       }
     }
   });
+
+  testSender = createTestOutboxSender({
+    sendMessage: controlledSendMessage,
+    isConnected
+  });
+
+  // Une seule instance pour tout le processus (boucle de 60 s),
+  // indépendante des reconnexions. off par défaut.
+  productionSender = createProductionOutboxSender({
+    sendMessage: controlledSendMessage,
+    isConnected: canSendScheduled,
+    groupJid: ALLOWED_GROUP_ID,
+    groupParticipants: readGroupParticipants
+  });
+
+  // P19 : essai des boutons, déclenché seulement par scripts/button_test.py,
+  // vers la conversation privée d'Alex, par la connexion en marche.
+  buttonTest = createButtonTestRunner({
+    send: controlledSendMessage,
+    isConnected: canSendScheduled
+  });
+
+  // Créé une seule fois : ses minuteries et ses files survivent aux coupures.
+  agent = createAgentRuntime({
+    fetchImpl: approvedGeminiFetch,
+    sendMessage: controlledSendMessage,
+    isConnected,
+    groupJid: ALLOWED_GROUP_ID,
+    // C10 : identifiants du bot lus sur la connexion (numéro et @lid), relus
+    // à chaque message ; jamais journalisés. HOUSEKEEPER_BOT_JIDS reste un
+    // secours facultatif, lu par agentRuntime.js.
+    botJids: () => {
+      const user = session.socket()?.user;
+
+      return [user?.id, user?.lid];
+    },
+    // C6 : mention de la personne dans la réponse à une réaction.
+    groupParticipants: readGroupParticipants,
+    // Vocaux : téléchargement en mémoire seulement (jamais sur disque). Aucun
+    // renvoi de média (reuploadRequest) : un vocal expiré est simplement ignoré.
+    // Sans effet tant que la fonction vocaux est éteinte.
+    voice: {
+      download: (message) => downloadMediaMessage(message, 'buffer', {})
+    }
+  });
+
+  return session.demarrer();
 }
 
 // ============================================================
@@ -673,11 +589,20 @@ startObservation().catch((error) => {
   );
 });
 
-startWhatsApp().catch((error) => {
+try {
+  start().catch((error) => {
+    console.error(
+      '❌ Erreur au démarrage :',
+      error.message
+    );
+
+    process.exit(1);
+  });
+} catch (error) {
   console.error(
     '❌ Erreur au démarrage :',
     error.message
   );
 
   process.exit(1);
-});
+}

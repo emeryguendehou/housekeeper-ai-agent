@@ -18,6 +18,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import tours_lecture
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = ROOT / 'data' / 'housekeeper.sqlite'
 TZ = ZoneInfo('Europe/Paris')
@@ -71,6 +73,8 @@ def connect(path):
     conn.row_factory = sqlite3.Row
     conn.execute('PRAGMA foreign_keys=ON')
     conn.execute('PRAGMA busy_timeout=5000')
+    # Après la bascule des tours : vues temporaires sur le nouveau moteur.
+    tours_lecture.rebrancher(conn)
     return conn
 
 
@@ -116,7 +120,14 @@ def event_seen(conn, event_key):
     return conn.execute('SELECT task_id, action FROM tm_events WHERE event_key=?', (event_key,)).fetchone()
 
 
+def refuser_apres_bascule(conn, commande):
+    refus = tours_lecture.refus_apres_bascule(conn, commande)
+    if refus:
+        raise tours_lecture.BasculeFaite(refus)
+
+
 def create(conn, code, assignee, due_at, task_id, event_key):
+    refuser_apres_bascule(conn, 'task_manager create')
     if code not in TASK_KINDS:
         raise ValueError(f'Code tâche inconnu : {code}')
     validate_member(assignee)
@@ -142,6 +153,7 @@ def create(conn, code, assignee, due_at, task_id, event_key):
 
 
 def transition(conn, task_id, action, actor, event_key):
+    refuser_apres_bascule(conn, 'task_manager ' + str(action))
     if not event_key:
         raise ValueError('event-key obligatoire')
     validate_member(actor)
@@ -216,7 +228,15 @@ def main():
     try:
         conn = connect(args.db)
         try:
-            init(conn)
+            # Après la bascule des tours : create, start, complete et cancel
+            # écrivaient dans l'ancienne table tm_tasks, ils sont refusés ; init
+            # n'a plus rien à créer (les anciennes tables existent déjà et sont
+            # masquées par des vues sur cette connexion).
+            if tours_lecture.bascule_active(conn):
+                if args.command in ('create', 'start', 'complete', 'cancel'):
+                    refuser_apres_bascule(conn, 'task_manager ' + args.command)
+            else:
+                init(conn)
             if args.command == 'init':
                 print('Tables tm_tasks et tm_events prêtes. Anciennes tables inchangées.')
             elif args.command == 'create':

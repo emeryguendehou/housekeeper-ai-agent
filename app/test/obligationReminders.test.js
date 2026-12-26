@@ -485,7 +485,7 @@ describe('fermé par défaut', () => {
     assert.ok(!sent.some((s) => s.jid === GROUP));
   });
 
-  test('sans HOUSEKEEPER_OBLIGATIONS_ENABLED : inerte, même interrupteurs allumés', async () => {
+  test('sans HOUSEKEEPER_OBLIGATIONS_ENABLED : la base seule décide', async () => {
     plantFour();
     switchesOn();
     const { sender, sent } = makeSender({
@@ -493,8 +493,7 @@ describe('fermé par défaut', () => {
       overrides: { HOUSEKEEPER_OBLIGATIONS_ENABLED: undefined }
     });
     await sender.tick();
-    assert.deepEqual(sent, []);
-    assert.ok(Object.values(statuses()).every((s) => s === 'planned'));
+    assert.ok(sent.length > 0);
   });
 
   test('mode simulate : journalise sans envoyer ni changer de statut', async () => {

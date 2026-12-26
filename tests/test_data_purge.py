@@ -17,6 +17,7 @@ import unittest
 
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 sys.dont_write_bytecode = True
@@ -34,7 +35,9 @@ PHONE = "33600000001@s.whatsapp.net"
 
 
 def stamp(days_ago):
-    moment = datetime.now(timezone.utc) - timedelta(days=days_ago)
+    # Midi du jour voulu, compté depuis le jour de Paris comme le fait la purge.
+    day = datetime.now(ZoneInfo("Europe/Paris")).date() - timedelta(days=days_ago)
+    moment = datetime.combine(day, time(12), timezone.utc)
 
     return moment.strftime("%Y-%m-%dT%H:%M:%S.000Z")
 

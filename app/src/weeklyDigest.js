@@ -6,9 +6,8 @@
 //   sans aucun prénom ;
 // - jamais un retard, une tâche non faite, une tâche restante ni un tour
 //   manqué : seules les tâches enregistrées comme faites sont lues ;
-// - interrupteurs digest.weekly et digest.monthly, fermés par défaut, avec
-//   HOUSEKEEPER_OBLIGATIONS_ENABLED=true ; mode, envoi au groupe et pause ceux
-//   du transport ;
+// - interrupteurs digest.weekly et digest.monthly (fonction bilans), fermés par
+//   défaut ; mode, envoi au groupe et pause ceux du transport ;
 // - un seul message par dimanche (table hk_digest), pas avant l'heure de
 //   config/digest.json, entre 10:00 et 21:00, après les messages du dimanche
 //   matin et à 10 minutes au moins du message précédent au groupe ;
@@ -18,6 +17,7 @@
 //
 // Envoi : dernière passe de productionOutboxSender.js.
 
+import { basculeActive } from './tours/lecture.js';
 import { readFileSync } from 'node:fs';
 
 import { currentCompletion } from './completionFlow.js';
@@ -30,7 +30,6 @@ import {
   loadObligationConfig,
   loadSwitches,
   loadVoidIds,
-  obligationsEnvEnabled,
   shiftDay,
   statesNow,
   toolSwitch
@@ -133,6 +132,7 @@ function performer(db, task) {
 
 // Tâches enregistrées comme faites entre deux jours compris : [{member, task}].
 export function doneBetween(db, from, to) {
+  basculeActive(db);
   const inRange = (day) => day !== null && day >= from && day <= to;
   const done = [];
 
@@ -325,7 +325,7 @@ export function createDigestSender({
   configFile = undefined,
   obligationsFile = undefined
 }) {
-  const enabled = obligationsEnvEnabled(env) && options.mode !== 'off';
+  const enabled = options.mode !== 'off';
   const simulated = new Set();
   const deferred = new Set();
   let startupDone = false;

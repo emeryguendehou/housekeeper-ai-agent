@@ -65,6 +65,9 @@ def connect(path):
     db.execute("PRAGMA foreign_keys=ON")
     db.execute("PRAGMA busy_timeout=5000")
 
+    # Après la bascule des tours : vues temporaires sur le nouveau moteur.
+    tours_lecture.rebrancher(db)
+
     return db
 
 
@@ -436,6 +439,7 @@ import hashlib  # noqa: E402
 import itertools  # noqa: E402
 
 import cycle_deadlines  # noqa: E402
+import tours_lecture  # noqa: E402
 import notification_texts as texts  # noqa: E402
 from scheduler import (  # noqa: E402
     cleaning_reminder_day,
@@ -558,8 +562,13 @@ def connect_read_only(path):
 
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
     db.row_factory = sqlite3.Row
-    db.execute("PRAGMA query_only=ON")
     db.execute("PRAGMA busy_timeout=5000")
+
+    # Après la bascule des tours : vues temporaires sur le nouveau moteur.
+    # Avant query_only, qui interdirait de les créer.
+    tours_lecture.rebrancher(db)
+
+    db.execute("PRAGMA query_only=ON")
 
     return db
 

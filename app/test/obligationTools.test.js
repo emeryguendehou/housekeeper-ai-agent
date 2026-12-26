@@ -79,12 +79,14 @@ describe('déclarations', () => {
     assert.deepEqual(obligationToolDeclarations(null), []);
   });
 
-  test('variable fausse : aucune déclaration, même avec tous les interrupteurs allumés', () => {
+  test('l\'ancienne variable ne compte plus : la base décide', () => {
     allOn();
+    const expected = obligationFeatures(db);
     for (const value of [undefined, 'false', '', '1']) {
       if (value === undefined) delete process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED;
       else process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = value;
-      assert.deepEqual(obligationFeatures(db), { turns: [], handbook: null }, String(value));
+      assert.ok(expected.turns.length > 0);
+      assert.deepEqual(obligationFeatures(db), expected, String(value));
     }
   });
 
@@ -303,10 +305,6 @@ describe('get_household_turns', () => {
 
     setSwitch(db, 'bins.tools', false);
     assert.match(call('get_household_turns', {}).error, /indisponible/);
-
-    setSwitch(db, 'bins.tools', true);
-    process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'false';
-    assert.match(call('get_household_turns', {}).error, /indisponible/);
   });
 
   test('un signalement « need » et les annulations sont pris en compte, rien n\'est écrit', (t) => {
@@ -396,15 +394,11 @@ describe('get_handbook_text', () => {
     assert.equal(obSnapshot(db), before);
   });
 
-  test('interrupteur éteint ou variable fausse : l\'outil se ferme', () => {
+  test('interrupteur éteint : l\'outil se ferme', () => {
     setSwitch(db, 'handbook.read', true);
     assert.ok(call('get_handbook_text', { topic: 'gestes' }).citation);
 
     setSwitch(db, 'handbook.read', false);
-    assert.match(call('get_handbook_text', { topic: 'gestes' }).error, /indisponible/);
-
-    setSwitch(db, 'handbook.read', true);
-    process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'false';
     assert.match(call('get_handbook_text', { topic: 'gestes' }).error, /indisponible/);
   });
 });

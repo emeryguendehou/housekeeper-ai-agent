@@ -657,7 +657,7 @@ def last_done(config, obligation, events, voided_ids=(), on_day=None):
 
 def state_on(
     config, day, events, voided_ids=(), baselines=(), overrides=(),
-    reminders=(),
+    reminders=(), moteur=None,
 ):
     """
     État de toutes les obligations au jour J (lecture seule).
@@ -697,14 +697,14 @@ def state_on(
             ]
 
             if "saturday_rotation" in spec:
-                upcoming = next_saturday_turn(config, name, day)
+                upcoming = next_saturday_turn(config, name, day, moteur)
                 entry["prochain"] = upcoming["holder"]
                 entry["prochain_samedi"] = upcoming["day"]
             elif "cadence" in spec:
                 since_id, since_day = latest_baseline(baselines, name)
                 replay = cadence_replay(
                     config, name, events, voided_ids, since_id, day,
-                    reminders, since_day,
+                    reminders, since_day, moteur,
                 )
 
                 if replay is not None:
@@ -779,7 +779,7 @@ def is_grand_menage_week(config, day):
     return delta >= 0 and delta % block["interval_days"] == 0
 
 
-def saturday_turn(config, obligation, day):
+def saturday_turn(config, obligation, day, moteur=None):
     """
     Textiles : rotation calendaire sur les samedis hors semaine de grand
     ménage, sans attendre aucun « c'est fait ». Retourne
@@ -824,6 +824,14 @@ def saturday_turn(config, obligation, day):
             (order.index(rotation["anchor"]["member"]) + count) % len(order)
         ]
 
+        # Après la bascule : le titulaire du tour que le moteur a écrit pour
+        # ce samedi (un rattrapage de dette le change) l'emporte sur la
+        # rotation recalculée.
+        for tour in (moteur or {}).get(obligation, ()):
+            if tour["jour"] == day.isoformat():
+                result["holder"] = tour["titulaire"]
+                break
+
     return result
 
 
@@ -843,7 +851,7 @@ def latest_baseline(baselines, obligation):
 
 def cadence_replay(
     config, obligation, events, voided_ids=(), baseline_after_id=0, day=None,
-    reminders=(), baseline_day=None,
+    reminders=(), baseline_day=None, moteur=None,
 ):
     """
     Aspirateur d'entretien : état au jour J, rejoué jour par jour depuis le
@@ -967,7 +975,30 @@ def cadence_replay(
 
         current += timedelta(days=1)
 
-    kept = [m for m in misses if since is None or m["day"] >= since]
+    # Après la bascule, le tour écrit par le moteur fait foi : le titulaire, le
+    # jour du premier rappel (le jour du tour), l'échéance (jour du tour +
+    # marge) et les tours manqués (ratés écrits). Sans tour ouvert écrit, ou
+    # avant la bascule, le calcul d'avant reste. Les ratés d'avant le moteur
+    # (calculés d'après l'historique) restent comptés.
+    ecrits = (moteur or {}).get(obligation, ())
+    ouvert = next(
+        (t for t in ecrits if t["etat"] in ("prévu", "rappelé")), None
+    )
+    tous_les_rates = misses
+
+    if ouvert is not None:
+        premier = next((t for t in ecrits if t.get("origine") == "moteur"), None)
+        avant = [
+            m for m in misses
+            if premier is None or m["day"] < parse_day(premier["jour"])
+        ]
+        ecrits_rates = [
+            {"member": t["titulaire"], "day": parse_day(t["jour"]) + margin}
+            for t in ecrits if t["etat"] == "raté"
+        ]
+        tous_les_rates = avant + ecrits_rates
+
+    kept = [m for m in tous_les_rates if since is None or m["day"] >= since]
     missed = {m: sum(1 for x in kept if x["member"] == m) for m in order}
 
     # Tours manqués pas encore annoncés : aucun rappel parti depuis le dernier.
@@ -982,11 +1013,28 @@ def cadence_replay(
         ):
             announce[member] = missed[member]
 
-    holder = turn[0] if turn is not None else rotation()
+    holder = (
+        ouvert["titulaire"] if ouvert is not None
+        else turn[0] if turn is not None else rotation()
+    )
     stage = deadline = None
     due = due_day()
 
-    if turn is not None:
+    if ouvert is not None:
+        jour_tour = parse_day(ouvert["jour"])
+        deadline = jour_tour + margin
+
+        if jour_tour <= day <= deadline:
+            rappele = any(
+                when >= jour_tour and ouvert["titulaire"] in reminded
+                for when, reminded in sent.items()
+            )
+
+            if not rappele:
+                stage = "first"
+            elif day == deadline:
+                stage = "final"
+    elif turn is not None:
         deadline = turn[1] + margin
 
         if day == deadline:
@@ -1010,7 +1058,7 @@ def cadence_replay(
 
 def cadence_reminder(
     config, obligation, events, voided_ids=(), baseline_after_id=0, day=None,
-    reminders=(), baseline_day=None,
+    reminders=(), baseline_day=None, moteur=None,
 ):
     """
     Aspirateur d'entretien : rappel privé à préparer le jour J, ou None.
@@ -1024,7 +1072,7 @@ def cadence_reminder(
 
     state = cadence_replay(
         config, obligation, events, voided_ids, baseline_after_id, day,
-        reminders, baseline_day,
+        reminders, baseline_day, moteur,
     )
 
     if state is None or state["stage"] is None:
@@ -1046,7 +1094,7 @@ def cadence_reminder(
     }
 
 
-def next_saturday_turn(config, obligation, day):
+def next_saturday_turn(config, obligation, day, moteur=None):
     """Prochain samedi éligible (jour compris) de la rotation du samedi :
     {"day", "holder"}."""
 
@@ -1058,7 +1106,7 @@ def next_saturday_turn(config, obligation, day):
     while is_grand_menage_week(config, current):
         current += timedelta(days=7)
 
-    turn = saturday_turn(config, obligation, current)
+    turn = saturday_turn(config, obligation, current, moteur)
 
     return {"day": turn["day"], "holder": turn["holder"]}
 

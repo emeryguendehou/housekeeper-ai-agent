@@ -223,16 +223,15 @@ describe('interrupteur éteint : rien ne change', () => {
     ]);
   });
 
-  test('interrupteur éteint explicitement, ou variable d\'environnement fausse', (t) => {
+  test('interrupteur éteint : la base décide, pas l\'ancienne variable', (t) => {
     at(t, '2026-12-20T10:00:00+01:00');
     setSwitch(db, 'cleaning.overdue', false);
-
-    const off = JSON.stringify([call('get_cleaning_tasks'), call('get_task_counts')]);
+    process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'true';
+    assert.equal(overdueOn(db), false);
 
     setSwitch(db, 'cleaning.overdue', true);
     process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'false';
-    assert.equal(overdueOn(db), false);
-    assert.equal(JSON.stringify([call('get_cleaning_tasks'), call('get_task_counts')]), off);
+    assert.equal(overdueOn(db), true);
   });
 
   test('prompt, déclarations d\'outils et fonctionnalités identiques, interrupteur allumé ou non', () => {

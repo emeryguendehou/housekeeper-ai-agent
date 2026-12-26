@@ -38,6 +38,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { localDueDay } from './productionOutboxSender.js';
+import { basculeActive } from './tours/lecture.js';
+import { marquerFaitGrandMenage, rouvrirGrandMenage } from './tours/service.js';
 
 export const CLEANING_CODES = Object.freeze([
   'bathroom', 'kitchen', 'common', 'toilets', 'vacuum_deep', 'mop'
@@ -175,6 +177,7 @@ export function holidayNote(label = null) {
 
 // Échéance effective : exception enregistrée, sinon le samedi.
 export function effectiveDeadline(db, sunday, saturday) {
+  basculeActive(db);
   if (!tablePresent(db, 'tg_cycle_overrides')) {
     return { deadline: saturday, holiday: false };
   }
@@ -194,6 +197,7 @@ export function effectiveDeadline(db, sunday, saturday) {
 
 // Cycles du grand ménage (tâches annulées exclues), triés par dimanche.
 export function listCycles(db) {
+  basculeActive(db);
   const rows = db.prepare(`
     SELECT id, task_code, assigned_to, status, due_at, completed_by,
            completed_at
@@ -415,6 +419,7 @@ export function locateTask(db, { responsible, taskCode, choice, today }) {
 // Génération de la prochaine déclaration d'une tâche : 0 tant qu'aucune
 // annulation n'existe, sinon plus grande génération annulée + 1.
 export function nextGeneration(db, taskId) {
+  basculeActive(db);
   if (!tablePresent(db, 'hk_completion_reversals')) return 0;
 
   const row = db.prepare(
@@ -435,8 +440,25 @@ export function cleaningCover(taskId, generation) {
   return `cleaning:${taskId}:g${generation}`;
 }
 
-function complete(db, task, completedBy, actor, kind, stamp) {
+function complete(db, task, completedBy, actor, kind, stamp, { partiel = false, accordId = null } = {}) {
   const generation = nextGeneration(db, task.id);
+
+  // Après la bascule : une seule entrée, le service des tours (E01 story 1.3). La clé
+  // d'événement reste celle d'avant (declare:, attest:, replace:), l'auteur vient du code.
+  if (basculeActive(db)) {
+    marquerFaitGrandMenage(db, {
+      taskId: task.id,
+      responsable: completedBy,
+      acteur: actor,
+      genre: kind,
+      cle: completionEventKey(kind, task.id, generation),
+      stamp,
+      partiel,
+      accordId
+    });
+
+    return generation;
+  }
 
   const result = db.prepare(`
     UPDATE tm_tasks
@@ -468,7 +490,7 @@ function success(accepted, target, generation, extra = {}) {
 }
 
 // À appeler dans une transaction (executeWrite).
-export function declareDone(db, { memberName, taskCode, cycle, now = new Date() }) {
+export function declareDone(db, { memberName, taskCode, cycle, now = new Date(), partiel = false }) {
   if (!memberName || !activeMember(db, memberName)) {
     return { done: false, refusal: 'not_member' };
   }
@@ -479,13 +501,13 @@ export function declareDone(db, { memberName, taskCode, cycle, now = new Date() 
   if (found.refusal) return { done: false, ...found };
 
   const stamp = parisTimestamp(now);
-  const generation = complete(db, found.target.task, memberName, memberName, 'declare', stamp);
+  const generation = complete(db, found.target.task, memberName, memberName, 'declare', stamp, { partiel });
 
-  return success(found.accepted, found.target, generation);
+  return success(found.accepted, found.target, generation, partiel ? { partiel: true } : {});
 }
 
 export function attestDone(db, {
-  witnessName, responsibleName, taskCode, cycle, messageKey, now = new Date()
+  witnessName, responsibleName, taskCode, cycle, messageKey, now = new Date(), partiel = false
 }) {
   if (!witnessName || !activeMember(db, witnessName)) {
     return { done: false, refusal: 'not_member' };
@@ -515,18 +537,23 @@ export function attestDone(db, {
   const stamp = parisTimestamp(now);
   const { task } = found.target;
 
-  const generation = complete(db, task, responsibleName, witnessName, 'attest', stamp);
+  const generation = complete(db, task, responsibleName, witnessName, 'attest', stamp, { partiel });
 
-  db.prepare(`
-    INSERT INTO hk_task_attestations
-      (task_id, cycle_sunday, witness, responsible, source_message_key, created_at)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run(task.id, found.target.cycle.sunday, witnessName, responsibleName,
-    messageKey, stamp);
+  // Après la bascule l'attestation vit dans tr_evenements (acteur et témoin) : l'ancienne
+  // table n'est plus écrite.
+  if (!basculeActive(db)) {
+    db.prepare(`
+      INSERT INTO hk_task_attestations
+        (task_id, cycle_sunday, witness, responsible, source_message_key, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(task.id, found.target.cycle.sunday, witnessName, responsibleName,
+      messageKey, stamp);
+  }
 
   return success(found.accepted, found.target, generation, {
     responsable: responsibleName,
-    temoin: witnessName
+    temoin: witnessName,
+    ...(partiel ? { partiel: true } : {})
   });
 }
 
@@ -538,22 +565,26 @@ function parisDayOf(date) {
 // du vote, après les contrôles (tâche ouverte, affectée au responsable, et
 // aspirateur fait pour la serpillière). Retourne la génération.
 export function completeReplacement(db, { task, responsible, performer, agreementId, stamp }) {
-  const generation = complete(db, task, responsible, performer, 'replace', stamp);
+  const generation = complete(db, task, responsible, performer, 'replace', stamp, { accordId: agreementId });
 
-  db.prepare(`
-    INSERT INTO hk_task_replacements
-      (task_id, generation, performer, responsible, agreement_id, event_key, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    task.id, generation, performer, responsible, agreementId,
-    completionEventKey('replace', task.id, generation), stamp
-  );
+  // Après la bascule : événement « remplacé » et dette dans le service des tours.
+  if (!basculeActive(db)) {
+    db.prepare(`
+      INSERT INTO hk_task_replacements
+        (task_id, generation, performer, responsible, agreement_id, event_key, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      task.id, generation, performer, responsible, agreementId,
+      completionEventKey('replace', task.id, generation), stamp
+    );
+  }
 
   return generation;
 }
 
 // Événement de fin encore valable d'une tâche (génération courante), ou null.
 export function currentCompletion(db, taskId) {
+  basculeActive(db);
   const generation = nextGeneration(db, taskId);
   const event = db.prepare(`
     SELECT event_key, actor, happened_at FROM tm_events
@@ -588,6 +619,12 @@ export function withinCancelWindow(declaredAt, now = new Date()) {
 export function reopenCore(db, {
   task, generation, eventKey, memberName, role, messageKey, stamp
 }) {
+  if (basculeActive(db)) {
+    rouvrirGrandMenage(db, { taskId: task.id, eventKey, memberName, role, stamp });
+
+    return;
+  }
+
   const before = db.prepare('SELECT * FROM tm_tasks WHERE id = ?').get(task.id);
   const attestation = tablePresent(db, 'hk_task_attestations')
     ? db.prepare('SELECT * FROM hk_task_attestations WHERE task_id = ?').get(task.id) || null

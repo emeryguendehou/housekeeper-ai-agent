@@ -1,0 +1,65 @@
+{
+  "description": "Positions de sw_fonctions et anciens noms attendus éteints, pour engine/fonctions.py et app/src/fonctions.js. « eteintes » : lignes à 0 ; « absentes » : sans ligne ; toutes les autres fonctions de config/fonctions.json sont allumées.",
+  "cases": [
+    {
+      "name": "tout allumé",
+      "eteintes": [],
+      "absentes": [],
+      "anciens_eteints": []
+    },
+    {
+      "name": "volets éteinte, obligations.prepare reste allumé par les autres",
+      "eteintes": ["volets"],
+      "absentes": [],
+      "anciens_eteints": ["shutters.planning", "shutters.reminders", "shutters.tools"]
+    },
+    {
+      "name": "fonction sans ligne, donc éteinte",
+      "eteintes": [],
+      "absentes": ["reactions"],
+      "anciens_eteints": ["reactions", "reactions.context", "reactions.done"]
+    },
+    {
+      "name": "toutes les fonctions à obligations éteintes, obligations.prepare aussi",
+      "eteintes": [
+        "volets",
+        "poubelles",
+        "lave_vaisselle",
+        "aspirateur_entretien",
+        "textiles",
+        "echanges_remplacements",
+        "initiatives"
+      ],
+      "absentes": [],
+      "anciens_eteints": [
+        "agreements",
+        "agreements.cleaning",
+        "agreements.group",
+        "agreements.shutters",
+        "bins.retard",
+        "bins.tools",
+        "cleaning.contest",
+        "cleaning.replacement",
+        "dishwasher.retard",
+        "dishwasher.tools",
+        "initiative",
+        "initiative.mop_blocked",
+        "initiative.overdue_task",
+        "laundry.reminders",
+        "laundry.tools",
+        "obligations.prepare",
+        "shutters.planning",
+        "shutters.reminders",
+        "shutters.tools",
+        "vacuum_regular.reminders",
+        "vacuum_regular.tools"
+      ]
+    },
+    {
+      "name": "conversation de groupe éteinte",
+      "eteintes": ["conversation_groupe"],
+      "absentes": [],
+      "anciens_eteints": ["group.gate"]
+    }
+  ]
+}

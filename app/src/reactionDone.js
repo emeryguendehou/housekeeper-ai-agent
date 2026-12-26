@@ -23,6 +23,7 @@
 //
 // applyReaction est à appeler dans une transaction. Aucun envoi ici.
 
+import { basculeActive } from './tours/lecture.js';
 import { readFileSync } from 'node:fs';
 
 import {
@@ -35,6 +36,7 @@ import {
   reopenTask,
   sourceRef
 } from './completionFlow.js';
+import { fonctionEteinte } from './fonctions.js';
 import { noteDoneAnnounce } from './doneAnnounce.js';
 import { caseOfKey } from './initiative.js';
 import { taskThe } from './obligationTexts.js';
@@ -50,8 +52,7 @@ import {
   loadObligationConfig,
   loadOverrides,
   loadSwitches,
-  loadVoidIds,
-  obligationsEnvEnabled
+  loadVoidIds
 } from './obligations.js';
 import { coverActive } from './reactionSender.js';
 
@@ -152,10 +153,8 @@ export function initializeReactionDone(db) {
   `);
 }
 
-// Fermé par défaut : variable des obligations ET interrupteur en base.
-export function reactionDoneOn(db, env = process.env) {
-  if (!obligationsEnvEnabled(env)) return false;
-
+// Fermé par défaut : interrupteur de la fonction réactions.
+export function reactionDoneOn(db) {
   try {
     return loadSwitches(db)[REACTION_DONE_SWITCH] === true &&
       tablePresent(db, 'hk_reaction_declarations');
@@ -266,7 +265,7 @@ function doneEvents(db, obligation) {
   );
 }
 
-function obligationCandidates(db, row, member, today, env, config, choice = null) {
+function obligationCandidates(db, row, member, today, config, choice = null) {
   const obligation = row.obligation;
   let day = today;
   let phrase = OBLIGATION_PHRASES[obligation];
@@ -313,7 +312,7 @@ function obligationCandidates(db, row, member, today, env, config, choice = null
     return { ignore: 'not_a_task' };
   }
 
-  if (!obligationToolOn(db, obligation, env)) return { ignore: 'tool_off' };
+  if (!obligationToolOn(db, obligation)) return { ignore: 'tool_off' };
 
   return {
     candidates: [{ type: 'obligation', obligation, day, phrase }]
@@ -321,7 +320,7 @@ function obligationCandidates(db, row, member, today, env, config, choice = null
 }
 
 // { table, key, candidates } ou { ignore: motif }.
-function resolveTarget(db, { targetId, member, isGroup, today, env, config, choice }) {
+function resolveTarget(db, { targetId, member, isGroup, today, config, choice }) {
   const found = findDelivery(db, targetId);
 
   if (!found) return { ignore: 'unknown_message' };
@@ -344,7 +343,7 @@ function resolveTarget(db, { targetId, member, isGroup, today, env, config, choi
   } else if (row.kind === 'initiative') {
     result = initiativeCandidates(db, row, member, today);
   } else {
-    result = obligationCandidates(db, row, member, today, env, config(), choice);
+    result = obligationCandidates(db, row, member, today, config(), choice);
   }
 
   // Bouton : la tâche touchée doit être l'une de celles du message.
@@ -359,7 +358,7 @@ function resolveTarget(db, { targetId, member, isGroup, today, env, config, choi
 
 // Codes des tâches qu'un bouton joint à cette livraison pourrait déclarer
 // maintenant (P19). Messages de rappel seulement ; lecture seule.
-export function buttonChoices(db, { table, row, env = process.env, now = new Date() }) {
+export function buttonChoices(db, { table, row, now = new Date() }) {
   const found = db.prepare(
     'SELECT id AS member_id, name FROM members WHERE id = ? AND active = 1'
   ).get(row.member_id);
@@ -376,7 +375,7 @@ export function buttonChoices(db, { table, row, env = process.env, now = new Dat
   } else if (row.kind === 'initiative') {
     result = initiativeCandidates(db, row, found, today);
   } else if (row.kind === 'turn_nudge' || row.kind === 'retard_alert') {
-    result = obligationCandidates(db, row, found, today, env, null, row.obligation);
+    result = obligationCandidates(db, row, found, today, null, row.obligation);
   } else {
     return [];
   }
@@ -528,7 +527,7 @@ function add(db, input, context) {
   });
 
   // P16 : une réaction en privé est annoncée dans le groupe.
-  if (!isGroup) noteDoneAnnounce(db, [cover], { now, env: input.env });
+  if (!isGroup) noteDoneAnnounce(db, [cover], { now: input.announceNow });
 
   return {
     action: 'declared',
@@ -539,11 +538,12 @@ function add(db, input, context) {
 
 // Annule la déclaration désignée par cover. Retourne { cancelled, message }.
 function cancel(db, input, context, cover) {
-  const { member, messageKey, now, env } = input;
+  basculeActive(db);
+  const { member, messageKey, now } = input;
   const cleaning = /^cleaning:(.+):g\d+$/.exec(cover);
 
   if (cleaning) {
-    if (!cleaningCancelOn(db, env)) return { cancelled: false };
+    if (!cleaningCancelOn(db)) return { cancelled: false };
 
     const task = db.prepare('SELECT task_code FROM tm_tasks WHERE id = ?').get(cleaning[1]);
     const accepted = acceptedCycles(db, parisTimestamp(now).slice(0, 10));
@@ -560,7 +560,7 @@ function cancel(db, input, context, cover) {
   const eventKey = cover.slice('ob:'.length);
   const [, obligation] = eventKey.split(':');
 
-  if (!obligationToolOn(db, obligation, env)) return { cancelled: false };
+  if (!obligationToolOn(db, obligation)) return { cancelled: false };
 
   return cancelObligationDeclaration(db, {
     memberName: member.name, obligation, messageKey, now, config: context.config(), eventKey
@@ -632,19 +632,27 @@ function detach(db, input) {
 // confirmation? }. À appeler dans une transaction.
 export function applyReaction(db, {
   targetId, emoji, removed = !emoji, member, isGroup, messageKey,
-  now = new Date(), env = process.env, emojis = loadDoneEmojis(), config = null,
-  choice = null
+  now = new Date(), emojis = loadDoneEmojis(), config = null,
+  choice = null,
+  // now date la déclaration (heure du message) ; announceNow est l'heure du
+  // traitement, pour grouper l'annonce.
+  announceNow = now
 }) {
   if (!targetId || !member?.name || !emojis.size) return ignored('invalid');
 
   let loaded = config;
   const context = { config: () => (loaded ??= loadObligationConfig()) };
   const input = {
-    targetId, member, isGroup, messageKey, now, env, choice,
+    targetId, member, isGroup, messageKey, now, choice, announceNow,
     today: parisTimestamp(now).slice(0, 10)
   };
 
-  if (isDoneEmoji(emoji, emojis)) return add(db, input, context);
+  if (isDoneEmoji(emoji, emojis)) {
+    // Fonction « declarations » éteinte : ni ✅ ni bouton ne note quoi que ce soit.
+    if (fonctionEteinte(db, 'declarations')) return ignored('declarations_off');
+
+    return add(db, input, context);
+  }
 
   // Seul le retrait annule : les autres emojis ne touchent jamais aux tâches.
   return removed ? remove(db, input, context) : detach(db, input);

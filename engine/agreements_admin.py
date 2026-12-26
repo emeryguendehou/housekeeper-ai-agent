@@ -63,6 +63,8 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
+import fonctions  # noqa: E402
+import tours_lecture  # noqa: E402
 from admin_ops import (  # noqa: E402
     Journal,
     Refusal,
@@ -773,13 +775,7 @@ def command_status(args):
         ):
             votes.setdefault(vote["agreement_id"], {})[vote["member_id"]] = vote["vote"]
 
-        switches = {}
-
-        if table_exists(db, "ob_switches"):
-            switches = {
-                row["name"]: bool(row["enabled"])
-                for row in db.execute("SELECT name, enabled FROM ob_switches")
-            }
+        switches = fonctions.load_switches(db)
 
         by_kind = {}
         by_state = {}
@@ -1121,6 +1117,13 @@ def revert_cleaning_swap(args, agreement_id, payload, stamp):
 
 
 def command_revert(args):
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "agreements_admin.revert",
+    )
+
     agreement_id = args.id
     payload = {"id": agreement_id}
     stamp = iso_utc(now_of(args))
@@ -1262,6 +1265,14 @@ def command_undo(args):
 
         if op["kind"] == "revert":
             raise Refusal("Une annulation ne s'annule pas.")
+
+        # Après la bascule des tours, annuler un échange appliqué restaurerait
+        # un remplacement dans l'ancien système : refusé. Rétablir un accord
+        # retiré (agreement_revoke) ne touche pas aux tours.
+        refus = tours_lecture.refus_apres_bascule(db, "agreements_admin.undo")
+
+        if refus and op["kind"] == "agreement_revert":
+            raise Refusal(refus)
 
         if op["kind"] not in AGREEMENT_OPERATIONS:
             raise Refusal(

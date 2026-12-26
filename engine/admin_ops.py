@@ -22,6 +22,8 @@ import sqlite3
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import tours_lecture
+
 
 TZ = ZoneInfo("Europe/Paris")
 
@@ -84,6 +86,11 @@ def connect_read(path):
     )
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA busy_timeout=5000")
+
+    # Après la bascule des tours : vues temporaires sur le nouveau moteur.
+    # Avant query_only, qui interdirait de les créer.
+    tours_lecture.rebrancher(db)
+
     db.execute("PRAGMA query_only=ON")
 
     return db
@@ -103,6 +110,9 @@ def connect_write(path):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     db.execute("PRAGMA busy_timeout=5000")
+
+    # Après la bascule des tours : vues temporaires sur le nouveau moteur.
+    tours_lecture.rebrancher(db)
 
     return db
 

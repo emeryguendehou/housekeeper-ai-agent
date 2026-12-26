@@ -5,6 +5,7 @@
 // annulation sans nom de tâche à la dernière déclaration.
 
 import { withinCancelWindow } from './completionFlow.js';
+import { basculeActive } from './tours/lecture.js';
 
 export const SUBJECT_LABELS = Object.freeze({
   bathroom: 'la salle de bain',
@@ -62,6 +63,7 @@ function hasTable(db, name) {
 // Dernière déclaration encore annulable dont la personne est l'auteur ou le
 // sujet : { subject, at } ou null.
 export function latestDeclaration(db, memberName, now = new Date()) {
+  basculeActive(db);
   const found = [];
 
   if (hasTable(db, 'tm_events')) {
@@ -96,6 +98,7 @@ export function latestDeclaration(db, memberName, now = new Date()) {
 // Bloc de données joint au message quand la personne parle d'une tâche, d'une
 // erreur ou de ce qui reste. Chaîne vide s'il n'y a rien à dire.
 export function declarationContext(db, memberName, now = new Date()) {
+  basculeActive(db);
   if (!memberName || !hasTable(db, 'tm_tasks')) return '';
 
   const rows = db.prepare(`

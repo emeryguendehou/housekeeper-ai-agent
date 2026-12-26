@@ -21,12 +21,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { createAgentRuntime } from '../src/agentRuntime.js';
 import * as runtimeModule from '../src/agentRuntime.js';
 import {
-  GROUP_GATE_MODES,
   gateOutcome,
-  groupGateMode,
   resolveGroupAuthor
 } from '../src/groupIdentity.js';
-import { OB_SCHEMA } from './obligationsHelpers.js';
+import { OB_SCHEMA, repliAnciensNoms, semerFonctions } from './obligationsHelpers.js';
 
 // Numéros et identifiants fictifs.
 const ALEX = '33600000001@s.whatsapp.net';
@@ -235,31 +233,7 @@ describe('resolveGroupAuthor (plan §4.1)', () => {
   });
 });
 
-describe('groupGateMode et gateOutcome', () => {
-  test('off par défaut, shadow et live (E5) seulement quand demandés', () => {
-    for (const value of [undefined, null, '', '  ', 'off', 'OFF']) {
-      assert.deepEqual(groupGateMode(value), { mode: 'off' });
-    }
-
-    assert.deepEqual(groupGateMode('shadow'), { mode: 'shadow' });
-    assert.deepEqual(groupGateMode(' Shadow '), { mode: 'shadow' });
-    // Étape E5 : « live » existe désormais, mais ne suffit jamais à ouvrir Gemini
-    // (trois conditions, voir groupGate.test.js).
-    assert.deepEqual(groupGateMode('live'), { mode: 'live' });
-    assert.deepEqual(groupGateMode(' LIVE '), { mode: 'live' });
-    assert.deepEqual(GROUP_GATE_MODES, ['off', 'shadow', 'live']);
-  });
-
-  test('toute valeur inconnue vaut off, avec un avertissement sans écho', () => {
-    for (const value of ['true', '1', 'shadow2', 'live2', 'secret-123']) {
-      const result = groupGateMode(value);
-
-      assert.equal(result.mode, 'off');
-      assert.match(result.warning, /traitée comme off/);
-      assert.doesNotMatch(result.warning, new RegExp(value));
-    }
-  });
-
+describe('gateOutcome', () => {
   test('résultat compté : identifiant interne du membre ou raison d\'échec, jamais de numéro', () => {
     const phone = resolveGroupAuthor(key({ participant: BRUNO }), MEMBERS);
     const lid = resolveGroupAuthor(key({ participant: BRUNO_LID }), MEMBERS);
@@ -392,6 +366,7 @@ function makeRuntime({ now = '2026-12-13T09:00:00Z', gemini = false } = {}) {
       return { ok: true };
     }
   });
+  repliAnciensNoms(dbFile);
 
   return { runtime, calls, clock };
 }
@@ -454,10 +429,11 @@ describe('branche groupe de identifyMessage (étape E4)', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  test('test n°20 : GEMINI_AGENT_GROUP_ENABLED=true et mode off (défaut) : aucun appel Gemini', async (t) => {
-    t.mock.method(console, 'warn', () => {});
-    setEnv({ GEMINI_AGENT_GROUP_ENABLED: 'true' }); // HOUSEKEEPER_GROUP_GATE_MODE absent
+  test('fonction conversation_groupe éteinte : silence total, rien n\'est compté ni écrit', async () => {
+    setEnv({ GEMINI_AGENT_GROUP_ENABLED: 'true', HOUSEKEEPER_GROUP_GATE_MODE: 'live' });
     const { runtime, calls } = makeRuntime();
+
+    semerFonctions(dbFile, { eteintes: ['conversation_groupe'] });
     const before = dumpExceptStats(); // après la création du runtime (tables de l'agent)
 
     const results = [];
@@ -476,28 +452,6 @@ describe('branche groupe de identifyMessage (étape E4)', () => {
     assert.deepEqual(stats(), []);
   });
 
-  test('test n°20 : mode off explicite et valeur inconnue : même fermeture', async (t) => {
-    const warn = t.mock.method(console, 'warn', () => {});
-
-    for (const mode of ['off', 'OFF', '', 'oui']) {
-      setEnv({ GEMINI_AGENT_GROUP_ENABLED: 'true', HOUSEKEEPER_GROUP_GATE_MODE: mode });
-      const { runtime, calls } = makeRuntime();
-
-      await runtime.handleMessage(groupMessage(ALEX), 'Bonjour le groupe');
-      await runtime.handleMessage(groupMessage(BRUNO_LID, BRUNO), 'Bonjour le groupe');
-
-      assert.deepEqual(calls.fetch, [], `mode « ${mode} »`);
-      assert.deepEqual(calls.sent, [], `mode « ${mode} »`);
-    }
-
-    assert.deepEqual(stats(), []);
-
-    // Le démarrage prévient que GEMINI_AGENT_GROUP_ENABLED est ignoré, sans chiffre d'identifiant.
-    const lines = warn.mock.calls.map((c) => c.arguments.join(' '));
-    assert.ok(lines.some((l) => /GEMINI_AGENT_GROUP_ENABLED=true ignoré/.test(l)));
-
-    for (const line of lines) assert.doesNotMatch(line, /\d{4,}/);
-  });
 
   test('mode shadow avec GEMINI_AGENT_GROUP_ENABLED=true : compté, jamais d\'appel Gemini ni de réponse', async () => {
     setEnv({ GEMINI_AGENT_GROUP_ENABLED: 'true', HOUSEKEEPER_GROUP_GATE_MODE: 'shadow' });

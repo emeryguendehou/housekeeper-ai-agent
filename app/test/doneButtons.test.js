@@ -26,7 +26,7 @@ import {
 import { initializeReactionDone } from '../src/reactionDone.js';
 import { initializeReactionContext } from '../src/reactionContext.js';
 import { createProductionOutboxSender, taskFingerprint } from '../src/productionOutboxSender.js';
-import { OB_SCHEMA, addDone, addOperation, setSwitch } from './obligationsHelpers.js';
+import { OB_SCHEMA, addDone, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
@@ -239,6 +239,7 @@ describe('P19 : appui sur un bouton et rappels', () => {
       groupParticipants: async () => [{ id: ALEX }, { id: BRUNO }, { id: CHRIS }],
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }
@@ -492,7 +493,7 @@ describe('P19 : appui sur un bouton et rappels', () => {
 
     assert.equal(status(BATH), 'pending');
     assert.deepEqual(calls.sent, []);
-    assert.deepEqual(query('SELECT * FROM agent_processed'), []);
+    assert.deepEqual(query('SELECT * FROM wa_entree'), []);
   });
 
   test('serpillière avant aspirateur : même refus que ✅', async () => {

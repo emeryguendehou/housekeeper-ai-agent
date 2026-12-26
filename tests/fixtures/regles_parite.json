@@ -1,0 +1,136 @@
+{
+  "_note": "Fabriqué par tests/make_regles_parite.py, ne pas modifier à la main.",
+  "constantes": {
+    "ancre": "2026-11-29",
+    "aspirateur_dernier_jour": 4,
+    "aspirateur_premier_jour": 3,
+    "grosses": [
+      "bathroom",
+      "kitchen",
+      "common"
+    ],
+    "horizon_variete": 3,
+    "petites": [
+      "toilets",
+      "vacuum_deep",
+      "mop"
+    ],
+    "retard_depuis": "2026-11-30",
+    "retard_seuil": 3,
+    "rythme": 14,
+    "textiles_depuis": "2026-12-13",
+    "textiles_tache": "bathroom",
+    "volets_ancre": "2026-11-30"
+  },
+  "cycles_generes": [
+    {
+      "dimanche": "2027-01-24",
+      "repartition": {
+        "bathroom": "M1",
+        "common": "M3",
+        "kitchen": "M2",
+        "mop": "M1",
+        "toilets": "M2",
+        "vacuum_deep": "M3"
+      }
+    },
+    {
+      "dimanche": "2027-02-07",
+      "repartition": {
+        "bathroom": "M2",
+        "common": "M1",
+        "kitchen": "M3",
+        "mop": "M3",
+        "toilets": "M1",
+        "vacuum_deep": "M2"
+      }
+    },
+    {
+      "dimanche": "2027-02-21",
+      "repartition": {
+        "bathroom": "M3",
+        "common": "M2",
+        "kitchen": "M1",
+        "mop": "M2",
+        "toilets": "M3",
+        "vacuum_deep": "M1"
+      }
+    },
+    {
+      "dimanche": "2027-03-07",
+      "repartition": {
+        "bathroom": "M2",
+        "common": "M1",
+        "kitchen": "M3",
+        "mop": "M1",
+        "toilets": "M2",
+        "vacuum_deep": "M3"
+      }
+    },
+    {
+      "dimanche": "2027-03-21",
+      "repartition": {
+        "bathroom": "M1",
+        "common": "M3",
+        "kitchen": "M2",
+        "mop": "M2",
+        "toilets": "M3",
+        "vacuum_deep": "M1"
+      }
+    },
+    {
+      "dimanche": "2027-04-04",
+      "repartition": {
+        "bathroom": "M3",
+        "common": "M2",
+        "kitchen": "M1",
+        "mop": "M3",
+        "toilets": "M1",
+        "vacuum_deep": "M2"
+      }
+    }
+  ],
+  "cycles_poses": [
+    {
+      "dimanche": "2026-12-13",
+      "echeance": "2026-12-19",
+      "repartition": {
+        "bathroom": "M1",
+        "common": "M3",
+        "kitchen": "M2",
+        "mop": "M3",
+        "toilets": "M1",
+        "vacuum_deep": "M2"
+      }
+    },
+    {
+      "dimanche": "2026-12-27",
+      "echeance": "2026-12-31",
+      "repartition": {
+        "bathroom": "M3",
+        "common": "M2",
+        "kitchen": "M1",
+        "mop": "M1",
+        "toilets": "M2",
+        "vacuum_deep": "M3"
+      }
+    },
+    {
+      "dimanche": "2027-01-10",
+      "echeance": "2027-01-16",
+      "repartition": {
+        "bathroom": "M2",
+        "common": "M1",
+        "kitchen": "M3",
+        "mop": "M2",
+        "toilets": "M3",
+        "vacuum_deep": "M1"
+      }
+    }
+  ],
+  "membres": [
+    "M1",
+    "M2",
+    "M3"
+  ]
+}

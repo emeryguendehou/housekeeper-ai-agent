@@ -7,8 +7,7 @@
  * ne change rien à leur traitement. Mêmes garanties que le transport du
  * grand ménage :
  *
- * - fermé par défaut : variable HOUSEKEEPER_OBLIGATIONS_ENABLED=true ET
- *   interrupteur obligations.prepare ET interrupteur du message
+ * - fermé par défaut : interrupteur obligations.prepare ET interrupteur du message
  *   (shutters.reminders pour la veille, shutters.planning pour la
  *   répartition de la semaine) allumés en base, relus à chaque passage.
  *   Interrupteur éteint : la livraison reste planned, sans écriture ;
@@ -44,6 +43,7 @@
  * jamais empêcher les envois du grand ménage.
  */
 
+import { basculeActive, toursDuMoteur } from './tours/lecture.js';
 import {
   AGREEMENT_KINDS,
   AGREEMENT_OBLIGATION,
@@ -79,7 +79,6 @@ import {
   loadSentNudges,
   loadSwitches,
   loadVoidIds,
-  obligationsEnvEnabled,
   parseDay,
   retardPosition,
   saturdayTurn
@@ -188,7 +187,7 @@ export function expectedState(config, row, context = []) {
     const spec = config.obligations[row.obligation];
 
     if (spec?.saturday_rotation) {
-      const turn = saturdayTurn(config, row.obligation, row.delivery_day);
+      const turn = saturdayTurn(config, row.obligation, row.delivery_day, ctx.moteur ?? null);
 
       if (!turn.eligible) return null;
 
@@ -201,7 +200,7 @@ export function expectedState(config, row, context = []) {
       const { after, since } = latestBaseline(ctx.baselines ?? [], row.obligation);
       const due = cadenceReminder(
         config, row.obligation, ctx.events ?? [], ctx.voided ?? [], after, row.delivery_day,
-        ctx.reminders ?? [], since
+        ctx.reminders ?? [], since, ctx.moteur ?? null
       );
 
       if (!due) return null;
@@ -273,7 +272,7 @@ export function createObligationOutbox({
   // P16 : envois du groupe d'une autre file (annonce), pour l'espacement.
   extraPrior = () => []
 }) {
-  const enabled = obligationsEnvEnabled(env) && options.mode !== 'off';
+  const enabled = options.mode !== 'off';
   const simulated = new Set();
   const deferred = new Set();
   let startupDone = false;
@@ -617,6 +616,7 @@ export function createObligationOutbox({
         context.voided = loadVoidIds(db);
         context.baselines = loadBaselines(db);
         context.reminders = loadSentNudges(db);
+        context.moteur = toursDuMoteur(db);
         context.memberName = db.prepare('SELECT name FROM members WHERE id = ?')
           .get(row.member_id)?.name;
       }
@@ -631,6 +631,8 @@ export function createObligationOutbox({
     }
 
     if (row.kind === 'calendar_reminder') {
+      basculeActive(db);
+
       const done = db.prepare(`
         SELECT 1 FROM ob_events
         WHERE obligation = ? AND action = 'done' AND day = ?
@@ -827,7 +829,7 @@ export function createObligationOutbox({
         row: current,
         // P19 : boutons sur les rappels privés (interrupteur buttons.done).
         content: withDoneButtons(db, current, 'ob_delivery',
-          greetDelivery(db, current, participants), { env, now })
+          greetDelivery(db, current, participants), { now })
       };
     });
 

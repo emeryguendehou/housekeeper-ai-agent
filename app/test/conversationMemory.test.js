@@ -31,7 +31,7 @@ import {
   scrubForMemory
 } from '../src/conversationMemory.js';
 import { obligationToolDeclarations } from '../src/householdTools.js';
-import { FIXTURES, OB_SCHEMA, addOperation, setSwitch } from './obligationsHelpers.js';
+import { FIXTURES, OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const PRODUCTION_SCHEMA = readFileSync(join(FIXTURES, 'production_schema.sql'), 'utf8');
 const CASES = JSON.parse(readFileSync(join(FIXTURES, 'conversation_memory_cases.json'), 'utf8'));
@@ -593,6 +593,7 @@ describe('E17 : parcours de bout en bout', () => {
       botJids: () => [SOCK_USER.id, SOCK_USER.lid],
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }

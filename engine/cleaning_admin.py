@@ -62,6 +62,7 @@ import cleaning_rules as rules  # noqa: E402
 import cleaning_variants as variants  # noqa: E402
 import cycle_deadlines  # noqa: E402
 import notification_texts as texts  # noqa: E402
+import tours_lecture  # noqa: E402
 
 from admin_ops import (  # noqa: E402
     Journal,
@@ -550,6 +551,13 @@ def command_migrate(args):
 # ============================================================
 
 def command_cancel_cycle(args):
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "cleaning_admin.cancel-cycle",
+    )
+
     sunday = args.sunday
     op_key = args.operation_key
 
@@ -842,6 +850,13 @@ def cleaning_tasks_from(db, base_sunday):
 
 
 def command_freeze_plan(args):
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "cleaning_admin.freeze-plan",
+    )
+
     base = args.base_sunday
     previous_sunday = args.previous_sunday
     pairing = args.pairing
@@ -1149,6 +1164,13 @@ def command_freeze_variants(args):
     déterministe cleaning_variants.py. L'aperçu fonctionne avant la
     migration ; --apply exige tg_cycle_allocations (migrate --apply).
     """
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "cleaning_admin.freeze-variants",
+    )
+
 
     count = args.count
     auto = bool(getattr(args, "auto", False))
@@ -1368,6 +1390,13 @@ def command_auto_freeze(args):
     JSON (code de sortie 0) : l'appelant ne doit jamais être bloqué.
     Sans --apply : simulation (aucune écriture).
     """
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "cleaning_admin.auto-freeze",
+    )
+
 
     day = args.on or today_paris()
     path = args.db.expanduser().resolve()
@@ -1517,6 +1546,13 @@ def command_auto_freeze(args):
 # ============================================================
 
 def command_revert(args):
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "cleaning_admin.revert",
+    )
+
     target_key = args.operation_key
     revert_key = f"revert:{target_key}"
     today = args.today or today_paris()
@@ -1958,6 +1994,13 @@ def command_set_deadline(args):
     vendredi du cycle, jamais dans le passé, sur la grille du plan figé.
     Une exception existante différente : revert d'abord.
     """
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "cleaning_admin.set-deadline",
+    )
+
 
     sunday = args.sunday
     deadline = args.deadline

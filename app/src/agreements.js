@@ -21,8 +21,7 @@
 //   actifs, titulaire calculé des jours, aucun remplacement actif, jours dans
 //   la fenêtre. Un contrôle qui échoue à l'application passe l'accord à
 //   « failed », rien n'est modifié.
-// - Fermé en cas de doute : interrupteurs éteints, variable d'environnement
-//   fausse, table absente, configuration illisible, rien n'est déclaré ni
+// - Fermé en cas de doute : interrupteurs éteints, table absente, configuration illisible, rien n'est déclaré ni
 //   exécuté.
 // - Aucune fonction n'ouvre de transaction : elles tournent dans celle
 //   d'executeWrite (householdTools.js).
@@ -73,7 +72,6 @@ import {
   loadObligationConfig,
   loadOverrides,
   loadSwitches,
-  obligationsEnvEnabled,
   shiftDay
 } from './obligations.js';
 import {
@@ -101,6 +99,8 @@ import {
   resultTakerText
 } from './obligationTexts.js';
 import { reconcileShutters } from './shuttersReconcile.js';
+import { basculeActive } from './tours/lecture.js';
+import { echangerVolets, revoquerEchangeVolets } from './tours/service.js';
 
 export function agreementsFile() {
   return process.env.HOUSEKEEPER_AGREEMENTS_FILE || '/app/config/agreements.json';
@@ -392,9 +392,7 @@ export function agreementTablesPresent(db) {
 // { shutters: bool, group: bool, cleaning?, replacement?, contest? } (les trois
 // dernières clés ne sont présentes que si elles sont actives). Sans aucun
 // sous-interrupteur, aucun outil. Fermé en cas de doute.
-export function agreementFeatures(db, env = process.env) {
-  if (!obligationsEnvEnabled(env)) return null;
-
+export function agreementFeatures(db) {
   try {
     const switches = loadSwitches(db);
 
@@ -1047,6 +1045,8 @@ function applyAgreement(db, ctx, row, actorId) {
       return applyCleaningRevert(db, ctx, row, original, actorId, { names, failed });
     }
 
+    basculeActive(db);
+
     const linked = db.prepare(`
       SELECT * FROM ob_calendar_overrides
       WHERE origin = 'agreement' AND agreement_id = ? AND revoked_at IS NULL
@@ -1059,6 +1059,18 @@ function applyAgreement(db, ctx, row, actorId) {
     const stampNow = now.toISOString();
 
     for (const override of linked) {
+      // Après la bascule, la révocation est un événement du journal des tours.
+      if (basculeActive(db)) {
+        const revocation = revoquerEchangeVolets(db, {
+          accordId: Number(original.id), jour: override.day, stamp: stampNow,
+          acteur: actors.get(Number(actorId))?.name ?? override.member
+        });
+
+        if (revocation.doublon) throw new Error('Modification concurrente du remplacement.');
+
+        continue;
+      }
+
       const result = db.prepare(`
         UPDATE ob_calendar_overrides SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL
       `).run(stampNow, override.id);
@@ -1114,6 +1126,19 @@ function applyAgreement(db, ctx, row, actorId) {
   const ids = [];
 
   for (const move of moves) {
+    // Après la bascule, l'échange de jour est un événement « échangé » du tour de volets.
+    if (basculeActive(db)) {
+      const echange = echangerVolets(db, {
+        accordId: Number(row.id), jour: move.day, prevuId: Number(move.from),
+        versNom: names.get(Number(move.to)), stamp: stampNow,
+        acteur: actors.get(Number(actorId))?.name ?? names.get(Number(move.from))
+      });
+
+      ids.push(echange.evenementId);
+
+      continue;
+    }
+
     const result = db.prepare(`
       INSERT INTO ob_calendar_overrides
         (obligation, day, member, origin, agreement_id, operation_key, created_at, revoked_at)
@@ -1879,6 +1904,8 @@ export function cancelExchange(db, ctx, args) {
   const required = revertRequired(row, ctx.memberId);
 
   if (required === null) return refuse('not_found', TEXT.notFound);
+
+  basculeActive(db);
 
   const linked = db.prepare(`
     SELECT * FROM ob_calendar_overrides

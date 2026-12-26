@@ -10,12 +10,14 @@
 // app/test/obligations.test.js, qui rejoue tests/fixtures/obligation_cases.json
 // générée par Python.
 //
-// Accès côté agent : variable HOUSEKEEPER_OBLIGATIONS_ENABLED=true ET
-// interrupteur en base (ob_switches, absence de ligne = éteint). Les
-// interrupteurs sont relus à chaque appel : l'arrêt est immédiat, sans
-// reconstruire l'agent.
+// Accès côté agent : interrupteur de la fonction en base (sw_fonctions, voir
+// fonctions.js). Les interrupteurs sont relus à chaque appel : l'arrêt est
+// immédiat, sans reconstruire l'agent.
 
 import { readFileSync } from 'node:fs';
+
+import { interrupteurs } from './fonctions.js';
+import { basculeActive, toursDuMoteur } from './tours/lecture.js';
 
 export const OBLIGATIONS_FILE =
   process.env.HOUSEKEEPER_OBLIGATIONS_FILE || '/app/config/obligations.json';
@@ -462,7 +464,7 @@ export function isGrandMenageWeek(config, day) {
 
 // Textiles : rotation calendaire sur les samedis hors semaine de grand
 // ménage. { day, eligible, holder, reason }.
-export function saturdayTurn(config, obligation, day) {
+export function saturdayTurn(config, obligation, day, moteur = null) {
   const spec = specOf(config, obligation, KIND_TURNS);
   const rotation = spec.saturday_rotation;
 
@@ -488,6 +490,12 @@ export function saturdayTurn(config, obligation, day) {
 
     result.eligible = true;
     result.holder = order[mod(order.indexOf(rotation.anchor.member) + count, order.length)];
+
+    // Après la bascule : le titulaire du tour que le moteur a écrit pour ce samedi (un rattrapage
+    // de dette le change) l'emporte sur la rotation recalculée.
+    const ecrit = moteur?.[obligation]?.find((tour) => tour.jour === day);
+
+    if (ecrit) result.holder = ecrit.titulaire;
   }
 
   return result;
@@ -512,7 +520,7 @@ export function latestBaseline(baselines, obligation) {
 // ni cadence.start.
 export function cadenceReplay(
   config, obligation, events, voidedIds = [], baselineAfterId = 0, day = null,
-  reminders = [], baselineDay = null
+  reminders = [], baselineDay = null, moteur = null
 ) {
   const spec = specOf(config, obligation, KIND_TURNS);
   const { cadence } = spec;
@@ -604,7 +612,25 @@ export function cadenceReplay(
     }
   }
 
-  const kept = misses.filter((m) => since === null || m.day >= since);
+  // Après la bascule, le tour écrit par le moteur fait foi : le titulaire, le jour du premier rappel
+  // (le jour du tour), l'échéance (jour du tour + marge) et les tours manqués (ratés écrits). Sans
+  // tour ouvert écrit, ou avant la bascule, le calcul d'avant reste. Les ratés d'avant le moteur
+  // (calculés d'après l'historique) restent comptés.
+  const ecrits = moteur?.[obligation] ?? [];
+  const ouvert = ecrits.find((tour) => tour.etat === 'prévu' || tour.etat === 'rappelé');
+  let tousLesRates = misses;
+
+  if (ouvert) {
+    const premier = ecrits.find((tour) => tour.origine === 'moteur');
+    const avant = misses.filter((m) => premier === undefined || m.day < premier.jour);
+    const ecritsRates = ecrits
+      .filter((tour) => tour.etat === 'raté')
+      .map((tour) => ({ member: tour.titulaire, day: shiftDay(tour.jour, margin) }));
+
+    tousLesRates = [...avant, ...ecritsRates];
+  }
+
+  const kept = tousLesRates.filter((m) => since === null || m.day >= since);
   const missed = Object.fromEntries(
     order.map((m) => [m, kept.filter((x) => x.member === m).length])
   );
@@ -621,12 +647,23 @@ export function cadenceReplay(
     if (!told) announce[member] = missed[member];
   }
 
-  const holder = turn !== null ? turn.member : rotation();
+  const holder = ouvert ? ouvert.titulaire : (turn !== null ? turn.member : rotation());
   const due = dueDay();
   let stage = null;
   let deadline = null;
 
-  if (turn !== null) {
+  if (ouvert) {
+    deadline = shiftDay(ouvert.jour, margin);
+
+    if (day >= ouvert.jour && day <= deadline) {
+      const rappele = [...sent].some(([when, reminded]) => (
+        when >= ouvert.jour && reminded.includes(ouvert.titulaire)
+      ));
+
+      if (!rappele) stage = 'first';
+      else if (day === deadline) stage = 'final';
+    }
+  } else if (turn !== null) {
     deadline = shiftDay(turn.start, margin);
     if (day === deadline) stage = 'final';
   } else if (due !== null && day >= due) {
@@ -651,10 +688,10 @@ export function cadenceReplay(
 // source passage, start ou missed).
 export function cadenceReminder(
   config, obligation, events, voidedIds = [], baselineAfterId = 0, day = null,
-  reminders = [], baselineDay = null
+  reminders = [], baselineDay = null, moteur = null
 ) {
   const state = cadenceReplay(
-    config, obligation, events, voidedIds, baselineAfterId, day, reminders, baselineDay
+    config, obligation, events, voidedIds, baselineAfterId, day, reminders, baselineDay, moteur
   );
 
   if (state === null || state.stage === null) return null;
@@ -674,7 +711,7 @@ export function cadenceReminder(
 }
 
 // Prochain samedi éligible (jour compris) de la rotation du samedi.
-export function nextSaturdayTurn(config, obligation, day) {
+export function nextSaturdayTurn(config, obligation, day, moteur = null) {
   const spec = specOf(config, obligation, KIND_TURNS);
   parseDay(day);
   const anchor = spec.saturday_rotation.anchor.day;
@@ -683,7 +720,7 @@ export function nextSaturdayTurn(config, obligation, day) {
 
   while (isGrandMenageWeek(config, current)) current = shiftDay(current, 7);
 
-  const turn = saturdayTurn(config, obligation, current);
+  const turn = saturdayTurn(config, obligation, current, moteur);
 
   return { day: turn.day, holder: turn.holder };
 }
@@ -745,7 +782,7 @@ export function lastDone(config, obligation, events, voidedIds = [], onDay = nul
 // after_event_id) d'une obligation fait foi. Les événements datés après
 // le jour sont ignorés.
 export function stateOn(
-  config, day, events, voidedIds = [], baselines = [], overrides = [], reminders = []
+  config, day, events, voidedIds = [], baselines = [], overrides = [], reminders = [], moteur = null
 ) {
   parseDay(day);
   const result = {};
@@ -768,13 +805,13 @@ export function stateOn(
       // « prochain » suit la règle propre à l'obligation : rotation du samedi
       // (textiles) ou tours de l'aspirateur, rappels envoyés compris.
       if (spec.saturday_rotation) {
-        const upcoming = nextSaturdayTurn(config, name, day);
+        const upcoming = nextSaturdayTurn(config, name, day, moteur);
         entry.prochain = upcoming.holder;
         entry.prochain_samedi = upcoming.day;
       } else if (spec.cadence) {
         const { after: sinceId, since } = latestBaseline(baselines, name);
         const replay = cadenceReplay(
-          config, name, events, voidedIds, sinceId, day, reminders, since
+          config, name, events, voidedIds, sinceId, day, reminders, since, moteur
         );
 
         if (replay !== null) entry.prochain = replay.holder;
@@ -806,10 +843,12 @@ export function obligationTablesPresent(db) {
 const plain = (rows) => rows.map((row) => ({ ...row }));
 
 export function loadEvents(db) {
+  basculeActive(db);
   return plain(db.prepare('SELECT * FROM ob_events ORDER BY id').all());
 }
 
 export function loadVoidIds(db) {
+  basculeActive(db);
   return db.prepare('SELECT event_id FROM ob_event_voids').all().map((r) => r.event_id);
 }
 
@@ -818,17 +857,14 @@ export function loadBaselines(db) {
 }
 
 export function loadOverrides(db) {
+  basculeActive(db);
   return plain(db.prepare('SELECT * FROM ob_calendar_overrides ORDER BY id').all());
 }
 
-// { nom: booléen } ; table absente : aucun interrupteur (tout est éteint).
+// { nom: booléen }, déduit des fonctions (sw_fonctions) ; aucune table :
+// aucun interrupteur (tout est éteint).
 export function loadSwitches(db) {
-  if (!tablePresent(db, 'ob_switches')) return {};
-
-  return Object.fromEntries(
-    db.prepare('SELECT name, enabled FROM ob_switches').all()
-      .map((row) => [row.name, row.enabled === 1])
-  );
+  return interrupteurs(db);
 }
 
 // Rappels de tour réellement envoyés (statut sent uniquement). Table du
@@ -848,7 +884,7 @@ export function loadSentNudges(db) {
 export function statesNow(db, config, day) {
   return stateOn(
     config, day, loadEvents(db), loadVoidIds(db), loadBaselines(db), loadOverrides(db),
-    loadSentNudges(db)
+    loadSentNudges(db), toursDuMoteur(db)
   );
 }
 
@@ -856,23 +892,15 @@ export function statesNow(db, config, day) {
 // INTERRUPTEURS CÔTÉ AGENT
 // ============================================================
 
-// Double sécurité : variable d'environnement ET interrupteur en base.
-export function obligationsEnvEnabled(env = process.env) {
-  return env.HOUSEKEEPER_OBLIGATIONS_ENABLED === 'true';
-}
-
 export function toolSwitch(obligation) {
   return `${obligation}.tools`;
 }
 
 export const HANDBOOK_SWITCH = 'handbook.read';
 
-// Obligations dont l'outil de consultation est allumé (liste vide si la
-// variable d'environnement est fausse, si les tables manquent ou si la
-// configuration est illisible : fermé par défaut).
-export function enabledTurnObligations(db, env = process.env, file = OBLIGATIONS_FILE) {
-  if (!obligationsEnvEnabled(env)) return [];
-
+// Obligations dont l'outil de consultation est allumé (liste vide si les
+// tables manquent ou si la configuration est illisible : fermé par défaut).
+export function enabledTurnObligations(db, file = OBLIGATIONS_FILE) {
   try {
     if (!obligationTablesPresent(db)) return [];
 
@@ -885,9 +913,7 @@ export function enabledTurnObligations(db, env = process.env, file = OBLIGATIONS
   }
 }
 
-export function handbookSwitchOn(db, env = process.env) {
-  if (!obligationsEnvEnabled(env)) return false;
-
+export function handbookSwitchOn(db) {
   try {
     return loadSwitches(db)[HANDBOOK_SWITCH] === true;
   } catch {

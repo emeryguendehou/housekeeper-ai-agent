@@ -56,8 +56,8 @@
  *   texte stocké, les clés et les empreintes ne changent pas ;
  * - passe « obligations » (phase 6, E6 et E8, obligationOutbox.js) : après
  *   les livraisons du grand ménage, dans le même tick, les livraisons de la
- *   table additive ob_delivery (volets). Fermée par défaut (variable
- *   HOUSEKEEPER_OBLIGATIONS_ENABLED ET interrupteurs en base), isolée par un
+ *   table additive ob_delivery (volets). Fermée par défaut (interrupteurs
+ *   en base), isolée par un
  *   try/catch : elle ne peut ni retarder ni empêcher un envoi du grand
  *   ménage. L'écart de 10 minutes par destinataire compte aussi les envois
  *   d'obligations du même jour ;
@@ -70,6 +70,7 @@
  *   isolée ; l'écart de 10 minutes du groupe la compte aussi.
  */
 
+import { basculeActive } from './tours/lecture.js';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 import { withDoneButtons } from './doneButtons.js';
@@ -361,9 +362,8 @@ export function createProductionOutboxSender({
     logger.log(`📮 Transport production : ${event}`, JSON.stringify(details));
   }
 
-  // Annonce des tâches déclarées faites en privé (P16) : inerte sans la
-  // variable HOUSEKEEPER_OBLIGATIONS_ENABLED=true et l'interrupteur
-  // announce.done.
+  // Annonce des tâches déclarées faites en privé (P16) : inerte sans
+  // l'interrupteur announce.done.
   const announcer = createDoneAnnouncer({
     env,
     options,
@@ -379,8 +379,7 @@ export function createProductionOutboxSender({
     helpers: { parisParts, inWindow, newMessageId, transaction, paused }
   });
 
-  // Bilan du dimanche (P13) : inerte sans la variable
-  // HOUSEKEEPER_OBLIGATIONS_ENABLED=true et les interrupteurs digest.*.
+  // Bilan du dimanche (P13) : inerte sans les interrupteurs digest.*.
   const digest = createDigestSender({
     env,
     options,
@@ -396,8 +395,7 @@ export function createProductionOutboxSender({
     helpers: { parisParts, inWindow, newMessageId, transaction, paused }
   });
 
-  // Passe des obligations (volets) : inerte sans la variable
-  // HOUSEKEEPER_OBLIGATIONS_ENABLED=true et sans interrupteur en base.
+  // Passe des obligations (volets) : inerte sans interrupteur en base.
   const obligations = createObligationOutbox({
     env,
     options,
@@ -467,6 +465,8 @@ export function createProductionOutboxSender({
     const db = new DatabaseSync(dbFile);
     db.exec('PRAGMA busy_timeout = 5000');
     db.exec('PRAGMA foreign_keys = ON');
+    // Après la bascule, les revérifications avant envoi lisent les tours neufs.
+    basculeActive(db);
 
     return db;
   }
@@ -672,6 +672,8 @@ export function createProductionOutboxSender({
     }
 
     if (ids.length) {
+      basculeActive(db);
+
       const tasks = ids.map((id) => db.prepare(`
         SELECT id, task_code, assigned_to, due_at, status
         FROM tm_tasks WHERE id = ?
@@ -814,7 +816,7 @@ export function createProductionOutboxSender({
         `).all(row.delivery_day, row.delivery_key, row.member_id);
 
     // Messages d'obligations déjà partis le même jour au même destinataire
-    // (vide sans HOUSEKEEPER_OBLIGATIONS_ENABLED ou sans la table).
+    // (vide sans interrupteur ou sans la table).
     const prior = [
       ...nmPrior,
       ...obligations.priorForNm(db, row),
@@ -944,7 +946,7 @@ export function createProductionOutboxSender({
         row: current,
         // P19 : boutons sur les rappels privés (interrupteur buttons.done).
         content: withDoneButtons(db, current, 'nm_delivery',
-          greetDelivery(db, current, participants), { env, now })
+          greetDelivery(db, current, participants), { now })
       };
     });
 

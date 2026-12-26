@@ -56,6 +56,7 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
+import fonctions  # noqa: E402
 from admin_ops import (  # noqa: E402
     Journal,
     Refusal,
@@ -690,13 +691,7 @@ def command_status(args):
         for vote in db.execute("SELECT decision_id, member_id, vote FROM hk_decision_votes"):
             votes.setdefault(vote["decision_id"], {})[vote["member_id"]] = vote["vote"]
 
-        switches = {}
-
-        if table_exists(db, "ob_switches"):
-            switches = {
-                row["name"]: bool(row["enabled"])
-                for row in db.execute("SELECT name, enabled FROM ob_switches")
-            }
+        switches = fonctions.load_switches(db)
 
         by_kind = {}
         by_state = {}

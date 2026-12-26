@@ -62,8 +62,10 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
+import fonctions  # noqa: E402
 import obligation_rules as rules  # noqa: E402
 import obligation_texts as texts  # noqa: E402
+import tours_lecture  # noqa: E402
 
 from admin_ops import (  # noqa: E402
     TZ,
@@ -176,10 +178,7 @@ def missing_tables(db):
 
 
 def load_switches(db):
-    return {
-        row["name"]: bool(row["enabled"])
-        for row in db.execute("SELECT name, enabled FROM ob_switches")
-    }
+    return fonctions.load_switches(db)
 
 
 def load_members(db):
@@ -236,6 +235,9 @@ def load_ledger(db):
         "baselines": baselines,
         "alerts": load_retard_history(db),
         "nudges": load_nudge_history(db),
+        # Après la bascule : les tours écrits par le moteur (aspirateur,
+        # textiles) ; None avant.
+        "moteur": tours_lecture.tours_du_moteur(db),
     }
 
 
@@ -392,7 +394,7 @@ def desired_reminders(config, day, members, ledger):
 
     for name, spec in config["obligations"].items():
         if "saturday_rotation" in spec:
-            turn = rules.saturday_turn(config, name, day)
+            turn = rules.saturday_turn(config, name, day, ledger.get("moteur"))
 
             if turn["eligible"]:
                 holder = turn["holder"]
@@ -419,7 +421,7 @@ def desired_reminders(config, day, members, ledger):
             after, since = rules.latest_baseline(ledger["baselines"], name)
             due = rules.cadence_reminder(
                 config, name, ledger["events"], ledger["voided"], after, day,
-                ledger.get("nudges", ()), since,
+                ledger.get("nudges", ()), since, ledger.get("moteur"),
             )
 
             if due is None:
@@ -1299,9 +1301,7 @@ def preview(path, start, days, config_path=None, as_json=False):
         db = connect_read(copy)
 
         try:
-            switches = load_switches(db) if table_exists(
-                db, "ob_switches"
-            ) else {}
+            switches = load_switches(db)
             paused_row = db.execute(
                 "SELECT value FROM hk_settings WHERE name='delivery_paused'"
             ).fetchone() if table_exists(db, "hk_settings") else None
@@ -1344,9 +1344,8 @@ def preview(path, start, days, config_path=None, as_json=False):
             "correspondant n'est ni préparé ni envoyé."
         )
         lines.append(
-            "Côté agent : HOUSEKEEPER_OBLIGATIONS_ENABLED=true, "
-            "HOUSEKEEPER_DELIVERY_MODE=live, et l'agent reconstruit avec "
-            "la passe des obligations."
+            "Côté agent : HOUSEKEEPER_DELIVERY_MODE=live, et l'agent "
+            "reconstruit avec la passe des obligations."
         )
         lines.append(
             "Écart entre deux messages au même destinataire : au moins "

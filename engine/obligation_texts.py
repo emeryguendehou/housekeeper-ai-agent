@@ -191,7 +191,8 @@ def vacuum_text(
     """Aspirateur d'entretien. last_day : jour du dernier passage noté
     (AAAA-MM-JJ) ou None. final : dernier jour de la marge. Avant ce
     dernier jour, day (jour du rappel) et deadline (dernier jour de la
-    marge) sont obligatoires : le message dit quand le faire. En semaine
+    marge) sont obligatoires : le message dit quand le faire (« aujourd'hui
+    même » si l'échéance est le jour du rappel). En semaine
     de grand ménage (grand_menage), le premier rappel demande de le passer
     le jour même. missed : tours manqués à annoncer (premier rappel)."""
 
@@ -204,10 +205,12 @@ def vacuum_text(
         start = _iso_day(day)
         end = _iso_day(deadline)
 
-        if end <= start:
+        if end < start:
             raise ValueError("Échéance de l'aspirateur avant le rappel.")
 
-        if grand_menage:
+        # Premier rappel le jour même de l'échéance (agent éteint le soir du
+        # tour) : « aujourd'hui même », jamais d'erreur.
+        if grand_menage or end == start:
             core += VACUUM_TODAY
         else:
             tomorrow = "demain " if (end - start).days == 1 else ""

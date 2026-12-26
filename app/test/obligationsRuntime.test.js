@@ -13,7 +13,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createAgentRuntime, obligationsPromptSection, systemPrompt } from '../src/agentRuntime.js';
 import { TOOL_DECLARATIONS } from '../src/householdTools.js';
 import { MESSAGE_LIMIT } from '../src/handbook.js';
-import { OB_SCHEMA, addOperation, setSwitch } from './obligationsHelpers.js';
+import { OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const ALEX = '33600000001@s.whatsapp.net';
 const BRUNO = '33600000002@s.whatsapp.net';
@@ -100,6 +100,7 @@ function makeRuntime(script) {
     groupJid: GROUP,
     dbFile
   });
+  repliAnciensNoms(dbFile);
 
   return { runtime, calls };
 }
@@ -168,9 +169,8 @@ describe('éteint par défaut : comportement actuel inchangé', () => {
     assert.deepEqual(calls.sent, [{ jid: ALEX, text: 'Bonjour Alex.' }]);
   });
 
-  test('variable fausse : outils absents même avec tous les interrupteurs allumés', async () => {
-    for (const name of ['bins.tools', 'shutters.tools', 'handbook.read']) switchTo(name, true);
-    process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'false';
+  test('interrupteurs éteints : outils absents, même demandés par erreur', async () => {
+    for (const name of ['bins.tools', 'shutters.tools', 'handbook.read']) switchTo(name, false);
 
     const { runtime, calls } = makeRuntime([
       { calls: [{ name: 'get_household_turns', args: {} }, { name: 'get_handbook_text', args: { topic: 'gestes' } }] },
@@ -310,7 +310,7 @@ describe('garde de sortie du cahier', () => {
     assert.deepEqual(calls.sent, [{ jid: ALEX, text: citation }]);
     assert.ok(!citation.includes(':'));
     assert.equal(lastModelTurn(), citation);
-    assert.equal(sql('SELECT status FROM agent_processed')[0].status, 'completed');
+    assert.equal(sql('SELECT etat FROM wa_entree')[0].etat, 'traité');
   });
 
   test('deux-points restés dans la citation, ou coquille corrigée : texte construit', async () => {

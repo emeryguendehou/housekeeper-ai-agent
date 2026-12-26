@@ -47,8 +47,6 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const config = loadObligationConfig(OBLIGATIONS_FILE);
 
-const ON = { HOUSEKEEPER_OBLIGATIONS_ENABLED: 'true' };
-
 describe('configuration', () => {
   test('config/obligations.json est valide et identique à la fixture Python', () => {
     assert.deepEqual(config.order, CASES.config.order);
@@ -229,33 +227,27 @@ describe('lecture en base', () => {
     const db = new DatabaseSync(':memory:');
     assert.equal(obligationTablesPresent(db), false);
     assert.deepEqual(loadSwitches(db), {});
-    assert.deepEqual(enabledTurnObligations(db, ON, OBLIGATIONS_FILE), []);
-    assert.equal(handbookSwitchOn(db, ON), false);
+    assert.deepEqual(enabledTurnObligations(db, OBLIGATIONS_FILE), []);
+    assert.equal(handbookSwitchOn(db), false);
     db.close();
   });
 });
 
-describe('interrupteurs : variable d\'environnement ET base, éteints par défaut', () => {
-  test('absence de ligne = éteint ; variable fausse = éteint même si la base est allumée', () => {
+describe('interrupteurs en base, éteints par défaut', () => {
+  test('absence de ligne = éteint ; la base seule décide', () => {
     const db = makeObligationsDb();
 
-    assert.deepEqual(enabledTurnObligations(db, ON, OBLIGATIONS_FILE), []);
-    assert.equal(handbookSwitchOn(db, ON), false);
+    assert.deepEqual(enabledTurnObligations(db, OBLIGATIONS_FILE), []);
+    assert.equal(handbookSwitchOn(db), false);
 
     setSwitch(db, 'bins.tools', true);
     setSwitch(db, 'handbook.read', true);
 
-    assert.deepEqual(enabledTurnObligations(db, ON, OBLIGATIONS_FILE), ['bins']);
-    assert.equal(handbookSwitchOn(db, ON), true);
-
-    for (const env of [{}, { HOUSEKEEPER_OBLIGATIONS_ENABLED: 'false' },
-      { HOUSEKEEPER_OBLIGATIONS_ENABLED: '1' }, { HOUSEKEEPER_OBLIGATIONS_ENABLED: 'TRUE' }]) {
-      assert.deepEqual(enabledTurnObligations(db, env, OBLIGATIONS_FILE), [], JSON.stringify(env));
-      assert.equal(handbookSwitchOn(db, env), false);
-    }
+    assert.deepEqual(enabledTurnObligations(db, OBLIGATIONS_FILE), ['bins']);
+    assert.equal(handbookSwitchOn(db), true);
 
     setSwitch(db, 'bins.tools', false);
-    assert.deepEqual(enabledTurnObligations(db, ON, OBLIGATIONS_FILE), []);
+    assert.deepEqual(enabledTurnObligations(db, OBLIGATIONS_FILE), []);
     db.close();
   });
 
@@ -265,15 +257,15 @@ describe('interrupteurs : variable d\'environnement ET base, éteints par défau
     setSwitch(db, 'bins.retard', true);
     setSwitch(db, 'dishwasher.tools', true);
     setSwitch(db, 'inconnu.tools', true);
-    assert.deepEqual(enabledTurnObligations(db, ON, OBLIGATIONS_FILE), ['dishwasher']);
-    assert.equal(handbookSwitchOn(db, ON), false);
+    assert.deepEqual(enabledTurnObligations(db, OBLIGATIONS_FILE), ['dishwasher']);
+    assert.equal(handbookSwitchOn(db), false);
     db.close();
   });
 
   test('configuration illisible : fermé', () => {
     const db = makeObligationsDb();
     setSwitch(db, 'bins.tools', true);
-    assert.deepEqual(enabledTurnObligations(db, ON, join(here, 'absent.json')), []);
+    assert.deepEqual(enabledTurnObligations(db, join(here, 'absent.json')), []);
     db.close();
   });
 
@@ -305,7 +297,7 @@ describe('lecture seule', () => {
 
     statesNow(db, config, '2026-12-14');
     loadSwitches(db);
-    enabledTurnObligations(db, ON, OBLIGATIONS_FILE);
+    enabledTurnObligations(db, OBLIGATIONS_FILE);
     assert.equal(obSnapshot(db), before);
     db.close();
   });

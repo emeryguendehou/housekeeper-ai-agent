@@ -32,6 +32,18 @@ import cycle_deadlines  # noqa: E402
 CLEANING_ADMIN = ENGINE / "cleaning_admin.py"
 HOLIDAY = texts.HOLIDAY_NOTE
 
+# Jour de référence fixe : les dates des scénarios restent à venir quelle que soit
+# la date à laquelle la suite est lancée.
+FROZEN_TODAY = (
+    "import runpy, sys\n"
+    "from datetime import date\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "import admin_ops\n"
+    "admin_ops.today_paris = lambda: date(2026, 12, 20)\n"
+    "sys.argv = sys.argv[2:]\n"
+    "runpy.run_path(sys.argv[0], run_name='__main__')\n"
+)
+
 
 def add_cycle(base, sunday, saturday, statuses=None):
     statuses = statuses or {}
@@ -64,7 +76,8 @@ class AdminBase(Base):
 
     def admin(self, *args):
         return subprocess.run(
-            [sys.executable, "-B", str(CLEANING_ADMIN), "--db", str(self.db), *args],
+            [sys.executable, "-B", "-c", FROZEN_TODAY, str(ENGINE), str(CLEANING_ADMIN),
+             "--db", str(self.db), *args],
             cwd=ROOT, capture_output=True, text=True, timeout=60, env=subprocess_env(),
         )
 

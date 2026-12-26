@@ -1,0 +1,173 @@
+# Règles de base des tours (format regles-v1).
+#
+# Ce fichier est lu par l'agent, jamais écrit par lui. Chaque règle porte une
+# valeur, la date depuis laquelle elle s'applique (depuis) et une phrase de
+# pourquoi. Une règle peut aussi être une liste de valeurs datées, la valeur
+# d'un jour étant la dernière dont la date d'effet est passée.
+#
+# Tout est à l'heure de Paris. Aucun prénom, aucun numéro, aucun ordre de
+# membres et aucun interrupteur ici : les membres sont en base, les
+# interrupteurs aussi. Un foyer ne change que ce qui diffère, dans
+# config/regles-foyer.yaml.
+
+format: regles-v1
+
+cycle:
+  ancre:
+    valeur: 2026-11-29
+    depuis: 2026-11-29
+    pourquoi: Les cycles se comptent à partir du dimanche 29 novembre 2026.
+  rythme:
+    valeur: 14
+    depuis: 2026-11-29
+    pourquoi: Un grand ménage tous les 14 jours, du dimanche au samedi.
+  delai_gel:
+    valeur: 14
+    depuis: 2026-11-29
+    pourquoi: La répartition d'un cycle est figée 14 jours avant son dimanche, pour que chacun sache longtemps à l'avance ce qu'il a à faire.
+  membres_min:
+    valeur: 2
+    depuis: 2026-11-29
+    pourquoi: Avec moins de 2 membres présents il n'y a pas de répartition possible, l'administratrice est prévenue.
+
+taches:
+  bathroom:
+    taille:
+      valeur: grosse
+      depuis: 2026-11-29
+      pourquoi: La salle de bain est une grosse tâche.
+    rang:
+      valeur: 1
+      depuis: 2026-11-29
+      pourquoi: Ordre de départage entre deux répartitions équivalentes, la salle de bain en premier.
+    inclut:
+      - valeur: [textiles]
+        depuis: 2026-12-13
+        pourquoi: Depuis le 13 décembre 2026, pendant le grand ménage, les textiles de la maison font partie de la salle de bain.
+  kitchen:
+    taille:
+      valeur: grosse
+      depuis: 2026-11-29
+      pourquoi: La cuisine est une grosse tâche.
+    rang:
+      valeur: 2
+      depuis: 2026-11-29
+      pourquoi: Ordre de départage entre deux répartitions équivalentes, la cuisine en deuxième.
+  common:
+    taille:
+      valeur: grosse
+      depuis: 2026-11-29
+      pourquoi: Le salon et les espaces communs sont une grosse tâche.
+    rang:
+      valeur: 3
+      depuis: 2026-11-29
+      pourquoi: Ordre de départage entre deux répartitions équivalentes, les espaces communs en troisième.
+  toilets:
+    taille:
+      valeur: petite
+      depuis: 2026-11-29
+      pourquoi: Les toilettes sont une petite tâche.
+    rang:
+      valeur: 1
+      depuis: 2026-11-29
+      pourquoi: Ordre de départage entre deux répartitions équivalentes, les toilettes en premier.
+  vacuum_deep:
+    taille:
+      valeur: petite
+      depuis: 2026-11-29
+      pourquoi: L'aspirateur du grand ménage est une petite tâche.
+    rang:
+      valeur: 2
+      depuis: 2026-11-29
+      pourquoi: Ordre de départage entre deux répartitions équivalentes, l'aspirateur en deuxième.
+    compte_aussi:
+      valeur: aspirateur
+      depuis: 2026-11-29
+      pourquoi: Un seul passage d'aspirateur en semaine de grand ménage compte aussi pour le tour d'aspirateur d'entretien. Règle écrite ici, sans mécanisme tant que les déclarations ne passent pas par le nouveau moteur.
+  mop:
+    taille:
+      valeur: petite
+      depuis: 2026-11-29
+      pourquoi: La serpillière est une petite tâche, dans tout l'appartement, salle de bain et toilettes comprises.
+    rang:
+      valeur: 3
+      depuis: 2026-11-29
+      pourquoi: Ordre de départage entre deux répartitions équivalentes, la serpillière en troisième.
+    apres:
+      valeur: vacuum_deep
+      depuis: 2026-11-29
+      pourquoi: La serpillière se passe après l'aspirateur du même cycle. Règle écrite ici, sans mécanisme tant que les déclarations ne passent pas par le nouveau moteur.
+
+tours_quotidien:
+  volets:
+    mode:
+      valeur: rotation_jour
+      depuis: 2026-11-30
+      pourquoi: Les volets tournent chaque jour au calendrier, dans l'ordre des membres, sans attendre de déclaration.
+    ancre:
+      valeur: 2026-11-30
+      depuis: 2026-11-30
+      pourquoi: Le lundi 30 novembre 2026, le premier membre de l'ordre ouvre les volets, la rotation continue à partir de là.
+  textiles:
+    mode:
+      valeur: rotation_samedi
+      depuis: 2026-12-12
+      pourquoi: Les textiles tournent chaque samedi hors semaine de grand ménage, pendant laquelle ils font partie de la salle de bain.
+    ancre:
+      valeur: 2026-12-12
+      depuis: 2026-12-12
+      pourquoi: Le samedi 12 décembre 2026, le premier membre de l'ordre fait les textiles, la rotation continue à partir de là.
+  aspirateur:
+    mode:
+      valeur: equilibre
+      depuis: 2026-12-10
+      pourquoi: L'aspirateur d'entretien revient au membre qui a fait le moins de passages, un tour manqué n'est pas compté comme fait.
+    rythme:
+      valeur: 3
+      depuis: 2026-12-10
+      pourquoi: Le prochain passage d'aspirateur est prévu 3 jours après le dernier.
+    marge:
+      valeur: 1
+      depuis: 2026-12-10
+      pourquoi: Le passage peut se faire jusqu'au lendemain du jour prévu, après quoi le tour est compté manqué.
+  poubelles:
+    mode:
+      valeur: compte
+      depuis: 2026-11-30
+      pourquoi: Les poubelles se sortent quand il le faut, le tour revient à celui qui en a fait le moins, aucun tour n'est prévu à l'avance.
+    seuil:
+      valeur: 3
+      depuis: 2026-11-30
+      pourquoi: Un membre qui a sorti 3 fois de moins que celui qui en a fait le plus est en retard.
+    comptes_depuis:
+      valeur: 2026-11-30
+      depuis: 2026-11-30
+      pourquoi: Le décompte des poubelles part du lundi 30 novembre 2026.
+  lave_vaisselle:
+    mode:
+      valeur: compte
+      depuis: 2026-11-30
+      pourquoi: Le lave-vaisselle se vide quand il le faut, le tour revient à celui qui en a fait le moins, aucun tour n'est prévu à l'avance.
+    seuil:
+      valeur: 3
+      depuis: 2026-11-30
+      pourquoi: Un membre qui a vidé 3 fois de moins que celui qui en a fait le plus est en retard.
+    comptes_depuis:
+      valeur: 2026-11-30
+      depuis: 2026-11-30
+      pourquoi: Le décompte du lave-vaisselle part du lundi 30 novembre 2026.
+
+equilibre:
+  horizon_variete:
+    valeur: 3
+    depuis: 2026-12-13
+    pourquoi: Sur 3 cycles de suite, chaque membre touche à chacune des 6 tâches. Les blocs de 3 cycles se comptent depuis le 13 décembre 2026, et l'équilibre des comptes passe toujours avant la variété.
+  seuil_retard:
+    valeur: 3
+    depuis: 2026-11-30
+    pourquoi: Seuil de retard de base, utilisé quand un tour n'a pas son propre seuil.
+
+fetes:
+  valeur: [2027-01-01]
+  depuis: 2026-12-08
+  pourquoi: Les jours de fête il n'y a pas de ménage, le grand ménage du cycle finit la veille du premier jour de fête.

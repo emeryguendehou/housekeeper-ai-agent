@@ -12,17 +12,14 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// Les interrupteurs de fonction sont en base (sw_fonctions, journalisés par
+// leurs déclencheurs) : les anciennes variables ne sont plus relevées, leur
+// dernière valeur reste dans hk_audit_state.
 export const AUDITED_ENV = Object.freeze([
-  'GEMINI_AGENT_ENABLED',
-  'GEMINI_AGENT_PRIVATE_ENABLED',
-  'GEMINI_AGENT_GROUP_ENABLED',
-  'HOUSEKEEPER_GROUP_GATE_MODE',
-  'HOUSEKEEPER_MEMORY_WRITES',
   'HOUSEKEEPER_DELIVERY_MODE',
   'HOUSEKEEPER_DELIVERY_PRIVATE_ENABLED',
   'HOUSEKEEPER_DELIVERY_GROUP_ENABLED',
   'HOUSEKEEPER_DELIVERY_RECIPIENT_GAP_MINUTES',
-  'HOUSEKEEPER_OBLIGATIONS_ENABLED',
   'OBSERVATION_ENABLED',
   'OBSERVATION_STORE_MESSAGES',
   'FORWARDING_ENABLED',
@@ -40,6 +37,7 @@ export const AUDITED_FILES = Object.freeze([
   'cleaning_handbook.json',
   'decisions.json',
   'digest.json',
+  'fonctions.json',
   'gemini_key.json',
   'group_gate.json',
   'initiative.json',
@@ -47,6 +45,7 @@ export const AUDITED_FILES = Object.freeze([
   'obligations.json',
   'obligations_seed.json',
   'reactions.json',
+  'regles-foyer.yaml',
   'voice.json'
 ]);
 

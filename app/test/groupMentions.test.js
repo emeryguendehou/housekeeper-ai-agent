@@ -33,7 +33,7 @@ import {
 } from '../src/groupGate.js';
 import { createGroupFlow } from '../src/groupFlow.js';
 import { createGroupGateObserver } from '../src/groupIdentity.js';
-import { CONFIG_DIR, OB_SCHEMA, addOperation, setSwitch } from './obligationsHelpers.js';
+import { CONFIG_DIR, OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
@@ -573,6 +573,7 @@ describe('C10 : parcours de bout en bout dans le groupe', () => {
       botJids: () => [sock.user?.id, sock.user?.lid],
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }
@@ -906,7 +907,7 @@ describe('C10 : parcours de bout en bout dans le groupe', () => {
     assert.match(group, /NO_REPLY/);
     assert.ok(!group.includes('\n\n\n'));
 
-    // La section de personnalité est exactement celle d'avant : Claude n'a pas calibré le style.
+    // La section de personnalité est exactement celle d'avant.
     assert.ok(group.includes(
       'PERSONNALITÉ\nTu tutoies, tu écris en français, en une phrase courte.\nN\'utilise jamais de deux-points.\n\nRÈGLE DU GROUPE'
     ));
@@ -919,8 +920,8 @@ describe('C10 : parcours de bout en bout dans le groupe', () => {
   test('index.js expose les identifiants de la connexion au runtime (lecture du code source)', () => {
     const source = readFileSync(join(here, '..', 'src', 'index.js'), 'utf8');
 
-    assert.match(source, /botJids: \(\) => \[socket\.user\?\.id, socket\.user\?\.lid\]/);
+    assert.match(source, /botJids: \(\) => \{\s*const user = session\.socket\(\)\?\.user;\s*return \[user\?\.id, user\?\.lid\];/);
     // Aucun identifiant du bot ne passe dans un journal.
-    assert.doesNotMatch(source, /console\.(log|warn|error)\([^)]*socket\.user/);
+    assert.doesNotMatch(source, /console\.(log|warn|error)\([^)]*(socket\(\)\??\.user|user\??\.(id|lid))/);
   });
 });

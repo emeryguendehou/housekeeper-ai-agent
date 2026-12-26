@@ -1,0 +1,741 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://housekeeper.invalid/regles-v1.schema.json",
+  "title": "Règles des tours, format regles-v1",
+  "description": "Valide la base (regles/base.yaml), le fichier du foyer (config/regles-foyer.yaml) et le résultat fusionné. Les dates sont contrôlées par motif ici, puis par date réelle dans le code.",
+  "definitions": {
+    "jour": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "pourquoi": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 600
+    },
+    "idRegle": {
+      "type": "string",
+      "pattern": "^[a-z_]+(\\.[a-z_]+)*$"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z_]+$"
+    },
+    "entree_jour": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "$ref": "#/definitions/jour"
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_jour": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_jour"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_jour"
+          }
+        }
+      ]
+    },
+    "regleFoyer_jour": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_jour"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_jour"
+          }
+        }
+      ]
+    },
+    "entree_entierPositif": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_entierPositif": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_entierPositif"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_entierPositif"
+          }
+        }
+      ]
+    },
+    "regleFoyer_entierPositif": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_entierPositif"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_entierPositif"
+          }
+        }
+      ]
+    },
+    "entree_entierNul": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_entierNul": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_entierNul"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_entierNul"
+          }
+        }
+      ]
+    },
+    "regleFoyer_entierNul": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_entierNul"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_entierNul"
+          }
+        }
+      ]
+    },
+    "entree_taille": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "enum": [
+            "grosse",
+            "petite"
+          ]
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_taille": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_taille"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_taille"
+          }
+        }
+      ]
+    },
+    "regleFoyer_taille": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_taille"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_taille"
+          }
+        }
+      ]
+    },
+    "entree_mode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "enum": [
+            "rotation_jour",
+            "rotation_samedi",
+            "equilibre",
+            "compte"
+          ]
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_mode": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_mode"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_mode"
+          }
+        }
+      ]
+    },
+    "regleFoyer_mode": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_mode"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_mode"
+          }
+        }
+      ]
+    },
+    "entree_code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "$ref": "#/definitions/code"
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_code": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_code"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_code"
+          }
+        }
+      ]
+    },
+    "regleFoyer_code": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_code"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_code"
+          }
+        }
+      ]
+    },
+    "entree_listeCodes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/code"
+          },
+          "uniqueItems": true
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_listeCodes": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_listeCodes"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_listeCodes"
+          }
+        }
+      ]
+    },
+    "regleFoyer_listeCodes": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_listeCodes"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_listeCodes"
+          }
+        }
+      ]
+    },
+    "entree_listeJours": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/jour"
+          },
+          "uniqueItems": true
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_listeJours": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_listeJours"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_listeJours"
+          }
+        }
+      ]
+    },
+    "regleFoyer_listeJours": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_listeJours"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_listeJours"
+          }
+        }
+      ]
+    },
+    "retrait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retiree",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "retiree": {
+          "const": "oui"
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "tacheBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "taille": {
+          "$ref": "#/definitions/regle_taille"
+        },
+        "rang": {
+          "$ref": "#/definitions/regle_entierPositif"
+        },
+        "inclut": {
+          "$ref": "#/definitions/regle_listeCodes"
+        },
+        "compte_aussi": {
+          "$ref": "#/definitions/regle_code"
+        },
+        "apres": {
+          "$ref": "#/definitions/regle_code"
+        }
+      },
+      "required": [
+        "taille",
+        "rang"
+      ]
+    },
+    "tourBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/definitions/regle_mode"
+        },
+        "ancre": {
+          "$ref": "#/definitions/regle_jour"
+        },
+        "rythme": {
+          "$ref": "#/definitions/regle_entierPositif"
+        },
+        "marge": {
+          "$ref": "#/definitions/regle_entierNul"
+        },
+        "seuil": {
+          "$ref": "#/definitions/regle_entierPositif"
+        },
+        "comptes_depuis": {
+          "$ref": "#/definitions/regle_jour"
+        }
+      },
+      "required": [
+        "mode"
+      ]
+    },
+    "fichierBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "regles-v1"
+        },
+        "cycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ancre": {
+              "$ref": "#/definitions/regle_jour"
+            },
+            "rythme": {
+              "$ref": "#/definitions/regle_entierPositif"
+            },
+            "delai_gel": {
+              "$ref": "#/definitions/regle_entierNul"
+            },
+            "membres_min": {
+              "$ref": "#/definitions/regle_entierPositif"
+            }
+          },
+          "required": [
+            "ancre",
+            "rythme",
+            "delai_gel",
+            "membres_min"
+          ]
+        },
+        "taches": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z_]+$": {
+              "$ref": "#/definitions/tacheBase"
+            }
+          },
+          "minProperties": 1
+        },
+        "tours_quotidien": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z_]+$": {
+              "$ref": "#/definitions/tourBase"
+            }
+          },
+          "minProperties": 1
+        },
+        "equilibre": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "horizon_variete": {
+              "$ref": "#/definitions/regle_entierPositif"
+            },
+            "seuil_retard": {
+              "$ref": "#/definitions/regle_entierPositif"
+            }
+          },
+          "required": [
+            "horizon_variete",
+            "seuil_retard"
+          ]
+        },
+        "fetes": {
+          "$ref": "#/definitions/regle_listeJours"
+        }
+      },
+      "required": [
+        "format",
+        "cycle",
+        "taches",
+        "tours_quotidien",
+        "equilibre",
+        "fetes"
+      ]
+    },
+    "tacheFoyer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "taille": {
+          "$ref": "#/definitions/regleFoyer_taille"
+        },
+        "rang": {
+          "$ref": "#/definitions/regleFoyer_entierPositif"
+        },
+        "inclut": {
+          "$ref": "#/definitions/regleFoyer_listeCodes"
+        },
+        "compte_aussi": {
+          "$ref": "#/definitions/regleFoyer_code"
+        },
+        "apres": {
+          "$ref": "#/definitions/regleFoyer_code"
+        }
+      }
+    },
+    "tourFoyer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/definitions/regleFoyer_mode"
+        },
+        "ancre": {
+          "$ref": "#/definitions/regleFoyer_jour"
+        },
+        "rythme": {
+          "$ref": "#/definitions/regleFoyer_entierPositif"
+        },
+        "marge": {
+          "$ref": "#/definitions/regleFoyer_entierNul"
+        },
+        "seuil": {
+          "$ref": "#/definitions/regleFoyer_entierPositif"
+        },
+        "comptes_depuis": {
+          "$ref": "#/definitions/regleFoyer_jour"
+        }
+      }
+    },
+    "fichierFoyer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "regles-v1"
+        },
+        "cycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ancre": {
+              "$ref": "#/definitions/regleFoyer_jour"
+            },
+            "rythme": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            },
+            "delai_gel": {
+              "$ref": "#/definitions/regleFoyer_entierNul"
+            },
+            "membres_min": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            }
+          }
+        },
+        "taches": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z_]+$": {
+              "$ref": "#/definitions/tacheFoyer"
+            }
+          }
+        },
+        "tours_quotidien": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z_]+$": {
+              "$ref": "#/definitions/tourFoyer"
+            }
+          }
+        },
+        "equilibre": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "horizon_variete": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            },
+            "seuil_retard": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            }
+          }
+        },
+        "fetes": {
+          "$ref": "#/definitions/regleFoyer_listeJours"
+        }
+      },
+      "required": [
+        "format"
+      ]
+    },
+    "fichierFusionne": {
+      "$ref": "#/definitions/fichierBase"
+    }
+  }
+}

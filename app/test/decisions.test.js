@@ -51,7 +51,8 @@ import {
   obligationToolDeclarations
 } from '../src/householdTools.js';
 import {
-  CONFIG_DIR, FIXTURES, OB_SCHEMA, addOperation, makeObligationsDb, setSwitch
+  CONFIG_DIR, FIXTURES, OB_SCHEMA, addOperation, makeObligationsDb, setSwitch,
+  repliAnciensNoms
 } from './obligationsHelpers.js';
 
 const PRODUCTION_SCHEMA = readFileSync(join(FIXTURES, 'production_schema.sql'), 'utf8');
@@ -272,17 +273,11 @@ describe('F6 : interrupteurs éteints par défaut', () => {
     assert.equal(call('record_decision', rule(), grp('Bruno')).refusal, 'rules_unavailable');
   });
 
-  test('variable d\'environnement fausse, table absente : fermé', () => {
+  test('plus de variable ; table absente : fermé', () => {
     allOn();
+    // L'ancienne variable ne compte plus : la base décide.
+    process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'false';
     assert.ok(decisionFeatures(db));
-
-    for (const value of [undefined, 'false', '', '1']) {
-      if (value === undefined) delete process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED;
-      else process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = value;
-      assert.equal(decisionFeatures(db), null, String(value));
-      assert.equal(call('list_decisions', {}, ctx('Bruno')).error, 'Cet outil n’est pas disponible pour le moment.');
-    }
-
     process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'true';
 
     const bare = new DatabaseSync(':memory:');
@@ -1028,7 +1023,9 @@ describe('F6 : confidentialité', () => {
     assert.equal(forAlex, null);
   });
 
-  test('get_household_turns n\'expose ni les exceptions des autres ni rien dans le groupe', () => {
+  test('get_household_turns n\'expose ni les exceptions des autres ni rien dans le groupe', (t) => {
+    // Les tours se lisent au jour courant : l'horloge est fixée pour que l'exception reste en cours.
+    t.mock.timers.enable({ apis: ['Date'], now: T0 });
     db.close();
     db = makeObligationsDb();
     db.exec(PRODUCTION_SCHEMA);
@@ -1455,6 +1452,7 @@ describe('F6 : parcours de bout en bout', () => {
       botJids: () => [SOCK_USER.id, SOCK_USER.lid],
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }

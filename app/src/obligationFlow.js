@@ -41,12 +41,13 @@ import {
   loadVoidIds,
   obligationNames,
   obligationTablesPresent,
-  obligationsEnvEnabled,
   parseDay,
   statesNow,
   toolSwitch
 } from './obligations.js';
 import { parisDay } from './productionOutboxSender.js';
+import { basculeActive } from './tours/lecture.js';
+import { annulerFaitQuotidien, marquerFaitQuotidien } from './tours/service.js';
 
 export { sourceRef };
 
@@ -84,18 +85,16 @@ function tablePresent(db, name) {
 // FONCTIONNALITÉS ACTIVES (interrupteurs)
 // ============================================================
 
-// Fermé par défaut : variable d'environnement ET interrupteur en base.
+// Fermé par défaut : interrupteur de la fonction en base.
 // declare/signal/cancel (obligations) : <obligation>.tools ; annulation du
 // grand ménage : cleaning.cancel ; ✅ : reactions.
-export function writeFeatures(db, env = process.env) {
+export function writeFeatures(db) {
   const features = {
     declare: [],
     signal: [],
     cancel: { obligations: [], cleaning: false },
     reactions: false
   };
-
-  if (!obligationsEnvEnabled(env)) return features;
 
   try {
     const switches = loadSwitches(db);
@@ -144,9 +143,7 @@ export function anyWriteFeature(features) {
   );
 }
 
-function switchOn(db, name, env = process.env) {
-  if (!obligationsEnvEnabled(env)) return false;
-
+function switchOn(db, name) {
   try {
     return loadSwitches(db)[name] === true;
   } catch {
@@ -154,12 +151,12 @@ function switchOn(db, name, env = process.env) {
   }
 }
 
-export function obligationToolOn(db, obligation, env = process.env) {
-  return switchOn(db, toolSwitch(obligation), env);
+export function obligationToolOn(db, obligation) {
+  return switchOn(db, toolSwitch(obligation));
 }
 
-export function cleaningCancelOn(db, env = process.env) {
-  return switchOn(db, CLEANING_CANCEL_SWITCH, env) && tablePresent(db, 'hk_completion_reversals');
+export function cleaningCancelOn(db) {
+  return switchOn(db, CLEANING_CANCEL_SWITCH) && tablePresent(db, 'hk_completion_reversals');
 }
 
 // ============================================================
@@ -197,8 +194,24 @@ function validDay(value) {
 }
 
 function insertEvent(db, event) {
+  // Après la bascule, un « fait » est un tour du nouveau moteur ; le besoin (« poubelle
+  // pleine ») n'est pas un tour et reste dans la vraie table (le nom nu désigne la vue).
+  if (basculeActive(db) && event.action === 'done') {
+    return marquerFaitQuotidien(db, {
+      obligation: event.obligation,
+      jour: event.day,
+      performer: event.performed_by,
+      declarant: event.declared_by,
+      holderBefore: event.holder_before,
+      source: event.source,
+      cle: event.event_key,
+      stamp: event.created_at,
+      partiel: event.partiel === true
+    }).evenementId;
+  }
+
   db.prepare(`
-    INSERT INTO ob_events
+    INSERT INTO main.ob_events
       (event_key, obligation, action, day, performed_by, declared_by,
        holder_before, source, source_ref, operation_key, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
@@ -236,9 +249,11 @@ function noMember(config, db, memberName) {
 
 export function declareTurnDone(db, {
   memberName, obligation, performedByName, day, messageKey,
-  now = new Date(), config = loadObligationConfig(), source = 'private'
+  now = new Date(), config = loadObligationConfig(), source = 'private', partiel = false
 }) {
   if (!obligationTablesPresent(db)) return refusal('tables_unavailable');
+
+  basculeActive(db);
 
   const spec = config.obligations[obligation];
 
@@ -347,7 +362,8 @@ export function declareTurnDone(db, {
     holder_before: holderOf(before),
     source,
     source_ref: ref,
-    created_at: stamp
+    created_at: stamp,
+    partiel
   });
 
   const after = statesNow(db, config, today)[obligation];
@@ -355,6 +371,7 @@ export function declareTurnDone(db, {
   return {
     done: true,
     ...base,
+    ...(partiel ? { partiel: true } : {}),
     jour: eventDay,
     fait_par: performer,
     declare_par: memberName,
@@ -392,6 +409,8 @@ export function signalTurnNeeded(db, {
 }) {
   if (!obligationTablesPresent(db)) return { signaled: false, refusal: 'tables_unavailable' };
 
+  basculeActive(db);
+
   const spec = config.obligations[obligation];
 
   if (!spec) return { signaled: false, refusal: 'unknown_obligation' };
@@ -414,6 +433,7 @@ export function signalTurnNeeded(db, {
 
   const events = loadEvents(db);
   const voided = new Set(loadVoidIds(db));
+  const bascule = basculeActive(db);
   const lastNeed = events
     .filter((e) => e.obligation === obligation && e.action === 'need')
     .at(-1);
@@ -424,7 +444,9 @@ export function signalTurnNeeded(db, {
     Math.abs(now.getTime() - Date.parse(lastNeed.created_at)) < NEED_DUPLICATE_MS &&
     !events.some((e) =>
       e.obligation === obligation && e.action === 'done' && !voided.has(e.id) &&
-      e.id > lastNeed.id)
+      (bascule
+        ? Date.parse(e.created_at) > Date.parse(lastNeed.created_at)
+        : e.id > lastNeed.id))
   ) {
     return { signaled: true, ...view, deja_signale: true };
   }
@@ -457,6 +479,8 @@ export function cancelObligationDeclaration(db, {
   const cancelled = (code, extra = {}) => ({ cancelled: false, refusal: code, ...extra });
 
   if (!obligationTablesPresent(db)) return cancelled('tables_unavailable');
+
+  basculeActive(db);
 
   const spec = config.obligations[obligation];
 
@@ -491,11 +515,17 @@ export function cancelObligationDeclaration(db, {
   const today = parisDay(now);
   const role = target.declared_by === memberName ? 'declarant' : 'performer';
 
-  db.prepare(`
-    INSERT INTO ob_event_voids
-      (event_id, voided_by, role, source_ref, operation_key, voided_at)
-    VALUES (?, ?, ?, ?, NULL, ?)
-  `).run(target.id, memberName, role, sourceRef(messageKey), parisTimestamp(now));
+  if (basculeActive(db)) {
+    annulerFaitQuotidien(db, {
+      evenementVue: target.id, memberName, role, stamp: parisTimestamp(now), source: target.source
+    });
+  } else {
+    db.prepare(`
+      INSERT INTO ob_event_voids
+        (event_id, voided_by, role, source_ref, operation_key, voided_at)
+      VALUES (?, ?, ?, ?, NULL, ?)
+    `).run(target.id, memberName, role, sourceRef(messageKey), parisTimestamp(now));
+  }
 
   const after = statesNow(db, config, today)[obligation];
 

@@ -48,6 +48,7 @@ if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
 import cleaning_variants as variants  # noqa: E402
+import tours_lecture  # noqa: E402
 
 from cleaning_rules import (  # noqa: E402
     CLEANING_ANCHOR,
@@ -181,6 +182,9 @@ def connect(path):
 
     db.execute("PRAGMA foreign_keys=ON")
     db.execute("PRAGMA busy_timeout=5000")
+
+    # Après la bascule des tours : vues temporaires sur le nouveau moteur.
+    tours_lecture.rebrancher(db)
 
     tables = {
         row[0]
@@ -661,6 +665,17 @@ def record_assignment(
 
 
 def generate(db, sunday, apply):
+    # Après la bascule, les tours se créent par le nouveau moteur : aucune
+    # écriture dans l'ancienne table tm_tasks.
+    if apply:
+        refus = tours_lecture.refus_apres_bascule(
+            db,
+            "task_generator cleaning"
+        )
+
+        if refus:
+            raise tours_lecture.BasculeFaite(refus)
+
     if (
         len(HEAVY_TASKS) != 3
         or len(LIGHT_TASKS) != 3
@@ -891,6 +906,16 @@ def main():
         )
 
         try:
+            # Simulation comprise : la grille et le plan de l'ancien
+            # système ne décrivent plus les tours après la bascule.
+            refus = tours_lecture.refus_apres_bascule(
+                db,
+                "task_generator cleaning"
+            )
+
+            if refus:
+                raise tours_lecture.BasculeFaite(refus)
+
             result = generate(
                 db,
                 args.sunday,

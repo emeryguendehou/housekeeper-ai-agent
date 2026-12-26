@@ -30,9 +30,11 @@ import { greetDelivery, readParticipants } from './greeting.js';
 import { extractReaction, messageTimestampSeconds } from './observation/extract.js';
 import {
   createGroupGateObserver,
-  groupGateMode,
   resolveGroupAuthor
 } from './groupIdentity.js';
+import { appliquerSchema, fonctionEteinte, positions, tableFonctions } from './fonctions.js';
+import { createWaEntree } from './waEntree.js';
+import { createWaSortie } from './waSortie.js';
 import { GROUP_TOOL_NAMES } from './groupGate.js';
 import { createGroupFlow, parseBotJids } from './groupFlow.js';
 import { loadSwitches } from './obligations.js';
@@ -83,6 +85,7 @@ import { recordRuntimeState } from './auditState.js';
 import {
   REPORT_DECLARATION,
   REPORT_PLACEHOLDER,
+  ADMIN_MEMBER,
   reportAllowed
 } from './systemReport.js';
 // P8 et P10.
@@ -248,8 +251,7 @@ la plus récente l'emporte.
 `.trim();
 
 // Sections des obligations (phase 6, étape E2), présentes seulement si
-// l'interrupteur correspondant est allumé (HOUSEKEEPER_OBLIGATIONS_ENABLED
-// ET ob_switches). Aucune phrase codée en dur : Gemini interprète la
+// l'interrupteur de la fonction est allumé. Aucune phrase codée en dur : Gemini interprète la
 // question, le code décide des droits et de l'identité.
 const TURNS_SECTION = `
 TOURS DU FOYER
@@ -715,6 +717,18 @@ function verifyMemberIdentity(db, member, message, nowIso) {
   return readIdentityStatus(db, member.member_id);
 }
 
+// Reprise après coupure : tentatives par message, et écart accepté entre une
+// panne réseau et la coupure WhatsApp qui la suit.
+const MAX_ESSAIS = 3;
+const PANNE_AVANT_COUPURE_MS = 2 * 60 * 1000;
+
+// Panne réseau (Gemini injoignable), et non refus de l'API.
+function erreurReseau(error) {
+  return error?.reseau === true ||
+    error?.name === 'AbortError' || error?.name === 'TimeoutError' ||
+    (error?.name === 'TypeError' && Boolean(error.cause));
+}
+
 // ============================================================
 // BASE DE DONNÉES
 // ============================================================
@@ -751,6 +765,8 @@ function openDatabase(dbFile = DB_FILE) {
   initializeDoneAnnounce(db);
   initializeTrace(db);
   initializeDataErasure(db);
+  // E01 : sw_fonctions, wa_entree, wa_sortie.
+  appliquerSchema(db);
 
   return db;
 }
@@ -786,33 +802,6 @@ function saveTurn(db, chatKey, role, content) {
     role,
     content,
     new Date().toISOString()
-  );
-}
-
-function claimMessage(db, messageKey) {
-  const now = new Date().toISOString();
-
-  const result = db.prepare(`
-    INSERT OR IGNORE INTO agent_processed (
-      message_key, status,
-      created_at, updated_at
-    )
-    VALUES (?, 'processing', ?, ?)
-  `).run(messageKey, now, now);
-
-  return result.changes === 1;
-}
-
-function markMessage(db, messageKey, status) {
-  db.prepare(`
-    UPDATE agent_processed
-    SET status = ?,
-        updated_at = ?
-    WHERE message_key = ?
-  `).run(
-    status,
-    new Date().toISOString(),
-    messageKey
   );
 }
 
@@ -993,7 +982,9 @@ async function runModel({
   toolContext,
   executeTool,
   deliveryLive = false,
-  features = null
+  features = null,
+  // Fonction « declarations » éteinte : ces outils ne sont pas proposés.
+  retires = []
 }) {
   const conversation = [...contents];
   const isGroup = toolContext?.isGroup === true;
@@ -1006,7 +997,7 @@ async function runModel({
     ...obligationToolDeclarations(features),
     // P14 et P15 : seulement pour l'administrateur, en privé.
     ...(features?.report && !isGroup ? [REPORT_DECLARATION] : [])
-  ].filter((declaration) => !isGroup || (
+  ].filter((declaration) => !retires.includes(declaration.name)).filter((declaration) => !isGroup || (
     GROUP_TOOL_NAMES.has(declaration.name) &&
     // F7a : les échanges ne sont déclarés dans le groupe que si agreements.group
     // est allumé.
@@ -1130,30 +1121,6 @@ export function createAgentRuntime({
   executeTool = executeHouseholdTool,
   clock = () => new Date()
 }) {
-  const enabled =
-    process.env.GEMINI_AGENT_ENABLED === 'true';
-
-  const privateEnabled =
-    process.env.GEMINI_AGENT_PRIVATE_ENABLED === 'true';
-
-  const groupEnabled =
-    process.env.GEMINI_AGENT_GROUP_ENABLED === 'true';
-
-  // Étapes E4 et E5 : filtre du groupe. Défaut « off » : rien ne part chez
-  // Gemini depuis le groupe, MÊME SI GEMINI_AGENT_GROUP_ENABLED=true.
-  // « shadow » : l'auteur est résolu, la décision du filtre calculée et
-  // comptée (hk_group_gate_stats), sans aucun appel Gemini ni réponse.
-  // « live » : un message retenu peut partir chez Gemini, seulement si
-  // GEMINI_AGENT_GROUP_ENABLED=true ET l'interrupteur group.gate est allumé
-  // en base ; sinon « live » se comporte comme « shadow ». Toute autre valeur
-  // vaut « off ».
-  const groupGate = groupGateMode(
-    process.env.HOUSEKEEPER_GROUP_GATE_MODE
-  );
-
-  const writeEnabled =
-    process.env.HOUSEKEEPER_MEMORY_WRITES === 'true';
-
   // Préférences réellement appliquées seulement en mode live.
   const deliveryLive =
     process.env.HOUSEKEEPER_DELIVERY_MODE === 'live';
@@ -1167,31 +1134,21 @@ export function createAgentRuntime({
 
   // P8 : secret Docker, repli sur la variable d'environnement. La clé n'est
   // jamais journalisée, seulement son origine.
-  const { key, source: keySource } = enabled
-    ? readGeminiKey(process.env)
-    : { key: '', source: null };
+  const { key, source: keySource } = readGeminiKey(process.env);
 
-  if (enabled && !key) {
+  if (!key) {
     throw new Error('GEMINI_API_KEY manquante.');
   }
 
-  if (enabled) {
-    console.log(keySource === 'secret'
-      ? '🔑 Clé Gemini lue depuis le secret Docker.'
-      : '🔑 Clé Gemini lue depuis la variable d\'environnement.');
-  }
+  console.log(keySource === 'secret'
+    ? '🔑 Clé Gemini lue depuis le secret Docker.'
+    : '🔑 Clé Gemini lue depuis la variable d\'environnement.');
 
-  if (
-    enabled &&
-    typeof fetchImpl !== 'function'
-  ) {
+  if (typeof fetchImpl !== 'function') {
     throw new Error('Transport Gemini indisponible.');
   }
 
-  if (
-    enabled &&
-    typeof sendMessage !== 'function'
-  ) {
+  if (typeof sendMessage !== 'function') {
     throw new Error('Transport WhatsApp indisponible.');
   }
 
@@ -1206,90 +1163,112 @@ export function createAgentRuntime({
     }
   }
 
-  const db = enabled ? openDatabase(dbFile) : null;
+  const db = openDatabase(dbFile);
+
+  if (tableFonctions(db) && !Object.keys(positions(db)).length) {
+    console.warn(
+      '🔒 Aucune fonction dans sw_fonctions, tout est éteint. ' +
+      'Lance engine/fonctions_admin.py migrate --apply.'
+    );
+  }
+
+  // Entrées durables (E01) : ce qui était en route avant ce démarrage n'est
+  // pas repris (aucun contenu gardé).
+  const entree = createWaEntree({ db, clock });
+
+  entree.demarrage();
 
   // P11 : suivi par message (interrupteur trace.log, fermé par défaut).
-  const tracer = enabled ? createTracer({ db, clock }) : null;
+  const tracer = createTracer({ db, clock });
 
   // P12 : réglages d'environnement et fichiers de règles, relevés au démarrage
   // puis toutes les heures. Sans la table du journal d'audit, rien n'est fait.
-  if (enabled) {
-    const audit = () => {
-      try {
-        const changes = recordRuntimeState(db, { now: clock() });
+  const audit = () => {
+    try {
+      const changes = recordRuntimeState(db, { now: clock() });
 
-        if (changes) console.log(`🧾 Réglages changés depuis le dernier relevé : ${changes}.`);
-      } catch (error) {
-        console.warn(`⚠️ Relevé des réglages impossible (${error.name}).`);
+      if (changes) console.log(`🧾 Réglages changés depuis le dernier relevé : ${changes}.`);
+    } catch (error) {
+      console.warn(`⚠️ Relevé des réglages impossible (${error.name}).`);
+    }
+  };
+
+  audit();
+  setInterval(audit, 60 * 60 * 1000).unref?.();
+
+  // Réponses et réactions : par la file wa_sortie.
+  let reactions = null;
+  let groupFlow = null;
+
+  const sortie = createWaSortie({
+    db,
+    sendMessage,
+    isConnected,
+    clock,
+    apres({ cle, chat, meta, etat, sent }) {
+      reactions.apresReprise(cle, etat);
+
+      if (etat !== 'envoyé') return;
+
+      if (chat === groupJid) groupFlow.rememberBotMessage(sent?.key?.id);
+
+      if (meta?.messageId) {
+        linkBotMessage(db, {
+          sentId: sent?.key?.id, chatJid: chat, messageId: meta.messageId,
+          suffix: meta.suffix, now: clock()
+        });
       }
-    };
+    }
+  });
 
-    audit();
-    setInterval(audit, 60 * 60 * 1000).unref?.();
-  }
+  sortie.demarrage();
 
-  // Réaction ✅ (étape E3) : inactive tant que l'interrupteur « reactions »
-  // n'est pas allumé ; passe par le même envoi contrôlé que les réponses.
-  const reactions = enabled
-    ? createReactionSender({ db, sendMessage, isConnected, clock })
-    : null;
+  // Règles des tours (E01 story 1.2) : lecture des fichiers de règles au démarrage
+  // puis toutes les cinq minutes, instantané en base, alerte privée si un fichier est
+  // invalide. Aucun tour n'est créé ici. Chargé à la demande : sans les modules de
+  // lecture (yaml, ajv) ou sans fichiers montés, l'agent démarre comme avant.
+  import('./tours/demarrage.js')
+    .then(({ demarrerRegles }) => demarrerRegles({ db, sortie, clock, adminNom: ADMIN_MEMBER }))
+    .catch((error) => {
+      console.warn(`⚠️ Règles des tours indisponibles (${error.name}).`);
+    });
 
-  // Observation de l'auteur dans le groupe (E4). Aucun effet en mode off.
-  const groupObserver = enabled
-    ? createGroupGateObserver({
-      db,
-      mode: groupGate.mode,
-      loadMembers: loadMemberIdentities,
-      clock
-    })
-    : null;
+  // Réaction ✅ (étape E3) : inactive tant que la fonction réactions n'est pas
+  // allumée ; passe par le même envoi contrôlé que les réponses.
+  reactions = createReactionSender({ db, sendMessage, isConnected, clock, sortie });
 
-  if (enabled && groupGate.warning) {
-    console.warn(`⚠️ ${groupGate.warning}`);
-  }
-
-  if (enabled && groupEnabled && groupGate.mode === 'off') {
-    console.warn(
-      '🔒 GEMINI_AGENT_GROUP_ENABLED=true ignoré : ' +
-      'HOUSEKEEPER_GROUP_GATE_MODE vaut off, aucun message du groupe ' +
-      'ne part chez Gemini.'
-    );
-  }
-
-  if (enabled && !groupEnabled && groupGate.mode === 'live') {
-    console.warn(
-      '🔒 HOUSEKEEPER_GROUP_GATE_MODE=live sans GEMINI_AGENT_GROUP_ENABLED=true : ' +
-      'le filtre se comporte comme shadow, aucun message du groupe ne part chez Gemini.'
-    );
-  }
+  // Observation de l'auteur dans le groupe (E4).
+  const groupObserver = createGroupGateObserver({
+    db,
+    mode: 'live',
+    loadMembers: loadMemberIdentities,
+    clock
+  });
 
   // Mémoire conversationnelle (E17) : écrit seulement si memory.week ou
   // memory.search est allumé et si la table existe ; sinon aucun effet.
-  const memory = enabled
-    ? createConversationMemory({ db, clock })
-    : null;
+  const memory = createConversationMemory({ db, clock });
 
   // Filtre déterministe du groupe (E5) : règles G0 à G6 de groupGate.js,
-  // état et base dans groupFlow.js.
+  // état et base dans groupFlow.js. Ouvert ou fermé par la fonction
+  // conversation_groupe.
   const startedAtMs = clock().getTime();
 
-  const groupFlow = enabled
-    ? createGroupFlow({
-      db,
-      mode: groupGate.mode,
-      groupEnabled,
-      groupJid,
-      loadMembers: loadMemberIdentities,
-      observer: groupObserver,
-      clock,
-      startedAtMs,
-      memory,
-      botJids: () => [
-        ...parseBotJids(process.env.HOUSEKEEPER_BOT_JIDS),
-        ...(typeof botJids === 'function' ? botJids() : botJids)
-      ]
-    })
-    : null;
+  groupFlow = createGroupFlow({
+    db,
+    mode: 'live',
+    groupEnabled: true,
+    groupJid,
+    loadMembers: loadMemberIdentities,
+    observer: groupObserver,
+    clock,
+    startedAtMs,
+    memory,
+    botJids: () => [
+      ...parseBotJids(process.env.HOUSEKEEPER_BOT_JIDS),
+      ...(typeof botJids === 'function' ? botJids() : botJids)
+    ]
+  });
 
   const chatQueues = new Map();
 
@@ -1324,9 +1303,32 @@ export function createAgentRuntime({
     return models;
   }
 
+  // Date du message : une déclaration est datée de son envoi, même traitée
+  // après une coupure. Absente ou future : l'heure courante.
+  function messageDate(message) {
+    const now = clock();
+    const ts = messageTimestampSeconds(message);
+
+    return Number.isFinite(ts) && ts > 0 && ts * 1000 < now.getTime()
+      ? new Date(ts * 1000)
+      : now;
+  }
+
+  // Message remis après coup (« append ») et antérieur au démarrage :
+  // historique, ignoré (même marge que le filtre du groupe).
+  function oldHistory(message, options) {
+    if (options.type !== 'append') return false;
+
+    const ts = messageTimestampSeconds(message);
+    const grace = (groupFlow.config?.g0.history_grace_seconds ?? 120) * 1000;
+
+    return Number.isFinite(ts) && ts * 1000 < startedAtMs - grace;
+  }
+
+  // options.conversation false : réaction ou bouton, qui ont leur propre
+  // fonction.
   function identifyMessage(message, options = {}) {
     if (
-      !enabled ||
       message.key?.fromMe === true ||
       !message.message
     ) {
@@ -1336,14 +1338,13 @@ export function createAgentRuntime({
     const remoteJid =
       message.key?.remoteJid || '';
 
-    // Groupe (étapes E4 et E5). Le chemin ancien, qui envoyait tout le groupe
-    // à Gemini quand GEMINI_AGENT_GROUP_ENABLED=true, est fermé. Mode off :
-    // rien, pas même un compteur. Mode shadow : la décision du filtre est
-    // calculée et comptée (sans texte, numéro ni identifiant), aucun appel,
-    // aucune réponse. Mode live : seul un message retenu, avec les trois
-    // conditions réunies, devient une conversation Gemini ; l'auteur est
-    // fixé par resolveGroupAuthor, jamais par le message.
+    // Groupe (étapes E4 et E5). Fonction conversation_groupe éteinte : silence
+    // total, rien n'est décidé ni compté. Sinon seul un message retenu par le
+    // filtre devient une conversation Gemini ; l'auteur est fixé par
+    // resolveGroupAuthor, jamais par le message.
     if (remoteJid === groupJid) {
+      if (fonctionEteinte(db, 'conversation_groupe')) return null;
+
       const decision = groupFlow.decide(message, options);
 
       if (!decision?.retained || decision.live !== true) return null;
@@ -1375,7 +1376,10 @@ export function createAgentRuntime({
       return null;
     }
 
-    if (!privateEnabled) {
+    if (
+      options.conversation !== false &&
+      (fonctionEteinte(db, 'conversation_privee') || oldHistory(message, options))
+    ) {
       return null;
     }
 
@@ -1464,6 +1468,7 @@ export function createAgentRuntime({
       typeof text !== 'string' ||
       !text.trim()
     ) {
+      entree.terminer(`${identity.chatJid}:${message.key?.id}`);
       return;
     }
 
@@ -1476,12 +1481,19 @@ export function createAgentRuntime({
 
     const trace = currentTrace();
 
-    if (!claimMessage(db, messageKey)) {
+    if (!entree.prendre(messageKey, identity.chatJid)) {
       trace?.outcome('duplicate');
       return;
     }
 
     let sendAttempted = false;
+    const coupuresAvant = coupures;
+    const reprise = {
+      queueKey: identity.memoryKey,
+      kind: identity.isGroup ? 'group' : 'private',
+      type: identity.origin === 'voice' ? 'voice' : 'text',
+      run: () => processMessage(message, text, identity)
+    };
 
     // Identité fixée par le code, jamais par Gemini.
     const toolContext = {
@@ -1492,7 +1504,10 @@ export function createAgentRuntime({
       isGroup: identity.isGroup,
       // Marque interne de l'origine (« voice » : transcription locale d'un vocal).
       origin: identity.origin === 'voice' ? 'voice' : 'text',
-      writeEnabled,
+      writeEnabled: true,
+      // Heure du message (déclarations) et heure du traitement.
+      now: messageDate(message),
+      processedAt: clock(),
       // Écriture dans le groupe : seulement pour la liste blanche, et
       // seulement ici (le runtime n'arrive à ce point que si le live est
       // ouvert). Jamais fixé par Gemini.
@@ -1515,8 +1530,7 @@ export function createAgentRuntime({
       systemReport: null
     };
 
-    // Outils des obligations : fermés tant que la variable d'environnement
-    // et l'interrupteur en base ne sont pas tous deux allumés.
+    // Outils des obligations : fermés tant que la fonction est éteinte.
     const features = obligationFeatures(db);
 
     // E17 et E18 : seulement si memory.week ou memory.search est allumé et si
@@ -1553,18 +1567,14 @@ export function createAgentRuntime({
         );
 
         if (status !== 'verified') {
-          markMessage(db, messageKey, 'identity_unverified');
+          entree.terminer(messageKey);
           trace?.outcome('identity_unverified');
           return;
         }
       }
 
       if (!isConnected()) {
-        markMessage(
-          db,
-          messageKey,
-          'disconnected'
-        );
+        differer(messageKey, reprise, 'coupure', { compter: false });
         trace?.outcome('disconnected');
         return;
       }
@@ -1595,19 +1605,19 @@ export function createAgentRuntime({
         }
 
         if (erasure) {
-          markMessage(db, messageKey, 'sending');
           sendAttempted = true;
 
-          const args = [identity.chatJid, { text: erasure.reply }];
-
-          if (identity.isGroup) args.push({ quoted: message });
-
-          const sent = await sendMessage(...args);
+          const { sent } = await sortie.envoyer({
+            cle: `erase:${messageKey}`,
+            chat: identity.chatJid,
+            content: { text: erasure.reply },
+            options: identity.isGroup ? { quoted: message } : undefined
+          });
 
           if (identity.isGroup) groupFlow.rememberBotMessage(sent?.key?.id);
 
           trace?.replied('text');
-          markMessage(db, messageKey, 'completed');
+          entree.terminer(messageKey);
           trace?.outcome('replied');
 
           if (erasure.erased) {
@@ -1745,6 +1755,10 @@ export function createAgentRuntime({
 
       let result = null;
       let usedModel = null;
+      let reseau = false;
+      const retires = fonctionEteinte(db, 'declarations')
+        ? ['declare_my_cleaning_task_done', 'attest_cleaning_task_done']
+        : [];
 
       const now = Date.now();
       const ordered = [
@@ -1763,7 +1777,8 @@ export function createAgentRuntime({
             toolContext,
             executeTool,
             deliveryLive,
-            features
+            features,
+            retires
           });
 
           usedModel = model;
@@ -1806,6 +1821,8 @@ export function createAgentRuntime({
 
           if (!recoverable) throw error;
 
+          if (erreurReseau(error)) reseau = true;
+
           if ([429, 500, 502, 503, 504].includes(error.status) || error.name === 'AbortError') {
             coolingModels.set(model, Date.now() + MODEL_COOLDOWN_MS);
           }
@@ -1818,9 +1835,9 @@ export function createAgentRuntime({
       }
 
       if (!result) {
-        throw new Error(
+        throw Object.assign(new Error(
           'Aucun modèle Gemini utilisable.'
-        );
+        ), { reseau });
       }
 
       let answer = result.answer.trim();
@@ -1858,7 +1875,8 @@ export function createAgentRuntime({
             toolContext,
             executeTool,
             deliveryLive,
-            features
+            features,
+            retires
           });
           const retryAnswer = String(retry.answer || '').trim();
 
@@ -1937,22 +1955,8 @@ export function createAgentRuntime({
       }
 
       if (sendText || doneTurn || removeReaction) {
-        if (!isConnected()) {
-          markMessage(
-            db,
-            messageKey,
-            'disconnected'
-          );
-          trace?.outcome('disconnected');
-          return;
-        }
-
-        markMessage(
-          db,
-          messageKey,
-          'sending'
-        );
-
+        // Connexion perdue pendant le traitement : la réponse attend dans
+        // wa_sortie.
         sendAttempted = true;
 
         // Retrait du ✅ d'abord (annulation), puis ✅ éventuel, puis texte.
@@ -1997,13 +2001,17 @@ export function createAgentRuntime({
 
           for (const text of pieces || [answer.slice(0, 3500)]) {
             // Groupe : la réponse cite le message de la personne (C10).
-            const args = [identity.chatJid, { text }];
-
-            if (identity.isGroup && first) args.push({ quoted: message });
+            const options = identity.isGroup && first ? { quoted: message } : undefined;
 
             first = false;
 
-            const sent = await sendMessage(...args);
+            const { sent } = await sortie.envoyer({
+              cle: `reply:${messageKey}:${pieceIndex}`,
+              chat: identity.chatJid,
+              content: { text },
+              options,
+              meta: { messageId, suffix: `#${pieceIndex}` }
+            });
 
             trace?.replied('text');
 
@@ -2068,11 +2076,7 @@ export function createAgentRuntime({
         );
       }
 
-      markMessage(
-        db,
-        messageKey,
-        'completed'
-      );
+      entree.terminer(messageKey);
 
       trace?.outcome(sendText ? 'replied' : doneTurn ? 'reacted' : 'no_reply');
 
@@ -2082,13 +2086,19 @@ export function createAgentRuntime({
         `groupe=${identity.isGroup}`
       );
     } catch (error) {
-      markMessage(
-        db,
-        messageKey,
-        sendAttempted
-          ? 'unknown_delivery'
-          : 'failed'
-      );
+      // Coupure pendant le traitement : repris à la reconnexion, sauf si une
+      // modification ou un envoi a déjà eu lieu.
+      if (
+        !sendAttempted && !toolContext.writeApplied &&
+        reprendreApresEchec(messageKey, reprise, error, coupuresAvant)
+      ) {
+        trace?.outcome('disconnected');
+        console.warn(`⚠️ Traitement interrompu (${error.name}), repris à la reconnexion.`);
+        return;
+      }
+
+      // Envoi douteux : wa_sortie le marque ambigu, il n'est pas renvoyé.
+      entree.terminer(messageKey, sendAttempted ? 'traité' : 'écarté');
       trace?.outcome(sendAttempted ? 'unknown_delivery' : 'failed');
 
       console.error(
@@ -2119,12 +2129,103 @@ export function createAgentRuntime({
     return next;
   }
 
+  // ==========================================================
+  // COUPURES : traitements repris à la reconnexion
+  // ==========================================================
+
+  // Messages dont le traitement attend la connexion. Le contenu reste en
+  // mémoire du processus, jamais dans wa_entree.
+  const differes = new Map();
+  let coupures = 0;
+  let debutCoupure = null;
+  let enCoupure = false;
+
+  function differer(cle, reprise, motif, options) {
+    if (motif === 'panne') entree.terminer(cle, 'écarté');
+    else entree.remettre(cle, options);
+
+    differes.set(cle, { ...reprise, motif, echecA: clock().getTime() });
+  }
+
+  // Après un échec sans effet : true si le message sera repris.
+  function reprendreApresEchec(cle, reprise, error, coupuresAvant) {
+    if (entree.essais(cle) >= MAX_ESSAIS) return false;
+
+    if (!isConnected()) {
+      differer(cle, reprise, 'coupure');
+      return true;
+    }
+
+    // La connexion est déjà revenue : repris tout de suite.
+    if (coupures !== coupuresAvant) {
+      entree.remettre(cle);
+      rejouer(cle, reprise);
+      return true;
+    }
+
+    // Panne réseau avant que WhatsApp ne voie la coupure : reprise seulement
+    // si la coupure suit.
+    if (erreurReseau(error)) differer(cle, reprise, 'panne');
+
+    return false;
+  }
+
+  function rejouer(cle, reprise) {
+    // Conversation éteinte depuis la coupure : l'arrêt vaut aussi ici.
+    if (fonctionEteinte(db, reprise.kind === 'group' ? 'conversation_groupe' : 'conversation_privee')) {
+      entree.terminer(cle, 'écarté');
+      return;
+    }
+
+    const trace = tracer.start(reprise.kind, reprise.type);
+
+    enqueue(reprise.queueKey, () => tracer.run(trace, reprise.run))
+      .catch((error) => {
+        console.error(`❌ Reprise d'un message échouée (${error.name}).`);
+      });
+  }
+
+  function coupure() {
+    if (enCoupure) return;
+
+    enCoupure = true;
+    coupures += 1;
+    debutCoupure = clock().getTime();
+  }
+
+  // Connexion ouverte : d'abord les réponses en attente, puis les messages.
+  async function reconnexion() {
+    enCoupure = false;
+
+    await sortie.reprendre();
+
+    for (const [cle, reprise] of [...differes]) {
+      differes.delete(cle);
+
+      if (reprise.motif === 'panne') {
+        if (debutCoupure === null || reprise.echecA < debutCoupure - PANNE_AVANT_COUPURE_MS) {
+          continue;
+        }
+
+        entree.reouvrir(cle);
+      }
+
+      rejouer(cle, reprise);
+    }
+  }
+
   // options.type : type de l'événement WhatsApp (G0, « notify » par défaut ;
-  // index.js ne transmet que les événements notify).
+  // « append » : message arrivé pendant une coupure).
   function handleMessage(message, text, options = {}) {
     const identity = identifyMessage(message, options);
 
-    if (!identity) return;
+    if (!identity || !message.key?.id) return;
+
+    const cle = `${identity.chatJid}:${message.key.id}`;
+
+    if (entree.connu(cle)) return;
+
+    entree.recevoir(cle, identity.chatJid);
 
     if (
       process.env.WA_RECEIVE_DIAGNOSTICS === 'true'
@@ -2274,6 +2375,19 @@ export function createAgentRuntime({
     linkBotMessage(db, { ...entry, sentId: sent?.key?.id, now: clock() });
   }
 
+  async function sendVoiceNotice(message, text, isGroup) {
+    const chatJid = message.key.remoteJid;
+    const { sent } = await sortie.envoyer({
+      cle: `voice:${chatJid}:${message.key.id}`,
+      chat: chatJid,
+      content: { text },
+      options: isGroup ? { quoted: message } : undefined,
+      meta: { messageId: message.key.id, suffix: '#voice' }
+    });
+
+    return sent;
+  }
+
   async function replyVoiceTooLong(message, config, queueKey, isGroup, memberId) {
     try {
       tooLongLimiter ??= createHourlyLimiter(
@@ -2281,19 +2395,16 @@ export function createAgentRuntime({
         () => clock().getTime()
       );
 
-      if (!tooLongLimiter.take(queueKey) || !isConnected()) return;
+      if (!tooLongLimiter.take(queueKey)) return;
 
-      const args = [message.key.remoteJid, { text: tooLongText(config) }];
-
-      if (isGroup) args.push({ quoted: message });
-
-      const sent = await sendMessage(...args);
+      const text = tooLongText(config);
+      const sent = await sendVoiceNotice(message, text, isGroup);
 
       currentTrace()?.replied('voice_notice');
 
       if (isGroup) groupFlow.rememberBotMessage(sent?.key?.id);
 
-      rememberVoiceReply(message, args[1].text, sent, isGroup, memberId);
+      rememberVoiceReply(message, text, sent, isGroup, memberId);
 
       console.log('🎙️ Vocal trop long : réponse envoyée.');
     } catch (error) {
@@ -2312,13 +2423,9 @@ export function createAgentRuntime({
         () => clock().getTime()
       );
 
-      if (!unclearLimiter.take(queueKey) || !isConnected()) return;
+      if (!unclearLimiter.take(queueKey)) return;
 
-      const args = [message.key.remoteJid, { text }];
-
-      if (isGroup) args.push({ quoted: message });
-
-      const sent = await sendMessage(...args);
+      const sent = await sendVoiceNotice(message, text, isGroup);
 
       currentTrace()?.replied('voice_notice');
 
@@ -2341,15 +2448,27 @@ export function createAgentRuntime({
     purgeVoiceCapture(config);
 
     const trace = currentTrace();
+    const cle = `${message.key.remoteJid}:${message.key.id}`;
+    const coupuresAvant = coupures;
+    const reprise = {
+      queueKey,
+      kind: isGroup ? 'group' : 'private',
+      type: 'voice',
+      run: () => processVoice(
+        message, note, config, privateIdentity, queueKey, options
+      )
+    };
 
     try {
       if (voiceTooLong(note, config)) {
         trace?.outcome('voice_too_long');
+        entree.terminer(cle);
         await replyVoiceTooLong(message, config, queueKey, isGroup, memberId);
         return;
       }
 
       if (!isConnected()) {
+        differer(cle, reprise, 'coupure');
         trace?.outcome('disconnected');
         return;
       }
@@ -2360,18 +2479,27 @@ export function createAgentRuntime({
       try {
         audio = await voice.download(message);
       } catch {
-        console.warn('🎙️ Vocal non téléchargé, ignoré.');
         trace?.outcome('voice_download_failed');
+
+        if (!isConnected()) {
+          differer(cle, reprise, 'coupure');
+          return;
+        }
+
+        console.warn('🎙️ Vocal non téléchargé, ignoré.');
+        entree.terminer(cle, 'écarté');
         return;
       }
 
       if (!audio || !audio.length) {
         trace?.outcome('voice_download_failed');
+        entree.terminer(cle, 'écarté');
         return;
       }
 
       if (audio.length > config.max_bytes) {
         trace?.outcome('voice_too_long');
+        entree.terminer(cle);
         await replyVoiceTooLong(message, config, queueKey, isGroup, memberId);
         return;
       }
@@ -2383,6 +2511,7 @@ export function createAgentRuntime({
       audio = null;
 
       if (!result.ok) {
+        entree.terminer(cle);
         trace?.outcome(
           result.reason === 'too_long' ? 'voice_too_long'
             : result.reason === 'unclear' ? 'voice_unclear' : 'voice_ignored'
@@ -2421,6 +2550,7 @@ export function createAgentRuntime({
 
       if (result.confidence !== null && result.confidence < config.min_confidence) {
         trace?.outcome('voice_low_confidence');
+        entree.terminer(cle);
         await replyVoiceUnclear(
           message, config, queueKey, isGroup, confirmText(result.text), 'à confirmer', memberId
         );
@@ -2439,11 +2569,18 @@ export function createAgentRuntime({
 
       if (!identity) {
         trace?.outcome('ignored');
+        entree.terminer(cle);
         return;
       }
 
       await processMessage(message, result.text, identity);
     } catch (error) {
+      if (reprendreApresEchec(cle, reprise, error, coupuresAvant)) {
+        trace?.outcome('disconnected');
+        return;
+      }
+
+      entree.terminer(cle, 'écarté');
       trace?.outcome('failed');
       console.warn(`⚠️ Traitement du vocal échoué (${error.name}).`);
     }
@@ -2457,7 +2594,7 @@ export function createAgentRuntime({
   // vocal reste ignoré, exactement comme avant l'existence de cette fonction.
   function handleVoice(message, options = {}) {
     try {
-      if (!enabled || !voice || typeof voice.download !== 'function') return;
+      if (!voice || typeof voice.download !== 'function') return;
       if (message?.key?.fromMe === true || !message?.message) return;
 
       const note = readVoiceNote(message);
@@ -2476,7 +2613,7 @@ export function createAgentRuntime({
 
       const seenKey = `${remoteJid}:${messageId}`;
 
-      if (voiceSeen.has(seenKey)) return;
+      if (voiceSeen.has(seenKey) || entree.connu(seenKey)) return;
 
       let queueKey;
       let privateIdentity = null;
@@ -2502,6 +2639,8 @@ export function createAgentRuntime({
 
       if (voiceSeen.size > 500) voiceSeen.delete(voiceSeen.values().next().value);
 
+      entree.recevoir(seenKey, remoteJid);
+
       const trace = tracer.start(privateIdentity ? 'private' : 'group', 'voice');
 
       return enqueue(
@@ -2525,12 +2664,14 @@ export function createAgentRuntime({
     const remoteJid = message.key?.remoteJid || '';
 
     if (remoteJid !== groupJid) {
-      const identity = identifyMessage(message, options);
+      const identity = oldHistory(message, options)
+        ? null
+        : identifyMessage(message, { ...options, conversation: false });
 
       return identity?.member ? identity : null;
     }
 
-    if (!groupEnabled || !groupFlow.isLive()) return null;
+    if (fonctionEteinte(db, 'conversation_groupe') || !groupFlow.isLive()) return null;
 
     const ts = messageTimestampSeconds(message);
     const grace = (groupFlow.config?.g0.history_grace_seconds ?? 0) * 1000;
@@ -2551,7 +2692,7 @@ export function createAgentRuntime({
 
   // Texte du bot à la suite d'une réaction : salutation et mention ajoutées
   // ici (greeting.js), jamais de renvoi.
-  async function sendReactionText(identity, messageId, text) {
+  async function sendReactionText(identity, messageId, text, cle) {
     const { isGroup, chatJid, member } = identity;
     const participants = isGroup ? await readParticipants(groupParticipants) : null;
     const content = greetDelivery(db, {
@@ -2559,7 +2700,12 @@ export function createAgentRuntime({
       member_id: member.member_id,
       body: text
     }, participants);
-    const sent = await sendMessage(chatJid, content);
+    const { sent } = await sortie.envoyer({
+      cle: `text:${cle}`,
+      chat: chatJid,
+      content,
+      meta: { messageId, suffix: '#reaction' }
+    });
     const entry = { chatJid, messageId, text, suffix: '#reaction' };
 
     if (isGroup) {
@@ -2609,7 +2755,7 @@ export function createAgentRuntime({
 
     const trace = currentTrace();
 
-    if (!claimMessage(db, messageKey)) {
+    if (!entree.prendre(messageKey, '')) {
       trace?.outcome('duplicate');
       return;
     }
@@ -2623,7 +2769,7 @@ export function createAgentRuntime({
         );
 
         if (status !== 'verified') {
-          markMessage(db, messageKey, 'identity_unverified');
+          entree.terminer(messageKey);
           trace?.outcome('identity_unverified');
           return;
         }
@@ -2633,13 +2779,7 @@ export function createAgentRuntime({
       if (noteOn) noteReactionContext(reaction, identity);
 
       if (!doneOn) {
-        markMessage(db, messageKey, 'completed');
-        return;
-      }
-
-      if (!isConnected()) {
-        markMessage(db, messageKey, 'disconnected');
-        trace?.outcome('disconnected');
+        entree.terminer(messageKey);
         return;
       }
 
@@ -2655,7 +2795,8 @@ export function createAgentRuntime({
           member: identity.member,
           isGroup: identity.isGroup,
           messageKey,
-          now: clock()
+          now: messageDate(message),
+          announceNow: clock()
         });
         db.exec('COMMIT');
       } catch (error) {
@@ -2706,7 +2847,7 @@ export function createAgentRuntime({
       }
 
       if (text) {
-        await sendReactionText(identity, message.key.id, text);
+        await sendReactionText(identity, message.key.id, text, messageKey);
         trace?.replied('text');
         trace?.outcome('replied');
 
@@ -2721,9 +2862,9 @@ export function createAgentRuntime({
         }
       }
 
-      markMessage(db, messageKey, 'completed');
+      entree.terminer(messageKey);
     } catch (error) {
-      markMessage(db, messageKey, sendAttempted ? 'unknown_delivery' : 'failed');
+      entree.terminer(messageKey, sendAttempted ? 'traité' : 'écarté');
       trace?.outcome(sendAttempted ? 'unknown_delivery' : 'failed');
       console.error(`❌ Traitement d'une réaction échoué (${error.name}).`);
     }
@@ -2733,9 +2874,8 @@ export function createAgentRuntime({
   // reactions.done et reactions.context sont éteints.
   function handleReaction(message, options = {}) {
     try {
-      if (!enabled || !writeEnabled) return;
       if (message?.key?.fromMe === true || !message?.key?.id) return;
-      if ((options.type ?? 'notify') !== 'notify') return;
+      if (!['notify', 'append'].includes(options.type ?? 'notify')) return;
 
       const reaction = extractReaction(message.message);
 
@@ -2748,6 +2888,13 @@ export function createAgentRuntime({
       const identity = reactionIdentity(message, options);
 
       if (!identity) return;
+
+      const cle = `reaction:${messageRef('react', identity.chatJid, message.key.id)}`;
+
+      if (entree.connu(cle)) return;
+
+      // Aucun numéro gardé, ni dans la clé ni dans la conversation.
+      entree.recevoir(cle, '');
 
       const trace = tracer.start(identity.isGroup ? 'group' : 'private', 'reaction');
 
@@ -2769,7 +2916,7 @@ export function createAgentRuntime({
   // Un même refus n'est pas redit avant 10 minutes (double appui).
   const buttonSaid = new Map();
 
-  async function sayButton(identity, messageId, key, text) {
+  async function sayButton(identity, messageId, key, text, cle) {
     const now = clock().getTime();
 
     if (now - (buttonSaid.get(key) ?? -Infinity) < BUTTON_REPEAT_MS) return false;
@@ -2778,7 +2925,7 @@ export function createAgentRuntime({
 
     if (buttonSaid.size > 200) buttonSaid.delete(buttonSaid.keys().next().value);
 
-    await sendReactionText(identity, messageId, text);
+    await sendReactionText(identity, messageId, text, cle);
 
     return true;
   }
@@ -2788,7 +2935,7 @@ export function createAgentRuntime({
     const messageKey = `button:${messageRef('react', chatJid, message.key.id)}`;
     const trace = currentTrace();
 
-    if (!claimMessage(db, messageKey)) {
+    if (!entree.prendre(messageKey, '')) {
       trace?.outcome('duplicate');
       return;
     }
@@ -2801,14 +2948,8 @@ export function createAgentRuntime({
       );
 
       if (status !== 'verified') {
-        markMessage(db, messageKey, 'identity_unverified');
+        entree.terminer(messageKey);
         trace?.outcome('identity_unverified');
-        return;
-      }
-
-      if (!isConnected()) {
-        markMessage(db, messageKey, 'disconnected');
-        trace?.outcome('disconnected');
         return;
       }
 
@@ -2835,7 +2976,8 @@ export function createAgentRuntime({
             member: identity.member,
             isGroup: false,
             messageKey,
-            now: clock()
+            now: messageDate(message),
+            announceNow: clock()
           });
           db.exec('COMMIT');
         } catch (error) {
@@ -2870,7 +3012,7 @@ export function createAgentRuntime({
             }
           } else {
             sendAttempted = true;
-            await sendReactionText(identity, message.key.id, outcome.confirmation);
+            await sendReactionText(identity, message.key.id, outcome.confirmation, messageKey);
             trace?.replied('text');
             trace?.outcome('replied');
           }
@@ -2888,15 +3030,15 @@ export function createAgentRuntime({
       if (text) {
         sendAttempted = true;
 
-        if (await sayButton(identity, message.key.id, key, text)) {
+        if (await sayButton(identity, message.key.id, key, text, messageKey)) {
           trace?.replied('text');
           trace?.outcome('replied');
         }
       }
 
-      markMessage(db, messageKey, 'completed');
+      entree.terminer(messageKey);
     } catch (error) {
-      markMessage(db, messageKey, sendAttempted ? 'unknown_delivery' : 'failed');
+      entree.terminer(messageKey, sendAttempted ? 'traité' : 'écarté');
       trace?.outcome(sendAttempted ? 'unknown_delivery' : 'failed');
       console.error(`❌ Traitement d'un appui échoué (${error.name}).`);
     }
@@ -2906,18 +3048,24 @@ export function createAgentRuntime({
   // (et ne lève jamais) pour tout autre message.
   function handleButton(message, options = {}) {
     try {
-      if (!enabled || !writeEnabled) return;
       if (message?.key?.fromMe === true || !message?.key?.id) return;
-      if ((options.type ?? 'notify') !== 'notify') return;
+      if (!['notify', 'append'].includes(options.type ?? 'notify')) return;
+      if (oldHistory(message, options)) return;
 
       const tap = extractButtonTap(message.message);
 
       if (!tap?.targetId) return;
       if (String(message.key.remoteJid || '').endsWith('@g.us')) return;
 
-      const identity = identifyMessage(message, options);
+      const identity = identifyMessage(message, { ...options, conversation: false });
 
       if (!identity?.member) return;
+
+      const cle = `button:${messageRef('react', identity.chatJid, message.key.id)}`;
+
+      if (entree.connu(cle)) return;
+
+      entree.recevoir(cle, '');
 
       const trace = tracer.start('private', 'reaction');
 
@@ -2931,10 +3079,11 @@ export function createAgentRuntime({
   }
 
   return Object.freeze({
-    enabled,
+    coupure,
     handleButton,
     handleMessage,
     handleReaction,
-    handleVoice
+    handleVoice,
+    reconnexion
   });
 }

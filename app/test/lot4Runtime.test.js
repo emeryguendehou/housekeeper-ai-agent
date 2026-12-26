@@ -18,7 +18,7 @@ import { loadVoiceConfig } from '../src/voice.js';
 import { AUDITED_ENV, recordRuntimeState } from '../src/auditState.js';
 import { safeFields } from '../src/trace.js';
 import { healthReport, statusReport } from '../src/systemReport.js';
-import { CONFIG_DIR, OB_SCHEMA, addOperation, setSwitch } from './obligationsHelpers.js';
+import { CONFIG_DIR, OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const ALEX = '33600000001@s.whatsapp.net';
 const BRUNO = '33600000002@s.whatsapp.net';
@@ -133,6 +133,7 @@ function makeRuntime(script = [], { voice = null, failAfter = null } = {}) {
     dbFile,
     ...(voice ? { voice } : {})
   });
+  repliAnciensNoms(dbFile);
 
   return { runtime, calls };
 }
@@ -445,7 +446,8 @@ describe('P15 : page d\'état', () => {
 
     assert.match(text, /^État du bot, dimanche 13 décembre à 15h45\./);
     assert.match(text, /Envois réels, privé non, groupe oui, pause générale non\./);
-    assert.match(text, /éteints digest\.weekly/);
+    assert.match(text, /Fonctions, \d+ allumées?, \d+ éteintes?\./);
+    assert.match(text, /Fonction bilans, éteinte\./);
     assert.match(text, /Le dimanche 13 décembre à 13h00, bins\.tools allumé\./);
     assert.ok(!text.includes(':') && !text.includes('secrète'));
   });

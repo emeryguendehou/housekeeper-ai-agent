@@ -40,7 +40,7 @@ import {
   voiceTooLong
 } from '../src/voice.js';
 import { normalizeCaptureConfig } from '../src/voiceCapture.js';
-import { CONFIG_DIR, OB_SCHEMA, addOperation, setSwitch } from './obligationsHelpers.js';
+import { CONFIG_DIR, OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
@@ -456,6 +456,7 @@ describe('voix : parcours de bout en bout', () => {
       voice,
       ...(executeTool ? { executeTool } : {})
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }
@@ -591,7 +592,7 @@ describe('voix : parcours de bout en bout', () => {
     const off = await run(false);
     const db = new DatabaseSync(dbFile);
 
-    db.exec('DELETE FROM agent_processed; DELETE FROM agent_turns;');
+    db.exec('DELETE FROM wa_entree; DELETE FROM wa_sortie; DELETE FROM agent_turns;');
     db.close();
 
     const on = await run(true);
@@ -630,7 +631,7 @@ describe('voix : parcours de bout en bout', () => {
 
     // Réponse au membre, rien d'autre ; texte gardé comme un message texte.
     assert.deepEqual(calls.sent.map((s) => [s.jid, s.content.text]), [[ALEX, 'Je note, tu me confirmes ?']]);
-    assert.equal(sqlAll("SELECT status FROM agent_processed WHERE message_key = ?", `${ALEX}:EMV1`)[0].status, 'completed');
+    assert.equal(sqlAll("SELECT etat FROM wa_entree WHERE message_id = ?", `${ALEX}:EMV1`)[0].etat, 'traité');
 
     // L'audio n'est jamais gardé : ni dans la base, ni dans les journaux ; le texte non plus.
     const dump = JSON.stringify(sqlAll('SELECT name FROM sqlite_master'));
@@ -892,6 +893,7 @@ describe('voix : parcours de bout en bout', () => {
       dbFile,
       voice: { download: async () => Buffer.from('x'), loadConfig: () => { throw new Error('illisible'); } }
     });
+    repliAnciensNoms(dbFile);
 
     assert.equal(broken.handleVoice(voiceMessage()), undefined);
     assert.equal(calls.generate, 0);

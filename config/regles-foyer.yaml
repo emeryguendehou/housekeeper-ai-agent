@@ -1,0 +1,18 @@
+# Règles propres à ce foyer (format regles-v1).
+#
+# Ce fichier ne contient que ce qui diffère des règles de base de
+# regles/base.yaml : une règle absente d'ici prend sa valeur de base. Une liste
+# écrite ici remplace la liste de la base. Une règle de base se retire avec
+# « retiree: oui » (avec sa date d'effet et son pourquoi).
+#
+# Exemple d'une valeur datée, à écrire sous cycle (ne pas décommenter sans
+# décision) :
+#   cycle:
+#     rythme:
+#       - {valeur: 14, depuis: 2026-11-29, pourquoi: Un grand ménage tous les 14 jours.}
+#       - {valeur: 21, depuis: 2027-01-15, pourquoi: Essai d'un rythme plus lent.}
+#
+# L'agent lit ce fichier, il ne l'écrit jamais. Aucun prénom, aucun numéro,
+# aucun ordre de membres et aucun interrupteur ici.
+
+format: regles-v1

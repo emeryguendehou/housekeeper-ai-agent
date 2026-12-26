@@ -428,8 +428,9 @@ export function createGateState(config) {
 // MODE ET OUVERTURE DU « LIVE »
 // ============================================================
 
-// `live` ne part chez Gemini que si les TROIS conditions sont réunies :
-// GEMINI_AGENT_GROUP_ENABLED=true, mode live, interrupteur group.gate allumé.
+// `live` ne part chez Gemini que si les TROIS conditions sont réunies : groupe
+// activé, mode live, interrupteur group.gate allumé. L'agent fixe les deux
+// premières ; l'interrupteur (fonction conversation_groupe) décide.
 // Dans tous les autres cas, rien ne part (le mode live à moitié ouvert se
 // comporte comme shadow : décision comptée, aucun appel, aucune réponse).
 export function groupLiveState({ mode, groupEnabled, switchOn }) {
@@ -468,7 +469,9 @@ export function evaluateGate(input, config) {
   // C10 : jamais de réaction à un message écrit par le bot lui-même.
   if (input.fromBot === true) return ignored('g0_from_bot');
 
-  if (input.type !== 'notify') return ignored('g0_not_notify');
+  // « append » : message arrivé pendant une coupure ; l'âge est contrôlé
+  // juste après.
+  if (input.type !== 'notify' && input.type !== 'append') return ignored('g0_not_notify');
 
   const ts = input.timestampSeconds;
 

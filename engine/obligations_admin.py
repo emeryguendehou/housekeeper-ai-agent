@@ -76,7 +76,9 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
+import fonctions  # noqa: E402
 import obligation_rules as rules  # noqa: E402
+import tours_lecture  # noqa: E402
 
 from admin_ops import (  # noqa: E402
     Journal,
@@ -444,7 +446,10 @@ def index_problems(db):
 
         found = None
 
-        for row in db.execute(f"PRAGMA index_list({table})"):
+        # main. : après la bascule des tours, une vue temporaire porte le nom de
+        # la table (ob_events, ob_calendar_overrides) ; les index sont ceux de la
+        # vraie table.
+        for row in db.execute(f"PRAGMA main.index_list({table})"):
             if row["name"] == name:
                 found = row
 
@@ -453,7 +458,7 @@ def index_problems(db):
             continue
 
         indexed = [
-            r["name"] for r in db.execute(f"PRAGMA index_info({name})")
+            r["name"] for r in db.execute(f"PRAGMA main.index_info({name})")
         ]
 
         if (
@@ -565,10 +570,7 @@ def load_overrides(db):
 
 
 def load_switches(db):
-    return {
-        row["name"]: bool(row["enabled"])
-        for row in db.execute("SELECT name, enabled FROM ob_switches")
-    }
+    return fonctions.load_switches(db)
 
 
 def states_now(db, config, day):
@@ -580,6 +582,7 @@ def states_now(db, config, day):
         load_baselines(db),
         load_overrides(db),
         load_sent_nudges(db),
+        tours_lecture.tours_du_moteur(db),
     )
 
 
@@ -675,6 +678,10 @@ def command_migrate(args):
         return result
 
     db = connect_write(path)
+
+    # Créer un index sur une table masquée par une vue temporaire (après la
+    # bascule des tours) échoue : cette migration travaille sur les vraies tables.
+    tours_lecture.debrancher(db)
 
     try:
         db.execute("BEGIN IMMEDIATE")
@@ -880,6 +887,13 @@ def run_control(config, seed_events, control):
 
 
 def command_seed(args):
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "obligations_admin.seed",
+    )
+
     config = rules.load_config(args.config)
     seed = load_seed(args.file or DEFAULT_SEED, config)
     events = seed["events"]
@@ -1008,6 +1022,14 @@ def command_switch(args):
 
     def inspect(db):
         check_schema(db, True)
+
+        if fonctions.has_table(db):
+            raise Refusal(
+                "Les interrupteurs sont maintenant par fonction. Utilise "
+                "python3 engine/fonctions_admin.py set <fonction> on|off "
+                "(liste des fonctions, fonctions_admin.py status)."
+            )
+
         row = fetch(db, "ob_switches", name)
         current = bool(row["enabled"]) if row else False
         nothing = current == bool(enabled)
@@ -1092,6 +1114,13 @@ def active_override(db, obligation, day):
 
 
 def command_override(args):
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "obligations_admin.override",
+    )
+
     config = rules.load_config(args.config)
     obligation = args.obligation
     check_obligation(config, obligation, rules.KIND_CALENDAR)
@@ -1218,6 +1247,13 @@ def command_override(args):
 # ============================================================
 
 def command_baseline(args):
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "obligations_admin.baseline",
+    )
+
     config = rules.load_config(args.config)
     obligation = args.obligation
     check_obligation(config, obligation, rules.KIND_TURNS)
@@ -1297,6 +1333,13 @@ def command_baseline(args):
 # ============================================================
 
 def command_void(args):
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "obligations_admin.void",
+    )
+
     config = rules.load_config(args.config)
     event_id = args.event_id
     payload = {"event_id": event_id}
@@ -1422,6 +1465,13 @@ def key_generation(task_id, event_key):
 
 
 def command_reopen_cleaning(args):
+    # Après la bascule des tours, cette commande écrirait dans l'ancien
+    # système : refusée (simulation comprise).
+    tours_lecture.exiger_avant_bascule(
+        args.db.expanduser().resolve(),
+        "obligations_admin.reopen-cleaning",
+    )
+
     task_id = args.task_id
     payload = {"task_id": task_id}
 
@@ -1605,6 +1655,14 @@ def command_revert(args):
 
         if op["kind"] == "revert":
             raise Refusal("Une annulation ne s'annule pas.")
+
+        # Après la bascule des tours, seule l'annulation d'un interrupteur reste
+        # possible : les autres opérations ont écrit des tours dans l'ancien
+        # système, que les vues de lecture masquent désormais.
+        refus = tours_lecture.refus_apres_bascule(db, "obligations_admin.revert")
+
+        if refus and op["kind"] != "switch":
+            raise Refusal(refus)
 
         changes = []
         evolved = []

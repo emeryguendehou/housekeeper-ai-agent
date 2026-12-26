@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
+import { repliAnciensNoms, semerFonctions } from './obligationsHelpers.js';
 import { createAgentRuntime } from '../src/agentRuntime.js';
 import * as runtimeModule from '../src/agentRuntime.js';
 import {
@@ -152,6 +153,7 @@ function makeRuntime({ now = '2026-12-10T09:00:00Z', toolCall = false } = {}) {
       return { ok: true };
     }
   });
+  repliAnciensNoms(dbFile);
 
   return { runtime, calls, clock };
 }
@@ -178,7 +180,7 @@ function identity(id) {
 }
 
 function processed() {
-  return sql('SELECT status FROM agent_processed ORDER BY rowid').map((r) => r.status);
+  return sql('SELECT etat FROM wa_entree ORDER BY rowid').map((r) => r.etat);
 }
 
 describe('agentRuntime : identités et vérification', () => {
@@ -332,13 +334,13 @@ describe('agentRuntime : identités et vérification', () => {
     assert.equal(calls.generate.length, 0);
     assert.deepEqual(calls.sent, []);
     assert.deepEqual(turns(), []);
-    assert.deepEqual(processed(), ['identity_unverified']);
+    assert.deepEqual(processed(), ['traité']);
   });
 
   test('conversations privées désactivées : rien', async () => {
-    setEnv({ GEMINI_AGENT_PRIVATE_ENABLED: 'false' });
     importIdentity(2, BRUNO);
     const { runtime, calls } = makeRuntime();
+    semerFonctions(dbFile, { eteintes: ['conversation_privee'] });
     await send(runtime, BRUNO_LID, BRUNO, 'Bonjour');
     assert.deepEqual(calls.sent, []);
     assert.equal(identity(2).status, 'configured');
@@ -349,6 +351,7 @@ describe('agentRuntime : identités et vérification', () => {
     importIdentity(2, BRUNO);
     const warn = t.mock.method(console, 'warn', () => {});
     const { runtime, calls } = makeRuntime();
+    warn.mock.resetCalls(); // avertissements de démarrage
 
     // Story d'un membre autorisé : participant = son numéro.
     const story = privateMessage('status@broadcast', null);
@@ -404,6 +407,7 @@ describe('agentRuntime : identités et vérification', () => {
     // revoked avec un lid_jid connu : jamais reconnu.
     importIdentity(3, CHRIS, { status: 'revoked', lid: '100000000000003@lid' });
     const { runtime, calls } = makeRuntime();
+    warn.mock.resetCalls(); // avertissements de démarrage
 
     await send(runtime, BRUNO_LID, null, 'Bonjour');
     await send(runtime, '100000000000003@lid', null, 'Bonjour');

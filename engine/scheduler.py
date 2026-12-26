@@ -22,6 +22,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import tours_lecture
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = ROOT / "data" / "housekeeper.sqlite"
 PARIS = ZoneInfo("Europe/Paris")
@@ -53,6 +55,13 @@ def connect(path):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     db.execute("PRAGMA busy_timeout=5000")
+    # Après la bascule des tours : vues temporaires sur le nouveau moteur.
+    if tours_lecture.rebrancher(db):
+        # sch_daily_actions.task_id référence l'ancienne table tm_tasks, qui ne
+        # reçoit plus les tours : l'identifiant d'un tour du nouveau moteur n'y
+        # figure pas. La clé étrangère ne protégerait plus rien (l'ancienne
+        # table est gelée), elle ferait seulement échouer les annonces.
+        db.execute("PRAGMA foreign_keys=OFF")
     return db
 
 

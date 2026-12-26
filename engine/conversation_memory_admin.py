@@ -52,6 +52,7 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
+import fonctions  # noqa: E402
 import obligations_admin as oa  # noqa: E402
 
 from admin_ops import (  # noqa: E402
@@ -178,13 +179,7 @@ def command_status(args):
                 "messages_sent": 0,
             }
 
-        switches = {}
-
-        if table_exists(db, "ob_switches"):
-            switches = {
-                row["name"]: bool(row["enabled"])
-                for row in db.execute("SELECT name, enabled FROM ob_switches")
-            }
+        switches = fonctions.load_switches(db)
 
         today = today_of(args)
         cutoff = cutoff_iso(today - timedelta(days=RETENTION_DAYS))
@@ -457,18 +452,12 @@ def command_auto(args):
     db = connect_read(args.db.expanduser().resolve())
 
     try:
-        row = None
-
-        if table_exists(db, "ob_switches"):
-            row = db.execute(
-                "SELECT enabled FROM ob_switches WHERE name = ?",
-                (PURGE_SWITCH,),
-            ).fetchone()
+        purge_on = fonctions.load_switches(db).get(PURGE_SWITCH, False)
 
     finally:
         db.close()
 
-    if row is None or row["enabled"] != 1:
+    if not purge_on:
         return {
             "interrupteur": "éteint", "nothing_to_do": True,
             "messages_sent": 0,

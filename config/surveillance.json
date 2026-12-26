@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "commentaire": "Seuils et motifs du programme de surveillance (scripts/surveillance). Aucun secret ici : les secrets sont dans secrets/surveillance.env. Fichier lu seulement par la surveillance, sans effet sur l'agent ni sur le scheduler.",
+  "passage_minutes": 5,
+  "interruption_minutes": 20,
+  "alerte_apres_controles": 2,
+  "rappel_apres_heures": 6,
+  "rappel_ensuite_heures": 24,
+  "journal_jours": 90,
+  "maintenance_max_minutes": 1440,
+  "poste": true,
+  "poste_secondes": 900,
+  "conteneurs": {
+    "agent": "housekeeper-ai-agent",
+    "scheduler": "housekeeper-scheduler"
+  },
+  "agent": {
+    "redemarrages_max": 3,
+    "redemarrages_fenetre_minutes": 15,
+    "oom_fenetre_minutes": 30
+  },
+  "whatsapp": {
+    "fermee_minutes": 15,
+    "releve_initial_heures": 168
+  },
+  "scheduler": {
+    "journee_apres": "00:30",
+    "heure_preparation": "09:45",
+    "preparation_delai_minutes": 30,
+    "releve_initial_heures": 36
+  },
+  "ia": {
+    "echecs_consecutifs": 2,
+    "duree_minutes": 30,
+    "fenetre_heures": 24
+  },
+  "regles": {
+    "prefixe_cle": "regles:invalide:",
+    "delai_minutes": 15,
+    "fenetre_heures": 24
+  },
+  "motifs_journal": {
+    "whatsapp": {
+      "connecte": "✅ WhatsApp connecté !",
+      "fermee": "⚠️ Connexion WhatsApp fermée. Code :",
+      "deconnectee": "❌ Session déconnectée.",
+      "qr": "📱 Scanne ce QR code"
+    },
+    "scheduler": {
+      "journee": "Journée (\\d{4}-\\d{2}-\\d{2}) traitée",
+      "preparation": "Messages du (\\d{4}-\\d{2}-\\d{2}) préparés"
+    }
+  }
+}

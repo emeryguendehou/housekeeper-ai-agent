@@ -26,10 +26,12 @@ Ce que ça change :
 |---|---|
 | Grand ménage (tous les 14 jours) | Répartition tournante, annonce, rappels, suivi pour s'assurer que le travail est fait, témoin, annulation, échange, remplacement, contestation, checklist détaillée |
 | Tours du quotidien | Volets, poubelles, lave-vaisselle, aspirateur, textiles : qui est le prochain, qui a du retard |
+| Règles des tours | Décrites dans un fichier lisible, validées par un schéma, avec date d’effet et explication ; dettes de remplacement, fêtes, signalement quand ce n’était pas à soi |
 | Conversation | En privé et dans le groupe, par texte, message vocal, réaction ou bouton |
 | Mémoire | Historique sur 12 mois, règles du foyer votées par les membres |
 | Messages spontanés | Annonce des tâches faites, initiatives, bilan du dimanche et du mois |
-| Exploitation | Bilan de santé demandé en privé, journal d'audit, effacement des données sur demande |
+| Exploitation | Bilan de santé demandé en privé, journal d'audit, effacement des données sur demande, un interrupteur par fonction, relevé des messages spontanés par semaine |
+| Fiabilité | Messages reçus et réponses suivis en base, pour reprendre après une coupure ; surveillance à part, avec alertes |
 
 ## Schéma de l'agent
 
@@ -43,7 +45,8 @@ flowchart LR
         V["Voix vers texte · whisper.cpp<br/>réseau interne seul"]
         L["Classificateur Laya<br/>observation seule, optionnel"]
         D[("SQLite<br/>tâches, envois, audit")]
-        C["config/<br/>règles, en lecture seule"]
+        C["config/ et regles/<br/>lecture seule"]
+        W["Surveillance · cron<br/>hors des conteneurs, lecture seule"]
     end
 
     G["API Gemini"]
@@ -55,6 +58,10 @@ flowchart LR
     S <--> D
     C --> A
     C --> S
+    W -.-> A
+    W -.-> S
+    W -.-> D
+    W -->|alertes| X["Courriel, autre numéro,<br/>fenêtre du PC"]
 ```
 
 ## Le trajet d'un message
@@ -98,6 +105,7 @@ Détails : [docs/IA.md](docs/IA.md).
 | Secrets | Clé API dans un secret Docker, hors du dépôt et de l'image, date de renouvellement suivie |
 | Envois | Limite de rythme, file d'envoi, jamais de renvoi automatique d'un message au sort incertain, arrêt d'urgence |
 | Traçabilité | Journal d'audit en ajout seul, traces sans texte ni numéro |
+| Surveillance | Programme séparé qui ne redémarre rien, n'écrit dans aucune base et alerte sans texte de message ni numéro |
 | Données | Conservation limitée à 12 mois ; chaque membre peut faire effacer ses échanges privés |
 | Changements | Aperçu, jeton de confirmation, journal et retour arrière ; nouveautés éteintes par défaut |
 | Chaîne de livraison | Tests, recherche de secrets, analyse de code et des dépendances à chaque changement |
@@ -119,6 +127,9 @@ Le même squelette convient à d'autres suivis partagés : astreintes d'une équ
 | Les prénoms | `config/members.json`, puis les valeurs par défaut du code (voir le guide) |
 | Les tâches et leur détail | `config/cleaning_handbook.json`, `engine/init_db.py` |
 | Les tours, les heures d'envoi | `config/obligations.json`, `engine/cleaning_rules.py` |
+| Les règles du nouveau moteur de tours | `regles/base.yaml`, `config/regles-foyer.yaml` |
+| Les fonctions allumées | `config/fonctions.json`, `engine/fonctions_admin.py` |
+| Les alertes | `config/surveillance.json` |
 | Les règles d'accord | `config/agreements.json`, `config/decisions.json` |
 | Les textes du bot | `engine/*_texts.py`, `app/src/` |
 
@@ -132,7 +143,7 @@ Le même squelette convient à d'autres suivis partagés : astreintes d'une équ
 
 ## Évolutions possibles
 
-Nombre de membres libre, autres langues, classificateur local à la place des règles déterministes, sauvegarde et alertes hors de la machine.
+Nombre de membres libre, autres langues, classificateur local à la place des règles déterministes, sauvegarde hors de la machine.
 
 ## Qualité
 

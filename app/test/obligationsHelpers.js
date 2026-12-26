@@ -1,3 +1,4 @@
+import { appliquerSchema, chargerFonctions } from '../src/fonctions.js';
 // Aides de test des obligations (étape E2). Pas un fichier de test : le
 // motif « test/**/*.test.js » ne le lance pas.
 // Schéma issu de obligations_admin.py migrate (fixture partagée) ; aucune
@@ -90,4 +91,43 @@ export function obSnapshot(db) {
       'ob_event_voids', 'ob_calendar_overrides', 'ob_baselines']
       .map((table) => db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all())
   );
+}
+
+// Ces essais portent sur les anciens noms d'interrupteurs : sans sw_fonctions,
+// l'agent les lit dans ob_switches, comme avant la migration (repli).
+export function repliAnciensNoms(dbFile) {
+  const db = new DatabaseSync(dbFile);
+
+  try {
+    db.exec('PRAGMA busy_timeout = 5000');
+    db.exec('DROP TABLE IF EXISTS sw_fonctions');
+  } finally {
+    db.close();
+  }
+}
+
+// Base migrée : une ligne par fonction de config/fonctions.json, allumée sauf
+// celles de « eteintes ». Le journal d'audit est créé au besoin (les
+// déclencheurs de sw_fonctions y écrivent).
+export function semerFonctions(dbFile, { eteintes = [] } = {}) {
+  const db = new DatabaseSync(dbFile);
+
+  try {
+    db.exec('PRAGMA busy_timeout = 5000');
+    db.exec(`CREATE TABLE IF NOT EXISTS hk_audit_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      happened_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+      domain TEXT NOT NULL, name TEXT NOT NULL, before_value TEXT, after_value TEXT,
+      origin TEXT NOT NULL, ref TEXT, reason TEXT)`);
+    appliquerSchema(db);
+
+    for (const { nom } of chargerFonctions()) {
+      db.prepare(`INSERT INTO sw_fonctions (nom, allumee, cle_operation, mis_a_jour)
+        VALUES (?, ?, 'essai', 'x')
+        ON CONFLICT(nom) DO UPDATE SET allumee = excluded.allumee`)
+        .run(nom, eteintes.includes(nom) ? 0 : 1);
+    }
+  } finally {
+    db.close();
+  }
 }

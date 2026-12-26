@@ -9,7 +9,7 @@ Affiche, sans rien modifier :
 - les identités des membres (numéros masqués) ;
 - le groupe : qui écrit (compteurs par prénom, sans numéro ni texte).
 
-Usage (depuis ~/housekeeper-bot) :
+Usage (depuis ~/housekeeper-ai-agent) :
     python3 scripts/hk_etat.py
     python3 scripts/hk_etat.py --db /chemin/vers/copie.sqlite
 """
@@ -24,6 +24,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+
+if str(ROOT / "engine") not in sys.path:
+    sys.path.insert(0, str(ROOT / "engine"))
+
+import fonctions  # noqa: E402
+import tours_lecture  # noqa: E402
 DEFAULT_DB = ROOT / "data" / "housekeeper.sqlite"
 
 LABELS = {
@@ -118,8 +124,8 @@ def print_group(db):
         return
 
     print(
-        "  Le mode se règle par HOUSEKEEPER_GROUP_GATE_MODE (off par défaut, "
-        "shadow ou live) et ne se lit pas ici. Compteurs seulement, jamais de texte."
+        "  Le filtre suit la fonction conversation_groupe (engine/fonctions_admin.py "
+        "status). Compteurs seulement, jamais de texte."
     )
 
     rows = db.execute(
@@ -128,7 +134,7 @@ def print_group(db):
     ).fetchall()
 
     if not rows:
-        print("  aucun message compté (mode off, ou aucun message depuis le passage en shadow)")
+        print("  aucun message compté (fonction éteinte, ou aucun message)")
         return
 
     names = {r["id"]: r["name"] for r in db.execute("SELECT id, name FROM members")}
@@ -442,10 +448,7 @@ def print_decisions(db, today):
         return
 
     names = {r["id"]: r["name"] for r in db.execute("SELECT id, name FROM members")}
-    switches = {}
-
-    if table_exists(db, "ob_switches"):
-        switches = {r["name"]: bool(r["enabled"]) for r in db.execute("SELECT name, enabled FROM ob_switches")}
+    switches = fonctions.load_switches(db)
 
     for name in ("decisions.notes", "decisions.rules"):
         print(f"  interrupteur {name} : " + ("allumé" if switches.get(name) else "éteint"))
@@ -515,10 +518,7 @@ def print_outcomes(db, today):
     aucun prénom."""
     print("\n=== Tâche non finie à l'échéance (calculé à la lecture, rien n'est écrit) ===")
 
-    switches = {}
-
-    if table_exists(db, "ob_switches"):
-        switches = {r["name"]: bool(r["enabled"]) for r in db.execute("SELECT name, enabled FROM ob_switches")}
+    switches = fonctions.load_switches(db)
 
     print("  interrupteur cleaning.overdue : " + ("allumé" if switches.get("cleaning.overdue") else "éteint")
           + " (les totaux ci-dessous sont calculés dans tous les cas, l'interrupteur ne règle que la réponse du bot)")
@@ -572,6 +572,9 @@ def main():
 
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
+
+    # Après la bascule des tours : lecture du nouveau moteur par des vues.
+    tours_lecture.rebrancher(db)
 
     print("=== Grand ménage (tâches par cycle) ===")
     rows = db.execute(

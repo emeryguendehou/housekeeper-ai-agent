@@ -9,6 +9,7 @@
 // moteur. Ne supprime jamais une livraison : l'ancien titulaire est écarté
 // (status skipped), jamais effacé.
 
+import { basculeActive } from './tours/lecture.js';
 import {
   calendarHolder,
   loadObligationConfig,
@@ -142,6 +143,7 @@ export function reconcileShutters(db, { now, today, configFile = undefined, crea
     db.prepare('SELECT id, name FROM members WHERE active = 1').all()
       .map((row) => [row.name, { id: Number(row.id), name: String(row.name) }])
   );
+  basculeActive(db);
   const overrides = loadOverrides(db);
   const doneDays = new Set(db.prepare(`
     SELECT day FROM ob_events

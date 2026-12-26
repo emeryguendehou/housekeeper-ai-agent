@@ -19,7 +19,7 @@
 //      compare après cette transformation ;
 //   3. aucune coquille de la source n'est corrigée.
 //
-// Accès : HOUSEKEEPER_OBLIGATIONS_ENABLED=true ET interrupteur handbook.read
+// Accès : interrupteur handbook.read (fonction cahier)
 // (gérés par obligations.js et householdTools.js).
 
 import { readFileSync } from 'node:fs';

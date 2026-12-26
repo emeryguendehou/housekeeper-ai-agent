@@ -21,7 +21,7 @@ import {
   reactionsEnabled,
   targetKey
 } from '../src/reactionSender.js';
-import { OB_SCHEMA, addOperation, makeObligationsDb, setSwitch } from './obligationsHelpers.js';
+import { OB_SCHEMA, addOperation, makeObligationsDb, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
@@ -89,12 +89,6 @@ describe('reactionSender', () => {
     assert.deepEqual(await sender.remove({ covers: ['ob:done:dishwasher:abc'] }), { status: 'off', results: [] });
     assert.deepEqual(sent, []);
     assert.deepEqual(reactionRows(db), []);
-
-    // Variable d'environnement fausse : fermé même avec l'interrupteur allumé.
-    setSwitch(db, 'reactions', true);
-    process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'false';
-    assert.equal(reactionsEnabled(db), false);
-    assert.deepEqual(await react(), { status: 'off' });
   });
 
   test('delivery_paused (fermé par défaut) bloque la réaction mais l\'enregistrement reste', async () => {
@@ -298,6 +292,7 @@ describe('runtime de l\'agent', () => {
       groupJid: GROUP,
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }

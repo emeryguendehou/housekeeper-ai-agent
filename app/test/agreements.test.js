@@ -74,7 +74,8 @@ import {
 } from '../src/obligationTexts.js';
 import { desiredShutters, reconcileShutters } from '../src/shuttersReconcile.js';
 import {
-  CONFIG_DIR, FIXTURES, OBLIGATIONS_FILE, OB_SCHEMA, addOperation, setSwitch
+  CONFIG_DIR, FIXTURES, OBLIGATIONS_FILE, OB_SCHEMA, addOperation, setSwitch,
+  repliAnciensNoms
 } from './obligationsHelpers.js';
 
 const PRODUCTION_SCHEMA = readFileSync(join(FIXTURES, 'production_schema.sql'), 'utf8');
@@ -362,10 +363,12 @@ describe('F7a : interrupteurs et fermeture', () => {
     assert.deepEqual(agreementFeatures(db), { shutters: true, group: false });
   });
 
-  test('variable d\'environnement fausse, table absente ou configuration illisible : fermé', () => {
+  test('plus de variable ; table absente ou configuration illisible : fermé', () => {
     allOn();
     assert.ok(agreementFeatures(db));
-    assert.equal(agreementFeatures(db, { HOUSEKEEPER_OBLIGATIONS_ENABLED: 'false' }), null);
+    // L'ancienne variable ne compte plus : la base décide.
+    process.env.HOUSEKEEPER_OBLIGATIONS_ENABLED = 'false';
+    assert.ok(agreementFeatures(db));
 
     useConfig({}, '{ pas du json');
     assert.equal(agreementFeatures(db), null);
@@ -1392,6 +1395,7 @@ describe('F7a : parcours de bout en bout', () => {
       botJids: () => [SOCK_USER.id, SOCK_USER.lid],
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }

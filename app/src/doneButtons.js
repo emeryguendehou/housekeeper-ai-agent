@@ -21,7 +21,8 @@ import { chmodSync, readFileSync, renameSync, unlinkSync, writeFileSync } from '
 import { join } from 'node:path';
 
 import { buttonChoices } from './reactionDone.js';
-import { loadSwitches, obligationsEnvEnabled } from './obligations.js';
+import { loadSwitches } from './obligations.js';
+import { fonctionEteinte } from './fonctions.js';
 
 export const BUTTONS_DONE_SWITCH = 'buttons.done';
 export const DONE_PREFIX = 'hk:done:';
@@ -47,11 +48,8 @@ const PHONE_JID = /^\d{8,15}@s\.whatsapp\.net$/;
 // INTERRUPTEUR ET CHOIX DES BOUTONS
 // ============================================================
 
-// Fermé par défaut : variable des obligations ET interrupteur en base ET table
-// des déclarations présente.
-export function buttonsDoneOn(db, env = process.env) {
-  if (!obligationsEnvEnabled(env)) return false;
-
+// Fermé par défaut : interrupteur en base ET table des déclarations présente.
+export function buttonsDoneOn(db) {
   try {
     return loadSwitches(db)[BUTTONS_DONE_SWITCH] === true && Boolean(db.prepare(
       "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hk_reaction_declarations'"
@@ -63,11 +61,14 @@ export function buttonsDoneOn(db, env = process.env) {
 
 // Contenu d'une livraison, avec ses boutons si l'interrupteur est allumé. Ne
 // lève jamais : en cas de doute, le message part sans bouton.
-export function withDoneButtons(db, row, table, content, { env = process.env, now = new Date() } = {}) {
+export function withDoneButtons(db, row, table, content, { now = new Date() } = {}) {
   try {
-    if (row.audience !== 'member' || !buttonsDoneOn(db, env)) return content;
+    if (
+      row.audience !== 'member' || !buttonsDoneOn(db) ||
+      fonctionEteinte(db, 'declarations')
+    ) return content;
 
-    const codes = buttonChoices(db, { table, row, env, now });
+    const codes = buttonChoices(db, { table, row, now });
     const buttons = codes
       .filter((code) => BUTTON_LABELS[code])
       .slice(0, MAX_BUTTONS)

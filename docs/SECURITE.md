@@ -45,9 +45,9 @@ flowchart TB
 | ASI05 Exécution de code | Aucun outil d'exécution, disque en lecture seule | |
 | ASI06 Empoisonnement de la mémoire | Historique borné et purgé, règles permanentes soumises à un vote | |
 | ASI07 Communication entre agents | Sans objet : un seul agent | |
-| ASI08 Défaillances en cascade | Délais, limite d'envoi, pas de renvoi d'un message incertain, mise en pause de la transcription après des erreurs répétées | Alerte hors de la machine |
+| ASI08 Défaillances en cascade | Délais, limite d'envoi, pas de renvoi d'un message incertain, mise en pause de la transcription après des erreurs répétées, surveillance séparée avec alertes | Surveillance depuis une autre machine |
 | ASI09 Excès de confiance de l'utilisateur | Confirmation sur les vocaux douteux, annonces visibles, annulation possible | |
-| ASI10 Agent incontrôlé | Arrêt d'urgence des envois, interrupteurs éteints par défaut, journal d'audit | |
+| ASI10 Agent incontrôlé | Arrêt d'urgence des envois, un interrupteur par fonction, éteint par défaut et à effet immédiat, journal d'audit | |
 
 ## OWASP Top 10 for LLM Applications (2026), points principaux
 
@@ -63,6 +63,10 @@ flowchart TB
 Utilisateur non root, `read_only`, `cap_drop: ALL`, `no-new-privileges`, limites de mémoire et de processus, `/tmp` sans exécution, journaux Docker tournants, `config/` monté en lecture seule, aucun port publié. Le planificateur a `network_mode: none` ; la transcription n'a qu'un réseau interne.
 
 L'agent refuse de démarrer si la session ou la base ne sont pas accessibles à son utilisateur, plutôt que d'en créer de nouvelles.
+
+## Messages en transit et alertes
+
+La table des messages reçus ne garde aucun contenu. Le contenu d'une réponse à envoyer est effacé dès son état final. Les alertes de surveillance ne contiennent ni texte de message, ni numéro, ni identifiant ; les secrets des canaux sont dans `secrets/`, en droits 600, jamais montés dans un conteneur.
 
 ## Cycle de développement (DevSecOps)
 

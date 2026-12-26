@@ -11,10 +11,8 @@
 //   @lid vérifié). Aucune écriture d'identité depuis le groupe : la
 //   vérification et l'enregistrement d'un @lid restent réservés au premier
 //   échange privé (resolveIdentity et verifyMemberIdentity ne changent pas).
-// - groupGateMode : HOUSEKEEPER_GROUP_GATE_MODE, « off » par défaut ; « shadow »
-//   et « live » (étape E5) sont les seules autres valeurs. Tout le reste vaut
-//   « off ». « live » ne suffit jamais à ouvrir Gemini : voir groupGate.js
-//   (groupLiveState, trois conditions).
+// - Le filtre s'ouvre avec la fonction conversation_groupe (interrupteur
+//   group.gate) : voir groupGate.js (groupLiveState).
 // - createGroupGateObserver : compte l'auteur résolu et, depuis l'étape E5, les
 //   décisions du filtre (même table, même écrivain), sans réponse ni appel
 //   Gemini.
@@ -26,8 +24,6 @@
 
 import { isLidJid, isPhoneJid, normalizeLid } from './agentRuntime.js';
 import { parisDay } from './productionOutboxSender.js';
-
-export const GROUP_GATE_MODES = Object.freeze(['off', 'shadow', 'live']);
 
 // 123456:7@s.whatsapp.net -> 123456@s.whatsapp.net (appareil ignoré) ;
 // 123456:7@lid -> 123456@lid.
@@ -71,24 +67,6 @@ export function resolveGroupAuthor(key, members) {
   return {
     ok: false,
     reason: lids.length && !phones.length ? 'lid_unmapped' : 'unknown'
-  };
-}
-
-// Mode du filtre du groupe. Fermé par défaut : « off », « shadow » ou « live »
-// (étape E5). Une valeur inconnue vaut « off » et produit un avertissement
-// (sans écho de la valeur).
-export function groupGateMode(value) {
-  const text = typeof value === 'string' ? value.trim().toLowerCase() : '';
-
-  if (text === '' || text === 'off') return { mode: 'off' };
-  if (text === 'shadow') return { mode: 'shadow' };
-  if (text === 'live') return { mode: 'live' };
-
-  return {
-    mode: 'off',
-    warning:
-      'HOUSEKEEPER_GROUP_GATE_MODE : valeur inconnue ' +
-      '(off, shadow ou live attendus), traitée comme off.'
   };
 }
 

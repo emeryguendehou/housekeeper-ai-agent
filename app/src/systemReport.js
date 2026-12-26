@@ -10,11 +10,13 @@
 //   aucun numéro, aucun prénom ;
 // - aucun deux-points, dates en toutes lettres.
 
+import { basculeActive } from './tours/lecture.js';
 import { readFileSync } from 'node:fs';
 
 import { longDay } from './doneAnnounce.js';
 import { loadDigestConfig, DIGEST_SWITCH, MONTHLY_SWITCH } from './weeklyDigest.js';
 import { loadSwitches, shiftDay, dayOfWeek } from './obligations.js';
+import { etatFonctions } from './fonctions.js';
 
 export const REPORT_SWITCH = 'health.report';
 export const REPORT_TOOL = 'get_system_report';
@@ -228,6 +230,8 @@ function blockedVacuumLine(db) {
 
   if (!last || !BLOCKING_REASONS.has(last.reason)) return null;
 
+  basculeActive(db);
+
   if (present(db, 'ob_events') && db.prepare(
     "SELECT 1 FROM ob_events WHERE obligation = 'vacuum_regular' " +
     "AND action = 'done' AND day >= ?"
@@ -276,21 +280,9 @@ export function healthReport(db, { now = new Date(), days = 7 } = {}) {
 
   if (blocked) lines.push(blocked);
 
-  if (present(db, 'agent_processed')) {
-    const handled = db.prepare(
-      'SELECT status, created_at FROM agent_processed'
-    ).all().filter((row) => inRange(parisStamp(row.created_at)?.day ?? null));
-    const failed = handled.filter((row) => row.status === 'failed').length;
-    const unknown = handled.filter((row) => row.status === 'unknown_delivery').length;
-    const offline = handled.filter((row) => row.status === 'disconnected').length;
+  const messages = messageLine(db, inRange);
 
-    lines.push(
-      `Messages reçus traités, ${amount(handled.length)}, ` +
-      `${count(failed, 'échec', 'échecs')}, ` +
-      `${count(unknown, 'réponse non confirmée', 'réponses non confirmées')}` +
-      `${offline ? `, ${offline} hors connexion` : ''}.`
-    );
-  }
+  if (messages) lines.push(messages);
 
   lines.push(geminiKeyLine(today));
 
@@ -348,6 +340,35 @@ export function healthReport(db, { now = new Date(), days = 7 } = {}) {
   return lines.join('\n');
 }
 
+// Messages reçus et réponses : wa_entree et wa_sortie ; agent_processed pour ce
+// qui précède E01. Aucune des trois tables : null.
+function messageLine(db, inRange) {
+  const within = (table, column, status) => db.prepare(
+    `SELECT ${status} AS status, ${column} AS at FROM ${table}`
+  ).all().filter((row) => inRange(parisStamp(row.at)?.day ?? null));
+
+  if (!present(db, 'wa_entree') && !present(db, 'agent_processed')) return null;
+
+  const inputs = present(db, 'wa_entree')
+    ? within('wa_entree', 'recu_le', 'etat').filter((row) => row.status !== 'reçu')
+    : [];
+  const outputs = present(db, 'wa_sortie')
+    ? within('wa_sortie', 'cree_le', 'etat') : [];
+  const before = present(db, 'agent_processed')
+    ? within('agent_processed', 'created_at', 'status') : [];
+  const n = (rows, status) => rows.filter((row) => row.status === status).length;
+  const failed = n(inputs, 'écarté') + n(before, 'failed');
+  const unknown = n(outputs, 'ambigu') + n(before, 'unknown_delivery');
+  const expired = n(outputs, 'expiré');
+  const offline = n(before, 'disconnected');
+
+  return `Messages reçus traités, ${amount(inputs.length + before.length)}, ` +
+    `${count(failed, 'échec', 'échecs')}, ` +
+    `${count(unknown, 'réponse non confirmée', 'réponses non confirmées')}` +
+    `${expired ? `, ${count(expired, 'réponse expirée', 'réponses expirées')}` : ''}` +
+    `${offline ? `, ${offline} hors connexion` : ''}.`;
+}
+
 // ============================================================
 // ÉTAT (P15)
 // ============================================================
@@ -400,21 +421,20 @@ export function statusReport(db, { now = new Date(), env = process.env } = {}) {
     `pause générale ${paused ? 'oui' : 'non'}.`
   );
 
-  const groupOpen = env.GEMINI_AGENT_GROUP_ENABLED === 'true' &&
-    env.HOUSEKEEPER_GROUP_GATE_MODE === 'live' && switches['group.gate'] === true;
+  const functions = etatFonctions(db);
 
-  lines.push(
-    `Gemini en privé ${yes(env.GEMINI_AGENT_PRIVATE_ENABLED)}, ` +
-    `dans le groupe ${groupOpen ? 'oui' : 'non'}.`
-  );
+  if (functions.length) {
+    const on = functions.filter((entry) => entry.allumee).length;
 
-  const off = Object.keys(switches).filter((name) => !switches[name]).sort();
-  const on = Object.keys(switches).length - off.length;
-
-  lines.push(
-    `Interrupteurs, ${count(on, 'allumé', 'allumés')}, ` +
-    `${off.length ? `éteints ${off.join(', ')}` : 'aucun éteint'}.`
-  );
+    lines.push(
+      `Fonctions, ${count(on, 'allumée', 'allumées')}, ` +
+      `${count(functions.length - on, 'éteinte', 'éteintes')}.`,
+      ...functions.map((entry) =>
+        `Fonction ${entry.libelle}, ${entry.allumee ? 'allumée' : 'éteinte'}.`)
+    );
+  } else {
+    lines.push('Liste des fonctions illisible, tout est tenu pour éteint.');
+  }
 
   const rows = deliveries(db);
   const created = ['nm_delivery', 'ob_delivery']
@@ -483,7 +503,9 @@ export function systemReportTool(db, args, context) {
     return { error: 'Paramètres invalides.' };
   }
 
-  const now = context.now instanceof Date ? context.now : new Date();
+  // « now » est l'heure du message : le bilan porte sur l'heure du traitement.
+  const instant = context.processedAt ?? context.now;
+  const now = instant instanceof Date ? instant : new Date();
   const text = args.view === 'etat'
     ? statusReport(db, { now })
     : healthReport(db, { now, days: Number(args.days ?? 7) });

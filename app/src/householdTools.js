@@ -1,4 +1,6 @@
 
+import { basculeActive } from './tours/lecture.js';
+import { signalerPasMonTour } from './tours/signalement.js';
 import { createHash } from 'node:crypto';
 
 import { localDueDay, parisDay } from './productionOutboxSender.js';
@@ -23,6 +25,7 @@ import {
   monthlyAnnounce,
   monthlySections,
   monthlySentence,
+  parisTimestamp,
   reopenTask
 } from './completionFlow.js';
 import { noteDoneAnnounce } from './doneAnnounce.js';
@@ -45,10 +48,10 @@ import {
   isGrandMenageWeek,
   loadObligationConfig,
   loadSwitches,
-  obligationsEnvEnabled,
   retardCounts,
   statesNow
 } from './obligations.js';
+import { fonctionEteinte } from './fonctions.js';
 import {
   loadHandbook,
   topicList,
@@ -304,8 +307,8 @@ export const TOOL_DECLARATIONS = [
 // ============================================================
 //
 // get_household_turns et get_handbook_text ne sont déclarés à Gemini que si
-// HOUSEKEEPER_OBLIGATIONS_ENABLED=true ET l'interrupteur en base est allumé
-// (<obligation>.tools, handbook.read ; absence de ligne = éteint). Ils sont
+// l'interrupteur de la fonction est allumé en base (<obligation>.tools,
+// handbook.read ; absence de ligne = éteint). Ils sont
 // aussi revérifiés à chaque exécution : éteindre l'interrupteur coupe l'outil
 // tout de suite, sans reconstruire l'agent.
 
@@ -316,14 +319,12 @@ export const OBLIGATION_TOOL_NAMES = Object.freeze([
 
 // Fonctionnalités actives pour ce message : { turns: [{name, label}],
 // handbook: [{id, resume}] | null }. Tout est fermé en cas de doute
-// (variable fausse, tables absentes, fichier illisible).
-export function obligationFeatures(db, env = process.env) {
+// (tables absentes, fichier illisible).
+export function obligationFeatures(db) {
   const features = { turns: [], handbook: null };
 
-  if (!obligationsEnvEnabled(env)) return features;
-
   try {
-    const names = enabledTurnObligations(db, env);
+    const names = enabledTurnObligations(db);
 
     if (names.length) {
       const config = loadObligationConfig();
@@ -334,7 +335,7 @@ export function obligationFeatures(db, env = process.env) {
   }
 
   try {
-    if (handbookSwitchOn(db, env)) {
+    if (handbookSwitchOn(db)) {
       features.handbook = topicList(loadHandbook());
     }
   } catch {
@@ -344,7 +345,13 @@ export function obligationFeatures(db, env = process.env) {
   // Étape E3 : déclarations, signalements, annulations et ✅. Les clés ne
   // sont présentes que si un interrupteur est allumé, de sorte que l'objet
   // reste {turns: [], handbook: null} quand tout est éteint.
-  const write = writeFeatures(db, env);
+  const write = writeFeatures(db);
+
+  if (fonctionEteinte(db, 'declarations')) write.declare = [];
+
+  // E01 story 1.3 : l'outil « ce n'était pas à moi » n'existe qu'après la bascule, avec les
+  // déclarations (même interrupteur). Avant, l'objet des fonctions reste inchangé.
+  if (write.declare.length && basculeActive(db)) write.bascule = true;
 
   if (anyWriteFeature(write)) features.write = write;
 
@@ -352,14 +359,14 @@ export function obligationFeatures(db, env = process.env) {
 
   // F6 : mémoire des décisions. La clé n'existe que si decisions.notes est
   // allumé (et les tables présentes) : tout éteint, l'objet est inchangé.
-  const decisions = decisionFeatures(db, env);
+  const decisions = decisionFeatures(db);
 
   if (decisions) features.decisions = decisions;
 
   // F7a, F7b, C3 : échanges entre colocataires. La clé n'existe que si agreements et
   // au moins un sous-interrupteur sont allumés (et les tables présentes) : tout
   // éteint, l'objet est inchangé.
-  const agreements = agreementFeatures(db, env);
+  const agreements = echanges(db);
 
   if (agreements) features.agreements = agreements;
 
@@ -400,7 +407,14 @@ function writeToolDeclarations(write) {
           day: {
             type: 'STRING',
             description: 'Jour AAAA-MM-JJ si ce n’était pas aujourd’hui.'
-          }
+          },
+          // Après la bascule seulement : avant, la déclaration reste octet pour octet celle d'avant.
+          ...(write.bascule === true ? {
+            partiel: {
+              type: 'BOOLEAN',
+              description: 'Vrai seulement si la tâche n’a été faite qu’en partie. Une tâche à moitié faite compte comme faite.'
+            }
+          } : {})
         },
         required: ['obligation']
       }
@@ -425,6 +439,26 @@ function writeToolDeclarations(write) {
           }
         },
         required: ['obligation']
+      }
+    });
+  }
+
+  if (write?.bascule === true) {
+    declarations.push({
+      name: 'report_not_my_turn',
+      description:
+        'À appeler quand l’auteur authentifié dit qu’un tour qu’on lui a compté ou donné n’était pas ' +
+        'le sien (par exemple « ce n’était pas à moi »). L’auteur est fixé par l’application, jamais par toi. ' +
+        'Renseigne task_code pour une tâche du grand ménage, ou obligation pour une tâche du quotidien, ' +
+        'seulement si la personne en nomme une. Sans les deux, le signalement est noté sans tour. ' +
+        'Cet outil ne corrige rien et ne prévient personne. Reprends son message tel quel.',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          task_code: { type: 'STRING', enum: [...CLEANING_CODES] },
+          obligation: { type: 'STRING', enum: write.declare.map((t) => t.name) },
+          note: { type: 'STRING', description: 'Précision courte de la personne, si elle en donne une.' }
+        }
       }
     });
   }
@@ -587,7 +621,7 @@ function frenchDate(value) {
   ].join(' ');
 }
 
-function currentParisTime() {
+function currentParisTime(instant) {
   const format = new Intl.DateTimeFormat(
     'fr-FR',
     {
@@ -603,7 +637,7 @@ function currentParisTime() {
   );
 
   const parts = Object.fromEntries(
-    format.formatToParts(new Date())
+    format.formatToParts(instant)
       .map(({ type, value }) => [type, value])
   );
 
@@ -636,7 +670,39 @@ function emptyArgs(args) {
 // PERSISTANCE
 // ============================================================
 
+// E01 story 1.3 : le paramètre « partiel » des deux outils du grand ménage n'existe qu'après la
+// bascule (avant, ces déclarations restent octet pour octet celles d'avant). L'agent lit la ligne
+// de bascule à son démarrage : la bascule se fait agent arrêté, puis il redémarre.
+const PARTIEL_GRAND_MENAGE = {
+  declare_my_cleaning_task_done: {
+    type: 'BOOLEAN',
+    description:
+      'Vrai seulement si la personne dit n’avoir fait qu’une partie de la tâche. Une tâche à moitié faite compte comme faite.'
+  },
+  attest_cleaning_task_done: {
+    type: 'BOOLEAN',
+    description: 'Vrai seulement si la tâche n’a été faite qu’en partie.'
+  }
+};
+
+export function declarerPartielApresBascule(db) {
+  const active = basculeActive(db);
+
+  for (const declaration of TOOL_DECLARATIONS) {
+    const partiel = PARTIEL_GRAND_MENAGE[declaration.name];
+
+    if (!partiel) continue;
+
+    if (active) declaration.parameters.properties.partiel = partiel;
+    else delete declaration.parameters.properties.partiel;
+  }
+
+  return active;
+}
+
 export function initializeHouseholdTools(db) {
+  declarerPartielApresBascule(db);
+
   db.exec(`
     CREATE TABLE IF NOT EXISTS hk_reminder_preferences (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -679,7 +745,16 @@ function enforcementExplanation() {
 
 // Cycle courant (dimanche <= aujourd'hui <= samedi), sinon prochain,
 // sinon dernier. Tâches annulées exclues.
+function dimancheDe(due) {
+  const date = new Date(`${due}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 6);
+  return date.toISOString().slice(0, 10);
+}
+
 function cleaningCycle(db, today) {
+  // Après la bascule, les cycles figés à l'avance (27/12, 10/01) sont déjà dans les tables neuves :
+  // ils n'apparaissent qu'au dimanche où l'ancien générateur les aurait créés.
+  const apresBascule = basculeActive(db);
   const rows = db.prepare(`
     SELECT task_code, assigned_to, status, due_at
     FROM tm_tasks
@@ -698,15 +773,13 @@ function cleaningCycle(db, today) {
       continue;
     }
 
+    if (apresBascule && dimancheDe(due) > today) continue;
+
     if (!cycles.has(due)) cycles.set(due, []);
     cycles.get(due).push(row);
   }
 
-  const sundayOf = (due) => {
-    const date = new Date(`${due}T12:00:00Z`);
-    date.setUTCDate(date.getUTCDate() - 6);
-    return date.toISOString().slice(0, 10);
-  };
+  const sundayOf = dimancheDe;
 
   const dues = [...cycles.keys()].sort();
 
@@ -755,9 +828,7 @@ function monthlyFor(db, sunday, taskCode) {
 
 export const OVERDUE_SWITCH = 'cleaning.overdue';
 
-export function overdueOn(db, env = process.env) {
-  if (!obligationsEnvEnabled(env)) return false;
-
+export function overdueOn(db) {
   try {
     return loadSwitches(db)[OVERDUE_SWITCH] === true;
   } catch {
@@ -837,6 +908,7 @@ const CLOSED_LABEL = 'Non faite, cycle clos';
 // pour tous les autres et dans le groupe, une tâche en retard reste comptée
 // avec son statut d'avant (aucune information de retard).
 function countsWithOverdue(db, context, cycles, today) {
+  basculeActive(db);
   const requester = privateRequester(context);
   const known = new Map();
 
@@ -844,9 +916,12 @@ function countsWithOverdue(db, context, cycles, today) {
     for (const task of cycle.tasks) known.set(task.id, { cycle, task });
   }
 
+  // Après la bascule, un cycle figé à l'avance ne compte qu'à partir de son dimanche.
+  const apresBascule = basculeActive(db);
   const rows = db.prepare(`
     SELECT id, status FROM tm_tasks WHERE status != 'cancelled'
-  `).all();
+      AND (? = 0 OR substr(id, 10, 10) <= ?)
+  `).all(apresBascule ? 1 : 0, today);
 
   const counts = new Map();
 
@@ -1163,7 +1238,9 @@ function executeWrite(
       context.isGroup !== true && DONE_TOOLS.has(name) &&
       result?.done === true && !result.deja_enregistre
     ) {
-      noteDoneAnnounce(db, result._covers, { now: toolNow(context) });
+      noteDoneAnnounce(db, result._covers, {
+        now: context.processedAt ?? toolNow(context)
+      });
     }
 
     db.prepare(`
@@ -1454,8 +1531,9 @@ function searchHistoryTool(db, args, context) {
 
 function declareTurnTool(db, name, args, context) {
   if (
-    !onlyKeys(args, ['obligation', 'performed_by_name', 'day']) ||
+    !onlyKeys(args, ['obligation', 'performed_by_name', 'day', 'partiel']) ||
     typeof args.obligation !== 'string' ||
+    (args.partiel !== undefined && typeof args.partiel !== 'boolean') ||
     !optionalString(args.performed_by_name) ||
     !optionalString(args.day)
   ) {
@@ -1479,7 +1557,8 @@ function declareTurnTool(db, name, args, context) {
     day: args.day,
     messageKey: context.messageKey,
     now: toolNow(context),
-    source: context.isGroup ? 'group' : 'private'
+    source: context.isGroup ? 'group' : 'private',
+    partiel: args.partiel === true
   }));
 }
 
@@ -1504,6 +1583,42 @@ function signalTurnTool(db, name, args, context) {
     messageKey: context.messageKey,
     now: toolNow(context),
     source: context.isGroup ? 'group' : 'private'
+  }));
+}
+
+function reportNotMyTurnTool(db, name, args, context) {
+  if (
+    !onlyKeys(args, ['task_code', 'obligation', 'note', 'author_name']) ||
+    (args.task_code !== undefined && !CLEANING_CODES.includes(args.task_code)) ||
+    (args.obligation !== undefined && typeof args.obligation !== 'string') ||
+    !optionalString(args.note) ||
+    !optionalString(args.author_name)
+  ) {
+    return { error: 'Paramètres invalides.' };
+  }
+
+  if (!context.memberName) {
+    return {
+      signaled: false,
+      refusal: 'not_member',
+      error: 'Signalement réservé aux membres du foyer identifiés.'
+    };
+  }
+
+  if (fonctionEteinte(db, 'declarations') || !basculeActive(db)) return { error: TOOL_UNAVAILABLE };
+
+  if (args.obligation !== undefined && !obligationToolOn(db, args.obligation)) {
+    return { error: TOOL_UNAVAILABLE };
+  }
+
+  return executeWrite(db, name, args, context, () => signalerPasMonTour(db, {
+    memberName: context.memberName,
+    auteurRevendique: args.author_name ?? null,
+    taskCode: args.task_code ?? null,
+    obligation: args.obligation ?? null,
+    note: args.note ?? null,
+    messageKey: context.messageKey,
+    stamp: parisTimestamp(toolNow(context))
   }));
 }
 
@@ -1628,6 +1743,16 @@ function decisionTool(db, name, args, context) {
   return executeWrite(db, name, args, context, () => answerProposal(db, ctx, args));
 }
 
+// Échanges ouverts. Fonction « declarations » éteinte : le « fait à la place
+// d'un autre » n'est ni proposé, ni noté, ni confirmé.
+function echanges(db) {
+  const features = agreementFeatures(db);
+
+  if (features && fonctionEteinte(db, 'declarations')) delete features.replacement;
+
+  return features;
+}
+
 // F7a, F7b, C3 : échanges entre colocataires. Interrupteurs (agreements, ses
 // sous-interrupteurs, agreements.group dans le groupe), variable
 // d'environnement, tables et configuration revérifiés à chaque appel. Le
@@ -1635,7 +1760,7 @@ function decisionTool(db, name, args, context) {
 // construit par le runtime, jamais des arguments. Toute écriture passe par
 // executeWrite (idempotence, transaction, liste blanche du groupe).
 function agreementTool(db, name, args, context) {
-  const features = agreementFeatures(db);
+  const features = echanges(db);
 
   if (!features || (context?.isGroup === true && !features.group)) {
     return { error: TOOL_UNAVAILABLE };
@@ -1734,7 +1859,7 @@ function runHouseholdTool(
         return { error: 'Paramètres invalides.' };
       }
 
-      return currentParisTime();
+      return currentParisTime(toolNow(context));
     }
 
     if (name === 'get_cleaning_tasks') {
@@ -1765,12 +1890,14 @@ function runHouseholdTool(
       }
 
       // Les tâches annulées (cycle fictif du 06/12) ne comptent pas.
+      const apresBascule = basculeActive(db);
       const rows = db.prepare(`
         SELECT status, COUNT(*) AS count
         FROM tm_tasks
         WHERE status != 'cancelled'
+          AND (? = 0 OR substr(id, 10, 10) <= ?)
         GROUP BY status
-      `).all();
+      `).all(apresBascule ? 1 : 0, today);
 
       return {
         counts: rows.map((row) => ({
@@ -1843,8 +1970,9 @@ function runHouseholdTool(
       if (
         !args ||
         !CLEANING_CODES.includes(args.task_code) ||
-        keys.some((key) => !['task_code', 'cycle'].includes(key)) ||
-        (args.cycle !== undefined && !CYCLE_CHOICES.includes(args.cycle))
+        keys.some((key) => !['task_code', 'cycle', 'partiel'].includes(key)) ||
+        (args.cycle !== undefined && !CYCLE_CHOICES.includes(args.cycle)) ||
+        (args.partiel !== undefined && typeof args.partiel !== 'boolean')
       ) {
         return { error: 'Paramètres invalides.' };
       }
@@ -1857,10 +1985,14 @@ function runHouseholdTool(
         };
       }
 
+      if (fonctionEteinte(db, 'declarations')) return { error: TOOL_UNAVAILABLE };
+
       return executeWrite(db, name, args, context, () => declareDone(db, {
         memberName: context.memberName,
         taskCode: args.task_code,
-        cycle: args.cycle
+        cycle: args.cycle,
+        now: toolNow(context),
+        partiel: args.partiel === true
       }));
     }
 
@@ -1872,8 +2004,9 @@ function runHouseholdTool(
         !CLEANING_CODES.includes(args.task_code) ||
         typeof args.responsible_name !== 'string' ||
         !args.responsible_name.trim() ||
-        keys.some((key) => !['task_code', 'responsible_name', 'cycle'].includes(key)) ||
-        (args.cycle !== undefined && !CYCLE_CHOICES.includes(args.cycle))
+        keys.some((key) => !['task_code', 'responsible_name', 'cycle', 'partiel'].includes(key)) ||
+        (args.cycle !== undefined && !CYCLE_CHOICES.includes(args.cycle)) ||
+        (args.partiel !== undefined && typeof args.partiel !== 'boolean')
       ) {
         return { error: 'Paramètres invalides.' };
       }
@@ -1886,12 +2019,16 @@ function runHouseholdTool(
         };
       }
 
+      if (fonctionEteinte(db, 'declarations')) return { error: TOOL_UNAVAILABLE };
+
       return executeWrite(db, name, args, context, () => attestDone(db, {
         witnessName: context.memberName,
         responsibleName: args.responsible_name.trim(),
         taskCode: args.task_code,
         cycle: args.cycle,
-        messageKey: context.messageKey
+        messageKey: context.messageKey,
+        now: toolNow(context),
+        partiel: args.partiel === true
       }));
     }
 
@@ -1943,6 +2080,8 @@ function runHouseholdTool(
     }
 
     if (name === 'declare_turn_done') {
+      if (fonctionEteinte(db, 'declarations')) return { error: TOOL_UNAVAILABLE };
+
       return declareTurnTool(db, name, args, context);
     }
 
@@ -1952,6 +2091,10 @@ function runHouseholdTool(
 
     if (name === 'cancel_done_declaration') {
       return cancelDeclarationTool(db, name, args, context);
+    }
+
+    if (name === 'report_not_my_turn') {
+      return reportNotMyTurnTool(db, name, args, context);
     }
 
     if (name === 'search_history') {

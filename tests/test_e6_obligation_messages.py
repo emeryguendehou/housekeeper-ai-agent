@@ -912,16 +912,20 @@ class T08CleaningUnchanged(ObBase):
         # n'ont pas été modifiés (empreintes relevées avant l'étape E6).
         expected = {
             # Clôture (14/12) : commentaires seuls, empreinte mise à jour.
+            # Bascule des tours (E01 story 1.3, 23/12) : les deux connexions
+            # appellent tours_lecture.rebrancher, empreinte mise à jour.
             "notification_manager.py":
-                "287d42b379490c660f7c8e3ced78b3ffb31fc8ce6d8375fc66d6a054a64b89be",
+                "1b047bbf1c00a94c5e67ac74336f4d7d2d18062eb059ec0849f181c04775ec2d",
             # Textiles dans la salle de bain (13/12) puis commentaire de clôture
             # (14/12) : empreinte mise à jour.
             "notification_texts.py":
                 "d1db4f760bbb7afa71788df2e00a14582cde0b4582d71497e2b939697a1a416a",
             # Variantes du grand ménage (10/12) : étape de gel automatique
             # ajoutée à orchestrator.py, empreinte mise à jour.
+            # Bascule des tours (E01 story 1.3, 23/12) : après la bascule, ni gel
+            # ni génération, empreinte mise à jour.
             "orchestrator.py":
-                "26d27dfb5e2229c6f048ae7ab52a75aff7e1175e68569ee7a1b73cbbc7e5b86c",
+                "2dca738bcc7bbb117adbf19734371ee454faefec9a91fb179534a24447dd1133",
         }
 
         for name, digest in expected.items():

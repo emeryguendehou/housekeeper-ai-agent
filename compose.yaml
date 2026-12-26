@@ -77,15 +77,8 @@ services:
       WHATSAPP_TEST_SELF_JID: ${WHATSAPP_TEST_SELF_JID:-}
       WHATSAPP_TEST_KEYS: ${WHATSAPP_TEST_KEYS:-}
 
-      # Agent Gemini conversationnel
-      GEMINI_AGENT_ENABLED: ${GEMINI_AGENT_ENABLED:-false}
-
       # Conversations privées explicitement autorisées
-      GEMINI_AGENT_PRIVATE_ENABLED: ${GEMINI_AGENT_PRIVATE_ENABLED:-false}
       GEMINI_AGENT_PRIVATE_JIDS: ${GEMINI_AGENT_PRIVATE_JIDS:-}
-
-      # Groupe Maison
-      GEMINI_AGENT_GROUP_ENABLED: ${GEMINI_AGENT_GROUP_ENABLED:-false}
 
       # Envois de production (productionOutboxSender.js)
       # off : rien ; simulate : journal seulement ; live : envois réels.
@@ -93,15 +86,15 @@ services:
       HOUSEKEEPER_DELIVERY_PRIVATE_ENABLED: ${HOUSEKEEPER_DELIVERY_PRIVATE_ENABLED:-false}
       HOUSEKEEPER_DELIVERY_GROUP_ENABLED: ${HOUSEKEEPER_DELIVERY_GROUP_ENABLED:-false}
 
-      # Outils de lecture des obligations et du cahier (phase 6, E2).
-      # Double sécurité : cette variable ET l'interrupteur en base
-      # (table des interrupteurs des obligations). Éteint par défaut.
-      HOUSEKEEPER_OBLIGATIONS_ENABLED: ${HOUSEKEEPER_OBLIGATIONS_ENABLED:-false}
-
     volumes:
       - ./data:/app/data
       # Lecture seule : l'agent ne doit jamais pouvoir changer les règles.
       - ./config:/app/config:ro
+      # Tables des tours et des messages, appliquées au démarrage par l'agent.
+      - ./schema:/app/schema:ro
+      # Règles des tours : base et schéma, en lecture seule.
+      # Le fichier du foyer est config/regles-foyer.yaml (déjà monté ci-dessus).
+      - ./regles:/app/regles:ro
 
     networks:
       - default

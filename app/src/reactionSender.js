@@ -16,15 +16,15 @@
 //   « ambiguous » : jamais de renvoi ;
 // - hk_settings.delivery_paused (arrêt d'urgence, fermé par défaut) bloque la
 //   réaction, mais l'enregistrement de la déclaration reste ;
-// - interrupteur « reactions » éteint par défaut (variable d'environnement
-//   des obligations ET interrupteur en base) ;
+// - interrupteur « reactions » éteint par défaut (fonction réactions en base) ;
 // - aucune écriture de texte : seul un emoji ou son retrait part d'ici.
 //
 // hk_reactions est la seule table à contenir un identifiant de message
 // (target_key_json), car sans lui on ne pourrait pas retirer le ✅.
 
+import { basculeActive } from './tours/lecture.js';
 import { nextGeneration } from './completionFlow.js';
-import { loadSwitches, obligationsEnvEnabled } from './obligations.js';
+import { loadSwitches } from './obligations.js';
 import { REACTIONS_SWITCH } from './obligationFlow.js';
 
 export const REACTION_EMOJI = '✅';
@@ -35,9 +35,7 @@ function tablePresent(db, name) {
   ).get(name));
 }
 
-export function reactionsEnabled(db, env = process.env) {
-  if (!obligationsEnvEnabled(env)) return false;
-
+export function reactionsEnabled(db) {
   try {
     return loadSwitches(db)[REACTIONS_SWITCH] === true && tablePresent(db, 'hk_reactions');
   } catch {
@@ -75,6 +73,7 @@ export function targetKey(messageKey) {
 
 // La déclaration désignée par une couverture est-elle toujours en vigueur ?
 export function coverActive(db, cover) {
+  basculeActive(db);
   const cleaning = /^cleaning:(.+):g(\d+)$/.exec(cover ?? '');
 
   if (cleaning) {
@@ -107,8 +106,9 @@ export function createReactionSender({
   db,
   sendMessage,
   isConnected = () => true,
-  env = process.env,
-  clock = () => new Date()
+  clock = () => new Date(),
+  // E01 : file wa_sortie. Sans elle, envoi direct.
+  sortie = null
 }) {
   function row(key) {
     return db.prepare('SELECT * FROM hk_reactions WHERE reaction_key = ?').get(key) || null;
@@ -149,7 +149,7 @@ export function createReactionSender({
       return { status: 'skipped', reason: 'delivery_paused' };
     }
 
-    if (!isConnected()) {
+    if (!sortie && !isConnected()) {
       record(key, { ...fields, status: 'skipped', reason: 'disconnected' });
       return { status: 'skipped', reason: 'disconnected' };
     }
@@ -160,10 +160,18 @@ export function createReactionSender({
       return { status: row(key)?.status ?? 'reserved', replay: true };
     }
 
+    const content = {
+      react: { text: emoji, key: { ...target, fromMe: target.fromMe === true } }
+    };
+
     try {
-      await sendMessage(chatJid, {
-        react: { text: emoji, key: { ...target, fromMe: target.fromMe === true } }
-      });
+      if (!sortie) await sendMessage(chatJid, content);
+      else {
+        const { etat } = await sortie.envoyer({ cle: key, chat: chatJid, content });
+
+        // En attente de la connexion : la ligne reste « reserved ».
+        if (etat !== 'envoyé') return { status: 'reserved', reason: 'waiting' };
+      }
     } catch {
       update(key, 'ambiguous', 'send_error');
       return { status: 'ambiguous', reason: 'send_error' };
@@ -174,9 +182,18 @@ export function createReactionSender({
   }
 
   return Object.freeze({
+    // Suite d'une réaction envoyée (ou non) après une coupure.
+    apresReprise(cle, etat) {
+      if (!cle.startsWith('react:') && !cle.startsWith('unreact:')) return;
+
+      if (etat === 'envoyé') update(cle, 'sent');
+      else if (etat === 'expiré') update(cle, 'skipped', 'expired');
+      else update(cle, 'ambiguous', 'send_error');
+    },
+
     // ✅ sur le message d'origine. covers : déclarations couvertes.
     async react({ chatKind, chatJid, messageKey, sourceRef, covers }) {
-      if (!reactionsEnabled(db, env)) return { status: 'off' };
+      if (!reactionsEnabled(db)) return { status: 'off' };
 
       if (!sourceRef || !messageKey?.id || !chatJid) return { status: 'invalid' };
 
@@ -191,7 +208,7 @@ export function createReactionSender({
 
     // Retire le ✅ de chaque message qui couvrait l'une de ces déclarations.
     async remove({ covers }) {
-      if (!reactionsEnabled(db, env)) return { status: 'off', results: [] };
+      if (!reactionsEnabled(db)) return { status: 'off', results: [] };
 
       const results = [];
       const seen = new Set();

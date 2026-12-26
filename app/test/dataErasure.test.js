@@ -21,7 +21,7 @@ import {
   initializeDataErasure
 } from '../src/dataErasure.js';
 import { createVoiceCapture } from '../src/voiceCapture.js';
-import { OB_SCHEMA, addOperation, setSwitch } from './obligationsHelpers.js';
+import { OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
@@ -310,6 +310,7 @@ describe('parcours par le runtime', () => {
       botJids: () => [BOT],
       dbFile
     });
+    repliAnciensNoms(dbFile);
 
     return { runtime, calls };
   }
