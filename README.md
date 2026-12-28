@@ -161,4 +161,4 @@ Deux suites de tests, Python (moteur et règles) et JavaScript (agent), exécuta
 
 Conçu, développé et exploité par **Emery Guendehou**.
 
-Distribué sous [licence MIT](LICENSE). Les prénoms de ce dépôt (Alex, Bruno, Chris) sont fictifs.
+Distribué sous la licence [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Les prénoms de ce dépôt (Alex, Bruno, Chris) sont fictifs.
