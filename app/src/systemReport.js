@@ -592,7 +592,26 @@ function auditLines(db) {
   ];
 }
 
-export function statusReport(db, { now = new Date(), env = process.env, surveillanceFile: surveillanceEtat = undefined } = {}) {
+// E03 lot 2 : ligne sur l'export Langfuse, sans deux-points. mesures est l'exporteur du runtime.
+export function ligneMesuresLangfuse(mesures, switches) {
+  let etat;
+
+  try {
+    etat = mesures.etat(switches);
+  } catch {
+    return 'Mesures Langfuse éteintes.';
+  }
+
+  if (!etat.allumee) return 'Mesures Langfuse éteintes.';
+  if (!etat.pret) return 'Mesures Langfuse allumées mais inactives, la configuration est incomplète.';
+
+  return `Mesures envoyées ${etat.envoyees}, échecs ${etat.echecs}` +
+    `${etat.abandonnees ? `, abandonnées ${etat.abandonnees}` : ''}.`;
+}
+
+export function statusReport(db, {
+  now = new Date(), env = process.env, surveillanceFile: surveillanceEtat = undefined, mesures = null
+} = {}) {
   const stamp = parisStamp(now);
   const today = stamp.day;
   const switches = loadSwitches(db);
@@ -663,6 +682,10 @@ export function statusReport(db, { now = new Date(), env = process.env, surveill
   lines.push(...remplacantsLignes(db));
   lines.push(...aspirateurJourMemeLines(db, today));
 
+  // Seulement quand le runtime fournit son exporteur : un appel sans lui garde le rapport d'avant.
+  // Aucune ligne tant que l'interrupteur langfuse.export est éteint : la page est celle d'avant.
+  if (mesures && switches['langfuse.export'] === true) lines.push(ligneMesuresLangfuse(mesures, switches));
+
   const digest = loadDigestConfig();
 
   if (digest && (switches[DIGEST_SWITCH] || switches[MONTHLY_SWITCH])) {
@@ -709,7 +732,7 @@ export function systemReportTool(db, args, context) {
   const instant = context.processedAt ?? context.now;
   const now = instant instanceof Date ? instant : new Date();
   const text = args.view === 'etat'
-    ? statusReport(db, { now })
+    ? statusReport(db, { now, mesures: context.mesures ?? null })
     : healthReport(db, { now, days: Number(args.days ?? 7) });
 
   context.systemReport = text.replaceAll(':', ' ');

@@ -23,6 +23,22 @@ Groupe
 - messages sans réponse (aucun texte ni ✅ envoyé) sur les messages envoyés à
   Gemini (gemini_calls supérieur à 0), avec la répartition par résultat.
 
+Groupe, utilité par motif du filtre (E03 lot 2)
+- quand les colonnes filtre_motif et ecritures de hk_trace sont remplies (fonction
+  mesures_tri allumée), les messages envoyés à Gemini sont répartis par motif du
+  filtre (c1_lexicon, d_followup, c2_completion, a_mention...). Un message est
+  utile s'il a reçu une réponse (texte ou ✅) ou s'il a donné lieu à une écriture
+  même sans réponse ; sinon il est inutile (le filtre l'a laissé passer pour rien).
+  Les messages sans motif (avant l'allumage de la fonction) sont comptés à part.
+  Sans ces colonnes, rien n'est ajouté et le reste du relevé est identique.
+
+Mesures du tri du groupe (E03 lot 2, lecture seule)
+- les trois compteurs que le filtre écrit dans hk_group_gate_stats quand la fonction
+  mesures_tri est allumée : variante_ignore (retenu en service, que la variante
+  question_ou_citation aurait ignoré), variante_retient (ignoré en service, que la
+  variante aurait retenu) et ignore_verbe_fin (ignoré alors que le message contient
+  un verbe de fin), avec le total et le détail par motif. Aucun texte, aucun nom.
+
 Jetons (E03 étape F)
 - médiane de prompt_tokens, en privé et dans le groupe, sur les messages
   envoyés à Gemini (gemini_calls supérieur à 0), avec leur nombre. Aucune
@@ -61,6 +77,9 @@ MOIS = [
 
 SILENCE = "no_reply"
 MOT_SUR = re.compile(r"^[a-z][a-z_]{0,31}$")
+# Motifs du filtre du groupe : lettres minuscules, chiffres et tiret bas (c1_lexicon).
+MOTIF_SUR = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+COMPTEURS_TRI = ("variante_ignore", "variante_retient", "ignore_verbe_fin")
 
 
 def table_exists(db, name):
@@ -138,8 +157,41 @@ def vocabulaire(mot):
     return mot if isinstance(mot, str) and MOT_SUR.match(mot) else "autre"
 
 
+def motif_sur(mot):
+    return mot if isinstance(mot, str) and MOTIF_SUR.match(mot) else "autre"
+
+
+def chiffres_motif(compteurs):
+    envoyes = compteurs["envoyes"]
+    utiles = compteurs["avec_reponse"] + compteurs["ecriture_sans_reponse"]
+    return {
+        "envoyes": envoyes,
+        "avec_reponse": compteurs["avec_reponse"],
+        "ecriture_sans_reponse": compteurs["ecriture_sans_reponse"],
+        "utiles": utiles,
+        "inutiles": compteurs["inutiles"],
+        "part_inutile_pct": pourcent(compteurs["inutiles"], envoyes),
+    }
+
+
+def chiffres_tri(lignes):
+    """lignes : (outcome, reason, count) de hk_group_gate_stats ; total et détail par motif."""
+    sortie = {nom: {"total": 0, "par_motif": {}} for nom in COMPTEURS_TRI}
+    for outcome, reason, nombre in lignes:
+        if outcome not in sortie:
+            continue
+        nombre = int(nombre or 0)
+        sortie[outcome]["total"] += nombre
+        motif = motif_sur(reason)
+        sortie[outcome]["par_motif"][motif] = sortie[outcome]["par_motif"].get(motif, 0) + nombre
+    for nom in sortie:
+        sortie[nom]["par_motif"] = dict(sorted(sortie[nom]["par_motif"].items()))
+    return sortie
+
+
 def regrouper(lignes):
-    """lignes : (channel, kind, outcome, reply_ms, gemini_calls, gemini_errors, prompt_tokens)."""
+    """lignes : (channel, kind, outcome, reply_ms, gemini_calls, gemini_errors, prompt_tokens)
+    ou, avec les colonnes de mesure, le même tuple suivi de (filtre_motif, ecritures)."""
     prive = {"ensemble": [], "ecrits": [], "vocaux": []}
     silences = 0
     prive_total = 0
@@ -147,8 +199,12 @@ def regrouper(lignes):
     groupe_sans_reponse = 0
     groupe_issues = defaultdict(int)
     jetons = {"private": [], "group": []}
+    par_motif = {}
+    sans_motif = 0
 
-    for channel, kind, outcome, reply_ms, calls, errors, prompt_tokens in lignes:
+    for ligne in lignes:
+        channel, kind, outcome, reply_ms, calls, errors, prompt_tokens = ligne[:7]
+        filtre_motif, ecritures = ligne[7:9] if len(ligne) >= 9 else (None, None)
         if kind not in ("text", "voice"):
             continue
         calls = int(calls or 0)
@@ -169,6 +225,19 @@ def regrouper(lignes):
             if reply_ms is None:
                 groupe_sans_reponse += 1
                 groupe_issues[vocabulaire(outcome)] += 1
+            if filtre_motif is None:
+                sans_motif += 1
+            else:
+                compteurs = par_motif.setdefault(motif_sur(filtre_motif), {
+                    "envoyes": 0, "avec_reponse": 0, "ecriture_sans_reponse": 0, "inutiles": 0,
+                })
+                compteurs["envoyes"] += 1
+                if reply_ms is not None:
+                    compteurs["avec_reponse"] += 1
+                elif int(ecritures or 0) > 0:
+                    compteurs["ecriture_sans_reponse"] += 1
+                else:
+                    compteurs["inutiles"] += 1
 
     return {
         "prive": {
@@ -185,6 +254,8 @@ def regrouper(lignes):
             "sans_reponse": groupe_sans_reponse,
             "part_sans_reponse_pct": pourcent(groupe_sans_reponse, groupe_envoyes),
             "sans_reponse_par_resultat": dict(sorted(groupe_issues.items())),
+            "par_motif": {motif: chiffres_motif(par_motif[motif]) for motif in sorted(par_motif)},
+            "sans_motif": sans_motif,
             "jetons_prompt": chiffres_jetons(jetons["group"]),
         },
     }
@@ -204,9 +275,13 @@ def releve(db, depuis=None, aujourd_hui=None):
 
     par_semaine = defaultdict(list)
     toutes = []
-    for recu, channel, kind, outcome, reply_ms, calls, errors, prompt_tokens in db.execute(
+    colonnes = {ligne[1] for ligne in db.execute("PRAGMA table_info(hk_trace)")}
+    mesures = "filtre_motif" in colonnes and "ecritures" in colonnes
+    for recu, *reste in db.execute(
         "SELECT received_at, channel, kind, outcome, reply_ms, gemini_calls, "
-        "gemini_errors, prompt_tokens FROM hk_trace ORDER BY received_at"
+        "gemini_errors, prompt_tokens"
+        + (", filtre_motif, ecritures" if mesures else "")
+        + " FROM hk_trace ORDER BY received_at"
     ):
         moment = parse_instant(recu)
         if moment is None:
@@ -214,9 +289,26 @@ def releve(db, depuis=None, aujourd_hui=None):
         jour = moment.date()
         if depuis and jour < depuis:
             continue
-        ligne = (channel, kind, outcome, reply_ms, calls, errors, prompt_tokens)
+        ligne = tuple(reste)
         par_semaine[debut_de_semaine(jour)].append(ligne)
         toutes.append(ligne)
+
+    tri_par_semaine = defaultdict(list)
+    tri_total = []
+    if table_exists(db, "hk_group_gate_stats"):
+        for jour_texte, outcome, reason, nombre in db.execute(
+            "SELECT day, outcome, reason, SUM(count) FROM hk_group_gate_stats "
+            "WHERE outcome IN ('variante_ignore', 'variante_retient', 'ignore_verbe_fin') "
+            "GROUP BY day, outcome, reason"
+        ):
+            try:
+                jour = date.fromisoformat(str(jour_texte))
+            except ValueError:
+                continue
+            if depuis and jour < depuis:
+                continue
+            tri_par_semaine[debut_de_semaine(jour)].append((outcome, reason, nombre))
+            tri_total.append((outcome, reason, nombre))
 
     for debut in sorted(par_semaine):
         fin = debut + timedelta(days=6)
@@ -227,9 +319,11 @@ def releve(db, depuis=None, aujourd_hui=None):
             "en_cours": debut <= aujourd_hui <= fin,
         }
         semaine.update(regrouper(par_semaine[debut]))
+        semaine["groupe"]["mesures_tri"] = chiffres_tri(tri_par_semaine.get(debut, []))
         donnees["semaines"].append(semaine)
 
     donnees["total"] = regrouper(toutes)
+    donnees["total"]["groupe"]["mesures_tri"] = chiffres_tri(tri_total)
     return donnees
 
 
@@ -270,6 +364,38 @@ def bloc_jetons(prive, groupe):
     return "  Jetons du prompt, médiane : " + " ; ".join(morceaux)
 
 
+def lignes_par_motif(groupe):
+    """Utilité des messages envoyés à Gemini, par motif du filtre (rien sans colonnes remplies)."""
+    if not groupe["par_motif"]:
+        return []
+    lignes = ["  Groupe par motif du filtre (utile = réponse, ✅ ou écriture sans réponse)"]
+    for motif, chiffres in groupe["par_motif"].items():
+        lignes.append(
+            f"    {motif} {chiffres['envoyes']} envoyé(s), {chiffres['utiles']} utile(s) "
+            f"(dont {chiffres['ecriture_sans_reponse']} écriture(s) sans réponse), "
+            f"{chiffres['inutiles']} inutile(s), {pct(chiffres['part_inutile_pct'])}"
+        )
+    if groupe["sans_motif"]:
+        lignes.append(f"    sans motif enregistré {groupe['sans_motif']} envoyé(s)")
+    return lignes
+
+
+def lignes_mesures_tri(tri):
+    """Compteurs de la variante du tri, rien quand aucun n'est enregistré."""
+    if not tri or not any(tri[nom]["total"] for nom in COMPTEURS_TRI):
+        return []
+    libelles = {
+        "variante_ignore": "retenus que la variante aurait ignorés",
+        "variante_retient": "ignorés que la variante aurait retenus",
+        "ignore_verbe_fin": "ignorés avec un verbe de fin",
+    }
+    lignes = ["  Tri du groupe, filtre en service contre variante (mesures_tri)"]
+    for nom in COMPTEURS_TRI:
+        detail = ", ".join(f"{motif} {nombre}" for motif, nombre in tri[nom]["par_motif"].items())
+        lignes.append(f"    {libelles[nom]} {tri[nom]['total']}" + (f" ({detail})" if detail else ""))
+    return lignes
+
+
 def lignes_de_bloc(bloc):
     prive, groupe = bloc["prive"], bloc["groupe"]
     lignes = [
@@ -285,6 +411,8 @@ def lignes_de_bloc(bloc):
         f"envoyés à Gemini ({pct(groupe['part_sans_reponse_pct'])})"
         + (f" ; {detail}" if detail else "")
     )
+    lignes.extend(lignes_par_motif(groupe))
+    lignes.extend(lignes_mesures_tri(groupe.get("mesures_tri")))
     lignes.append(bloc_jetons(prive, groupe))
     return lignes
 

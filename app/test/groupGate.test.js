@@ -28,8 +28,10 @@ import {
   GROUP_WRITE_TOOL_NAMES,
   GateConfigError,
   containsUrl,
+  FOLLOWUP_SCOPES,
   createGateState,
   evaluateGate,
+  followupScope,
   foldText,
   groupLiveState,
   loadGateConfig,
@@ -37,9 +39,11 @@ import {
   matchesLexicon,
   readGroupMessage,
   sanitizeForGemini,
-  validateGateConfig
+  validateGateConfig,
+  withVariantScope
 } from '../src/groupGate.js';
-import { createGroupFlow, hasOpenCleaningTask, hasOpenNeed } from '../src/groupFlow.js';
+import { createGroupFlow, hasOpenCleaningTask, hasOpenNeed, hasOpenTurnToday } from '../src/groupFlow.js';
+import { baseE03, tourAspirateur } from './e03Helpers.js';
 import { createGroupGateObserver } from '../src/groupIdentity.js';
 import { TOOL_DECLARATIONS, executeHouseholdTool, initializeHouseholdTools } from '../src/householdTools.js';
 import { sourceRef } from '../src/completionFlow.js';
@@ -1262,5 +1266,400 @@ describe('parcours de bout en bout dans le groupe', () => {
     assert.match(group, /confirme en une courte phrase/);
     assert.doesNotMatch(systemPrompt(false, { turns: [], handbook: null, reactions: true }, { group: true }),
       /confirme en une courte phrase/);
+  });
+});
+
+// ============================================================
+// E03 LOT 2 (B1 ET B2) : VARIANTE DE LA SUITE D'UN MESSAGE ET COMPTEURS DE MESURE
+// ============================================================
+
+describe('E03 lot 2 B2 : portée de la suite (g4.followup_scope)', () => {
+  test('la configuration livrée ne porte pas la clé : comportement d\'avant', () => {
+    assert.equal(CONFIG.g4.followup_scope, undefined);
+    assert.equal(followupScope(CONFIG), 'tout_retenu');
+    assert.equal(followupScope(null), 'tout_retenu');
+    assert.deepEqual(FOLLOWUP_SCOPES, ['tout_retenu', 'question_ou_citation']);
+  });
+
+  test('la clé est validée : deux valeurs permises, toute autre valeur retombe sur tout_retenu avec un avertissement', () => {
+    for (const value of ['tout_retenu', 'question_ou_citation', undefined]) {
+      const config = structuredClone(CONFIG);
+
+      if (value !== undefined) config.g4.followup_scope = value;
+      assert.doesNotThrow(() => validateGateConfig(config), String(value));
+    }
+
+    // Une valeur inconnue ne rend pas le filtre inactif : avertissement, comportement d'avant.
+    const avertissements = [];
+    const avant = console.warn;
+
+    console.warn = (texte) => avertissements.push(String(texte));
+
+    try {
+      for (const value of ['autre', '', 3, true, null]) {
+        const config = structuredClone(CONFIG);
+
+        config.g4.followup_scope = value;
+        assert.doesNotThrow(() => validateGateConfig(config), String(value));
+        assert.equal(followupScope(config), 'tout_retenu', String(value));
+      }
+    } finally {
+      console.warn = avant;
+    }
+
+    assert.equal(avertissements.length, 5);
+    assert.ok(avertissements.every((texte) => texte.includes('g4.followup_scope')));
+
+    assert.equal(followupScope({ g4: { followup_scope: 'autre' } }), 'tout_retenu');
+    assert.equal(followupScope(withVariantScope(CONFIG)), 'question_ou_citation');
+    assert.equal(CONFIG.g4.followup_scope, undefined, 'la configuration d\'origine n\'est pas modifiée');
+  });
+
+  test('evaluateGate : suite d\'un message retenu valable avant, plus dans la variante', () => {
+    const base = {
+      type: 'notify', fromMe: false, timestampSeconds: Date.parse(NOW) / 1000, startedAtMs: Date.parse(NOW),
+      duplicate: false, author: { ok: true, member: MEMBERS[1], via: 'phone' },
+      content: { kind: 'text', text: 'la cuisine', forwarded: false, mentioned: [], quotedId: null, quotedParticipant: null },
+      mentionsBot: false, repliesToBot: false, repliesToRetained: false, followup: true, asked: false,
+      facts: { openNeed: () => false, openCleaningTask: () => false, openTurnToday: () => false },
+      counts: { author: 0, group: 0 }
+    };
+    const variant = withVariantScope(CONFIG);
+
+    assert.equal(evaluateGate(base, CONFIG).reason, 'd_followup');
+    assert.equal(evaluateGate(base, variant).reason, 'g4_no_match');
+    assert.equal(evaluateGate({ ...base, asked: true }, variant).reason, 'd_followup');
+    assert.equal(evaluateGate({ ...base, repliesToRetained: true }, variant).reason, 'd_followup');
+    // Sans suite ni question, le comportement d'avant est celui de la configuration livrée.
+    assert.equal(evaluateGate({ ...base, followup: false }, CONFIG).reason, 'g4_no_match');
+  });
+
+  test('evaluateGate : « c\'est fait » avec un tour du jour ouvert, seulement dans la variante', () => {
+    const input = (openTurn) => ({
+      type: 'notify', fromMe: false, timestampSeconds: Date.parse(NOW) / 1000, startedAtMs: Date.parse(NOW),
+      duplicate: false, author: { ok: true, member: MEMBERS[1], via: 'phone' },
+      content: { kind: 'text', text: 'c\'est fait', forwarded: false, mentioned: [], quotedId: null, quotedParticipant: null },
+      mentionsBot: false, repliesToBot: false, repliesToRetained: false, followup: false,
+      facts: { openNeed: () => false, openCleaningTask: () => false, openTurnToday: () => openTurn },
+      counts: { author: 0, group: 0 }
+    });
+    const variant = withVariantScope(CONFIG);
+
+    assert.equal(evaluateGate(input(true), variant).reason, 'c2_completion');
+    assert.equal(evaluateGate(input(false), variant).reason, 'g4_no_match');
+    assert.equal(evaluateGate(input(true), CONFIG).reason, 'g4_no_match', 'jamais avec la configuration livrée');
+  });
+
+  test('createGateState : la question de l\'agent dure followup_minutes, par auteur', () => {
+    const state = createGateState(CONFIG);
+    const t0 = Date.parse(NOW);
+    const minute = 60 * 1000;
+
+    assert.equal(state.askedActive('m1', t0), false);
+    state.noteRetained('m1', 'R1', t0);
+    assert.equal(state.askedActive('m1', t0 + minute), false, 'un message retenu n\'est pas une question');
+    state.noteFollowup('m2', t0);
+    assert.equal(state.askedActive('m2', t0 + 9 * minute), true);
+    assert.equal(state.askedActive('m2', t0 + 10 * minute), false);
+    assert.equal(state.askedActive('m1', t0 + minute), false);
+    // La règle d'avant continue de voir la question comme une suite.
+    assert.equal(state.followupActive('m2', t0 + minute), true);
+  });
+});
+
+describe('E03 lot 2 B2 : variante dans createGroupFlow', () => {
+  let db;
+  let now;
+  let flow;
+
+  function make({ config = CONFIG, base = null, day = NOW } = {}) {
+    db = base ?? makeFlowDb();
+    now = new Date(day);
+
+    const observer = createGroupGateObserver({ db, mode: 'shadow', loadMembers: () => MEMBERS, clock: () => now });
+
+    flow = createGroupFlow({
+      db, mode: 'shadow', groupEnabled: false, groupJid: GROUP, loadMembers: () => MEMBERS, observer,
+      clock: () => now, startedAtMs: now.getTime(), botJids: [BOT, BOT_LID], config
+    });
+  }
+
+  afterEach(() => { try { db?.close(); } catch { /* déjà fermée */ } db = null; });
+
+  const reasonOf = (spec) => flow.decide(groupMessage({ ts: Math.floor(now.getTime() / 1000), ...spec })).reason;
+  const later = (minutes) => { now = new Date(now.getTime() + minutes * 60 * 1000); };
+
+  test('« la cuisine » 3 minutes après un message retenu : retenu avant, ignoré dans la variante', () => {
+    make();
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la poubelle' }), 'c1_lexicon');
+    later(3);
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la cuisine' }), 'd_followup');
+    db.close();
+
+    make({ config: withVariantScope(CONFIG) });
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la poubelle' }), 'c1_lexicon');
+    later(3);
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la cuisine' }), 'g4_no_match');
+  });
+
+  test('variante : retenu après une question de l\'agent à cet auteur, pas pour un autre', () => {
+    make({ config: withVariantScope(CONFIG) });
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la poubelle' }), 'c1_lexicon');
+    flow.expectAnswer(2);
+    later(3);
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la cuisine' }), 'd_followup');
+    assert.equal(reasonOf({ participant: ALEX, text: 'la cuisine' }), 'g4_no_match');
+    later(20);
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la cuisine' }), 'g4_no_match');
+  });
+
+  test('variante : noteQuestion retient « la cuisine » et « oui », même sans message retenu avant, pour cet auteur seul', () => {
+    make({ config: withVariantScope(CONFIG) });
+    flow.noteQuestion(2);
+    later(2);
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la cuisine' }), 'd_followup');
+    assert.equal(reasonOf({ participant: ALEX, text: 'la cuisine' }), 'g4_no_match');
+    flow.noteQuestion(2);
+    assert.equal(reasonOf({ participant: BRUNO, text: 'oui' }), 'd_followup');
+    later(20);
+    assert.equal(reasonOf({ participant: BRUNO, text: 'oui' }), 'g4_no_match', 'la question est trop ancienne');
+  });
+
+  test('configuration livrée : noteQuestion ne change rien au filtre d\'avant', () => {
+    make({ config: CONFIG });
+    flow.noteQuestion(2);
+    later(2);
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la cuisine' }), 'g4_no_match');
+  });
+
+  test('followup_scope inconnu : le filtre reste actif et se comporte comme avant', () => {
+    const avertissements = [];
+    const avant = console.warn;
+
+    console.warn = (texte) => avertissements.push(String(texte));
+
+    try {
+      const config = structuredClone(CONFIG);
+
+      config.g4.followup_scope = 'inconnu';
+      make({ config });
+    } finally {
+      console.warn = avant;
+    }
+
+    assert.ok(avertissements.some((texte) => texte.includes('g4.followup_scope')));
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la poubelle' }), 'c1_lexicon', 'le filtre est actif');
+    later(3);
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la cuisine' }), 'd_followup', 'comme tout_retenu, donc comme avant');
+    assert.equal(reasonOf({ participant: ALEX, text: 'bonjour tout le monde' }), 'g4_no_match');
+  });
+
+  test('variante : retenu quand le message en cite un retenu, ignoré s\'il en cite un autre', () => {
+    make({ config: withVariantScope(CONFIG) });
+    assert.equal(reasonOf({ participant: BRUNO, text: 'la poubelle', id: 'RETENU1' }), 'c1_lexicon');
+    later(1);
+
+    const cite = (stanzaId) => ({
+      participant: ALEX,
+      content: { extendedTextMessage: { text: 'la cuisine', contextInfo: { stanzaId, participant: BRUNO } } }
+    });
+
+    assert.equal(reasonOf(cite('RETENU1')), 'd_followup');
+    assert.equal(reasonOf(cite('AUTRE9')), 'g4_no_match');
+  });
+
+  test('hasOpenTurnToday : tour du jour de ce membre, ouvert, après la bascule seulement', () => {
+    const avec = baseE03();
+
+    tourAspirateur(avec, 'Bruno', '2026-12-28', 'prévu');
+    tourAspirateur(avec, 'Chris', '2026-12-28', 'fait');
+    tourAspirateur(avec, 'Alex', '2026-12-29', 'prévu');
+
+    assert.equal(hasOpenTurnToday(avec, 'Bruno', '2026-12-28'), true);
+    assert.equal(hasOpenTurnToday(avec, 'Chris', '2026-12-28'), false, 'tour déjà fait');
+    assert.equal(hasOpenTurnToday(avec, 'Alex', '2026-12-28'), false, 'tour d\'un autre jour');
+    assert.equal(hasOpenTurnToday(avec, 'Bruno', '2026-12-29'), true, 'encore ouvert le lendemain (3 jours de marge)');
+    assert.equal(hasOpenTurnToday(avec, 'Bruno', '2026-12-31'), true, 'trois jours plus tard, dernier jour');
+    assert.equal(hasOpenTurnToday(avec, 'Bruno', '2027-01-01'), false, 'quatre jours plus tard, fermé');
+    assert.equal(hasOpenTurnToday(avec, null, '2026-12-28'), false);
+    assert.equal(hasOpenTurnToday(avec, 'Inconnu', '2026-12-28'), false);
+    avec.close();
+
+    // Sans la bascule, ou sans les tables : faux, sans erreur.
+    const sans = baseE03({ bascule: false });
+
+    tourAspirateur(sans, 'Bruno', '2026-12-28', 'prévu');
+    assert.equal(hasOpenTurnToday(sans, 'Bruno', '2026-12-28'), false);
+    sans.close();
+    assert.equal(hasOpenTurnToday(makeFlowDb(), 'Bruno', '2026-12-28'), false);
+  });
+
+  test('hasOpenTurnToday : un tour encore ouvert des 3 jours précédents compte, pas au-delà ni dans le futur', () => {
+    const db3 = baseE03();
+
+    tourAspirateur(db3, 'Bruno', '2026-12-25', 'rappelé'); // 3 jours avant le 28 : compte
+    tourAspirateur(db3, 'Alex', '2026-12-24', 'prévu'); // 4 jours avant : ne compte plus
+    tourAspirateur(db3, 'Chris', '2026-12-26', 'fait'); // fait : ne compte pas
+    tourAspirateur(db3, 'Chris', '2026-12-29', 'prévu'); // demain : ne compte pas
+
+    assert.equal(hasOpenTurnToday(db3, 'Bruno', '2026-12-28'), true);
+    assert.equal(hasOpenTurnToday(db3, 'Alex', '2026-12-28'), false);
+    assert.equal(hasOpenTurnToday(db3, 'Chris', '2026-12-28'), false);
+    assert.equal(hasOpenTurnToday(db3, 'Alex', '2026-12-27'), true, 'le même tour, vu du 27 : 3 jours');
+    db3.close();
+  });
+
+  test('variante : « c\'est fait » pour un tour resté ouvert de la veille, retenu', () => {
+    const base = baseE03();
+
+    tourAspirateur(base, 'Bruno', '2026-12-18', 'prévu'); // le 18 : jour de l'essai moins 2
+    make({ config: withVariantScope(CONFIG), base, day: '2026-12-20T10:00:00+01:00' });
+    assert.equal(reasonOf({ participant: BRUNO, text: 'c\'est fait' }), 'c2_completion');
+    db.close();
+
+    const loin = baseE03();
+
+    tourAspirateur(loin, 'Bruno', '2026-12-15', 'prévu'); // 5 jours avant : fermé
+    make({ config: withVariantScope(CONFIG), base: loin, day: '2026-12-20T10:00:00+01:00' });
+    assert.equal(reasonOf({ participant: BRUNO, text: 'c\'est fait' }), 'g4_no_match');
+  });
+
+  test('variante : « c\'est fait » retenu avec un tour du jour ouvert, ignoré sans', () => {
+    // 20/12 : entre deux cycles du grand ménage, aucune tâche du grand ménage ouverte.
+    const jour = '2026-12-20T10:00:00+01:00';
+    const base = baseE03();
+
+    tourAspirateur(base, 'Bruno', '2026-12-20', 'prévu');
+    make({ config: withVariantScope(CONFIG), base, day: jour });
+
+    assert.equal(reasonOf({ participant: BRUNO, text: 'c\'est fait' }), 'c2_completion');
+    assert.equal(reasonOf({ participant: ALEX, text: 'c\'est fait' }), 'g4_no_match', 'pas de tour ouvert pour Alex');
+    db.close();
+
+    // Même situation avec la configuration livrée : rien ne change.
+    const base2 = baseE03();
+
+    tourAspirateur(base2, 'Bruno', '2026-12-20', 'prévu');
+    make({ config: CONFIG, base: base2, day: jour });
+    assert.equal(reasonOf({ participant: BRUNO, text: 'c\'est fait' }), 'g4_no_match');
+  });
+});
+
+describe('E03 lot 2 B1 : compteurs de mesure du tri (gate.measure)', () => {
+  let db;
+  let now;
+  let flow;
+
+  function make({ config = CONFIG, mesure = false, base = null, day = NOW, enveloppe = null } = {}) {
+    db = base ?? makeFlowDb();
+    now = new Date(day);
+
+    if (mesure) setSwitch(db, 'gate.measure', true);
+
+    const reel = createGroupGateObserver({ db, mode: 'shadow', loadMembers: () => MEMBERS, clock: () => now });
+    const observer = enveloppe ? enveloppe(reel) : reel;
+
+    flow = createGroupFlow({
+      db, mode: 'shadow', groupEnabled: false, groupJid: GROUP, loadMembers: () => MEMBERS, observer,
+      clock: () => now, startedAtMs: now.getTime(), botJids: [BOT, BOT_LID], config
+    });
+  }
+
+  afterEach(() => { try { db?.close(); } catch { /* déjà fermée */ } db = null; });
+
+  const say = (spec) => flow.decide(groupMessage(spec));
+  const later = (minutes) => { now = new Date(now.getTime() + minutes * 60 * 1000); };
+  const mesures = () => statsRows(db, "WHERE outcome IN ('variante_ignore', 'variante_retient', 'ignore_verbe_fin')")
+    .map((r) => `${r.outcome}/${r.reason}=${r.count}`);
+
+  function scenario() {
+    say({ participant: BRUNO, text: 'la poubelle' });
+    later(3);
+    say({ participant: BRUNO, text: 'la cuisine' });
+    say({ participant: ALEX, text: 'bonjour tout le monde' });
+    say({ participant: ALEX, text: 'j\'ai tout lavé' });
+  }
+
+  test('fonction éteinte ou absente : aucun compteur de mesure, décisions inchangées', () => {
+    make();
+    scenario();
+    assert.deepEqual(mesures(), []);
+    assert.deepEqual(decisionCounts(db), { 'retained/c1_lexicon': 1, 'retained/d_followup': 1, 'ignored/g4_no_match': 2 });
+  });
+
+  test('allumée : le message que la variante ignorerait, et le verbe de fin ignoré', () => {
+    make({ mesure: true });
+    scenario();
+    assert.deepEqual(mesures(), ['ignore_verbe_fin/g4_no_match=1', 'variante_ignore/d_followup=1']);
+    // Les décisions réelles sont les mêmes qu'éteinte.
+    assert.deepEqual(decisionCounts(db), { 'retained/c1_lexicon': 1, 'retained/d_followup': 1, 'ignored/g4_no_match': 2 });
+  });
+
+  test('allumée : le message que la variante retiendrait (tour du jour ouvert) est compté', () => {
+    const base = baseE03();
+
+    tourAspirateur(base, 'Bruno', '2026-12-20', 'prévu');
+    addOperation(base);
+    // Pas de table ob_switches avec sw_fonctions : on la crée pour l'ancien chemin.
+    base.exec('DROP TABLE sw_fonctions');
+    make({ mesure: true, base, day: '2026-12-20T10:00:00+01:00' });
+
+    const result = say({ participant: BRUNO, text: 'c\'est fait', ts: Math.floor(now.getTime() / 1000) });
+
+    assert.equal(result.retained, false);
+    assert.deepEqual(mesures(), ['ignore_verbe_fin/g4_no_match=1', 'variante_retient/c2_completion=1']);
+  });
+
+  test('variante déjà en service : pas de comparaison, les deux compteurs de variante restent à zéro', () => {
+    make({ mesure: true, config: withVariantScope(CONFIG) });
+    scenario();
+    assert.deepEqual(mesures().filter((l) => l.startsWith('variante_')), []);
+  });
+
+  test('une erreur de mesure ne fait perdre aucun message : la décision est rendue comme éteinte', () => {
+    const erreurs = [];
+    const lance = (reel) => ({
+      ...reel,
+      count: (mode, outcome, reason) => {
+        if (['variante_ignore', 'variante_retient', 'ignore_verbe_fin'].includes(outcome)) {
+          erreurs.push(outcome);
+          throw new Error('mesure en panne');
+        }
+
+        return reel.count(mode, outcome, reason);
+      }
+    });
+
+    make({ mesure: true, enveloppe: lance });
+
+    const premier = say({ participant: BRUNO, text: 'la poubelle' });
+
+    later(3);
+
+    const suite = say({ participant: BRUNO, text: 'la cuisine' });
+    const verbe = say({ participant: ALEX, text: 'j\'ai tout lavé' });
+
+    assert.equal(erreurs.length >= 2, true, 'les erreurs de mesure ont bien eu lieu');
+    assert.deepEqual([premier.retained, premier.reason], [true, 'c1_lexicon']);
+    assert.deepEqual([suite.retained, suite.reason], [true, 'd_followup']);
+    assert.deepEqual([verbe.retained, verbe.reason], [false, 'g4_no_match']);
+    assert.deepEqual(decisionCounts(db), { 'retained/c1_lexicon': 1, 'retained/d_followup': 1, 'ignored/g4_no_match': 1 });
+  });
+
+  test('aucun texte ni identifiant dans les compteurs', () => {
+    make({ mesure: true });
+    scenario();
+
+    const raw = JSON.stringify(statsRows(db));
+
+    for (const interdit of ['cuisine', 'poubelle', 'lavé', '33600', '@']) assert.ok(!raw.includes(interdit), interdit);
+  });
+
+  test('un message écarté avant G4 (url, vide, réaction) n\'est jamais compté', () => {
+    make({ mesure: true });
+    say({ participant: BRUNO, text: 'regarde https://exemple.test c\'est fait' });
+    say({ participant: BRUNO, text: '  ' });
+    say({ participant: BRUNO, content: { reactionMessage: { text: '✅' } } });
+    assert.deepEqual(mesures(), []);
   });
 });

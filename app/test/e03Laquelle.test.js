@@ -258,6 +258,26 @@ test('question des textiles d\'un cycle antérieur : sans échéance connue, pas
   aucunDeuxPoints(questionTextiles(null));
 });
 
+test('outil : la question posée est signalée au runtime (questionPosee), pas sans question', () => {
+  const db = avec();
+  const posee = contexte('Alex', JOUR, { userText: 'j\'ai fini' });
+  const resultat = executeHouseholdTool(db, 'declare_my_cleaning_task_done', { task_code: 'bathroom', cycle: 'en_cours' }, posee);
+
+  assert.equal(resultat.refusal, 'ambiguous_task');
+  assert.equal(posee.questionPosee, true);
+
+  const nette = contexte('Alex', JOUR, { userText: 'la douche' });
+
+  assert.equal(executeHouseholdTool(db, 'declare_my_cleaning_task_done', { task_code: 'bathroom', cycle: 'en_cours' }, nette).done, true);
+  assert.equal(nette.questionPosee, undefined);
+
+  // Fonction éteinte : aucune question, aucun signal.
+  const eteinte = contexte('Alex', JOUR, { userText: 'j\'ai fini' });
+
+  executeHouseholdTool(sans(), 'declare_my_cleaning_task_done', { task_code: 'bathroom', cycle: 'en_cours' }, eteinte);
+  assert.equal(eteinte.questionPosee, undefined);
+});
+
 test('outil : « le grand ménage », « la douche », « oui » et les autres ne posent plus laquelle, la déclaration part', () => {
   for (const texte of ['le grand ménage', 'la douche', 'les sanitaires', 'j\'ai lavé le sol', 'seulement mon passage', 'le séjour']) {
     const db = avec();

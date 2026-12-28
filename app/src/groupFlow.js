@@ -21,18 +21,22 @@
 // L'état (limites horaires,
 // messages vus ou retenus) reste en mémoire et ne contient aucun texte.
 
-import { basculeActive } from './tours/lecture.js';
+import { FOYER, basculeActive } from './tours/lecture.js';
 import {
   GROUP_GATE_SWITCH,
   createGateState,
   directLimits,
   evaluateGate,
+  followupScope,
   groupLiveState,
   loadGateConfig,
+  matchesCompletionVerb,
   normalizeJid,
   readGroupMessage,
-  validateGateConfig
+  validateGateConfig,
+  withVariantScope
 } from './groupGate.js';
+import { MESURES_TRI_SWITCH } from './trace.js';
 import { resolveGroupAuthor } from './groupIdentity.js';
 import { readVoiceNote } from './voice.js';
 import { messageTimestampSeconds } from './observation/extract.js';
@@ -116,6 +120,25 @@ export function hasOpenCleaningTask(db, memberName, today) {
       return false;
     }
   });
+}
+
+// E03 lot 2 (B2), variante question_ou_citation seulement : l'auteur a un tour du quotidien encore ouvert, celui d'aujourd'hui
+// ou l'un des 3 jours précédents (volets, aspirateur d'entretien...), lu dans tr_tours après la bascule. Sans la
+// bascule, sans la table ou en cas d'erreur : false.
+export function hasOpenTurnToday(db, memberName, today) {
+  try {
+    if (!memberName || !basculeActive(db) || !tablePresent(db, 'tr_tours')) return false;
+
+    return Boolean(db.prepare(`
+      SELECT 1 FROM tr_tours AS t JOIN members AS m ON m.id = t.titulaire_id
+      WHERE t.foyer_id = ? AND t.genre = 'quotidien' AND m.name = ?
+        AND t.jour BETWEEN date(?, '-3 day') AND ?
+        AND t.etat IN ('prévu', 'rappelé')
+      LIMIT 1
+    `).get(FOYER, memberName, today, today));
+  } catch {
+    return false;
+  }
 }
 
 // botJids : tableau ou fonction retournant les identifiants du bot
@@ -229,6 +252,45 @@ export function createGroupFlow({
     }
   }
 
+  // E03 lot 2 (B1) : fonction mesures_tri (ancien nom gate.measure), éteinte par défaut ; un doute éteint.
+  function mesuresTriAllumees() {
+    try {
+      return loadSwitches(db)[MESURES_TRI_SWITCH] === true;
+    } catch {
+      return false;
+    }
+  }
+
+  const configVariante = gateConfig ? withVariantScope(gateConfig) : null;
+
+  // Compteurs sans texte dans hk_group_gate_stats, seulement pour un message qui a passé G0 à G3 :
+  //  - variante_ignore : retenu par le filtre en service, que la variante question_ou_citation aurait ignoré
+  //    (motif = celui du filtre en service) ;
+  //  - variante_retient : ignoré en service, que la variante aurait retenu (motif = celui de la variante) ;
+  //  - ignore_verbe_fin : ignoré en service (g4_no_match) alors que le message contient un verbe de fin, pour
+  //    approcher les « c'est fait » perdus.
+  // Quand la variante est déjà en service, les deux premiers restent à zéro (la décision est la même).
+  function compterTri(input, result, content, statsMode) {
+    if (/^g[0-3]_/.test(result.reason)) return;
+
+    const variante = followupScope(gateConfig) === 'question_ou_citation'
+      ? result
+      : evaluateGate(input, configVariante);
+
+    if (result.retained && !variante.retained) {
+      observer.count(statsMode, 'variante_ignore', result.reason);
+    } else if (!result.retained && variante.retained) {
+      observer.count(statsMode, 'variante_retient', variante.reason);
+    }
+
+    if (
+      !result.retained && result.reason === 'g4_no_match' &&
+      matchesCompletionVerb(content.text, gateConfig)
+    ) {
+      observer.count(statsMode, 'ignore_verbe_fin', result.reason);
+    }
+  }
+
   // Les trois conditions du live, relues à chaque message (arrêt immédiat en
   // éteignant l'interrupteur).
   function liveState() {
@@ -271,7 +333,7 @@ export function createGroupFlow({
         .map(normalizeJid)
         .some((jid) => jid !== '' && bots.has(jid));
 
-      const result = evaluateGate({
+      const input = {
         type: options.type ?? 'notify',
         fromMe: key.fromMe === true,
         fromBot,
@@ -288,21 +350,35 @@ export function createGroupFlow({
         ),
         repliesToRetained: content.kind === 'text' && state.isRetainedId(content.quotedId),
         followup: authorKey !== null && state.followupActive(authorKey, nowMs),
+        // B2 : question de l'agent à cet auteur (variante question_ou_citation seulement).
+        asked: authorKey !== null && state.askedActive(authorKey, nowMs),
         facts: {
           openNeed: () => hasOpenNeed(db, nowMs, gateConfig.g4.need_open_hours),
           openCleaningTask: () => hasOpenCleaningTask(
             db, author.member?.name, parisDay(clock())
-          )
+          ),
+          // B2 : lu seulement dans la variante.
+          openTurnToday: () => hasOpenTurnToday(db, author.member?.name, parisDay(clock()))
         },
         counts: authorKey ? state.counts(authorKey, nowMs) : { author: 0, group: 0 },
         directCounts: authorKey
           ? state.directCounts(authorKey, nowMs) : { author: 0, group: 0 }
-      }, gateConfig);
+      };
+
+      const result = evaluateGate(input, gateConfig);
 
       // Auteur résolu (compteur E4) : seulement pour un message qui passe G0.
       if (!result.reason.startsWith('g0_')) observer.observe(message, statsMode);
 
       observer.count(statsMode, result.retained ? 'retained' : 'ignored', result.reason);
+
+      // E03 lot 2 (B1) : compteurs de comparaison avec la variante, seulement si mesures_tri est allumée. Une erreur
+      // de mesure ne fait perdre aucun message : elle est avalée ici, la décision ci-dessus est inchangée.
+      try {
+        if (mesuresTriAllumees()) compterTri(input, result, content, statsMode);
+      } catch {
+        // Mesure seule, sans effet.
+      }
 
       // E17 : tout texte d'un auteur reconnu qui a passé G0 à G3 est gardé en
       // local, sans numéro, retenu par G4 ou non (aucun effet si les
@@ -464,6 +540,8 @@ export function createGroupFlow({
     // les déclarations écrites), et l'attente d'une réponse à une question.
     isLive: () => Boolean(gateConfig) && liveState().live,
     expectAnswer: (memberId) => state?.noteFollowup(`m${memberId}`, clock().getTime()),
+    // B2 : l'agent vient d'écrire une question à cette personne (variante du tri seulement).
+    noteQuestion: (memberId) => state?.noteQuestion(`m${memberId}`, clock().getTime()),
     canReply: () => (state ? state.canReply(clock().getTime()) : false),
     noteReply: () => state?.noteReply(clock().getTime()),
     count: (outcome, reason, statsMode = 'live') => observer.count(statsMode, outcome, reason),

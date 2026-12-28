@@ -1,4 +1,5 @@
 
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 import {
@@ -123,6 +124,34 @@ const MAX_MESSAGE_LENGTH = 3000;
 const MAX_HISTORY = 16;
 // Les réponses réussies prennent 1 à 15 s ; au-delà on passe au modèle suivant.
 const REQUEST_TIMEOUT_MS = 25000;
+
+// E03 lot 2 (C2) : fonction cahier_garde, ancien nom d'interrupteur handbook.colon_guard. Relue à chaque réponse ;
+// absente du catalogue, éteinte, ou doute : false.
+export const INTERRUPTEUR_CAHIER_GARDE = 'handbook.colon_guard';
+
+export function cahierGardeAllumee(db) {
+  try {
+    return loadSwitches(db)[INTERRUPTEUR_CAHIER_GARDE] === true;
+  } catch {
+    return false;
+  }
+}
+
+// E03 lot 2 (D1) : délai par appel de génération, réglable dans config/conversation.json (clé gemini_timeout_ms,
+// entier de 1 000 à 60 000). Fichier ou valeur absente ou invalide : 25 000 ms, comme avant. Relu à chaque appel.
+export function conversationFile() {
+  return process.env.HOUSEKEEPER_CONVERSATION_FILE || '/app/config/conversation.json';
+}
+
+export function delaiParAppel(file = conversationFile()) {
+  try {
+    const valeur = JSON.parse(readFileSync(file, 'utf8'))?.gemini_timeout_ms;
+
+    return Number.isInteger(valeur) && valeur >= 1000 && valeur <= 60000 ? valeur : REQUEST_TIMEOUT_MS;
+  } catch {
+    return REQUEST_TIMEOUT_MS;
+  }
+}
 // Un modèle saturé ou muet passe en dernier pendant ce délai.
 const MODEL_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -866,13 +895,14 @@ async function apiRequest(
   fetchImpl,
   key,
   path,
-  init = {}
+  init = {},
+  timeoutMs = REQUEST_TIMEOUT_MS
 ) {
   const controller = new AbortController();
 
   const timeout = setTimeout(
     () => controller.abort(),
-    REQUEST_TIMEOUT_MS
+    timeoutMs
   );
 
   try {
@@ -999,20 +1029,25 @@ async function generate(fetchImpl, key, model, body) {
       fetchImpl,
       key,
       `/models/${encodeURIComponent(model)}:generateContent`,
-      { method: 'POST', body }
+      { method: 'POST', body },
+      delaiParAppel()
     );
 
+    // body et response : simples références pour l'export Langfuse (éteint par défaut), jamais copiées ici.
     trace?.gemini({
       model,
       ms: trace.clockMs() - startedMs,
       status: 200,
-      usage: response.usageMetadata
+      usage: response.usageMetadata,
+      body,
+      response,
+      startMs: startedMs
     });
 
     return response;
   } catch (error) {
     trace?.gemini({
-      model, ms: trace.clockMs() - startedMs, status: error?.status ?? 0
+      model, ms: trace.clockMs() - startedMs, status: error?.status ?? 0, body, startMs: startedMs
     });
     throw error;
   }
@@ -1161,6 +1196,9 @@ export function createAgentRuntime({
   // C6 : participants du groupe (lecture seule), pour mentionner la personne
   // dans les messages qui suivent une réaction. Facultatif.
   groupParticipants = null,
+  // E03 lot 2 : exporteur Langfuse (langfuse.js), construit au démarrage sans aucun accès réseau. Absent ou
+  // éteint, rien ne change.
+  exporter = null,
   // Paramètres de test ; valeurs de production par défaut.
   dbFile = DB_FILE,
   executeTool = executeHouseholdTool,
@@ -1224,7 +1262,7 @@ export function createAgentRuntime({
   entree.demarrage();
 
   // P11 : suivi par message (interrupteur trace.log, fermé par défaut).
-  const tracer = createTracer({ db, clock });
+  const tracer = createTracer({ db, clock, exporter });
 
   // P12 : réglages d'environnement et fichiers de règles, relevés au démarrage
   // puis toutes les heures. Sans la table du journal d'audit, rien n'est fait.
@@ -1407,6 +1445,8 @@ export function createAgentRuntime({
         // C10 : message adressé au bot (mention ou réponse à l'un de ses
         // messages) ; décidé par le filtre, jamais par le message.
         direct: decision.direct === true,
+        // Motif du filtre (suivi, mesures_tri seulement) : un mot du vocabulaire, jamais de texte.
+        motif: decision.reason,
         // Texte nettoyé (G6) : mentions et numéros remplacés.
         text: decision.text,
         // Marque interne : « voice » si le texte vient d'une transcription.
@@ -1576,8 +1616,17 @@ export function createAgentRuntime({
       // contexte de 7 jours (borne de départ de search_history).
       memoryFloorMs: null,
       // P14 et P15 : rapport construit par l'outil, envoyé tel quel.
-      systemReport: null
+      systemReport: null,
+      // E03 lot 2 : exporteur Langfuse, pour la ligne de l'état (administratrice) ; nombre d'écritures du tour.
+      mesures: exporter,
+      writesApplied: 0
     };
+
+    // E03 lot 2 (B1) : motif du filtre et nombre d'écritures, gardés par le suivi seulement si mesures_tri est
+    // allumée (sinon ces deux appels ne font rien).
+    if (identity.isGroup && identity.motif) trace?.motif(identity.motif);
+
+    trace?.ecritures(() => toolContext.writesApplied);
 
     // Outils des obligations : fermés tant que la fonction est éteinte.
     const features = obligationFeatures(db);
@@ -1968,18 +2017,25 @@ export function createAgentRuntime({
       // caractères : la garde compare ce qui part vraiment.
       const quotes = toolContext.handbookQuotes;
 
+      // E03 lot 2 (C2), fonction cahier_garde (ancien nom handbook.colon_guard), éteinte par défaut : une réponse
+      // qui contient une citation et un deux-points est remplacée par le texte construit par le code, sans
+      // deux-points. Éteinte ou absente du catalogue, rien ne change.
+      const deuxPoints = quotes.length > 0 && answer.includes(':') && cahierGardeAllumee(db);
+
       if (
         quotes.length &&
         (!identity.isGroup || !isNoReply(answer)) &&
-        !quotes.every((quote) => quoteReproduced(
+        (deuxPoints || !quotes.every((quote) => quoteReproduced(
           answer.slice(0, 3500), quote.consignes
-        ))
+        )))
       ) {
         answer = fallbackText(quotes);
         pieces = chunkMessage(answer);
 
         console.warn(
-          '📖 Réponse sans la citation du cahier : texte construit envoyé.'
+          deuxPoints
+            ? '📖 Réponse avec un deux-points autour de la citation du cahier : texte construit envoyé.'
+            : '📖 Réponse sans la citation du cahier : texte construit envoyé.'
         );
       }
 
@@ -2117,6 +2173,16 @@ export function createAgentRuntime({
             });
 
             pieceIndex += 1;
+          }
+
+          // E03 lot 2 (B2) : une réponse du groupe qui pose une question (se termine par « ? ») ou la question de la
+          // garde de désambiguïsation est une attente de réponse pour la variante du tri. Sans effet sur le filtre
+          // d'avant (la trace n'est lue que par la variante).
+          if (
+            identity.isGroup && identity.member?.member_id != null &&
+            ((pieces || [answer]).some((texte) => String(texte).trim().endsWith('?')) || toolContext.questionPosee === true)
+          ) {
+            groupFlow.noteQuestion(identity.member.member_id);
           }
 
           if (identity.isGroup && identity.direct === true) {

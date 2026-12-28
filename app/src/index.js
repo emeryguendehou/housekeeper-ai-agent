@@ -26,6 +26,7 @@ import { createButtonTestRunner, createButtonTransport } from './doneButtons.js'
 import { createTestOutboxSender } from './testOutboxSender.js';
 import { createProductionOutboxSender } from './productionOutboxSender.js';
 import { createAgentRuntime } from './agentRuntime.js';
+import { createLangfuseExporter } from './langfuse.js';
 import { createWhatsAppSession } from './whatsappSession.js';
 
 // ============================================================
@@ -496,6 +497,9 @@ function start() {
   // Créé une seule fois : ses minuteries et ses files survivent aux coupures.
   agent = createAgentRuntime({
     fetchImpl: approvedGeminiFetch,
+    // E03 lot 2 : export des mesures vers Langfuse. Construit ici sans aucun accès réseau, ni fichier, ni minuterie ;
+    // éteint tant que la fonction mesures_langfuse, la clé, le projet et l'adresse ne sont pas tous en place.
+    exporter: createLangfuseExporter(),
     sendMessage: controlledSendMessage,
     isConnected,
     groupJid: ALLOWED_GROUP_ID,

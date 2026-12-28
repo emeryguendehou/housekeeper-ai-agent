@@ -41,6 +41,10 @@ Les absences et remplacements, le grand ménage entre présents, les vacances, l
 
 Ces fonctions sont vérifiées par les suites de tests et par des déroulés sur une copie de la base, sans envoi. Elles n'ont pas encore été essayées en conditions réelles : allumez-les une à une, d'abord sur une copie. Plusieurs supposent que la bascule vers le nouveau moteur de tours soit faite. La marche à suivre est dans [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
+## Mesures facultatives
+
+Le code sait envoyer à Langfuse ce qui part déjà vers l'IA, sans numéro ni identifiant, et mesurer le tri du groupe. Tout est éteint : sans clé, sans configuration et sans interrupteur, rien ne part. La configuration n'est pas encore fournie à l'installation. `scripts/essai_lot2.sh` montre sur une copie ce qui serait envoyé, sans réseau.
+
 ## Schéma de l'agent
 
 ```mermaid

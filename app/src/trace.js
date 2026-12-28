@@ -16,6 +16,10 @@ import { loadSwitches } from './obligations.js';
 
 export const TRACE_SWITCH = 'trace.log';
 
+// E03 lot 2 (B1) : fonction mesures_tri (ancien nom d'interrupteur gate.measure), éteinte par défaut. Allumée, la
+// trace garde le motif du filtre du groupe et le nombre d'écritures du message (colonnes filtre_motif et ecritures).
+export const MESURES_TRI_SWITCH = 'gate.measure';
+
 const FIELDS = Object.freeze([
   'channel', 'kind', 'name', 'model', 'status', 'outcome', 'reason', 'ms',
   'total_ms', 'reply_ms', 'calls', 'errors', 'tokens_in', 'tokens_out',
@@ -49,6 +53,17 @@ export function initializeTrace(db) {
 
     CREATE INDEX IF NOT EXISTS hk_trace_received ON hk_trace(received_at);
   `);
+
+  migrerTrace(db);
+}
+
+// E03 lot 2 (B1) : colonnes ajoutées à hk_trace, vides tant que mesures_tri est éteinte. Migration additive et
+// rejouable (modèle de migrerJournalEffacement) ; l'ancien code liste ses colonnes à l'insertion et n'est pas gêné.
+export function migrerTrace(db) {
+  const colonnes = new Set(db.prepare('PRAGMA table_info(hk_trace)').all().map((colonne) => colonne.name));
+
+  if (!colonnes.has('filtre_motif')) db.exec('ALTER TABLE hk_trace ADD COLUMN filtre_motif TEXT');
+  if (!colonnes.has('ecritures')) db.exec('ALTER TABLE hk_trace ADD COLUMN ecritures INTEGER');
 }
 
 export function safeFields(fields = {}) {
@@ -69,18 +84,35 @@ export function safeFields(fields = {}) {
   return result;
 }
 
-export function createTracer({ db, clock = () => new Date(), logger = console }) {
-  function enabled() {
+// exporter (facultatif, langfuse.js) : demande à chaque message s'il est actif ; absent ou éteint, le suivi ne garde
+// aucune référence au corps ni à la réponse de Gemini et ne pousse rien.
+export function createTracer({ db, clock = () => new Date(), logger = console, exporter = null }) {
+  // Interrupteurs relus à chaque message ; un doute éteint tout.
+  function switches() {
     try {
-      return Boolean(db) && loadSwitches(db)[TRACE_SWITCH] === true;
+      return db ? loadSwitches(db) : {};
     } catch {
-      return false;
+      return {};
     }
   }
 
   function start(channel, kind) {
-    if (!enabled()) return null;
+    const on = switches();
 
+    if (on[TRACE_SWITCH] !== true) return null;
+
+    let exporte = false;
+
+    try {
+      exporte = exporter?.actif?.(on) === true;
+    } catch {
+      exporte = false;
+    }
+
+    const mesures = on[MESURES_TRI_SWITCH] === true;
+    const gens = [];
+    let filtreMotif = null;
+    let lireEcritures = null;
     const id = randomBytes(6).toString('hex');
     const received = clock();
     const startedMs = received.getTime();
@@ -117,7 +149,22 @@ export function createTracer({ db, clock = () => new Date(), logger = console })
         if (replyMs === null) replyMs = elapsed();
         step('reply', { kind: how, ms: replyMs });
       },
-      gemini({ model, ms, status, usage }) {
+      // Motif du filtre du groupe (a_mention, c1_lexicon, d_followup...), gardé seulement avec mesures_tri.
+      motif(valeur) {
+        if (mesures && typeof valeur === 'string' && SAFE_WORD.test(valeur)) filtreMotif = valeur;
+      },
+      // Fonction qui donne le nombre d'écritures faites ce tour-ci, lue à la fin (mesures_tri seulement).
+      ecritures(lire) {
+        if (mesures && typeof lire === 'function') lireEcritures = lire;
+      },
+      // body et response : simples références, sans copie, gardées seulement si l'export est actif.
+      gemini({ model, ms, status, usage, body, response, startMs }) {
+        if (exporte) {
+          gens.push({
+            modele: model, debutMs: startMs, ms, statut: status, usage, corps: body, reponse: response
+          });
+        }
+
         const tokensIn = Number(usage?.promptTokenCount) || 0;
         const tokensOut =
           (Number(usage?.candidatesTokenCount) || 0) +
@@ -142,19 +189,72 @@ export function createTracer({ db, clock = () => new Date(), logger = console })
           calls: totals.calls, errors: totals.errors
         });
 
+        const valeurs = [
+          id, received.toISOString(), channel, kind, outcome, replyMs, total,
+          totals.calls, totals.errors, totals.tokensIn, totals.tokensOut
+        ];
+
         try {
-          db.prepare(`
-            INSERT OR IGNORE INTO hk_trace (
-              trace_id, received_at, channel, kind, outcome, reply_ms,
-              total_ms, gemini_calls, gemini_errors, prompt_tokens, output_tokens
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `).run(
-            id, received.toISOString(), channel, kind, outcome, replyMs, total,
-            totals.calls, totals.errors, totals.tokensIn, totals.tokensOut
-          );
+          let ecrit = false;
+
+          // mesures_tri allumée : deux colonnes de plus (ajoutées au démarrage). Si elles manquent, l'insertion
+          // d'avant sert de repli.
+          if (mesures) {
+            try {
+              let ecritures = null;
+
+              try {
+                ecritures = lireEcritures ? Math.max(0, Math.trunc(Number(lireEcritures()) || 0)) : null;
+              } catch {
+                ecritures = null;
+              }
+
+              db.prepare(`
+                INSERT OR IGNORE INTO hk_trace (
+                  trace_id, received_at, channel, kind, outcome, reply_ms,
+                  total_ms, gemini_calls, gemini_errors, prompt_tokens, output_tokens,
+                  filtre_motif, ecritures
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              `).run(...valeurs, filtreMotif, ecritures);
+              ecrit = true;
+            } catch {
+              ecrit = false;
+            }
+          }
+
+          if (!ecrit) {
+            db.prepare(`
+              INSERT OR IGNORE INTO hk_trace (
+                trace_id, received_at, channel, kind, outcome, reply_ms,
+                total_ms, gemini_calls, gemini_errors, prompt_tokens, output_tokens
+              )
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `).run(...valeurs);
+          }
         } catch (error) {
           logger.warn(`⚠️ Suivi non enregistré (${error?.name || 'Error'}).`);
+        }
+
+        // Export Langfuse (éteint par défaut) : seulement pousser la fiche dans la file, rien d'autre. Une trace
+        // sans aucun appel Gemini n'est pas exportée.
+        if (exporte && totals.calls > 0) {
+          try {
+            exporter.empiler({
+              id,
+              recuMs: startedMs,
+              canal: channel,
+              genre: kind,
+              issue: outcome,
+              replyMs,
+              totalMs: total,
+              appels: totals.calls,
+              erreurs: totals.errors,
+              gens
+            }, switches);
+          } catch {
+            // L'export ne gêne jamais la réponse.
+          }
         }
       }
     };

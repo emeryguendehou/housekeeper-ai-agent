@@ -308,6 +308,9 @@ export function gardeDesambiguation(db, outil, args, context, jour) {
 
   if (!trouve) return null;
 
+  // E03 lot 2 : la question va être posée ; le runtime du groupe s'en sert pour la variante du tri (suite attendue).
+  if (context && typeof context === 'object') context.questionPosee = true;
+
   return {
     done: false,
     refusal: REFUS_AMBIGU,

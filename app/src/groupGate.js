@@ -105,6 +105,22 @@ export const DEFAULT_DIRECT_LIMITS = Object.freeze({ author: 10, group: 20 });
 // Motifs G4 qui désignent un message adressé au bot.
 export const DIRECT_REASONS = Object.freeze(['a_mention', 'b_reply_bot']);
 
+// E03 lot 2 (B2) : portée de la règle d (suite du même auteur), clé facultative g4.followup_scope.
+//  - absente ou tout_retenu : comportement d'avant (tout message retenu ouvre une suite de followup_minutes) ;
+//  - question_ou_citation : la suite ne vaut qu'après une question de l'agent à cet auteur, ou pour une réponse à un
+//    message retenu ; dans cette variante seulement, la règle c2 compte aussi un tour du jour de l'auteur.
+// Éteinte tant que la clé n'est pas posée dans config/group_gate.json (à valider avant de l'allumer).
+export const FOLLOWUP_SCOPES = Object.freeze(['tout_retenu', 'question_ou_citation']);
+
+export function followupScope(config) {
+  return config?.g4?.followup_scope === 'question_ou_citation' ? 'question_ou_citation' : 'tout_retenu';
+}
+
+// Copie de la configuration avec la variante, pour mesurer ce qu'elle aurait décidé (mesures_tri).
+export function withVariantScope(config) {
+  return { ...config, g4: { ...config.g4, followup_scope: 'question_ou_citation' } };
+}
+
 export function directLimits(config) {
   return {
     author: config?.g5?.direct_per_author_per_hour ?? DEFAULT_DIRECT_LIMITS.author,
@@ -137,6 +153,11 @@ export function validateGateConfig(config) {
   ensure(wordList(config.g4?.completion_verbs), 'g4.completion_verbs invalide.');
   ensure(positiveInt(config.g4?.need_open_hours), 'g4.need_open_hours invalide.');
   ensure(positiveInt(config.g4?.followup_minutes), 'g4.followup_minutes invalide.');
+  // Clé facultative : une valeur inconnue ne rend pas le filtre inactif, elle retombe sur tout_retenu (comportement
+  // d'avant, voir followupScope) avec un avertissement.
+  if (config.g4.followup_scope !== undefined && !FOLLOWUP_SCOPES.includes(config.g4.followup_scope)) {
+    console.warn('⚠️ Filtre du groupe : g4.followup_scope inconnu, comportement d\'avant (tout_retenu).');
+  }
 
   ensure(positiveInt(config.g5?.per_author_per_hour), 'g5.per_author_per_hour invalide.');
   ensure(positiveInt(config.g5?.per_group_per_hour), 'g5.per_group_per_hour invalide.');
@@ -153,7 +174,8 @@ export function validateGateConfig(config) {
   return config;
 }
 
-export function loadGateConfig(file = GROUP_GATE_FILE) {
+// Le fichier par défaut est relu à l'appel (même valeur qu'avant en service ; les essais peuvent le changer).
+export function loadGateConfig(file = process.env.HOUSEKEEPER_GROUP_GATE_FILE || GROUP_GATE_FILE) {
   return validateGateConfig(JSON.parse(readFileSync(file, 'utf8')));
 }
 
@@ -342,6 +364,7 @@ export function createGateState(config) {
   const seen = new Set();
   const retainedIds = new Set();
   const lastRetained = new Map(); // auteur -> heure (ms) du dernier message retenu
+  const asked = new Map();        // B2 : auteur -> heure (ms) de la dernière question de l'agent
   const perAuthor = new Map();    // auteur -> heures (ms) des messages retenus
   const perAuthorDirect = new Map(); // C10 : idem, messages adressés au bot
   let perGroupDirect = [];
@@ -377,6 +400,20 @@ export function createGateState(config) {
     // les minutes qui suivent compte comme une suite (d).
     noteFollowup(author, nowMs) {
       lastRetained.set(author, nowMs);
+      asked.set(author, nowMs);
+    },
+
+    // B2 : l'agent a écrit une question à cet auteur (réponse se terminant par « ? » ou question de désambiguïsation).
+    // Ne touche pas à la règle d'avant (lastRetained) : seule la variante lit cette trace.
+    noteQuestion(author, nowMs) {
+      asked.set(author, nowMs);
+    },
+
+    // B2 : le bot a posé une question à cet auteur il y a moins de N minutes (variante question_ou_citation).
+    askedActive(author, nowMs) {
+      const last = asked.get(author);
+
+      return last !== undefined && nowMs - last < config.g4.followup_minutes * 60 * 1000;
     },
 
     // d : le message cité est un message retenu.
@@ -513,16 +550,20 @@ export function evaluateGate(input, config) {
 
   // G4
   let reason = null;
+  const variant = followupScope(config) === 'question_ou_citation';
 
   if (input.mentionsBot === true) reason = 'a_mention';
   else if (input.repliesToBot === true) reason = 'b_reply_bot';
   else if (matchesLexicon(text, config)) reason = 'c1_lexicon';
   else if (
     matchesCompletionVerb(text, config) &&
-    (input.facts?.openNeed?.() === true || input.facts?.openCleaningTask?.() === true)
+    (input.facts?.openNeed?.() === true || input.facts?.openCleaningTask?.() === true ||
+      (variant && input.facts?.openTurnToday?.() === true))
   ) {
     reason = 'c2_completion';
-  } else if (input.followup === true || input.repliesToRetained === true) {
+  } else if (
+    (variant ? input.asked === true : input.followup === true) || input.repliesToRetained === true
+  ) {
     reason = 'd_followup';
   }
 

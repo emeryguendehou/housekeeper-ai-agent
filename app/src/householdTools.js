@@ -1315,7 +1315,11 @@ function executeWrite(
 
     // E03 : un refus ({ done: false, refusal }) est journalisé mais n'écrit
     // rien ; il ne bloque pas la relance et ne fait pas dire « enregistré ».
-    if (isRealWrite(result)) context.writeApplied = true;
+    if (isRealWrite(result)) {
+      context.writeApplied = true;
+      // E03 lot 2 (B1) : nombre d'écritures du tour, lu par le suivi seulement si mesures_tri est allumée.
+      if (Number.isInteger(context.writesApplied)) context.writesApplied += 1;
+    }
 
     return result;
   } catch (error) {

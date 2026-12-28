@@ -18,6 +18,9 @@ Ce que le test prouve :
 - --depuis, --format json, table absente, base vide, base absente ;
 - le relevé ne change pas la base (empreinte du fichier et du WAL ; seul
   l'index -shm peut bouger) et ouvre la base en lecture seule ;
+- E03 lot 2 : messages du groupe envoyés à Gemini répartis par motif du filtre,
+  utile = réponse (texte ou ✅) ou écriture sans réponse, inutile sinon ; sans les
+  colonnes filtre_motif et ecritures, le relevé est identique à celui d'avant ;
 - la sortie ne contient ni texte, ni numéro, ni identifiant de suivi, et un
   résultat étranger au vocabulaire du suivi est remplacé par « autre ».
 """
@@ -442,6 +445,200 @@ class Confidentialite(Fabrique):
             code, _, erreur = lancer("--db", str(Path(dossier) / "absente.sqlite"))
         self.assertEqual(code, 2)
         self.assertNotIn(dossier, erreur)
+
+
+SCHEMA_MESURES = SCHEMA.replace(
+    "  output_tokens INTEGER NOT NULL\n);",
+    "  output_tokens INTEGER NOT NULL,\n  filtre_motif TEXT,\n  ecritures INTEGER\n);",
+)
+
+
+class BaseMesures(Base):
+    """Table hk_trace après la migration de E03 lot 2 (deux colonnes de plus)."""
+
+    def __init__(self, dossier):
+        super().__init__(dossier, avec_table=False)
+        self.db.executescript(SCHEMA_MESURES)
+
+    def trace(self, recu, channel, kind, outcome, reply_ms, calls=1, errors=0, jetons=10,
+              motif=None, ecritures=None):
+        self.n += 1
+        self.db.execute(
+            "INSERT INTO hk_trace (trace_id, received_at, channel, kind, outcome, reply_ms, total_ms, "
+            "gemini_calls, gemini_errors, prompt_tokens, output_tokens, filtre_motif, ecritures) "
+            "VALUES (?, ?, ?, ?, ?, ?, 1000, ?, ?, ?, 10, ?, ?)",
+            (f"abcdef{self.n:06d}", recu, channel, kind, outcome, reply_ms, calls, errors, jetons,
+             motif, ecritures),
+        )
+        self.db.commit()
+
+
+class Motifs(Fabrique):
+    def base(self):
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        return BaseMesures(dossier.name)
+
+    def remplir_motifs(self, base):
+        # c1_lexicon : 5 envoyés, 2 réponses (une est un ✅), 1 écriture sans réponse, 2 inutiles.
+        base.trace(SEMAINE_1, "group", "text", "replied", 3000, motif="c1_lexicon", ecritures=0)
+        base.trace(SEMAINE_1, "group", "text", "reacted", 1500, motif="c1_lexicon", ecritures=1)
+        base.trace(SEMAINE_1, "group", "text", "no_reply", None, motif="c1_lexicon", ecritures=1)
+        base.trace(SEMAINE_1, "group", "text", "no_reply", None, motif="c1_lexicon", ecritures=0)
+        base.trace(SEMAINE_1, "group", "text", "failed", None, motif="c1_lexicon", ecritures=0)
+        # d_followup : 3 envoyés, aucun utile.
+        for _ in range(3):
+            base.trace(SEMAINE_1, "group", "text", "no_reply", None, motif="d_followup", ecritures=0)
+        # c2_completion : 1 envoyé, 1 écriture sans réponse.
+        base.trace(SEMAINE_1, "group", "text", "no_reply", None, motif="c2_completion", ecritures=2)
+        # Envoyé à Gemini avant l'allumage de la fonction : aucun motif.
+        base.trace(SEMAINE_1, "group", "text", "no_reply", None)
+        # Filtré avant Gemini (aucun appel) : jamais compté, même avec un motif.
+        base.trace(SEMAINE_1, "group", "text", "no_reply", None, calls=0, motif="c1_lexicon", ecritures=0)
+        # Réaction reçue : jamais comptée.
+        base.trace(SEMAINE_1, "group", "reaction", "no_reply", None, motif="c1_lexicon", ecritures=0)
+        # Privé : sans effet sur le groupe.
+        base.trace(SEMAINE_1, "private", "text", "replied", 2000, motif="c1_lexicon", ecritures=1)
+
+    def test_repartition_par_motif_valeurs_a_la_main(self):
+        base = self.base()
+        self.remplir_motifs(base)
+        base.fermer()
+        groupe = self.donnees(base.chemin)["semaines"][0]["groupe"]
+
+        self.assertEqual(groupe["envoyes_a_gemini"], 10)
+        self.assertEqual(groupe["sans_motif"], 1)
+        self.assertEqual(list(groupe["par_motif"]), ["c1_lexicon", "c2_completion", "d_followup"])
+        self.assertEqual(groupe["par_motif"]["c1_lexicon"], {
+            "envoyes": 5, "avec_reponse": 2, "ecriture_sans_reponse": 1, "utiles": 3,
+            "inutiles": 2, "part_inutile_pct": 40.0,
+        })
+        self.assertEqual(groupe["par_motif"]["d_followup"], {
+            "envoyes": 3, "avec_reponse": 0, "ecriture_sans_reponse": 0, "utiles": 0,
+            "inutiles": 3, "part_inutile_pct": 100.0,
+        })
+        self.assertEqual(groupe["par_motif"]["c2_completion"], {
+            "envoyes": 1, "avec_reponse": 0, "ecriture_sans_reponse": 1, "utiles": 1,
+            "inutiles": 0, "part_inutile_pct": 0.0,
+        })
+
+    def test_total_de_la_periode_et_sortie_texte(self):
+        base = self.base()
+        self.remplir_motifs(base)
+        base.fermer()
+        total = self.donnees(base.chemin)["total"]["groupe"]
+        self.assertEqual(sum(m["envoyes"] for m in total["par_motif"].values()) + total["sans_motif"],
+                         total["envoyes_a_gemini"])
+
+        code, sortie, erreur = lancer("--db", str(base.chemin), "--aujourdhui", "2026-12-23")
+        self.assertEqual(code, 0, erreur)
+        self.assertIn("Groupe par motif du filtre", sortie)
+        self.assertIn("c1_lexicon 5 envoyé(s), 3 utile(s) (dont 1 écriture(s) sans réponse), 2 inutile(s), 40,0 %", sortie)
+        self.assertIn("d_followup 3 envoyé(s), 0 utile(s)", sortie)
+        self.assertIn("sans motif enregistré 1 envoyé(s)", sortie)
+
+    def test_colonnes_vides_ou_absentes_le_releve_d_avant_est_inchange(self):
+        # Sans colonnes (schéma d'avant) : mêmes chiffres qu'avant, aucun motif.
+        avant = self.donnees(self.preparer())
+        groupe = avant["semaines"][0]["groupe"]
+        self.assertEqual(groupe["par_motif"], {})
+        self.assertEqual(groupe["sans_motif"], 4)  # tous les envoyés à Gemini, aucun motif enregistré
+        self.assertEqual(groupe["envoyes_a_gemini"], 4)
+        self.assertEqual(groupe["sans_reponse"], 3)
+
+        # Colonnes présentes mais vides (fonction éteinte) : mêmes chiffres, tout « sans motif ».
+        base = self.base()
+        for outcome, reply in (("replied", 3000), ("no_reply", None), ("no_reply", None), ("failed", None)):
+            base.trace(SEMAINE_1, "group", "text", outcome, reply)
+        base.fermer()
+        groupe = self.donnees(base.chemin)["semaines"][0]["groupe"]
+        self.assertEqual((groupe["envoyes_a_gemini"], groupe["sans_reponse"]), (4, 3))
+        self.assertEqual((groupe["par_motif"], groupe["sans_motif"]), ({}, 4))
+        code, sortie, erreur = lancer("--db", str(base.chemin), "--aujourdhui", "2026-12-23")
+        self.assertEqual(code, 0, erreur)
+        self.assertNotIn("par motif", sortie)
+
+    def test_texte_sans_motif_identique_a_l_ancien(self):
+        chemin = self.preparer()
+        code, sortie, erreur = lancer("--db", str(chemin), "--aujourdhui", "2026-12-23")
+        self.assertEqual(code, 0, erreur)
+        self.assertNotIn("par motif", sortie)
+
+    def stats(self, base, lignes):
+        base.db.execute(
+            "CREATE TABLE hk_group_gate_stats (day TEXT NOT NULL, mode TEXT NOT NULL, outcome TEXT NOT NULL, "
+            "reason TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (day, mode, outcome, reason))"
+        )
+        for jour, outcome, motif, nombre in lignes:
+            base.db.execute(
+                "INSERT INTO hk_group_gate_stats VALUES (?, 'live', ?, ?, ?)", (jour, outcome, motif, nombre)
+            )
+        base.db.commit()
+
+    def test_compteurs_du_tri_affiches_en_lecture_seule(self):
+        base = self.base()
+        base.trace(SEMAINE_1, "group", "text", "replied", 3000, motif="c1_lexicon", ecritures=0)
+        self.stats(base, [
+            ("2026-12-15", "variante_ignore", "c2_completion", 4),
+            ("2026-12-16", "variante_ignore", "d_followup", 2),
+            ("2026-12-15", "variante_retient", "g5_default", 3),
+            ("2026-12-15", "ignore_verbe_fin", "g5_default", 1),
+            ("2026-12-15", "retained", "c1_lexicon", 99),  # autre résultat : jamais repris
+        ])
+        base.fermer()
+        avant = Path(base.chemin).read_bytes()
+        tri = self.donnees(base.chemin)["total"]["groupe"]["mesures_tri"]
+        self.assertEqual(tri["variante_ignore"], {"total": 6, "par_motif": {"c2_completion": 4, "d_followup": 2}})
+        self.assertEqual(tri["variante_retient"]["total"], 3)
+        self.assertEqual(tri["ignore_verbe_fin"]["total"], 1)
+
+        code, sortie, erreur = lancer("--db", str(base.chemin), "--aujourdhui", "2026-12-23")
+        self.assertEqual(code, 0, erreur)
+        self.assertIn("mesures_tri", sortie)
+        self.assertIn("retenus que la variante aurait ignorés 6 (c2_completion 4, d_followup 2)", sortie)
+        self.assertIn("ignorés que la variante aurait retenus 3", sortie)
+        self.assertIn("ignorés avec un verbe de fin 1", sortie)
+        self.assertEqual(Path(base.chemin).read_bytes(), avant)
+
+    def test_compteurs_du_tri_absents_rien_n_est_affiche(self):
+        base = self.base()
+        base.trace(SEMAINE_1, "group", "text", "replied", 3000, motif="c1_lexicon", ecritures=0)
+        base.fermer()
+        # Sans la table : rien, sans erreur.
+        code, sortie, erreur = lancer("--db", str(base.chemin), "--aujourdhui", "2026-12-23")
+        self.assertEqual(code, 0, erreur)
+        self.assertNotIn("mesures_tri", sortie)
+        # Avec la table mais sans ces résultats : rien non plus.
+        base2 = self.base()
+        base2.trace(SEMAINE_1, "group", "text", "replied", 3000, motif="c1_lexicon", ecritures=0)
+        self.stats(base2, [("2026-12-15", "retained", "c1_lexicon", 5)])
+        base2.fermer()
+        code, sortie, erreur = lancer("--db", str(base2.chemin), "--aujourdhui", "2026-12-23")
+        self.assertEqual(code, 0, erreur)
+        self.assertNotIn("mesures_tri", sortie)
+
+    def test_motif_etranger_au_vocabulaire_remplace_par_autre(self):
+        base = self.base()
+        base.trace(SEMAINE_1, "group", "text", "no_reply", None, motif=f"{SECRET} 33600000001@s.whatsapp.net",
+                   ecritures=0)
+        base.fermer()
+        for format_ in ("texte", "json"):
+            code, sortie, erreur = lancer("--db", str(base.chemin), "--format", format_)
+            self.assertEqual(code, 0, erreur)
+            self.assertNotIn(SECRET, sortie)
+            self.assertNotIn("@", sortie)
+        groupe = json.loads(lancer("--db", str(base.chemin), "--format", "json")[1])["semaines"][0]["groupe"]
+        self.assertEqual(list(groupe["par_motif"]), ["autre"])
+
+    def test_base_inchangee_et_deux_executions_identiques(self):
+        base = self.base()
+        self.remplir_motifs(base)
+        base.fermer()
+        avant = empreinte(base.chemin)
+        premiere = lancer("--db", str(base.chemin), "--format", "json", "--aujourdhui", "2026-12-23")
+        seconde = lancer("--db", str(base.chemin), "--format", "json", "--aujourdhui", "2026-12-23")
+        self.assertEqual(premiere, seconde)
+        self.assertEqual(avant, empreinte(base.chemin))
 
 
 if __name__ == "__main__":
