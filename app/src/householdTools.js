@@ -52,6 +52,14 @@ import {
   statesNow
 } from './obligations.js';
 import { fonctionEteinte } from './fonctions.js';
+import { gardeDesambiguation } from './desambiguation.js';
+import { UPCOMING_TOOL, prochainsRappelsAllumes, prochainsRappelsTool, upcomingToolDeclaration } from './prochainsRappels.js';
+import { absencesActives } from './absencesFonction.js';
+import { ABSENCE_TOOL_NAMES, absenceTool, absenceToolDeclarations, dureeMaxDesRegles } from './absencesOutils.js';
+import {
+  REMPLACEMENT_TOOL_NAMES, remplacantsFeatures, remplacementTool, remplacementToolDeclarations,
+  remplacementsPourLaPersonne
+} from './remplacementsOutils.js';
 import {
   loadHandbook,
   topicList,
@@ -357,6 +365,23 @@ export function obligationFeatures(db) {
 
   if (write.reactions) features.reactions = true;
 
+  // E04 T1 : absences. La clé n'existe que si la bascule est active et la fonction « absences » allumée, de sorte
+  // que l'objet reste inchangé sinon.
+  if (absencesActives(db)) {
+    features.absences = true;
+    features.absencesDureeMax = dureeMaxDesRegles(db, parisDay(new Date()));
+  }
+
+  // E03 B : « mes prochains rappels ». La clé n'existe que si la fonction prochains_rappels est allumée : sinon
+  // l'objet reste inchangé.
+  if (prochainsRappelsAllumes(db)) features.prochainsRappels = true;
+
+  // E04 T3 : recherche d'un remplaçant. La clé n'existe que si la bascule est active, la fonction « remplacants »
+  // allumée et les règles du remplacement lisibles : sinon l'objet reste inchangé.
+  const remplacants = remplacantsFeatures(db, parisDay(new Date()));
+
+  if (remplacants) features.remplacants = remplacants;
+
   // F6 : mémoire des décisions. La clé n'existe que si decisions.notes est
   // allumé (et les tables présentes) : tout éteint, l'objet est inchangé.
   const decisions = decisionFeatures(db);
@@ -577,9 +602,30 @@ export function obligationToolDeclarations(features) {
   // F6 : décisions du foyer (seulement si decisions.notes est allumé).
   declarations.push(...decisionToolDeclarations(features?.decisions));
 
+  // E04 T1 : absences (seulement si features.absences). Une absence se déclare avec declare_absence, pas comme
+  // une exception de décision.
+  if (features?.absences === true) {
+    declarations.push(...absenceToolDeclarations(features.absencesDureeMax ?? null));
+
+    for (const [rang, declaration] of declarations.entries()) {
+      if (declaration.name === 'record_decision') {
+        declarations[rang] = {
+          ...declaration,
+          description: `${declaration.description} Une absence de plusieurs jours se déclare avec declare_absence, pas avec cet outil.`
+        };
+      }
+    }
+  }
+
   // F7a, F7b, C3 : échanges entre colocataires (seulement si agreements et au moins
   // un sous-interrupteur sont allumés).
   declarations.push(...agreementToolDeclarations(features?.agreements));
+
+  // E03 B : prochains rappels (privé, lecture seule), seulement si la fonction prochains_rappels est allumée.
+  if (features?.prochainsRappels === true) declarations.push(upcomingToolDeclaration());
+
+  // E04 T3 : recherche d'un remplaçant (seulement si features.remplacants).
+  if (features?.remplacants) declarations.push(...remplacementToolDeclarations(features.remplacants.taches, features.remplacants.grandMenage ?? null));
 
   return declarations;
 }
@@ -1163,6 +1209,16 @@ function normalizePreference(args) {
 // ACTIONS AVEC DÉDOUBLONNAGE
 // ============================================================
 
+// E03 : le résultat d'une opération correspond à une vraie écriture, sauf s'il
+// porte la marque d'un refus ou d'une erreur (refusal, error, ou done,
+// cancelled, saved à false).
+export function isRealWrite(result) {
+  if (result === null || typeof result !== 'object') return false;
+  if (result.refusal || result.error) return false;
+
+  return result.done !== false && result.cancelled !== false && result.saved !== false;
+}
+
 function executeWrite(
   db,
   name,
@@ -1257,7 +1313,9 @@ function executeWrite(
 
     db.exec('COMMIT');
 
-    context.writeApplied = true;
+    // E03 : un refus ({ done: false, refusal }) est journalisé mais n'écrit
+    // rien ; il ne bloque pas la relance et ne fait pas dire « enregistré ».
+    if (isRealWrite(result)) context.writeApplied = true;
 
     return result;
   } catch (error) {
@@ -1397,10 +1455,15 @@ function householdTurns(db, args, context, now = new Date()) {
     for (const entry of obligations) Object.assign(entry, turnDecisions(db, ctx, entry.obligation));
   }
 
+  // E04 T3 : recherches de remplaçant qui concernent la personne. La clé n'existe que si la fonction est allumée
+  // et s'il y en a une ; sinon la réponse reste celle d'avant.
+  const remplacements = remplacementsPourLaPersonne(db, context);
+
   return {
     jour: frenchDate(today),
     demandeur: requester,
     obligations,
+    ...(remplacements ? { recherches_de_remplacant: remplacements } : {}),
     regle:
       'Lecture seule. Ne donne jamais le retard d’une autre personne et n’invente aucun tour.'
   };
@@ -1549,6 +1612,10 @@ function declareTurnTool(db, name, args, context) {
   }
 
   if (!obligationToolOn(db, args.obligation)) return { error: TOOL_UNAVAILABLE };
+
+  const ambigu = gardeDesambiguation(db, name, args, context, parisDay(toolNow(context)));
+
+  if (ambigu) return ambigu;
 
   return executeWrite(db, name, args, context, () => declareTurnDone(db, {
     memberName: context.memberName,
@@ -1987,6 +2054,11 @@ function runHouseholdTool(
 
       if (fonctionEteinte(db, 'declarations')) return { error: TOOL_UNAVAILABLE };
 
+      // E03 A : « laquelle ? » si le message est ambigu (fonction desambiguation, éteinte par défaut).
+      const ambigu = gardeDesambiguation(db, name, args, context, parisDay(toolNow(context)));
+
+      if (ambigu) return ambigu;
+
       return executeWrite(db, name, args, context, () => declareDone(db, {
         memberName: context.memberName,
         taskCode: args.task_code,
@@ -2020,6 +2092,10 @@ function runHouseholdTool(
       }
 
       if (fonctionEteinte(db, 'declarations')) return { error: TOOL_UNAVAILABLE };
+
+      const ambigu = gardeDesambiguation(db, name, args, context, parisDay(toolNow(context)));
+
+      if (ambigu) return ambigu;
 
       return executeWrite(db, name, args, context, () => attestDone(db, {
         witnessName: context.memberName,
@@ -2095,6 +2171,18 @@ function runHouseholdTool(
 
     if (name === 'report_not_my_turn') {
       return reportNotMyTurnTool(db, name, args, context);
+    }
+
+    if (ABSENCE_TOOL_NAMES.includes(name)) {
+      return absenceTool(db, name, args, context, { executeWrite, toolNow, parisTimestamp, parisDay });
+    }
+
+    if (name === UPCOMING_TOOL) {
+      return prochainsRappelsTool(db, args, context);
+    }
+
+    if (REMPLACEMENT_TOOL_NAMES.includes(name)) {
+      return remplacementTool(db, name, args, context, { executeWrite, toolNow, parisTimestamp, parisDay });
     }
 
     if (name === 'search_history') {

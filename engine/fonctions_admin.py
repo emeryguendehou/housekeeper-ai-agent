@@ -76,6 +76,13 @@ def apply_schema(db, path=SCHEMA_PATH):
     for statement in statements(Path(path).read_text(encoding="utf-8")):
         db.execute(statement)
 
+    # E04 T1 : schema/e04.sql (suivi des absences), s'il est à côté de e01.sql.
+    suite = Path(path).with_name("e04.sql")
+
+    if Path(path).name == "e01.sql" and suite.exists():
+        for statement in statements(suite.read_text(encoding="utf-8")):
+            db.execute(statement)
+
 
 def require_audit(db):
     if not table_exists(db, "hk_audit_log"):

@@ -583,7 +583,17 @@ def states_now(db, config, day):
         load_overrides(db),
         load_sent_nudges(db),
         tours_lecture.tours_du_moteur(db),
+        load_absences(db),
     )
+
+
+def load_absences(db):
+    """Absences pour les calculs ([] sauf bascule active et fonction
+    allumée, E04 T1)."""
+
+    import absences
+
+    return absences.lire_absences_pour_calcul(db)
 
 
 def load_sent_nudges(db):

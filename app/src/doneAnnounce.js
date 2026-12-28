@@ -4,9 +4,12 @@
 // - une déclaration privée (texte, vocal, réaction ✅, témoignage, remplacement
 //   confirmé) est mise en file par noteDoneAnnounce, dans la transaction qui
 //   l'enregistre ; les déclarations du groupe et les volets ne le sont pas ;
-// - un seul message part 5 minutes après la dernière déclaration en attente, et
-//   au plus 10 minutes après la première (config/announce.json), entre 10:00 et
-//   21:00, puis la liste des tâches du grand ménage encore à faire ;
+// - un seul message part quiet_minutes après la dernière déclaration en
+//   attente, et au plus max_wait_minutes après la première
+//   (config/announce.json), entre 10:00 et 21:00. Il dit seulement qui a fait
+//   quoi, jamais la liste de ce qui reste à faire (E02, story 2.4). Une
+//   déclaration faite trop tard le soir part le lendemain à 10:00, et elle est
+//   abandonnée au bout de max_age_hours ;
 // - une annulation n'a aucun point d'accroche : la file est comparée à l'état
 //   de la base à chaque passage. Avant l'envoi, la ligne est retirée ; après
 //   l'envoi, un message correctif est mis en file, groupé de la même façon ;
@@ -21,12 +24,10 @@
 
 import { readFileSync } from 'node:fs';
 import { basculeActive } from './tours/lecture.js';
+import { jourParis } from './tours/jours.js';
+import { jourDeSilence } from './joursSilence.js';
 
-import {
-  CLEANING_CODES,
-  acceptedCycles,
-  currentCompletion
-} from './completionFlow.js';
+import { currentCompletion } from './completionFlow.js';
 import { greetDelivery, readParticipants } from './greeting.js';
 import { taskThe } from './obligationTexts.js';
 import { loadSwitches } from './obligations.js';
@@ -209,11 +210,14 @@ function insertItem(db, { kind, cover, member, responsible, task, queuedAt }) {
 // covers : couvertures des déclarations faites depuis une conversation privée.
 // À appeler dans la transaction de la déclaration. Ne lève jamais : l'annonce
 // ne doit pas faire perdre un « c'est fait ».
+// Un jour de silence des fêtes (joursSilence.js), rien n'est mis en file : l'annonce ne serait pas
+// envoyée ce jour-là, et elle ne doit pas être rattrapée le jour parlant suivant.
 export function noteDoneAnnounce(db, covers, { now = new Date() } = {}) {
   let added = 0;
 
   try {
     if (!Array.isArray(covers) || !announceOn(db)) return 0;
+    if (jourDeSilence(db, jourParis(now))) return 0;
 
     for (const cover of covers) {
       const facts = factsOf(db, cover);
@@ -414,41 +418,10 @@ function correctionLine(item) {
   return `Finalement ${item.member} n'a pas ${verb} ${object}${instead}.`;
 }
 
-// Tâches encore à faire du grand ménage en cours, tant que l'échéance n'est
-// pas passée (aucun retard n'est montré au groupe).
-function remainingLines(db, today, order) {
-  let cycle;
-
-  try {
-    cycle = acceptedCycles(db, today).current;
-  } catch {
-    return [];
-  }
-
-  if (!cycle || today > cycle.deadline) return [];
-
-  const open = cycle.tasks.filter(
-    (task) => task.assigned_to && ['pending', 'in_progress'].includes(task.status)
-  );
-
-  if (!open.length) return [];
-
-  const names = [...new Set(open.map((task) => task.assigned_to))]
-    .sort((a, b) => order(a) - order(b));
-
-  return [
-    `Reste à faire au plus tard le ${longDay(cycle.deadline)}.`,
-    ...names.map((name) => {
-      const tasks = CLEANING_CODES
-        .filter((code) => open.some((t) => t.assigned_to === name && t.task_code === code))
-        .map((code) => deedObject(code, cycle.deadline));
-
-      return `${name}, ${joinFrench(tasks)}.`;
-    })
-  ];
-}
-
-export function announceBody(db, queued, today) {
+// Le message dit qui a fait quoi, et rien d'autre : la liste de ce qui reste à
+// faire n'est plus recopiée (E02-REQ-08).
+// today : jour d'envoi, gardé pour les appelants ; le texte ne le lit plus.
+export function announceBody(db, queued, _today) {
   const order = memberOrder(db);
   const items = queued.map((item) => ({ ...item, due: dueDay(db, item.cover) }));
   const done = items.filter((item) => item.kind === 'done');
@@ -460,9 +433,7 @@ export function announceBody(db, queued, today) {
 
   return [
     ...members.flatMap((member) => doneLines(member, done.filter((i) => i.member === member))),
-    ...corrections.map(correctionLine),
-    // Un correctif seul reste court.
-    ...(done.length ? remainingLines(db, today, order) : [])
+    ...corrections.map(correctionLine)
   ].join('\n');
 }
 

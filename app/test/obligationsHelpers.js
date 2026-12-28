@@ -108,8 +108,10 @@ export function repliAnciensNoms(dbFile) {
 
 // Base migrée : une ligne par fonction de config/fonctions.json, allumée sauf
 // celles de « eteintes ». Le journal d'audit est créé au besoin (les
-// déclencheurs de sw_fonctions y écrivent).
-export function semerFonctions(dbFile, { eteintes = [] } = {}) {
+// déclencheurs de sw_fonctions y écrivent). La fonction « regroupement » (E02 story 2.6) reste éteinte, sauf
+// demande (« regroupement: true ») : allumée, elle regrouperait les messages de tous les autres essais. De même la
+// fonction « aspirateur_jour_meme » (story 2.7, « aspirateurJourMeme: true »).
+export function semerFonctions(dbFile, { eteintes = [], regroupement = false, aspirateurJourMeme = false } = {}) {
   const db = new DatabaseSync(dbFile);
 
   try {
@@ -125,7 +127,8 @@ export function semerFonctions(dbFile, { eteintes = [] } = {}) {
       db.prepare(`INSERT INTO sw_fonctions (nom, allumee, cle_operation, mis_a_jour)
         VALUES (?, ?, 'essai', 'x')
         ON CONFLICT(nom) DO UPDATE SET allumee = excluded.allumee`)
-        .run(nom, eteintes.includes(nom) ? 0 : 1);
+        .run(nom, eteintes.includes(nom) || (nom === 'regroupement' && !regroupement) ||
+          (nom === 'aspirateur_jour_meme' && !aspirateurJourMeme) ? 0 : 1);
     }
   } finally {
     db.close();

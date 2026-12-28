@@ -32,6 +32,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "engine"
 FIXTURE = ROOT / "tests" / "fixtures" / "simulation_relances.json"
+FIXTURE_ABSENCES = ROOT / "tests" / "fixtures" / "simulation_absences.json"
 
 if str(ENGINE) not in sys.path:
     sys.path.insert(0, str(ENGINE))
@@ -40,16 +41,23 @@ import obligation_rules as rules  # noqa: E402
 import obligation_texts as texts  # noqa: E402
 
 
-def lire_trace():
-    chemin = Path(os.environ["SIM_TRACE"]) if os.environ.get("SIM_TRACE") else FIXTURE
+def lire_trace(variable="SIM_TRACE", defaut=FIXTURE):
+    chemin = Path(os.environ[variable]) if os.environ.get(variable) else defaut
 
     return json.loads(chemin.read_text(encoding="utf-8"))
 
 
 class SimulationRelancesTests(unittest.TestCase):
     def test_python_rejoue_la_trace_de_node(self):
+        self.rejouer(lire_trace())
+
+    def test_python_rejoue_la_trace_de_node_avec_des_absences(self):
+        # E04 T1 : mêmes scénarios avec des absences tirées au hasard. Les tours du moteur écrits par Node tiennent
+        # déjà compte des absents ; le lecteur Python doit désigner le même destinataire, à la même étape.
+        self.rejouer(lire_trace("SIM_TRACE_ABS", FIXTURE_ABSENCES))
+
+    def rejouer(self, trace):
         config = rules.load_config()
-        trace = lire_trace()
         self.assertTrue(trace, "trace vide")
 
         aspirateur = textiles = textes = 0

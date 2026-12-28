@@ -56,6 +56,20 @@ export function sizeOf(code) {
   return null;
 }
 
+// E04 T4 : une recherche de remplaçant est ouverte (ou posée au groupe) sur cette tâche de ce grand ménage. Un échange
+// ou un remplacement entre membres est alors refusé : la tâche ne change pas de mains pendant qu'on lui cherche
+// quelqu'un. Sans la table des recherches, ou sans recherche en cours : jamais.
+export function rechercheOuverteSur(db, sunday, code) {
+  if (!tablePresent(db, 'rp_demandes')) return false;
+
+  return Boolean(db.prepare(`
+    SELECT 1 FROM rp_demandes d
+    WHERE d.tache = ? AND d.etat IN ('ouvert', 'demandé au groupe')
+      AND (SELECT c.dimanche FROM tr_cycles c
+           WHERE c.id = COALESCE(d.cycle_id, (SELECT t.cycle_id FROM tr_tours t WHERE t.id = d.tour_id))) = ?
+  `).get(code, sunday));
+}
+
 function tablePresent(db, name) {
   return Boolean(db.prepare(
     "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?"
@@ -134,6 +148,8 @@ export function checkSwap(db, { items, cycleSunday = null, today, time, limitTim
     if (task.assigned_to !== item.from) return { refusal: wrong };
 
     if (!OPEN.includes(task.status)) return { refusal: 'task_done' };
+
+    if (rechercheOuverteSur(db, current.sunday, item.code)) return { refusal: 'search_open' };
 
     checked.push({ ...item, taskId: task.id });
   }
@@ -320,6 +336,8 @@ export function checkReplacement(db, { cycleSunday, taskId, responsible, today }
   if (!task || task.assigned_to !== responsible) return { refusal: 'state_changed' };
 
   if (!OPEN.includes(task.status)) return { refusal: 'task_done' };
+
+  if (rechercheOuverteSur(db, cycle.sunday, task.task_code)) return { refusal: 'search_open' };
 
   if (task.task_code === 'mop') {
     const vacuum = cycle.tasks.find((t) => t.task_code === 'vacuum_deep');

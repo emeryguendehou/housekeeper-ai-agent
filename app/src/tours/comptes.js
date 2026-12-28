@@ -9,6 +9,7 @@ import { choisirTitulaire, estFait, ETAT, GENRE } from './etats.js';
 import {
   ajouterJours, cyclesJusqua, dimancheDe, ecartJours, estSamedi, jourSemaine
 } from './jours.js';
+import { absentsLe, ajouterBonus, bonusDeRetour, membresDuJour, sansTourLe } from './presences.js';
 import { compteCommeRate, etatEffectif, rejouerAspirateur } from './rates.js';
 import { entrees, valeurAu } from './valeurs.js';
 
@@ -25,34 +26,16 @@ export const MODES = Object.freeze({
 // Comptes
 // ============================================================
 
-function absentAu(absences, membre, jour) {
-  return absences.some((absence) => (
-    absence.membre === membre
-    && absence.debut <= jour
-    && (absence.fin === null || absence.fin === undefined || absence.fin >= jour)
-  ));
-}
+// Retour d'absence (E04 T1) : à la fin de chaque absence, le compte du membre est porté au plus petit
+// compte des membres présents ce jour-là (jamais baissé), UNE SEULE FOIS ; ensuite ses tours comptent
+// normalement. Son absence ne crée ni dette ni avance. `comptesAu(jour)` donne les comptes de la
+// tâche jusqu'à ce jour inclus ; sans lui, le compte donné sert à tout jour (un relevé unique).
+export function releverAbsences(compte, { membres, absences, jour, comptesAu = null }) {
+  const bonus = bonusDeRetour({
+    membres, absences, jour, comptesAu: comptesAu ?? (() => compte)
+  });
 
-// Retour d'absence : le compte d'un membre revenu est porté au plus petit compte des
-// membres restés présents (jamais baissé). Son absence ne crée ni dette ni avance.
-export function releverAbsences(compte, { membres, absences, jour }) {
-  const resultat = { ...compte };
-
-  for (const membre of membres) {
-    const revenu = absences.some((absence) => (
-      absence.membre === membre && absence.fin !== null && absence.fin !== undefined && absence.fin < jour
-    ));
-
-    if (!revenu || absentAu(absences, membre, jour)) continue;
-
-    const autres = membres.filter((autre) => autre !== membre && !absentAu(absences, autre, jour));
-
-    if (!autres.length) continue;
-
-    resultat[membre] = Math.max(resultat[membre], Math.min(...autres.map((autre) => resultat[autre])));
-  }
-
-  return resultat;
+  return ajouterBonus(compte, bonus);
 }
 
 // Qui reçoit le compte d'un tour, ou null s'il ne compte pas.
@@ -85,26 +68,36 @@ export function comptes({
   mode = 'faits', le = null, bascule = null, absences = []
 }) {
   const codes = taches ?? [...new Set(tours.filter((t) => genre === null || t.genre === genre).map((t) => t.tache))];
-  const resultat = Object.fromEntries(codes.map((code) => [
-    code, Object.fromEntries(membres.map((membre) => [membre, 0]))
-  ]));
+  const compter = (limite) => {
+    const resultat = Object.fromEntries(codes.map((code) => [
+      code, Object.fromEntries(membres.map((membre) => [membre, 0]))
+    ]));
 
-  for (const tour of tours) {
-    if (genre !== null && tour.genre !== genre) continue;
-    if (!(tour.tache in resultat)) continue;
-    if (depuis !== null && tour.jour < depuis) continue;
-    if (jusqua !== null && tour.jour > jusqua) continue;
+    for (const tour of tours) {
+      if (genre !== null && tour.genre !== genre) continue;
+      if (!(tour.tache in resultat)) continue;
+      if (depuis !== null && tour.jour < depuis) continue;
+      if (limite !== null && tour.jour > limite) continue;
 
-    const membre = creditDe(tour, { mode, le, bascule });
+      const membre = creditDe(tour, { mode, le, bascule });
 
-    if (membre !== null && membre in resultat[tour.tache]) resultat[tour.tache][membre] += 1;
-  }
+      if (membre !== null && membre in resultat[tour.tache]) resultat[tour.tache][membre] += 1;
+    }
+
+    return resultat;
+  };
+  const resultat = compter(jusqua);
 
   if (absences.length) {
     const jour = jusqua ?? le;
 
     for (const code of codes) {
-      resultat[code] = releverAbsences(resultat[code], { membres, absences, jour });
+      resultat[code] = releverAbsences(resultat[code], {
+        membres,
+        absences,
+        jour,
+        comptesAu: (fin) => compter(jusqua !== null && jusqua < fin ? jusqua : fin)[code]
+      });
     }
   }
 
@@ -148,7 +141,10 @@ function modeDe(regles, tache, jour) {
 }
 
 // Rotation au calendrier : le premier membre de l'ordre à l'ancre, un cran par jour.
-function titulaireRotationJour(regles, tache, jour, membres) {
+// Liste vide (jour sans tour, E04 T5 : personne, ou une seule personne et la règle « libre ») : aucun titulaire.
+export function titulaireRotationJour(regles, tache, jour, membres) {
+  if (!membres.length) return null;
+
   const ancre = ancreDe(regles, tache, jour);
   const ecart = ecartJours(ancre, jour);
 
@@ -175,7 +171,9 @@ export function titulaireRotationSamedi(regles, tache, jour, membres, cycles) {
   const ancre = ancreDe(regles, tache, jour);
   const resultat = { jour, eligible: false, titulaire: null, raison: null };
 
-  if (!estSamedi(jour)) {
+  if (!membres.length) {
+    resultat.raison = 'jour sans tour';
+  } else if (!estSamedi(jour)) {
     resultat.raison = 'pas un samedi';
   } else if (jour < ancre) {
     resultat.raison = 'avant le début';
@@ -213,6 +211,11 @@ export function prochainSamedi(regles, tache, jour, membres, cycles) {
   return null;
 }
 
+// Le jour où un passage de l'aspirateur est vraiment posé : le sien, ou le jour du calcul s'il est dû dans le passé.
+function jourDePoseDuPassage(jourDuPassage, jourDuCalcul) {
+  return jourDuPassage < jourDuCalcul ? jourDuCalcul : jourDuPassage;
+}
+
 // Qui doit le prochain tour de cette tâche du quotidien ce jour-là.
 // membres : l'ordre des membres (la source est la base) ; tours : les tours connus ;
 // jour : jour du calcul. Réponse selon le mode de la tâche :
@@ -220,23 +223,30 @@ export function prochainSamedi(regles, tache, jour, membres, cycles) {
 // - rotation_samedi : { mode, jour, eligible, titulaire, raison } ;
 // - equilibre : { mode, jour, titulaire, fenetre, etat, rates } (null sans passage) ;
 // - compte : { mode, titulaire, comptes, retards } (aucun tour prévu à l'avance).
+// vacances (E04 T5) : null (comme avant) ou { seulPresent } ; un jour sans tour, la rotation n'a aucun titulaire.
 export function prochainTitulaire({
-  regles, tache, jour, membres, tours = [], absences = [], cycles = null, le = jour, interdits = []
+  regles, tache, jour, membres, tours = [], absences = [], cycles = null, le = jour, interdits = [], vacances = null
 }) {
   const mode = modeDe(regles, tache, jour);
 
   if (mode === MODES.ROTATION_JOUR) {
-    return { mode, tache, jour, titulaire: titulaireRotationJour(regles, tache, jour, membres) };
+    return { mode, tache, jour, titulaire: titulaireRotationJour(regles, tache, jour, membresDuJour(membres, absences, jour, vacances)) };
   }
 
   if (mode === MODES.ROTATION_SAMEDI) {
     const grille = cycles ?? cyclesJusqua(regles, jour);
 
-    return { mode, tache, ...titulaireRotationSamedi(regles, tache, jour, membres, grille) };
+    return { mode, tache, ...titulaireRotationSamedi(regles, tache, jour, membresDuJour(membres, absences, jour, vacances), grille) };
   }
 
   if (mode === MODES.EQUILIBRE) {
-    const rejeu = rejouerAspirateur({ regles, tache, membres, tours, jour: le, interdits });
+    const rejeu = rejouerAspirateur({ regles, tache, membres, tours, jour: le, interdits, absences });
+
+    // E04 T5 : un jour sans tour, ou un passage qui serait posé un jour sans tour (au plus tôt aujourd'hui), n'a
+    // aucun prochain titulaire. Sans contexte, comme avant.
+    if (rejeu.prochain && vacances && sansTourLe(membres, absences, jourDePoseDuPassage(rejeu.prochain.jour, le), vacances.seulPresent)) {
+      return { mode, tache, ...rejeu, jour: null, titulaire: null };
+    }
 
     return { mode, tache, ...rejeu, jour: rejeu.prochain?.jour ?? null, titulaire: rejeu.prochain?.titulaire ?? null };
   }
@@ -252,10 +262,13 @@ export function prochainTitulaire({
     const dernier = faits.length ? (faits[faits.length - 1].auteur ?? faits[faits.length - 1].titulaire) : null;
     const seuil = seuilDeRetard(regles, tache, jour);
 
+    // Un absent ce jour-là ne reçoit pas le tour (sans absence, le choix est celui d'avant).
+    const absents = absences.length ? absentsLe(membres, absences, le) : [];
+
     return {
       mode,
       tache,
-      titulaire: choisirTitulaire(membres, compte, dernier),
+      titulaire: choisirTitulaire(membres, compte, dernier, absents.length ? absents : null),
       comptes: compte,
       retards: retards(compte, seuil, membres),
       seuil
@@ -268,8 +281,9 @@ export function prochainTitulaire({
 // Les tours prévus à l'avance d'une tâche : jour par jour pour la rotation du
 // calendrier, samedi par samedi pour les textiles, le prochain passage de
 // l'aspirateur. Une tâche au compte n'a aucun tour prévu (E01-REQ-12).
+// vacances (E04 T5) : null (comme avant) ou { seulPresent } ; un jour sans tour n'est pas prévu.
 export function toursPrevus({
-  regles, tache, depuis, jours, membres, tours = [], absences = [], cycles = null, interdits = []
+  regles, tache, depuis, jours, membres, tours = [], absences = [], cycles = null, interdits = [], vacances = null
 }) {
   const mode = modeDe(regles, tache, depuis);
 
@@ -277,8 +291,8 @@ export function toursPrevus({
     return Array.from({ length: jours }, (_, i) => {
       const jour = ajouterJours(depuis, i);
 
-      return { jour, titulaire: titulaireRotationJour(regles, tache, jour, membres) };
-    });
+      return { jour, titulaire: titulaireRotationJour(regles, tache, jour, membresDuJour(membres, absences, jour, vacances)) };
+    }).filter((tour) => tour.titulaire !== null);
   }
 
   if (mode === MODES.ROTATION_SAMEDI) {
@@ -287,7 +301,7 @@ export function toursPrevus({
 
     for (let i = 0; i < jours; i += 1) {
       const jour = ajouterJours(depuis, i);
-      const tour = titulaireRotationSamedi(regles, tache, jour, membres, grille);
+      const tour = titulaireRotationSamedi(regles, tache, jour, membresDuJour(membres, absences, jour, vacances), grille);
 
       if (tour.eligible) resultat.push({ jour, titulaire: tour.titulaire });
     }
@@ -296,7 +310,12 @@ export function toursPrevus({
   }
 
   if (mode === MODES.EQUILIBRE) {
-    const rejeu = rejouerAspirateur({ regles, tache, membres, tours, jour: depuis, interdits });
+    const rejeu = rejouerAspirateur({ regles, tache, membres, tours, jour: depuis, interdits, absences });
+
+    // Un passage qui tomberait un jour sans tour n'est pas posé (E04 T5) : l'entretien le posera le premier jour avec
+    // tour. Le jour qui compte est celui de la pose, au plus tôt aujourd'hui (un passage dû dans le passé est posé
+    // aujourd'hui), pas le jour d'origine du passage.
+    if (rejeu.prochain && vacances && sansTourLe(membres, absences, jourDePoseDuPassage(rejeu.prochain.jour, depuis), vacances.seulPresent)) return [];
 
     return rejeu.prochain ? [{ jour: rejeu.prochain.jour, titulaire: rejeu.prochain.titulaire }] : [];
   }

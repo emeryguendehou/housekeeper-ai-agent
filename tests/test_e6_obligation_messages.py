@@ -914,8 +914,15 @@ class T08CleaningUnchanged(ObBase):
             # Clôture (14/12) : commentaires seuls, empreinte mise à jour.
             # Bascule des tours (E01 story 1.3, 23/12) : les deux connexions
             # appellent tours_lecture.rebrancher, empreinte mise à jour.
+            # Jours de fête (E02 story 2.2, 27/12) : lecture du silence, rappels
+            # reculés et livraisons planifiées écartées, sans effet fonction éteinte,
+            # empreinte mise à jour.
+            # Rappels selon l'avancement (E02 story 2.5, 27/12) : cadence lue dans
+            # la fonction rappels_avancement, rappel sauté après une déclaration,
+            # plafond de 4 ; sans effet fonction éteinte (aperçus identiques),
+            # empreinte mise à jour.
             "notification_manager.py":
-                "1b047bbf1c00a94c5e67ac74336f4d7d2d18062eb059ec0849f181c04775ec2d",
+                "e17ab57bbc10a9e95d07c166ac5831a3e2d329277042e4ca4f5b1a806d9ee01f",
             # Textiles dans la salle de bain (13/12) puis commentaire de clôture
             # (14/12) : empreinte mise à jour.
             "notification_texts.py":

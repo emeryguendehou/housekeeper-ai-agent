@@ -283,7 +283,7 @@ describe('état en mémoire et ouverture du live', () => {
 
   test('liste blanche des outils du groupe', () => {
     assert.deepEqual([...GROUP_WRITE_TOOL_NAMES].sort(), [
-      'answer_exchange', 'answer_rule_proposal', 'attest_cleaning_task_done',
+      'answer_exchange', 'answer_replacement_request', 'answer_rule_proposal', 'attest_cleaning_task_done',
       'cancel_done_declaration', 'cancel_exchange', 'contest_cleaning_attestation',
       'declare_cleaning_done_for_other',
       'declare_my_cleaning_task_done', 'declare_turn_done', 'propose_exchange',

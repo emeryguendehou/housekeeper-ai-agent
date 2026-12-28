@@ -50,11 +50,6 @@ import {
   tooLongText,
   voiceTooLong
 } from './voice.js';
-import {
-  VOICE_CAPTURE_DIR,
-  createVoiceCapture,
-  normalizeCaptureConfig
-} from './voiceCapture.js';
 import { createConversationMemory, memoryFeatures, messageRef } from './conversationMemory.js';
 import {
   initializeReactionContext,
@@ -130,6 +125,56 @@ const MAX_HISTORY = 16;
 const REQUEST_TIMEOUT_MS = 25000;
 // Un modèle saturé ou muet passe en dernier pendant ce délai.
 const MODEL_COOLDOWN_MS = 5 * 60 * 1000;
+
+// E03 : ordre d'essai des modèles. Le dernier modèle qui a répondu passe en
+// premier s'il est dans la liste et pas en pause ; viennent ensuite les autres
+// sans pause, dans l'ordre de la liste, puis ceux en pause. cooling est une
+// Map nom vers instant de fin de pause (ms), nowMs l'instant courant (ms).
+export function orderModels(models, { lastGood = null, cooling = null, nowMs = 0 } = {}) {
+  const list = Array.isArray(models) ? models : [];
+  const paused = (name) => Number(cooling?.get?.(name)) > nowMs;
+  const first = lastGood !== null && list.includes(lastGood) && !paused(lastGood)
+    ? [lastGood]
+    : [];
+
+  return [
+    ...first,
+    ...list.filter((name) => !first.includes(name) && !paused(name)),
+    ...list.filter((name) => paused(name) && !first.includes(name))
+  ];
+}
+
+// E03 : le mot NO_REPLY (silence voulu par Gemini) ne part jamais. Seul, avec
+// des espaces, points ou points d'exclamation autour, c'est un silence.
+export function isNoReply(text) {
+  return /^\s*NO_REPLY[\s.!]*$/.test(String(text ?? ''));
+}
+
+// E03 : texte de Gemini nettoyé. Le mot collé à du texte est retiré en privé et
+// dans le groupe quand le message s'adresse à l'agent ; dans le groupe sans
+// adresse directe, le texte est remplacé par NO_REPLY (silence). Tout silence
+// est ramené à la forme exacte NO_REPLY.
+export function cleanAnswer(text, { isGroup = false, direct = false } = {}) {
+  const raw = String(text ?? '').trim();
+
+  if (isNoReply(raw)) return 'NO_REPLY';
+  if (!raw.includes('NO_REPLY')) return raw;
+  if (isGroup && direct !== true) return 'NO_REPLY';
+
+  const cleaned = raw
+    .replace(/^[ \t]*NO_REPLY[ \t.!]*(\n|$)/gm, '')
+    .replace(/NO_REPLY[.!]*/g, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n[ \t]+/g, '\n')
+    .trim();
+
+  return cleaned || 'NO_REPLY';
+}
+
+// E03 : réponse envoyée quand Gemini se tait alors qu'une vraie écriture a eu
+// lieu sans ✅ (aucun deux-points).
+export const NOTED_TEXT = "C'est noté.";
 
 const SYSTEM_PROMPT_TEMPLATE = `
 Tu es Housekeeper, un véritable assistant IA
@@ -1277,6 +1322,10 @@ export function createAgentRuntime({
 
   const coolingModels = new Map();
 
+  // E03 : dernier modèle Gemini qui a répondu (jamais « report » ni
+  // « recovery »), essayé en premier au message suivant.
+  let lastGoodModel = null;
+
   async function getModels() {
     if (
       modelsCache &&
@@ -1599,8 +1648,7 @@ export function createAgentRuntime({
               identity.member.lid_jid
             ],
             voice: identity.origin === 'voice',
-            now: clock(),
-            eraseVoice: () => eraseVoiceFiles(identity.member)
+            now: clock()
           });
         }
 
@@ -1760,11 +1808,11 @@ export function createAgentRuntime({
         ? ['declare_my_cleaning_task_done', 'attest_cleaning_task_done']
         : [];
 
-      const now = Date.now();
-      const ordered = [
-        ...models.filter((name) => !(coolingModels.get(name) > now)),
-        ...models.filter((name) => coolingModels.get(name) > now)
-      ];
+      const ordered = orderModels(models, {
+        lastGood: lastGoodModel,
+        cooling: coolingModels,
+        nowMs: clock().getTime()
+      });
 
       for (const model of ordered) {
         try {
@@ -1782,6 +1830,7 @@ export function createAgentRuntime({
           });
 
           usedModel = model;
+          lastGoodModel = model;
           break;
         } catch (error) {
           // Le rapport est déjà construit : il part même si Gemini ne conclut
@@ -1824,7 +1873,7 @@ export function createAgentRuntime({
           if (erreurReseau(error)) reseau = true;
 
           if ([429, 500, 502, 503, 504].includes(error.status) || error.name === 'AbortError') {
-            coolingModels.set(model, Date.now() + MODEL_COOLDOWN_MS);
+            coolingModels.set(model, clock().getTime() + MODEL_COOLDOWN_MS);
           }
 
           console.warn(
@@ -1840,17 +1889,41 @@ export function createAgentRuntime({
         ), { reseau });
       }
 
-      let answer = result.answer.trim();
+      // E03 : le mot NO_REPLY ne part jamais. Collé à du texte, il est retiré
+      // (privé, groupe avec adresse directe) ou le texte est remplacé par le
+      // silence (groupe sans adresse directe).
+      const cleanOptions = {
+        isGroup: identity.isGroup,
+        direct: identity.direct === true
+      };
+      let answer = cleanAnswer(result.answer, cleanOptions);
       let pieces = null;
 
-      // Message adressé directement au bot dans le groupe (C10) : un
+      // Réaction ✅ (étape E3, interrupteur « reactions » allumé seulement) :
+      // au moins une déclaration réussie et aucun refus ce tour-ci. Le
+      // texte de Gemini ne part pas s'il répond NO_REPLY : le ✅ suffit.
+      // Éteint, rien de ceci n'est actif et le comportement reste celui
+      // d'avant. Relus après la relance, qui peut appeler des outils.
+      const reactionsOn = features.reactions === true;
+      const doneTurnNow = () =>
+        reactionsOn &&
+        toolContext.doneSuccesses > 0 &&
+        toolContext.doneFailures === 0;
+      const removeReactionNow = () =>
+        reactionsOn && toolContext.cancelCovers.length > 0;
+
+      // Message adressé directement au bot dans le groupe (C10), ou message
+      // privé qui n'est ni un « fait » ni un retrait de réaction (E03) : un
       // NO_REPLY n'est pas acceptable. Une seule nouvelle tentative, avec le
       // même modèle, sans aucune écriture déjà appliquée ; en cas d'échec ou
       // de nouveau NO_REPLY, le silence reste la réponse.
+      const retryable = identity.isGroup
+        ? identity.direct === true
+        : !doneTurnNow() && !removeReactionNow() && !toolContext.systemReport;
+
       if (
-        identity.isGroup &&
-        identity.direct === true &&
-        /^NO_REPLY[\s.!]*$/.test(answer) &&
+        retryable &&
+        isNoReply(answer) &&
         !toolContext.writeApplied &&
         usedModel && usedModel !== 'recovery'
       ) {
@@ -1878,9 +1951,9 @@ export function createAgentRuntime({
             features,
             retires
           });
-          const retryAnswer = String(retry.answer || '').trim();
+          const retryAnswer = cleanAnswer(retry.answer, cleanOptions);
 
-          if (retryAnswer && !/^NO_REPLY[\s.!]*$/.test(retryAnswer)) {
+          if (retryAnswer && !isNoReply(retryAnswer)) {
             result = retry;
             answer = retryAnswer;
           }
@@ -1897,7 +1970,7 @@ export function createAgentRuntime({
 
       if (
         quotes.length &&
-        (!identity.isGroup || answer !== 'NO_REPLY') &&
+        (!identity.isGroup || !isNoReply(answer)) &&
         !quotes.every((quote) => quoteReproduced(
           answer.slice(0, 3500), quote.consignes
         ))
@@ -1919,31 +1992,26 @@ export function createAgentRuntime({
         pieces = chunkMessage(report);
       }
 
-      // Réaction ✅ (étape E3, interrupteur « reactions » allumé seulement) :
-      // au moins une déclaration réussie et aucun refus ce tour-ci. Le
-      // texte de Gemini ne part pas s'il répond NO_REPLY : le ✅ suffit.
-      // Éteint, rien de ceci n'est actif et le comportement reste celui
-      // d'avant.
-      const reactionsOn = features.reactions === true;
-      const doneTurn =
-        reactionsOn &&
-        toolContext.doneSuccesses > 0 &&
-        toolContext.doneFailures === 0;
-      const removeReaction =
-        reactionsOn && toolContext.cancelCovers.length > 0;
-      const silent =
-        (doneTurn || removeReaction) &&
-        /^NO_REPLY[\s.!]*$/.test(answer);
+      const doneTurn = doneTurnNow();
+      const removeReaction = removeReactionNow();
 
-      // Groupe : NO_REPLY (même suivi d'un point) ne part jamais.
-      const noReply = identity.isGroup
-        ? /^NO_REPLY[\s.!]*$/.test(answer)
-        : answer === 'NO_REPLY';
+      // Gemini se tait alors qu'une vraie écriture a eu lieu sans ✅ : la
+      // personne reçoit au moins une confirmation. Dans le groupe, seulement
+      // quand le message s'adresse à l'agent (sans adresse directe : silence).
+      if (
+        isNoReply(answer) &&
+        toolContext.writeApplied &&
+        (!identity.isGroup || identity.direct === true) &&
+        !doneTurn && !removeReaction
+      ) {
+        answer = NOTED_TEXT;
+      }
 
-      let sendText = !silent && (
-        !identity.isGroup ||
-        !noReply
-      );
+      // NO_REPLY ne part jamais, en privé comme dans le groupe.
+      const noReply = isNoReply(answer);
+      const silent = (doneTurn || removeReaction) && noReply;
+
+      let sendText = !silent && !noReply;
 
       // Plafond de réponses texte du groupe (6 par heure proposées) : le ✅
       // et l'enregistrement ne sont jamais concernés.
@@ -2262,68 +2330,6 @@ export function createAgentRuntime({
   let tooLongLimiter = null;
   let unclearLimiter = null;
 
-  // Capture locale (éteinte par défaut, voir voiceCapture.js) : audio brut et
-  // transcription des seuls vocaux PRIVÉS d'un membre nommé dans voice.json,
-  // purgés après 48 h au plus. Jamais dans les journaux.
-  const voiceCapture = createVoiceCapture({
-    dir: voice?.captureDir ?? VOICE_CAPTURE_DIR,
-    clock: () => clock().getTime()
-  });
-
-  function purgeVoiceCapture(config) {
-    try {
-      voiceCapture.purge(
-        normalizeCaptureConfig(config?.capture, () => {}).retentionHours
-      );
-    } catch {
-      // configuration illisible : rétention maximale (48 h)
-      voiceCapture.purge();
-    }
-  }
-
-  // Purge au démarrage puis une fois par heure, même sans aucun nouveau vocal,
-  // capture éteinte ou interrupteur vocal fermé ; sans retenir le processus.
-  if (voice) {
-    purgeVoiceCapture(readVoiceConfig());
-    setInterval(() => purgeVoiceCapture(readVoiceConfig()), 60 * 60 * 1000).unref?.();
-  }
-
-  // P10 : vocaux gardés pour les essais. Les fichiers sans membre ne sont
-  // supprimés que si la personne est la seule capturée.
-  function eraseVoiceFiles(member) {
-    let sole = false;
-
-    try {
-      const names = normalizeCaptureConfig(
-        voice ? readVoiceConfig()?.capture : null, () => {}
-      ).memberNames;
-
-      sole = names.length === 1 && names[0] === member.name.trim().toLowerCase();
-    } catch {
-      // Configuration illisible : seuls ses fichiers identifiés.
-    }
-
-    return voiceCapture.eraseMember(member.member_id, { includeUnlabelled: sole });
-  }
-
-  function captureVoice(config, privateIdentity, audio, result) {
-    try {
-      const settings = normalizeCaptureConfig(config?.capture, () => {});
-      const eligible = voiceCapture.eligible(settings, {
-        isGroup: privateIdentity === null,
-        memberName: privateIdentity?.member?.name
-      });
-
-      if (eligible && voiceCapture.record(settings, {
-        audio, result, memberId: privateIdentity.member.member_id
-      })) {
-        console.log('🎙️ Vocal privé conservé localement pour les essais (purge sous 48 h).');
-      }
-    } catch {
-      // jamais d'erreur remontée
-    }
-  }
-
   function voiceSwitchOn() {
     try {
       return loadSwitches(db)[VOICE_SWITCH] === true;
@@ -2439,13 +2445,15 @@ export function createAgentRuntime({
     }
   }
 
+  // silencieux : vocal du groupe qui n'est éligible que parce que la fonction vocaux_groupe est allumée (il ne
+  // mentionne pas l'agent et ne lui répond pas). Tout échec reste alors muet : aucune phrase fixe, aucune citation de
+  // la transcription, rien de gardé en mémoire, rien d'envoyé à Gemini. Un vocal adressé à l'agent garde les réponses
+  // d'avant (« trop long », « non compris », demande de confirmation).
   async function processVoice(
-    message, note, config, privateIdentity, queueKey, options
+    message, note, config, privateIdentity, queueKey, options, silencieux = false
   ) {
     const isGroup = privateIdentity === null;
     const memberId = privateIdentity?.member?.member_id;
-
-    purgeVoiceCapture(config);
 
     const trace = currentTrace();
     const cle = `${message.key.remoteJid}:${message.key.id}`;
@@ -2455,7 +2463,7 @@ export function createAgentRuntime({
       kind: isGroup ? 'group' : 'private',
       type: 'voice',
       run: () => processVoice(
-        message, note, config, privateIdentity, queueKey, options
+        message, note, config, privateIdentity, queueKey, options, silencieux
       )
     };
 
@@ -2463,7 +2471,9 @@ export function createAgentRuntime({
       if (voiceTooLong(note, config)) {
         trace?.outcome('voice_too_long');
         entree.terminer(cle);
-        await replyVoiceTooLong(message, config, queueKey, isGroup, memberId);
+
+        if (!silencieux) await replyVoiceTooLong(message, config, queueKey, isGroup, memberId);
+
         return;
       }
 
@@ -2500,13 +2510,13 @@ export function createAgentRuntime({
       if (audio.length > config.max_bytes) {
         trace?.outcome('voice_too_long');
         entree.terminer(cle);
-        await replyVoiceTooLong(message, config, queueKey, isGroup, memberId);
+
+        if (!silencieux) await replyVoiceTooLong(message, config, queueKey, isGroup, memberId);
+
         return;
       }
 
       const result = await voiceClientFor(config).transcribe(audio);
-
-      captureVoice(config, privateIdentity, audio, result);
 
       audio = null;
 
@@ -2517,7 +2527,10 @@ export function createAgentRuntime({
             : result.reason === 'unclear' ? 'voice_unclear' : 'voice_ignored'
         );
 
-        if (result.reason === 'too_long') {
+        if (silencieux) {
+          // Vocal du groupe pas adressé à l'agent : l'échec ne se dit pas.
+          console.log(`🎙️ Vocal du groupe ignoré (${result.reason}).`);
+        } else if (result.reason === 'too_long') {
           await replyVoiceTooLong(message, config, queueKey, isGroup, memberId);
         } else if (result.reason === 'unclear') {
           // Rejeté par le post-filtre du conteneur : une phrase fixe, jamais d'action.
@@ -2551,9 +2564,14 @@ export function createAgentRuntime({
       if (result.confidence !== null && result.confidence < config.min_confidence) {
         trace?.outcome('voice_low_confidence');
         entree.terminer(cle);
-        await replyVoiceUnclear(
-          message, config, queueKey, isGroup, confirmText(result.text), 'à confirmer', memberId
-        );
+
+        // Vocal du groupe pas adressé à l'agent : la transcription n'est ni citée ni gardée.
+        if (!silencieux) {
+          await replyVoiceUnclear(
+            message, config, queueKey, isGroup, confirmText(result.text), 'à confirmer', memberId
+          );
+        }
+
         return;
       }
 
@@ -2617,6 +2635,7 @@ export function createAgentRuntime({
 
       let queueKey;
       let privateIdentity = null;
+      let silencieux = false;
 
       if (remoteJid === groupJid) {
         const eligibility = groupFlow.voiceEligibility(message, {
@@ -2627,6 +2646,8 @@ export function createAgentRuntime({
         if (!eligibility.eligible) return;
 
         queueKey = eligibility.queueKey;
+        // Éligible seulement parce que vocaux_groupe est allumée (ni mention ni réponse à l'agent) : échecs muets.
+        silencieux = eligibility.reason === 'group_all';
       } else {
         privateIdentity = identifyMessage(message, options);
 
@@ -2646,7 +2667,7 @@ export function createAgentRuntime({
       return enqueue(
         queueKey,
         () => tracer.run(trace, () => processVoice(
-          message, note, config, privateIdentity, queueKey, options
+          message, note, config, privateIdentity, queueKey, options, silencieux
         ))
       );
     } catch {

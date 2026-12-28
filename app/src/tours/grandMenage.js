@@ -139,9 +139,11 @@ export function toursDeRepartition({ cycle, repartition, origine = ORIGINE.MOTEU
 // Répartit le cycle. Entrées :
 //  regles, cycle (description de cycle), membres (présents, dans l'ordre), tours (tous
 //  les tours connus), le (jour du calcul), bascule (jour de la bascule), absences,
-//  dettes ([{ membre, tache }] : tâches faites pour le membre par un remplaçant, à lui rendre).
+//  dettes ([{ membre, tache }] : tâches faites pour le membre par un remplaçant, à lui rendre),
+//  exigerApres (E04 T2, éteint par défaut) : écarte toute répartition où une tâche qui a une règle « apres »
+//  est attribuée alors que la tâche dont elle dépend ne l'est pas. Le contrôle est générique, il lit la règle.
 export function repartirCycle({
-  regles, cycle, membres, tours, le, bascule, absences = [], dettes = []
+  regles, cycle, membres, tours, le, bascule, absences = [], dettes = [], exigerApres = false
 }) {
   const jourRegle = cycle.echeance;
   const taches = tachesDuCycle(regles, jourRegle);
@@ -194,9 +196,15 @@ export function repartirCycle({
   }
 
   const classement = [];
+  // Règle « apres » : { tâche: tâche dont elle dépend }, seulement quand exigerApres est demandé.
+  const dependances = exigerApres
+    ? codes.map((code) => [code, valeurAu(regles.taches[code]?.apres, jourRegle)]).filter(([, avant]) => avant !== undefined)
+    : [];
 
   enumererRepartitions(taches, membres).forEach((repartition, numero) => {
     if (codes.some((code) => repartition[code] !== null && precedent[code] === repartition[code])) return;
+
+    if (dependances.some(([code, avant]) => repartition[code] !== null && repartition[avant] === null)) return;
 
     const nonSoldees = dettes.filter((dette) => repartition[dette.tache] !== dette.membre).length;
     let ecart = 0;

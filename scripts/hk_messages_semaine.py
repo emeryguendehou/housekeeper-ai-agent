@@ -11,7 +11,7 @@ Ce qui est lu (messages dont l'état est « sent », jamais les « ambigus » ni
 les « réservés ») :
 - nm_delivery : annonce du grand ménage, attributions, rappels, présentation,
   avis d'attestation, relance de vérification ;
-- ob_delivery : volets, aspirateur d'entretien, initiatives, accords ;
+- ob_delivery : volets, aspirateur d'entretien, initiatives, accords, recherches de remplaçant ;
 - hk_done_announce_batch : annonce au groupe des tâches déclarées faites ;
 - hk_digest : bilan du dimanche au groupe.
 
@@ -144,8 +144,10 @@ def lire_envois(db):
             """
         ):
             instant = parse_instant(sent_at)
+            # E02 story 2.7 : les relances du jour (turn_relance) sont des relances de l'aspirateur du jour comme
+            # le premier message ; le rappel d'un passage partiel (turn_partial) est compté comme les autres.
             relance_aspirateur = (
-                obligation == "vacuum_regular" and kind == "turn_nudge"
+                obligation == "vacuum_regular" and kind in ("turn_nudge", "turn_relance")
             )
             meme_jour = bool(
                 relance_aspirateur and instant is not None

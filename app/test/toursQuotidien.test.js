@@ -10,7 +10,9 @@ import { cyclesJusqua } from '../src/tours/jours.js';
 import { rejouerAspirateur } from '../src/tours/rates.js';
 import { MEMBRES, reglesDepot } from './toursHelpers.js';
 
-const { regles } = reglesDepot();
+// A7 (E02) : config/regles-foyer.yaml porte maintenant la liste messages.silence (24/12, 25/12, 31/12, 01/01).
+// Ces essais mesurent le rejeu sans silence, donc sans cette section ; le silence a ses essais dans e02Fetes.test.js.
+const { messages: _silenceDuDepot, ...regles } = reglesDepot().regles;
 const SEMAINES = cyclesJusqua(regles, '2027-06-30').map((cycle) => ({ dimanche: cycle.dimanche }));
 
 function fait(tache, jour, auteur, rang = 1) {

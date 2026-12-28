@@ -200,6 +200,10 @@ function marquerAspirateurLie(db, { tour, auteurId, cle, stamp, source, partiel 
       .lastInsertRowid);
 
     if (ouvert && (ouvert.etat === ETAT.PREVU || ouvert.etat === ETAT.RAPPELE)) {
+      // E04 : ce tour portait peut-être un remplaçant trouvé par la recherche. Son remplacement et sa dette tombent et le
+      // tour redevient celui de la personne qui l'avait demandé, comme s'il n'avait jamais été confié (s'il est rouvert
+      // plus tard, il reprend sa place chez elle).
+      annulerRemplacementDuTour(db, { tourId: Number(ouvert.id), stamp, raison: 'couvert', rendre: true });
       db.prepare('UPDATE tr_tours SET etat = ? WHERE id = ?').run(ETAT.ANNULE, ouvert.id);
       ajouterEvenement(db, {
         tourId: ouvert.id, action: 'annulé', acteurId: auteurId, le: stamp, source: sourceDe(source),
@@ -242,7 +246,8 @@ export function rouvrirGrandMenage(db, { taskId, eventKey, memberName, role, sta
 
   db.prepare('UPDATE tr_tours SET etat = ?, auteur_id = NULL WHERE id = ?').run(ETAT.PREVU, tour.id);
 
-  if (origine?.action === 'remplacé') annulerDetteDuTour(db, tour.id, stamp);
+  // E04 : la dette d'un remplaçant trouvé par la recherche reste due tant que son remplacement est actif.
+  if (origine?.action === 'remplacé' && !remplacementActifDuTour(db, tour.id)) annulerDetteDuTour(db, tour.id, stamp);
 
   for (const lie of db.prepare(
     'SELECT * FROM tr_tours WHERE lie_a_tour_id = ? AND etat IN (?, ?)'
@@ -256,7 +261,9 @@ export function rouvrirGrandMenage(db, { taskId, eventKey, memberName, role, sta
     // passage avait créé est annulé (et le tour d'un autre qu'il couvrait est rouvert plus bas).
     if (lie.origine === ORIGINE.MOTEUR) {
       db.prepare('UPDATE tr_tours SET etat = ?, auteur_id = NULL, lie_a_tour_id = NULL WHERE id = ?').run(etatDeReouverture(db, lie), lie.id);
-      annulerDetteDuTour(db, lie.id, stamp);
+
+      if (!remplacementActifDuTour(db, lie.id)) annulerDetteDuTour(db, lie.id, stamp);
+
       annulerLesAvancesApresReouverture(db, tourParId(db, lie.id), stamp);
     } else {
       db.prepare('UPDATE tr_tours SET etat = ?, auteur_id = NULL WHERE id = ?').run(ETAT.ANNULE, lie.id);
@@ -360,6 +367,17 @@ function soldeTourOuvert(db, { tour, performerId, etat, tache, stamp, lieA = nul
 
   if (Number(tour.titulaire_id) === performerId) return null;
 
+  // E04 T3 : un tour confié à un remplaçant (recherche acceptée) a déjà sa dette. Fait par un autre que lui, la dette
+  // d'acceptation tombe (elle est annulée, jamais supprimée) ; si c'est celui qui avait demandé, il a fait son propre
+  // tour et rien n'est dû. Sans remplacement de ce genre sur le tour, rien ne change.
+  const confie = remplacementActifDuTour(db, tour.id);
+
+  if (confie) {
+    annulerDetteDuTour(db, Number(tour.id), stamp);
+
+    if (performerId === confie.de) return null;
+  }
+
   return creerDette(db, {
     tache, remplaceId: Number(tour.titulaire_id), remplacantId: performerId, tourOrigineId: tour.id, le: stamp
   });
@@ -419,6 +437,21 @@ export function marquerFaitQuotidien(db, {
   return { evenementId: evenement.id + DECALAGE_OB, tourId: Number(tour.id), doublon: false, detteId };
 }
 
+// La dette d'un remplacement encore actif avait été annulée parce que le remplacé avait fait son tour lui-même : ce
+// passage est annulé, le remplaçant doit de nouveau le tour, la dette est recréée (une seule fois, même remplacé et même
+// remplaçant, seulement si une dette de ce remplacement a bien existé).
+function retablirLaDetteDuRemplacement(db, { tour, confie, stamp }) {
+  const ancienne = db.prepare(`
+    SELECT 1 FROM tr_dettes WHERE foyer_id = ? AND tour_origine_id = ? AND remplace_id = ? AND remplacant_id = ?
+  `).get(FOYER, tour.id, confie.de, confie.vers);
+
+  if (!ancienne) return null;
+
+  return creerDette(db, {
+    tache: tour.tache, remplaceId: confie.de, remplacantId: confie.vers, tourOrigineId: Number(tour.id), le: stamp
+  });
+}
+
 // Annule un fait du quotidien, désigné par l'identifiant que lisent les vues (id + DECALAGE_OB).
 export function annulerFaitQuotidien(db, { evenementVue, memberName, role, stamp, source = 'private' }) {
   const fait = db.prepare('SELECT * FROM tr_evenements WHERE id = ?').get(Number(evenementVue) - DECALAGE_OB);
@@ -435,10 +468,19 @@ export function annulerFaitQuotidien(db, { evenementVue, memberName, role, stamp
     cle: `annule:${fait.cle}`
   });
 
-  db.prepare('UPDATE tr_tours SET etat = ?, auteur_id = NULL WHERE id = ?')
-    .run(tour.origine === ORIGINE.MOTEUR ? etatDeReouverture(db, tour) : ETAT.ANNULE, tour.id);
+  const etatApres = tour.origine === ORIGINE.MOTEUR ? etatDeReouverture(db, tour) : ETAT.ANNULE;
 
-  annulerDetteDuTour(db, tour.id, stamp);
+  db.prepare('UPDATE tr_tours SET etat = ?, auteur_id = NULL WHERE id = ?').run(etatApres, tour.id);
+
+  // E04 : le tour portait un remplaçant trouvé par la recherche. Son passage annulé ne touche pas à sa dette (le
+  // remplacement reste actif) ; si c'est le remplacé qui avait fait le tour lui-même, la dette annulée à ce moment-là
+  // est rétablie, le tour étant de nouveau à faire par le remplaçant.
+  const confie = remplacementActifDuTour(db, tour.id);
+
+  if (!confie || Number(fait.acteur_id) !== confie.vers) annulerDetteDuTour(db, tour.id, stamp);
+
+  if (confie && confie.de !== null && etatApres === ETAT.PREVU) retablirLaDetteDuRemplacement(db, { tour, confie, stamp });
+
   annulerLesAvancesApresReouverture(db, tourParId(db, tour.id), stamp);
 
   return { tourId: Number(tour.id), cle: fait.cle };
@@ -463,6 +505,8 @@ export function echangerGrandMenage(db, { accordId, items, taille = null, stamp,
       throw new Error('Modification concurrente de la tâche.');
     }
 
+    // E04 : un remplacement actif de ce tour tombe avec sa dette, le titulaire change par l'échange.
+    annulerRemplacementDuTour(db, { tourId: Number(tour.id), stamp, raison: 'echange' });
     db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(versId, tour.id);
     ajouterEvenement(db, {
       tourId: tour.id, cycleId: tour.cycle_id, action: 'échangé', acteurId, le: stamp,
@@ -565,12 +609,26 @@ export function echangerVolets(db, { accordId, jour, prevuId = null, versNom, st
   }
 
   const deId = Number(tour.titulaire_id);
+  const cleEchange = `echange:${accordId}:${jour}`;
+
+  // E04 : un tour réattribué pour une absence perd cette réattribution (un seul remplacement actif par jour) ;
+  // si l'échange est révoqué plus tard, la réattribution revient (revoquerEchangeVolets).
+  const sousAbsence = evenementParCle(db, cleEchange)
+    ? null
+    : retirerReattributionsAbsence(db, { tourId: Number(tour.id), stamp });
+
+  // E04 : un tour confié à un remplaçant par la recherche et échangé ensuite n'est plus confié : le remplacement et sa
+  // dette tombent (le titulaire change par l'échange lui-même).
+  annulerRemplacementDuTour(db, { tourId: Number(tour.id), stamp, raison: 'echange' });
 
   db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(versId, tour.id);
 
   const evenement = ajouterEvenement(db, {
     tourId: tour.id, action: 'échangé', acteurId, le: stamp, source: sourceDe(source),
-    motif: motifEchange(accordId, deId, versId, { prevu: prevuId }), cle: `echange:${accordId}:${jour}`
+    motif: motifEchange(accordId, deId, versId, {
+      prevu: prevuId, ...(sousAbsence ? { sous_absence: sousAbsence } : {})
+    }),
+    cle: cleEchange
   });
 
   return { tourId: Number(tour.id), evenementId: evenement.id, doublon: evenement.doublon };
@@ -592,9 +650,296 @@ export function revoquerEchangeVolets(db, { accordId, jour, stamp, acteur, sourc
 
   if (!revoque.doublon && OUVERTS.includes(tour.etat)) {
     db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(Number(motif.de), tour.id);
+
+    if (motif.sous_absence) {
+      reattribuerPourAbsence(db, {
+        tourId: Number(tour.id), versId: Number(motif.de), absenceId: Number(motif.sous_absence.absence),
+        stamp, force: true
+      });
+    }
   }
 
   return { tourId: Number(tour.id), doublon: revoque.doublon };
+}
+
+// ============================================================
+// ABSENCES (E04 T1)
+// ============================================================
+
+const RAPPEL_PARTI = Object.freeze(['sent', 'ambiguous', 'reserved']);
+
+// Le rappel de ce tour est-il déjà parti à son titulaire ? Volets : la veille du jour (clé de la veille).
+// Textiles : le jour du tour. Aspirateur d'entretien : voir rappelPartiPour. Les autres tâches n'ont pas de
+// rappel de tour. Sans table de livraison : non. Un envoi ambigu ou réservé compte comme parti (jamais renvoyé).
+export function rappelPartiPourTour(db, tour) {
+  const table = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ob_delivery'").get();
+
+  if (!table) return false;
+
+  if (tour.genre === GENRE.GRAND_MENAGE) return rappelGrandMenageParti(db, tour);
+
+  if (tour.tache === 'aspirateur') return rappelPartiPour(db, tour);
+
+  const cle = tour.tache === 'volets'
+    ? `ob:shutters:eve:${tour.jour}:m${tour.titulaire_id}`
+    : (tour.tache === 'textiles' ? `ob:laundry:nudge:${tour.jour}:m${tour.titulaire_id}` : null);
+
+  if (cle === null) return false;
+
+  return Boolean(db.prepare(`
+    SELECT 1 FROM ob_delivery WHERE delivery_key = ? AND status IN (${RAPPEL_PARTI.map(() => '?').join(', ')})
+  `).get(cle, ...RAPPEL_PARTI));
+}
+
+// Grand ménage (E04 T4) : le message de répartition ou un rappel qui nomme ce tour est-il déjà parti à son titulaire
+// actuel ? Lu dans nm_delivery (task_ids : « cleaning:<dimanche>:<tâche> »). Un envoi ambigu ou réservé compte
+// comme parti. Sans table, ou sans cycle : non.
+function rappelGrandMenageParti(db, tour) {
+  const table = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'nm_delivery'").get();
+
+  if (!table) return false;
+
+  const cycle = db.prepare('SELECT dimanche FROM tr_cycles WHERE id = ?').get(tour.cycle_id);
+
+  if (!cycle) return false;
+
+  return Boolean(db.prepare(`
+    SELECT 1 FROM nm_delivery
+    WHERE member_id = ? AND kind IN ('cleaning_assignment', 'cleaning_reminder')
+      AND status IN (${RAPPEL_PARTI.map(() => '?').join(', ')}) AND task_ids LIKE ?
+  `).get(tour.titulaire_id, ...RAPPEL_PARTI, `%"cleaning:${cycle.dimanche}:${tour.tache}"%`));
+}
+
+// Réattributions d'absence encore actives sur un tour : événements « échangé » de clé absence:... non révoqués.
+export function reattributionsActivesDuTour(db, tourId) {
+  return db.prepare(`
+    SELECT e.* FROM tr_evenements e
+    WHERE e.tour_id = ? AND e.action = 'échangé' AND e.cle LIKE 'absence:%'
+      AND NOT EXISTS (SELECT 1 FROM tr_evenements r WHERE r.cle = 'annule:' || e.cle)
+    ORDER BY e.id
+  `).all(tourId);
+}
+
+// Remplacements actifs d'un autre genre (échange accepté, rattrapage de dette) sur un tour de volets.
+function remplacementsActifsAutres(db, tourId) {
+  return db.prepare(`
+    SELECT e.id FROM tr_evenements e
+    WHERE e.tour_id = ? AND e.action = 'échangé' AND e.cle NOT LIKE 'absence:%'
+      AND NOT EXISTS (SELECT 1 FROM tr_evenements r WHERE r.cle = 'annule:' || e.cle)
+  `).all(tourId).length;
+}
+
+// Révoque les réattributions d'absence actives (journal « annule: », jamais supprimé). Ne touche pas au
+// titulaire (l'appelant le fixe). Retourne la première révoquée { absence, de, cle }, ou null.
+function retirerReattributionsAbsence(db, { tourId, stamp }) {
+  let premiere = null;
+
+  for (const evenement of reattributionsActivesDuTour(db, tourId)) {
+    const motif = JSON.parse(evenement.motif);
+
+    ajouterEvenement(db, {
+      tourId, action: 'annulé', le: stamp, source: 'moteur', motif: 'revert', cle: `annule:${evenement.cle}`
+    });
+
+    premiere ??= { absence: Number(motif.absence), de: Number(motif.de), cle: evenement.cle };
+  }
+
+  return premiere;
+}
+
+// Le tour ouvert passe à `versId` parce que son titulaire est absent ce jour-là. Événement « échangé » de clé
+// absence:<absence>:<tour>:<rang> (le rang rend chaque réattribution unique). Un tour de volets qui porte déjà
+// un autre remplacement actif (échange accepté, rattrapage) n'est pas touché (retourne la raison). Rejouer ne
+// fait rien : le titulaire est déjà le bon. Retourne { fait, raison }.
+export function reattribuerPourAbsence(db, { tourId, versId, absenceId, stamp, force = false }) {
+  const tour = tourParId(db, tourId);
+
+  if (!tour || ![ETAT.PREVU, ETAT.RAPPELE].includes(tour.etat)) return { fait: false, raison: 'tour_ferme' };
+
+  if (Number(tour.titulaire_id) === versId && !force) return { fait: false, raison: 'deja_au_bon_titulaire' };
+
+  if (tour.tache === 'volets' && remplacementsActifsAutres(db, tour.id) > 0) {
+    return { fait: false, raison: 'remplacement_en_cours' };
+  }
+
+  const deId = Number(tour.titulaire_id);
+  const retire = retirerReattributionsAbsence(db, { tourId: Number(tour.id), stamp });
+  const rang = db.prepare("SELECT COUNT(*) AS n FROM tr_evenements WHERE tour_id = ? AND cle LIKE 'absence:%'")
+    .get(tour.id).n;
+
+  db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(versId, tour.id);
+  ajouterEvenement(db, {
+    tourId: tour.id, cycleId: tour.cycle_id, action: 'échangé', acteurId: null, le: stamp, source: 'moteur',
+    motif: JSON.stringify({ absence: absenceId, de: retire ? retire.de : deId, vers: versId }),
+    cle: `absence:${absenceId}:${tour.cle}:${rang}`
+  });
+
+  return { fait: true, raison: null };
+}
+
+// L'absence qui avait réattribué ce tour ne tient plus (annulée, raccourcie) : le tour revient à son titulaire
+// d'avant. Journal « annule: ». Retourne true si le tour a changé de titulaire. Un tour dont
+// le rappel est déjà parti à la personne qui l'a repris lui reste, même si l'absence est annulée ou raccourcie ;
+// rien n'est écrit dans ce cas (la réattribution reste active, le tour garde son titulaire).
+export function rendreApresAbsence(db, { tourId, stamp }) {
+  const tour = tourParId(db, tourId);
+
+  if (!tour || ![ETAT.PREVU, ETAT.RAPPELE].includes(tour.etat)) return false;
+
+  if (rappelPartiPourTour(db, tour)) return false;
+
+  let rendu = false;
+
+  for (const evenement of reattributionsActivesDuTour(db, tourId)) {
+    const motif = JSON.parse(evenement.motif);
+    const revoque = ajouterEvenement(db, {
+      tourId, action: 'annulé', le: stamp, source: 'moteur', motif: 'revert', cle: `annule:${evenement.cle}`
+    });
+
+    if (!revoque.doublon && Number(tour.titulaire_id) === Number(motif.vers)) {
+      db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(Number(motif.de), tourId);
+      rendu = true;
+    }
+  }
+
+  return rendu;
+}
+
+// ============================================================
+// REMPLAÇANT CHERCHÉ (E04 T3)
+// ============================================================
+
+// Le remplacement actif d'un tour : événement « échangé » de clé rp:... non révoqué. Retourne { demande, de, vers }
+// (identifiants) ou null.
+export function remplacementActifDuTour(db, tourId) {
+  const evenement = db.prepare(`
+    SELECT e.* FROM tr_evenements e
+    WHERE e.tour_id = ? AND e.action = 'échangé' AND e.cle LIKE 'rp:%'
+      AND NOT EXISTS (SELECT 1 FROM tr_evenements r WHERE r.cle = 'annule:' || e.cle)
+    ORDER BY e.id DESC LIMIT 1
+  `).get(tourId);
+
+  if (!evenement) return null;
+
+  try {
+    const motif = JSON.parse(evenement.motif);
+
+    // de : null pour un tour créé par un volontaire (répartition du grand ménage), rien à rendre.
+    return {
+      demande: Number(motif.remplacement), de: motif.de === null ? null : Number(motif.de), vers: Number(motif.vers)
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Ce tour ne peut pas recevoir un remplaçant : il a déjà été confié (remplaçant déjà trouvé) ou, en volets, il porte
+// déjà un échange ou un rattrapage de dette (les anciens lecteurs des volets ne savent lire qu'un seul changement
+// de titulaire par jour). Une réattribution d'absence ne bloque pas : elle est révoquée à l'acceptation.
+export function tourDejaConfie(db, tour) {
+  // Grand ménage (E04 T4) : un échange accepté, un rattrapage ou un remplaçant déjà trouvé comptent tous.
+  if (tour.tache === 'volets' || tour.genre === GENRE.GRAND_MENAGE) return remplacementsActifsAutres(db, Number(tour.id)) > 0;
+
+  return remplacementActifDuTour(db, Number(tour.id)) !== null;
+}
+
+// Le tour ouvert passe à `versId` parce qu'un remplaçant a accepté. Événement « échangé » de clé rp:<demande>:<tour>
+// (rejouer ne fait rien). Les réattributions d'absence actives du tour sont révoquées d'abord (journal « annule: »,
+// jamais supprimé) : un seul changement de titulaire reste actif. Retourne { fait, raison, de }.
+export function reattribuerPourRemplacement(db, { demandeId, tourId, versId, stamp }) {
+  const tour = tourParId(db, tourId);
+
+  if (!tour || ![ETAT.PREVU, ETAT.RAPPELE].includes(tour.etat)) return { fait: false, raison: 'tour_ferme', de: null };
+
+  const cle = `rp:${demandeId}:${tour.cle}`;
+  const deId = Number(tour.titulaire_id);
+
+  if (evenementParCle(db, cle)) return { fait: false, raison: 'deja_fait', de: deId };
+
+  if (deId === versId) return { fait: false, raison: 'deja_au_bon_titulaire', de: deId };
+
+  if (tourDejaConfie(db, tour)) return { fait: false, raison: 'deja_confie', de: deId };
+
+  retirerReattributionsAbsence(db, { tourId: Number(tour.id), stamp });
+  db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(versId, tour.id);
+  ajouterEvenement(db, {
+    tourId: tour.id, cycleId: tour.cycle_id, action: 'échangé', acteurId: null, le: stamp, source: 'moteur',
+    motif: JSON.stringify({ remplacement: demandeId, de: deId, vers: versId }), cle
+  });
+
+  return { fait: true, raison: null, de: deId };
+}
+
+// Répartition du grand ménage (E04 T4) : une tâche qui n'avait personne reçoit un tour au nom du volontaire, jamais
+// d'office. Tour gm:<dimanche>:<tâche> (clé unique : rejouer ne fait rien), jour = l'échéance du cycle, origine moteur,
+// et un événement « échangé » de clé rp:<demande>:<tour> (de : null) qui garde la trace. Aucune dette. Retourne
+// { fait, raison, tourId }.
+export function creerTourDeVolontaire(db, { demandeId, cycleId, tache, versId, stamp }) {
+  const cycle = db.prepare('SELECT * FROM tr_cycles WHERE id = ?').get(cycleId);
+
+  if (!cycle) return { fait: false, raison: 'cycle_inconnu', tourId: null };
+
+  const cle = `gm:${cycle.dimanche}:${tache}`;
+  const existant = db.prepare('SELECT id FROM tr_tours WHERE cle = ?').get(cle);
+
+  if (existant) return { fait: false, raison: 'deja_un_tour', tourId: Number(existant.id) };
+
+  const resultat = db.prepare(`
+    INSERT INTO tr_tours (cle, foyer_id, tache, genre, cycle_id, jour, titulaire_id, etat, origine)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(cle, FOYER, tache, GENRE.GRAND_MENAGE, cycle.id, cycle.echeance, versId, ETAT.PREVU, ORIGINE.MOTEUR);
+  const tourId = Number(resultat.lastInsertRowid);
+
+  ajouterEvenement(db, {
+    tourId, cycleId: cycle.id, action: 'échangé', acteurId: null, le: stamp, source: 'moteur',
+    motif: JSON.stringify({ remplacement: demandeId, de: null, vers: versId }), cle: `rp:${demandeId}:${cle}`
+  });
+
+  return { fait: true, raison: null, tourId };
+}
+
+// Annule le remplacement actif d'un tour et la dette qui lui était liée : l'unique chemin que prend tout ce qui annule un
+// tour confié à un remplaçant ou en change le titulaire (tour couvert par le grand ménage, tour d'avance périmé ou rouvert,
+// échange accepté, remplaçant devenu absent, retour arrière). Journal « annule: » sur l'événement du remplacement (rien
+// n'est supprimé), dette annulée si elle n'est pas déjà soldée. rendre : le tour ouvert revient aussi à celui qui avait
+// demandé, s'il est encore chez le remplaçant. raison : un mot-clé gardé dans le journal (couvert, perime, rouvert,
+// echange, remplacant_absent, revert). Rejouer ne change rien. Retourne { annule, rendu, demande, de, vers }.
+export function annulerRemplacementDuTour(db, { tourId, stamp, raison, rendre = false }) {
+  const tour = tourParId(db, tourId);
+  const actif = tour ? remplacementActifDuTour(db, tourId) : null;
+
+  if (!actif) return { annule: false, rendu: false, demande: null, de: null, vers: null };
+
+  ajouterEvenement(db, {
+    tourId, action: 'annulé', le: stamp, source: 'moteur', motif: raison, cle: `annule:rp:${actif.demande}:${tour.cle}`
+  });
+  annulerDetteDuTour(db, Number(tourId), stamp);
+
+  let rendu = false;
+
+  // Un tour créé par un volontaire (de : null) n'a personne à qui revenir : il reste à son titulaire.
+  if (rendre && actif.de !== null && [ETAT.PREVU, ETAT.RAPPELE].includes(tour.etat) && Number(tour.titulaire_id) === actif.vers) {
+    db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(actif.de, tourId);
+    rendu = true;
+  }
+
+  return { annule: true, rendu, demande: actif.demande, de: actif.de, vers: actif.vers };
+}
+
+// Retour arrière d'un remplaçant trouvé : le tour non rappelé revient à celui qui avait demandé (journal « annule: »
+// sur l'événement du remplacement, rien n'est supprimé) et la dette créée avec lui est annulée. Un tour fermé, rappelé
+// ou sans remplacement actif n'est pas touché. Retourne vrai si le tour a changé de titulaire.
+export function rendreApresRemplacement(db, { tourId, stamp }) {
+  const tour = tourParId(db, tourId);
+
+  if (!tour || ![ETAT.PREVU, ETAT.RAPPELE].includes(tour.etat)) return false;
+
+  const actif = remplacementActifDuTour(db, tourId);
+
+  // Un tour créé par un volontaire (de : null) n'a personne à qui revenir : il reste, rien n'est écrit.
+  if (!actif || actif.de === null || rappelPartiPourTour(db, tour)) return false;
+
+  return annulerRemplacementDuTour(db, { tourId, stamp, raison: 'revert', rendre: true }).rendu;
 }
 
 // ============================================================
@@ -639,6 +984,10 @@ export function marquerRate(db, { tourId, stamp }) {
   ajouterEvenement(db, {
     tourId, cycleId: tour.cycle_id, action: 'raté', le: stamp, source: 'moteur', cle: `rate:${tour.cle}`
   });
+
+  // E04 T3 : le remplaçant n'a pas fait le tour qu'il avait accepté, la dette qui lui avait été créée tombe
+  // (annulée, jamais supprimée). Sans remplacement de ce genre sur le tour, rien ne change.
+  if (remplacementActifDuTour(db, tourId)) annulerDetteDuTour(db, Number(tourId), stamp);
 
   return true;
 }

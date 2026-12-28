@@ -6,11 +6,16 @@
 // Aspirateur : un tour prévu laisse une marge ; sans passage à la fin de la marge
 // il est raté, le suivant dans l'ordre est prévenu le lendemain, et celui qui a
 // raté reprend la priorité au tour d'après (son compte n'a pas augmenté).
+// Jours de silence des fêtes (E02 story 2.2) : la marge saute ces jours, aucun tour n'est posé ni
+// compté raté un jour de silence, et un passage déclaré pendant le silence qui suit la marge compte
+// encore pour ce tour. Sans silence dans les règles, rien ne change.
 
+import { finDeMarge, prochainJourParlant, silenceDesRegles } from '../joursSilence.js';
 import { choisirTitulaire, estFait, ETAT, GENRE, ORIGINE } from './etats.js';
 import {
   ajouterJours, dimancheDeRelance, premierJourRate, premierJourRateAspirateur
 } from './jours.js';
+import { absentsLe, ajouterBonus, bonusDeRetour } from './presences.js';
 import { valeurAu } from './valeurs.js';
 
 // État d'un tour à un jour donné : un tour du grand ménage encore ouvert et dont le
@@ -38,18 +43,27 @@ export function ratesGrandMenage(tours, le, bascule) {
   ));
 }
 
+// Dernier jour de la marge d'un tour (la marge saute les jours de silence, joursSilence.js).
+function finDe(silence, debut, marge) {
+  return silence.length ? finDeMarge(silence, debut, marge) : ajouterJours(debut, marge);
+}
+
 // Rejoue l'aspirateur d'entretien depuis ses passages. `membres` : l'ordre des
 // membres ; `tours` : les tours de cette tâche ; `jour` : le jour du calcul.
 // Les ratés écrits font foi (AD-10) : un tour de cette tâche écrit raté pour la référence en
 // cours est un raté, quel que soit le rythme d'aujourd'hui ; son titulaire est celui écrit.
 // `interdits` : [{ membre, jourMin }], un membre qui doit un rattrapage ne reçoit pas de tour
 // avant son jour minimal (le lundi suivant le remplacement) ; un autre le prend.
+// `absences` : [{ membre, debut, fin }] (E04 T1), un absent le jour du tour ne le reçoit pas (un autre le prend,
+// comme un membre qui doit un rattrapage) et un membre revenu repart au plus petit compte des présents, une seule
+// fois. Sans absence, rien ne change.
 // Retourne { prochain, rates, comptes, dernierPassage } ; prochain vaut null sans
 // aucun passage (les règles ne donnent pas de premier jour).
-export function rejouerAspirateur({ regles, tache, membres, tours, jour, interdits = [] }) {
+export function rejouerAspirateur({ regles, tache, membres, tours, jour, interdits = [], absences = [] }) {
   const regle = regles.tours_quotidien[tache];
   const rythme = valeurAu(regle.rythme, jour);
   const marge = valeurAu(regle.marge, jour);
+  const silence = silenceDesRegles(regles, jour);
   const faits = tours
     .filter((tour) => tour.tache === tache && estFait(tour))
     .sort((a, b) => (a.jour < b.jour ? -1 : a.jour > b.jour ? 1 : (a.cle ?? '') < (b.cle ?? '') ? -1 : 1));
@@ -62,6 +76,7 @@ export function rejouerAspirateur({ regles, tache, membres, tours, jour, interdi
     && (tour.etat === ETAT.RATE || tour.etat === ETAT.PREVU || tour.etat === ETAT.RAPPELE)
   ));
   const comptes = Object.fromEntries(membres.map((membre) => [membre, 0]));
+  const passages = [];
   const rates = [];
   let rang = 0;
   let reference = null;
@@ -74,6 +89,7 @@ export function rejouerAspirateur({ regles, tache, membres, tours, jour, interdi
 
     if (auteur in comptes) comptes[auteur] += 1;
 
+    passages.push({ jour: fait.jour, auteur });
     dernier = auteur;
     exclure = null;
     dernierPassage = fait.jour;
@@ -91,23 +107,49 @@ export function rejouerAspirateur({ regles, tache, membres, tours, jour, interdi
       continue;
     }
 
-    const pasEncore = interdits.filter((interdit) => reference < interdit.jourMin).map((interdit) => interdit.membre);
-    const marqueur = marqueurs.find((tour) => tour.jour === reference)
-      ?? marqueurs.find((tour) => tour.jour > reference && tour.jour <= ajouterJours(reference, marge) && tour.jour <= jour);
-    const debut = marqueur ? marqueur.jour : reference;
+    // Jour du tour : la référence, ou le premier jour parlant qui la suit (aucun tour un jour de silence).
+    const depart = silence.length ? prochainJourParlant(silence, reference) : reference;
+    const pasEncore = interdits.filter((interdit) => depart < interdit.jourMin).map((interdit) => interdit.membre);
+    // Un tour déjà écrit sur un jour de silence ne fait foi que s'il est raté ou déjà passé ; encore ouvert
+    // aujourd'hui ou plus tard, il est replacé au jour parlant (le moteur annule l'ancien, jamais rappelé).
+    const marqueur = marqueurs.find((tour) => tour.jour === depart)
+      ?? marqueurs.find((tour) => tour.jour === reference && (tour.etat === ETAT.RATE || tour.jour < jour))
+      ?? marqueurs.find((tour) => tour.jour > depart && tour.jour <= finDe(silence, depart, marge) && tour.jour <= jour);
+    const debut = marqueur ? marqueur.jour : depart;
     const ecrit = marqueur && marqueur.etat === ETAT.RATE ? marqueur : null;
-    const choisi = choisirTitulaire(membres, comptes, dernier, [...pasEncore, ...(exclure === null ? [] : [exclure])]);
+    // Absences (E04 T1) : un absent ce jour-là est écarté comme un membre qui n'est « pas encore » à son tour, et
+    // un membre revenu a ses comptes relevés une fois (au compte qu'avaient les présents à la fin de son absence).
+    // Le jour où le tour est (ou sera) posé : le sien s'il est écrit ; sinon le jour du départ, ou aujourd'hui quand
+    // le départ est passé (un tour dû dans le passé est posé aujourd'hui, au premier jour parlant).
+    const rateLe = premierJourRateAspirateur(debut, marge, silence);
+    const jourDuTour = marqueur ? marqueur.jour
+      : (depart < jour && jour < rateLe ? (silence.length ? prochainJourParlant(silence, jour) : jour) : depart);
+    const absents = absences.length ? absentsLe(membres, absences, jourDuTour) : [];
+    const effectifs = absences.length
+      ? ajouterBonus(comptes, bonusDeRetour({
+        membres,
+        absences,
+        jour: jourDuTour,
+        comptesAu: (fin) => Object.fromEntries(membres.map((membre) => [
+          membre, passages.filter((passage) => passage.auteur === membre && passage.jour <= fin).length
+        ]))
+      }))
+      : comptes;
+    const ecartes = [...pasEncore, ...absents, ...(exclure === null ? [] : [exclure])];
+    // Quand tous sont écartés, l'ancien choix reprend tout le monde ; avec des absents, il garde au moins les présents.
+    const choisi = choisirTitulaire(
+      membres, effectifs, dernier, absents.length && membres.every((m) => ecartes.includes(m)) ? absents : ecartes
+    );
     const titulaire = ecrit ? ecrit.titulaire : choisi;
-    const finMarge = ajouterJours(debut, marge);
+    const finMarge = finDe(silence, debut, marge);
 
-    if (suivant && suivant.jour <= finMarge) {
+    // Un passage avant le premier jour compté raté couvre le tour, même pendant le silence qui suit la marge.
+    if (suivant && suivant.jour < rateLe) {
       prendre(suivant);
       continue;
     }
 
-    if (ecrit || jour > finMarge) {
-      const rateLe = premierJourRateAspirateur(debut, marge);
-
+    if (ecrit || jour >= rateLe) {
       rates.push({ jour: debut, titulaire, rateLe, ecrit: Boolean(ecrit) });
       dernier = titulaire;
       exclure = titulaire;

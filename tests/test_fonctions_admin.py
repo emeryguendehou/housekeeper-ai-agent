@@ -107,9 +107,18 @@ class Base(unittest.TestCase):
 
 
 class ConfigTest(unittest.TestCase):
-    def test_vingt_et_une_fonctions_et_quarante_et_un_anciens_noms(self):
-        self.assertEqual(len(NAMES), 21)
-        self.assertEqual(len(OLD_NAMES), 41)
+    def test_vingt_trois_fonctions_et_quarante_trois_anciens_noms(self):
+        # E02 story 2.2 : silence_fetes (messages.silence_fetes) s'ajoute aux 21.
+        # E02 story 2.5 : rappels_avancement (messages.rappels_avancement) s'ajoute.
+        # E04 T1 : absences (absences.declare) s'ajoute.
+        # E04 T2 : absences_grand_menage (absences.cleaning) s'ajoute.
+        # E04 T3 : remplacants (replacement.search) s'ajoute.
+        # E04 T4 : remplacants_grand_menage (replacement.cleaning) s'ajoute.
+        # E02 story 2.6 : regroupement (messages.regroupement) s'ajoute ; story 2.7 : aspirateur_jour_meme
+        # (messages.aspirateur_jour_meme).
+        # E04 T5 : vacances (absences.holiday) s'ajoute.
+        self.assertEqual(len(NAMES), 33)
+        self.assertEqual(len(OLD_NAMES), 53)
 
     def test_aucun_mode_d_installation_n_est_une_fonction(self):
         forbidden = (
@@ -154,19 +163,19 @@ class MigrateTest(Base):
 
         applied = self.run_admin("migrate", "--apply")
 
-        self.assertEqual(applied["lignes_ajoutees"], 21)
-        self.assertEqual(self.query("SELECT COUNT(*) FROM sw_fonctions WHERE allumee = 1"), [(21,)])
-        self.assertEqual(len(self.audit_lines()), 21)
+        self.assertEqual(applied["lignes_ajoutees"], 33)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM sw_fonctions WHERE allumee = 1"), [(33,)])
+        self.assertEqual(len(self.audit_lines()), 33)
 
         again = self.run_admin("migrate", "--apply")
 
         self.assertTrue(again["nothing_to_do"])
-        self.assertEqual(len(self.audit_lines()), 21)
+        self.assertEqual(len(self.audit_lines()), 33)
 
         verified = self.run_admin("verifier")
 
-        self.assertEqual(verified["anciens_noms"], 41)
-        self.assertEqual(verified["identiques"], 41)
+        self.assertEqual(verified["anciens_noms"], 53)
+        self.assertEqual(verified["identiques"], 53)
 
     def test_un_ancien_interrupteur_eteint_eteint_sa_fonction(self):
         make_db(self.db, off=("reactions.context",))
@@ -282,7 +291,7 @@ class SetAndStatusTest(Base):
         self.assertEqual(sorted(status["fonctions"]), sorted(NAMES))
         self.assertEqual(status["fonctions"]["bilans"], "éteinte")
         self.assertEqual(status["fonctions"]["volets"], "allumée")
-        self.assertEqual((status["allumees"], status["eteintes"]), (20, 1))
+        self.assertEqual((status["allumees"], status["eteintes"]), (32, 1))
 
     def test_fonction_inconnue_refusee(self):
         self.assertIn(

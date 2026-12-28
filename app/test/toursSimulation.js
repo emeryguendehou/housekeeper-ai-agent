@@ -7,13 +7,17 @@
 import { DatabaseSync } from 'node:sqlite';
 
 import {
-  cadenceReminder, loadEvents, loadObligationConfig, loadSentNudges, loadVoidIds, saturdayTurn
+  calendarHolder, cadenceReminder, loadEvents, loadObligationConfig, loadOverrides, loadSentNudges, loadVoidIds, saturdayTurn
 } from '../src/obligations.js';
+import { RefusAbsence, annulerAbsence, absencesDuMembre, declarerAbsence } from '../src/tours/absences.js';
+import { comptes } from '../src/tours/comptes.js';
+import { lireAbsences } from '../src/tours/donnees.js';
 import { entretenir } from '../src/tours/entretien.js';
+import { absentLe } from '../src/tours/presences.js';
 import { ajouterJours } from '../src/tours/jours.js';
 import { toursDuMoteur } from '../src/tours/lecture.js';
 import {
-  RefusService, annulerFaitQuotidien, marquerFaitGrandMenage, marquerFaitQuotidien, rouvrirGrandMenage
+  RefusService, annulerFaitQuotidien, marquerFaitGrandMenage, marquerFaitQuotidien, rappelPartiPourTour, rouvrirGrandMenage
 } from '../src/tours/service.js';
 import { baseDeTest } from './toursService.test.js';
 import { REGLES_DIR, reglesDepot } from './toursHelpers.js';
@@ -52,14 +56,28 @@ const stamp = (jour, heure) => `${jour}T${heure}:00:00+01:00`;
 // Scénario écrit à la main : options.scenario = { 'AAAA-MM-JJ': [{ t: 'decl', qui, jourDecl?, declarant?, obligation? },
 // { t: 'gm' }, { t: 'annuler' }] } et options.arrets = { 'AAAA-MM-JJ': 'tout' | 'matin' | 'soir' } ; sans eux, tout est tiré
 // au hasard avec la graine du numéro.
-export function simulerScenario(numero, { jours = 30, depart = '2026-12-24', debug = null, scenario = null, arrets = null, passageInitial = null } = {}) {
+//
+// E04 : options.fonction allume la fonction « absences » (rien d'autre ne change : la trace doit rester celle d'avant
+// tant qu'aucune absence n'est déclarée) ; options.absences y ajoute des absences tirées au hasard avec leur propre
+// graine (le reste du scénario est tiré comme sans absence) et contrôle les invariants des absences.
+export function simulerScenario(numero, { jours = 30, depart = '2026-12-24', debug = null, scenario = null, arrets = null, passageInitial = null, fonction = false, absences: avecAbsences = false } = {}) {
   const hasard = graine(1000 + numero);
+  const hasardAbsences = graine(50000 + numero);
   const choisir = (liste) => liste[Math.floor(hasard() * liste.length)];
   const db = baseSimulation();
+
+  if (fonction || avecAbsences) {
+    db.exec(`CREATE TABLE IF NOT EXISTS hk_audit_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, happened_at TEXT NOT NULL,
+      domain TEXT NOT NULL CHECK (domain IN ('switch','setting','rule','env','config','admin')),
+      name TEXT NOT NULL, before_value TEXT, after_value TEXT, origin TEXT NOT NULL, ref TEXT, reason TEXT)`);
+    db.prepare("INSERT INTO sw_fonctions (nom, allumee, cle_operation, mis_a_jour) VALUES ('absences', 1, 'sim', 'x')").run();
+  }
+
   const config = loadObligationConfig(OBLIGATIONS);
   const violations = [];
   const trace = [];
-  const stats = { declarations: 0, antidatees: 0, annulations: 0, grandMenage: 0, ratesAspirateur: 0, rappels: 0, arrets: 0 };
+  const stats = { declarations: 0, antidatees: 0, annulations: 0, grandMenage: 0, ratesAspirateur: 0, rappels: 0, arrets: 0, absences: 0, reattributions: 0 };
   const annulables = [];
   const grandMenageFaits = [];
   const journal = [];
@@ -185,8 +203,128 @@ export function simulerScenario(numero, { jours = 30, depart = '2026-12-24', deb
     if (ouverts.length > 1) violer(jour, 'plusieurs_tours_ouverts', JSON.stringify(ouverts.map((t) => [t.jour, t.etat])));
   };
 
+  // Absences tirées au hasard (graine à part) : déclaration, annulation, puis contrôle des invariants.
+  let compteurAbsences = 0;
+
+  const absencesDuJour = (jour) => {
+    if (!avecAbsences) return;
+
+    const tirage = hasardAbsences();
+    const qui = NOMS[Math.floor(hasardAbsences() * NOMS.length)];
+    const decalage = Math.floor(hasardAbsences() * 4);
+    const duree = Math.floor(hasardAbsences() * 9);
+    const avant = dettesAvant();
+
+    if (tirage < 0.14) {
+      compteurAbsences += 1;
+      const debut = ajouterJours(jour, decalage);
+
+      try {
+        db.exec('BEGIN IMMEDIATE');
+        declarerAbsence(db, {
+          membreId: membreId(qui), debut, fin: ajouterJours(debut, duree), cle: `sim:${numero}:abs:${compteurAbsences}`,
+          stamp: stamp(jour, '09'), aujourdhui: jour, dureeMax: 31
+        });
+        db.exec('COMMIT');
+        stats.absences += 1;
+        if (debug) debug.push(`  absence ${qui} ${debut} +${duree}`);
+      } catch (erreur) {
+        db.exec('ROLLBACK');
+
+        if (!(erreur instanceof RefusAbsence)) violer(jour, 'absence', `${erreur.name} ${erreur.message}`);
+      }
+    } else if (tirage < 0.2) {
+      const enCours = absencesDuMembre(db, membreId(qui)).filter((a) => a.fin >= jour);
+
+      if (enCours.length) {
+        try {
+          db.exec('BEGIN IMMEDIATE');
+          annulerAbsence(db, { membreId: membreId(qui), absenceId: enCours[0].id, stamp: stamp(jour, '09'), aujourdhui: jour });
+          db.exec('COMMIT');
+          if (debug) debug.push(`  absence annulee ${qui} ${enCours[0].debut}`);
+        } catch (erreur) {
+          db.exec('ROLLBACK');
+
+          if (!(erreur instanceof RefusAbsence)) violer(jour, 'absence', `${erreur.name} ${erreur.message}`);
+        }
+      }
+    }
+
+    if (dettesAvant() !== avant) violer(jour, 'dette_absence', 'une absence a créé une dette');
+  };
+
+  const controlerAbsences = (jour, apres) => {
+    if (!avecAbsences) return;
+
+    const enVigueur = lireAbsences(db);
+    const ouverts = db.prepare(`
+      SELECT t.id, t.cle, t.tache, t.jour, t.etat, t.titulaire_id, m.name AS membre FROM tr_tours t JOIN members m ON m.id = t.titulaire_id
+      WHERE t.genre = 'quotidien' AND t.origine = 'moteur' AND t.etat IN ('prévu', 'rappelé') ORDER BY t.jour, t.id`).all();
+    const remplacementsAutres = db.prepare(`
+      SELECT COUNT(*) AS n FROM tr_evenements e WHERE e.tour_id = ? AND e.action = 'échangé' AND e.cle NOT LIKE 'absence:%'
+        AND NOT EXISTS (SELECT 1 FROM tr_evenements r WHERE r.cle = 'annule:' || e.cle)`);
+    let surcharges = [];
+
+    try {
+      surcharges = loadOverrides(db).filter((o) => !o.revoked_at);
+    } catch (erreur) {
+      violer(jour, 'lecteur_volets', `${erreur.name} ${erreur.message}`);
+    }
+
+    for (const tour of ouverts) {
+      const tousAbsents = NOMS.every((nom) => absentLe(enVigueur, nom, tour.jour));
+
+      if (absentLe(enVigueur, tour.membre, tour.jour) && !tousAbsents
+        && !rappelPartiPourTour(db, tour) && !(tour.tache === 'volets' && remplacementsAutres.get(tour.id).n > 0)) {
+        violer(jour, 'tour_sur_absent', `${tour.cle} ${tour.membre} ${tour.etat} ${apres} absences ${JSON.stringify(enVigueur)}`);
+      }
+
+      // Les anciens lecteurs des volets voient le même titulaire que le tour écrit.
+      if (tour.tache === 'volets') {
+        try {
+          const lu = calendarHolder(config, 'shutters', tour.jour, surcharges).holder;
+
+          if (lu !== tour.membre) violer(jour, 'lecteur_volets', `${tour.jour} tour ${tour.membre} lecteur ${lu}`);
+        } catch (erreur) {
+          violer(jour, 'lecteur_volets', `${tour.jour} ${erreur.message}`);
+        }
+      }
+    }
+
+    // Le retour d'une absence est compté une seule fois : le relevé n'enlève jamais un tour fait, et lire plus tard
+    // ne change rien tant qu'aucune absence ne finit entre-temps.
+    const tours = db.prepare(`SELECT t.cle, t.tache, t.genre, t.jour, t.etat, t.origine, m.name AS titulaire, a.name AS auteur
+      FROM tr_tours t JOIN members m ON m.id = t.titulaire_id LEFT JOIN members a ON a.id = t.auteur_id
+      WHERE t.genre = 'quotidien' AND t.tache = 'aspirateur'`).all().map((t) => ({ ...t }));
+    const lire = (limite) => comptes({ tours, membres: NOMS, taches: ['aspirateur'], genre: 'quotidien', jusqua: limite, absences: enVigueur }).aspirateur;
+    const brut = comptes({ tours, membres: NOMS, taches: ['aspirateur'], genre: 'quotidien', jusqua: jour }).aspirateur;
+    const releve = lire(jour);
+
+    for (const nom of NOMS) {
+      if (releve[nom] < brut[nom]) {
+        violer(jour, 'releve_hors_bornes', `${nom} brut ${JSON.stringify(brut)} releve ${JSON.stringify(releve)} absences ${JSON.stringify(enVigueur)}`);
+      }
+    }
+
+    // Aucune absence ne finit entre jour et jour + 40 : la part du relevé (compte lu moins compte brut) est la même
+    // lue plus tard, elle ne grossit pas à chaque lecture.
+    if (!enVigueur.some((a) => a.fin !== null && a.fin >= jour && a.fin < ajouterJours(jour, 40))) {
+      const plusTard = ajouterJours(jour, 40);
+      const tard = lire(plusTard);
+      const brutTard = comptes({ tours, membres: NOMS, taches: ['aspirateur'], genre: 'quotidien', jusqua: plusTard }).aspirateur;
+
+      for (const nom of NOMS) {
+        if (tard[nom] - brutTard[nom] !== releve[nom] - brut[nom]) {
+          violer(jour, 'releve_repete', `${nom} part ${releve[nom] - brut[nom]} puis ${tard[nom] - brutTard[nom]}`);
+        }
+      }
+    }
+  };
+
   const entretien = (jour, heure) => {
     const resume = entretenir(db, { regles, jour, maintenant: stamp(jour, heure) });
+
+    if (resume.absences) stats.reattributions += resume.absences.reattribues;
 
     if (debug) {
       const tours = db.prepare(`SELECT t.jour, t.etat, t.origine, m.name AS n FROM tr_tours t JOIN members m ON m.id = t.titulaire_id
@@ -197,6 +335,7 @@ export function simulerScenario(numero, { jours = 30, depart = '2026-12-24', deb
 
     if (resume.erreurs.length) violer(jour, 'entretien', JSON.stringify(resume.erreurs));
     controlerTours(jour, `à ${heure}h`);
+    controlerAbsences(jour, `à ${heure}h`);
   };
 
   const rappelDuJour = (jour) => {
@@ -311,6 +450,8 @@ export function simulerScenario(numero, { jours = 30, depart = '2026-12-24', deb
         if (dernier) declarer(jour, 'vacuum_regular', dernier.membre, hasard() < 0.5 ? dernier.jour : jour);
       }
     }
+
+    if (!toutLeJour) absencesDuJour(jour);
 
     if (!matinHs) entretien(jour, '10');
 

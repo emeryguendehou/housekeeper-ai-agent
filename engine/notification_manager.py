@@ -439,6 +439,7 @@ import hashlib  # noqa: E402
 import itertools  # noqa: E402
 
 import cycle_deadlines  # noqa: E402
+import jours_silence  # noqa: E402
 import tours_lecture  # noqa: E402
 import notification_texts as texts  # noqa: E402
 from scheduler import (  # noqa: E402
@@ -453,6 +454,18 @@ PRODUCTION_TABLES = (
 )
 
 REMINDER_CADENCE = "every2"
+
+# Rappels selon l'avancement (E02 story 2.5) : motifs inscrits dans le rapport de
+# préparation, seulement fonction rappels_avancement allumée.
+REMINDER_SKIPPED_DECLARED = (
+    "Rappel sauté, déclaration récente de {member} (la veille ou le jour même)."
+)
+REMINDER_SKIPPED_CAP = (
+    "Rappel sauté pour {member} : {cap} rappels déjà préparés ou envoyés ce cycle."
+)
+
+# Message de plan_production un jour de silence des fêtes (E02 story 2.2).
+SILENCE_WARNING = "Jour de fête : aucun message spontané ce jour-là."
 
 PRIORITY = {
     "cleaning_announcement": 0,
@@ -663,6 +676,25 @@ def plan_production(db, day):
 
     sunday, saturday, tasks = cycle
     due, holiday = cycle_deadlines.effective_deadline(db, sunday, saturday)
+
+    # Jours de fête (E02 story 2.2) : seulement si la fonction silence_fetes
+    # est allumée et que les règles listent des jours (jours_silence.py).
+    # Un jour de silence, aucun message spontané n'est préparé ; un rappel
+    # prévu un jour de silence passe au dernier jour parlant avant lui.
+    quiet = jours_silence.etat(db, day)
+    silence = quiet["jours"]
+
+    if quiet["avertissement"]:
+        warnings.append(quiet["avertissement"])
+
+    if jours_silence.est_silencieux(silence, day):
+        warnings.append(SILENCE_WARNING)
+
+        return (sunday, due, holiday), deliveries, warnings
+
+    # Cadence des rappels : « every2 » sauf fonction rappels_avancement allumée.
+    cadence = cycle_deadlines.reminder_cadence(db)
+
     label = None
 
     if holiday and day == sunday:
@@ -751,7 +783,9 @@ def plan_production(db, day):
                 ),
             )
 
-    elif day in cycle_deadlines.reminder_days(sunday, due, REMINDER_CADENCE):
+    elif day in cycle_deadlines.reminder_days(
+        sunday, due, cadence, silence,
+    ):
         for name, own in by_member.items():
             active = [t for t in own if t["status"] in ACTIVE]
 
@@ -764,8 +798,29 @@ def plan_production(db, day):
                 warnings.append(f"Responsable inconnu ou inactif : {name}")
                 continue
 
+            remind_key = f"prod:remind:{day.isoformat()}:m{member['id']}"
+
+            # Rappels selon l'avancement (fonction allumée seulement) : sauté
+            # après une déclaration récente, et au plus 4 par membre et par cycle.
+            if cadence == cycle_deadlines.AVANCEMENT_CADENCE:
+                skip = cycle_deadlines.reminder_skip_reason(
+                    db, name, member["id"], sunday, day,
+                )
+
+                if skip == cycle_deadlines.SKIP_DECLARED:
+                    warnings.append(
+                        REMINDER_SKIPPED_DECLARED.format(member=name)
+                    )
+                    continue
+
+                if skip == cycle_deadlines.SKIP_CAP:
+                    warnings.append(REMINDER_SKIPPED_CAP.format(
+                        member=name, cap=cycle_deadlines.REMINDER_CAP,
+                    ))
+                    continue
+
             add(
-                f"prod:remind:{day.isoformat()}:m{member['id']}",
+                remind_key,
                 "cleaning_reminder", member, active,
                 texts.remind_text(
                     [t["task_code"] for t in active], due, day,
@@ -907,6 +962,44 @@ def prepare_production(path, day, apply):
         cycle, deliveries, warnings = plan_production(db, day)
         stamp = clock()
         report = []
+
+        # Jour de fête (E02 story 2.2) : les livraisons encore planned du
+        # jour sont écartées (motif jour_de_fete), jamais rattrapées ni
+        # supprimées, comme le fait aussi l'expéditeur côté agent.
+        if jours_silence.est_silencieux(jours_silence.lire(db, day), day):
+            if cycle is None:
+                warnings.append(SILENCE_WARNING)
+
+            for row in db.execute(
+                "SELECT delivery_key, kind, member_id FROM nm_delivery"
+                " WHERE delivery_day = ? AND status = 'planned'"
+                " ORDER BY delivery_key", (day.isoformat(),),
+            ).fetchall():
+                report.append({
+                    "delivery_key": row["delivery_key"],
+                    "kind": row["kind"],
+                    "member": None,
+                    "action": f"skip:{jours_silence.MOTIF_SILENCE}",
+                    "preference_applies": False,
+                    "not_before": None,
+                    "body": None,
+                })
+
+                if not apply:
+                    continue
+
+                db.execute(
+                    "UPDATE nm_delivery SET status = 'skipped',"
+                    " status_reason = ?, updated_at = ?"
+                    " WHERE delivery_key = ? AND status = 'planned'",
+                    (jours_silence.MOTIF_SILENCE, stamp, row["delivery_key"]),
+                )
+                db.execute(
+                    "INSERT INTO nm_delivery_log"
+                    " (delivery_key, event, reason, happened_at)"
+                    " VALUES (?, 'skipped', ?, ?)",
+                    (row["delivery_key"], jours_silence.MOTIF_SILENCE, stamp),
+                )
 
         for delivery in deliveries:
             existing = db.execute(
@@ -1314,7 +1407,8 @@ def preview_messages(path, start, days):
                     continue
 
                 for warning in warnings:
-                    lines.append(f"ATTENTION : {warning}")
+                    if warning != SILENCE_WARNING:
+                        lines.append(f"ATTENTION : {warning}")
 
                 shown = 0
                 visible = []
@@ -1360,7 +1454,11 @@ def preview_messages(path, start, days):
                     lines.append(delivery["body"])
                     shown += 1
 
-                if not shown:
+                if SILENCE_WARNING in warnings:
+                    lines.append(
+                        "Jour de fête : aucun message spontané ce jour-là."
+                    )
+                elif not shown:
                     lines.append("Aucun message ce jour (pas de rappel prévu).")
 
             finally:

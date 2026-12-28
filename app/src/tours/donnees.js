@@ -67,12 +67,23 @@ export function lireTours(db) {
   `).all(FOYER).map((ligne) => ({ ...ligne }));
 }
 
+// Absences en vigueur : { id, membre, debut, fin }. Une absence annulée (E04 T1, table de suivi
+// fo_absences_suivi) est écartée ; sans table de suivi, toutes les lignes de fo_absences comptent, comme avant.
 export function lireAbsences(db) {
   if (!tableExiste(db, 'fo_absences')) return [];
 
+  if (!tableExiste(db, 'fo_absences_suivi')) {
+    return db.prepare(`
+      SELECT a.id, m.name AS membre, a.debut, a.fin FROM fo_absences a
+        JOIN members m ON m.id = a.member_id WHERE a.foyer_id = ? ORDER BY a.id
+    `).all(FOYER).map((ligne) => ({ ...ligne }));
+  }
+
   return db.prepare(`
-    SELECT m.name AS membre, a.debut, a.fin FROM fo_absences a
-      JOIN members m ON m.id = a.member_id WHERE a.foyer_id = ? ORDER BY a.id
+    SELECT a.id, m.name AS membre, a.debut, a.fin FROM fo_absences a
+      JOIN members m ON m.id = a.member_id
+      LEFT JOIN fo_absences_suivi s ON s.absence_id = a.id
+    WHERE a.foyer_id = ? AND s.annulee_le IS NULL ORDER BY a.id
   `).all(FOYER).map((ligne) => ({ ...ligne }));
 }
 

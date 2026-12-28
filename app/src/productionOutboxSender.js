@@ -67,20 +67,48 @@
  *   compte aussi ;
  * - passe « bilan » (P13, weeklyDigest.js) : en dernier, le bilan du dimanche.
  *   Fermée par défaut (interrupteurs digest.weekly et digest.monthly),
- *   isolée ; l'écart de 10 minutes du groupe la compte aussi.
+ *   isolée ; l'écart de 10 minutes du groupe la compte aussi ;
+ * - jours de fête (E02 story 2.2, joursSilence.js) : si la fonction
+ *   silence_fetes est allumée et que les règles listent le jour (messages.silence),
+ *   les livraisons du grand ménage sont écartées (motif jour_de_fete), seules
+ *   les réponses d'échange (agreement_*) passent dans les obligations, l'annonce
+ *   et le bilan ne tournent pas. Rien n'est rattrapé le jour parlant suivant ;
+ * - regroupement (E02 story 2.6, regroupement.js, fonction « regroupement » éteinte par défaut) : tout ce qui est dû au
+ *   même destinataire au même moment (matin avant 12 h, soir de 18 h à 18 h 59) part en UN message, composé à partir des
+ *   textes existants. Les lignes des deux tables partagent le même message_id, gardent leur clé, leur statut et leurs
+ *   contrôles ; la passe tourne juste avant la boucle du grand ménage, hors jour de fête. Une ligne attend l'heure de
+ *   sa voisine du même moment, sans écriture. Moins de deux lignes valides, texte de plus de 1500 caractères ou avec un
+ *   deux-points : la voie normale reprend (un message par ligne). Envoi échoué : toutes les lignes ambiguous, jamais de
+ *   renvoi. Fonction éteinte ou sans ligne : rien ne change.
  */
 
 import { basculeActive } from './tours/lecture.js';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
-import { withDoneButtons } from './doneButtons.js';
+import { withBundleDoneButtons, withDoneButtons } from './doneButtons.js';
 import { createDoneAnnouncer } from './doneAnnounce.js';
+import { CADENCE_AVANCEMENT, declaredRecently, reminderCadence } from './completionFlow.js';
 import { greetDelivery, readParticipants } from './greeting.js';
-import { createObligationOutbox } from './obligationOutbox.js';
+import { jourDeSilence, MOTIF_SILENCE } from './joursSilence.js';
+import { problemeVacances } from './vacancesEnvoi.js';
+import { AGREEMENT_KINDS, createObligationOutbox } from './obligationOutbox.js';
+import { preparerPartiels, preparerRelances } from './aspirateurJourMeme.js';
 import { evaluate as evaluatePolicy } from './reminderPolicy.js';
+import {
+  MOTIF_REGROUPE, TABLE_NM, TABLE_OB, attenteRegroupement, composerCorps, groupesDuJour, regroupable,
+  regroupementAllume, repartitionRetenue, texteDuMessage
+} from './regroupement.js';
 import { createDigestSender } from './weeklyDigest.js';
 
 const DB_FILE = '/app/data/housekeeper.sqlite';
+
+// Regroupement : sortie d'une transaction sans rien écrire (rollback), avec la raison. Jamais une erreur de fonctionnement.
+class SansEnvoi extends Error {
+  constructor(resultat) {
+    super('sans envoi');
+    this.resultat = resultat;
+  }
+}
 
 export const DELIVERY_MODES = Object.freeze(['off', 'simulate', 'live']);
 
@@ -356,6 +384,11 @@ export function createProductionOutboxSender({
   let warnedTables = false;
   const simulated = new Set();
   const deferred = new Set();
+  // Regroupement (E02 story 2.6) : lignes d'un message regroupé simulé ce tick (simulation seulement, pour ne pas les
+  // simuler une par une), et refus déjà dits (console seulement, une fois par cause).
+  const bundledKeys = new Set();
+  const bundleSimulated = new Set();
+  const bundleNoted = new Set();
 
   function log(event, details = {}) {
     // Jamais de texte de message ni de numéro.
@@ -414,6 +447,8 @@ export function createProductionOutboxSender({
       ...announcer.priorForGroup(db, row),
       ...digest.priorForGroup(db, row)
     ],
+    // Regroupement : une ligne d'obligation attend le reste de son moment (aucune attente fonction éteinte).
+    holdFor: (db, row, now) => waitForBundle(db, TABLE_OB, row, now),
     helpers: {
       parisParts,
       inWindow,
@@ -697,6 +732,15 @@ export function createProductionOutboxSender({
         return { skip: 'tasks_changed' };
       }
 
+      // Rappels selon l'avancement (E02 story 2.5) : une déclaration du membre la veille ou le jour
+      // même annule le rappel déjà préparé, avant tout calcul du texte réduit. Fonction éteinte : rien.
+      if (row.kind === 'cleaning_reminder' && row.member_id !== null &&
+        reminderCadence(db) === CADENCE_AVANCEMENT) {
+        const who = db.prepare('SELECT name FROM members WHERE id = ?').get(row.member_id);
+
+        if (who && declaredRecently(db, who.name, today)) return { skip: 'recent_declaration' };
+      }
+
       if (
         row.kind === 'cleaning_reminder' &&
         tasks.some((task) => !ACTIVE_TASK.has(task.status))
@@ -723,6 +767,15 @@ export function createProductionOutboxSender({
     `).get(row.member_id);
 
     if (!member || member.active !== 1) return { skip: 'member_inactive' };
+
+    // E04 T5 (fonction « vacances ») : aucun message privé à une personne absente ce jour-là. Hors présentation
+    // (une seule fois par personne, sans lien avec les tours). Fonction éteinte : null, rien ne change.
+    if (row.kind !== 'introduction') {
+      const vacances = problemeVacances(db, row, member.name, today);
+
+      if (vacances) return { skip: vacances };
+    }
+
     // Housekeeper écrit en premier : le numéro importé par l'admin
     // (configured) suffit pour l'envoi ; revoked n'est jamais utilisé.
     if (!DELIVERY_STATUSES.includes(member.status)) {
@@ -848,6 +901,313 @@ export function createProductionOutboxSender({
     return null;
   }
 
+  // ============================================================
+  // REGROUPEMENT (E02 story 2.6, regroupement.js)
+  // ============================================================
+
+  // Heure de départ d'une ligne des deux tables (HH:MM).
+  function departOf(table, row) {
+    return table === TABLE_NM ? notBefore(row.kind, row.delivery_day) : row.not_before;
+  }
+
+  function reached(table, row, now) {
+    return table === TABLE_NM
+      ? startReached(row, now)
+      : typeof row.not_before === 'string' && parisParts(now).time >= row.not_before;
+  }
+
+  // Simulation : l'annonce du groupe est comptée comme partie quand elle vient d'être simulée (seule, ou dans un message
+  // regroupé de ce passage), pour que les répartitions privées qui l'attendent soient simulées à leur tour.
+  const annonceFaite = (cle) => options.mode === 'simulate' && (bundledKeys.has(cle) || simulated.has(`${cle}|send`));
+
+  // Une ligne attend-elle le reste de son moment, ou (une répartition privée) l'annonce du groupe ? Fonction éteinte :
+  // jamais. Lecture seule : { reason } ou null.
+  function waitForBundle(db, table, row, now) {
+    if (bundledKeys.has(row.delivery_key)) return { reason: 'regroupement' };
+
+    return attenteRegroupement(db, table, row, {
+      jour: row.delivery_day,
+      heure: parisParts(now).time,
+      depart: departOf,
+      membres: options.privateEnabled,
+      groupe: options.groupEnabled,
+      annonceFaite
+    });
+  }
+
+  function addObLog(db, key, event, reason, nowIso) {
+    db.prepare(`
+      INSERT INTO ob_delivery_log (delivery_key, event, reason, happened_at)
+      VALUES (?, ?, ?, ?)
+    `).run(key, event, reason ?? null, nowIso);
+  }
+
+  function addLineLog(db, table, key, event, reason, nowIso) {
+    return table === TABLE_NM
+      ? addLog(db, key, event, reason, nowIso)
+      : addObLog(db, key, event, reason, nowIso);
+  }
+
+  const noteOnce = (tag, event, details) => {
+    if (bundleNoted.has(tag)) return;
+
+    bundleNoted.add(tag);
+    log(event, details);
+  };
+
+  // Envoie en UN message les lignes d'un groupe (même destinataire, même moment). Chaque ligne passe les contrôles de son
+  // transport (check du grand ménage, checkRow des obligations), réservée au fur et à mesure pour que les règles « un seul
+  // par jour » et le plafond voient les lignes déjà prises. Une ligne qui ne passe pas reste planned : la voie normale la
+  // traitera (écartée avec son propre motif). Moins de deux lignes valides, texte refusé, écart pas écoulé : rien n'est
+  // écrit (la transaction est défaite) et la voie normale reprend.
+  async function deliverBundle(db, groupe, today) {
+    const participants = options.mode === 'live' && groupe.lignes[0].row.audience === 'group'
+      ? await readParticipants(groupParticipants)
+      : null;
+    const now = clock();
+    const nowIso = now.toISOString();
+    const messageId = newMessageId();
+    let decision;
+
+    try {
+      decision = transaction(db, () => {
+        const courantes = [];
+
+        for (const { table, row } of groupe.lignes) {
+          const current = db.prepare(`SELECT * FROM ${table} WHERE delivery_key = ?`).get(row.delivery_key);
+
+          if (current && current.status === 'planned' && regroupable(table, current)) {
+            courantes.push({ table, row: current });
+          }
+        }
+
+        if (courantes.length < 2) throw new SansEnvoi({ none: 'gone' });
+
+        if (courantes.some(({ table, row }) => !reached(table, row, now))) {
+          throw new SansEnvoi({ none: 'early' });
+        }
+
+        // Une répartition privée attend l'annonce du groupe (dimanche) : rien n'est écrit, la voie normale la retient aussi.
+        if (courantes.some(({ table, row }) => repartitionRetenue(db, table, row, { groupe: options.groupEnabled, annonceFaite }))) {
+          throw new SansEnvoi({ none: 'early' });
+        }
+
+        if (jourDeSilence(db, today)) throw new SansEnvoi({ none: 'fete' });
+
+        const hold = recipientHold(db, courantes[0].row, now);
+
+        if (hold) throw new SansEnvoi({ held: hold });
+
+        const acceptees = [];
+        let jid = null;
+
+        for (const ligne of courantes) {
+          const { table, row: current } = ligne;
+          const result = table === TABLE_NM
+            ? check(db, current, today)
+            : obligations.checkRow(db, current, today, now, { messageId });
+
+          // Écartée, en attente d'un interrupteur ou sans destinataire : la ligne reste planned, sans écriture.
+          if (result.skip || result.wait || !result.jid) continue;
+          if (jid !== null && result.jid !== jid) continue;
+
+          // Rappel partiel : comme deliver, la ligne prend le texte et les tâches de la variante.
+          if (table === TABLE_NM && result.variant) {
+            const updated = db.prepare(`
+              UPDATE nm_delivery
+              SET task_ids = ?, fingerprint = ?, body = ?, updated_at = ?
+              WHERE delivery_key = ? AND status = 'planned'
+            `).run(result.variant.task_ids, result.variant.fingerprint,
+              result.variant.body, nowIso, current.delivery_key);
+
+            if (updated.changes !== 1) continue;
+
+            addLog(db, current.delivery_key, 'refreshed', 'partial_done', nowIso);
+            current.task_ids = result.variant.task_ids;
+            current.fingerprint = result.variant.fingerprint;
+            current.body = result.variant.body;
+          }
+
+          const reserved = db.prepare(`
+            UPDATE ${table}
+            SET status = 'reserved', message_id = ?, reserved_at = ?, updated_at = ?
+            WHERE delivery_key = ? AND status = 'planned'
+          `).run(messageId, nowIso, nowIso, current.delivery_key);
+
+          if (reserved.changes !== 1) continue;
+
+          addLineLog(db, table, current.delivery_key, 'reserved', MOTIF_REGROUPE, nowIso);
+          current.status = 'reserved';
+          current.message_id = messageId;
+          jid = result.jid;
+          acceptees.push({ table, row: current });
+        }
+
+        if (acceptees.length < 2) throw new SansEnvoi({ none: 'invalid' });
+
+        const texte = texteDuMessage(db, acceptees);
+
+        if (texte.refus) throw new SansEnvoi({ refused: texte.refus });
+
+        if (options.mode === 'simulate') {
+          throw new SansEnvoi({ simulated: acceptees.map(({ table, row }) => ({ table, key: row.delivery_key })) });
+        }
+
+        // Salutation et mentions à l'envoi : les textes stockés ne changent pas.
+        const content = withBundleDoneButtons(
+          db,
+          acceptees,
+          acceptees[0].row.audience === 'group'
+            ? greetDelivery(db, { audience: 'group', body: composerCorps(acceptees) }, participants)
+            : { text: texte.texte },
+          { now }
+        );
+
+        return { jid, lignes: acceptees, content };
+      });
+    } catch (error) {
+      if (!(error instanceof SansEnvoi)) throw error;
+
+      decision = error.resultat;
+    }
+
+    const tag = groupe.lignes.map(({ row }) => row.delivery_key).sort().join('|');
+
+    if (decision.none) return 'none';
+
+    if (decision.held) {
+      noteDeferred({ delivery_key: `regroupement|${tag}`, kind: 'regroupement' }, decision.held);
+      return 'held';
+    }
+
+    if (decision.refused) {
+      noteOnce(`${tag}|${decision.refused}`, 'regroupement écarté, un message par ligne', {
+        lines: groupe.lignes.length, reason: decision.refused
+      });
+      return 'refused';
+    }
+
+    if (decision.simulated) {
+      for (const { key } of decision.simulated) bundledKeys.add(key);
+
+      if (bundleSimulated.has(tag)) return 'simulated_again';
+
+      bundleSimulated.add(tag);
+
+      transaction(db, () => {
+        for (const { table, key } of decision.simulated) {
+          addLineLog(db, table, key, 'simulated', 'would_send_bundle', nowIso);
+        }
+      });
+
+      log('simulation, envoi regroupé', { lines: decision.simulated.length });
+      return 'simulated';
+    }
+
+    const meta = { lines: decision.lignes.length, kinds: decision.lignes.map(({ row }) => row.kind) };
+
+    try {
+      await sendMessage(decision.jid, decision.content, { messageId });
+    } catch (error) {
+      const reason = `send_error:${error?.name || 'Error'}`;
+
+      try {
+        transaction(db, () => {
+          const stamp = clock().toISOString();
+
+          for (const { table, row } of decision.lignes) {
+            db.prepare(`
+              UPDATE ${table}
+              SET status = 'ambiguous', status_reason = ?, updated_at = ?
+              WHERE delivery_key = ? AND status = 'reserved'
+            `).run(reason, stamp, row.delivery_key);
+
+            addLineLog(db, table, row.delivery_key, 'ambiguous', reason, stamp);
+          }
+        });
+      } catch {
+        // Restent reserved : passeront ambiguous au prochain démarrage.
+      }
+
+      log('envoi regroupé non confirmé, aucun renvoi', { ...meta, reason });
+      return 'ambiguous';
+    }
+
+    const sentIso = clock().toISOString();
+
+    transaction(db, () => {
+      for (const { table, row } of decision.lignes) {
+        db.prepare(`
+          UPDATE ${table}
+          SET status = 'sent', sent_at = ?, updated_at = ?
+          WHERE delivery_key = ? AND status = 'reserved'
+        `).run(sentIso, sentIso, row.delivery_key);
+
+        addLineLog(db, table, row.delivery_key, 'sent', null, sentIso);
+      }
+    });
+
+    log('envoyé (regroupé)', {
+      ...meta, mentions: decision.content.mentions?.length ?? 0
+    });
+    return 'sent';
+  }
+
+  // Passe du regroupement : juste avant les envois un par un. Seulement fonction allumée.
+  async function bundlePass(db, today, summary) {
+    if (!regroupementAllume(db)) return;
+
+    const now = clock();
+    const pretes = () => groupesDuJour(db, today, {
+      depart: departOf,
+      heure: parisParts(clock()).time,
+      membres: options.privateEnabled,
+      groupe: options.groupEnabled,
+      annonceFaite
+    }).filter((groupe) => groupe.prete);
+
+    if (!pretes().length) return;
+
+    const resume = { sent: 0, ambiguous: 0, simulated: 0, held: 0, refused: 0 };
+    const tentes = new Set();
+    let obligationsPretes = null;
+
+    // Les groupes prêts sont relus après chaque tentative : une répartition privée prête seulement une fois l'annonce
+    // du groupe partie (dimanche) part dans le même passage.
+    for (;;) {
+      const groupe = pretes().find((candidat) => !tentes.has(`${candidat.destinataire}|${candidat.moment}`));
+
+      if (!groupe) break;
+
+      tentes.add(`${groupe.destinataire}|${groupe.moment}`);
+
+      if (options.mode === 'live') {
+        if (!isConnected()) break;
+        if (!inWindow(clock())) break;
+        if (paused(db)) break;
+      }
+
+      // Les lignes d'obligations demandent leurs tables et leur bail (le même que celui de leur passe).
+      if (groupe.lignes.some(({ table }) => table === TABLE_OB)) {
+        obligationsPretes ??= obligations.ready(db) && obligations.acquireLease(db, now);
+
+        if (!obligationsPretes) continue;
+      }
+
+      const result = await deliverBundle(db, groupe, today);
+
+      if (result === 'sent' || result === 'ambiguous') {
+        resume[result] += 1;
+        // 3 s entre deux envois (destinataires différents).
+        await sleep(spacingMs);
+      } else if (['simulated', 'held', 'refused'].includes(result)) {
+        resume[result] += 1;
+      }
+    }
+
+    summary.regroupement = resume;
+  }
+
   async function deliver(db, row, today) {
     // Lus avant la réservation, pour les mentions ; jamais bloquant.
     const participants = options.mode === 'live' && row.audience === 'group'
@@ -869,13 +1229,22 @@ export function createProductionOutboxSender({
       // Garde-fou sous verrou : jamais avant l'heure de départ.
       if (!startReached(current, now)) return { early: true };
 
+      // Jour de fête (E02 story 2.2) : le message spontané est écarté, jamais
+      // rattrapé ; relu sous verrou, il passe avant l'écart entre messages.
+      const fete = jourDeSilence(db, today);
+
+      // Regroupement (E02 story 2.6) : la ligne attend le reste de son moment, relu sous verrou. Fonction éteinte : null.
+      const attente = fete ? null : waitForBundle(db, TABLE_NM, current, now);
+
+      if (attente) return { held: attente };
+
       // Garde-fou sous verrou : écart avec le message précédent du même
       // destinataire (même règle que dans la boucle, relue sous verrou).
-      const hold = recipientHold(db, current, now);
+      const hold = fete ? null : recipientHold(db, current, now);
 
       if (hold) return { held: hold };
 
-      const result = check(db, current, today);
+      const result = fete ? { skip: MOTIF_SILENCE } : check(db, current, today);
 
       if (options.mode === 'simulate') {
         const action = result.skip ||
@@ -1039,6 +1408,8 @@ export function createProductionOutboxSender({
       ambiguous: 0, simulated: 0, expired: 0, recovered: 0, held: 0
     };
 
+    bundledKeys.clear();
+
     try {
       db = await open();
 
@@ -1075,9 +1446,24 @@ export function createProductionOutboxSender({
       summary.expired = expirePast(db, today, nowIso);
       guardObligations('expire', () => obligations.expirePast(db, today, nowIso));
 
+      // Jour de fête (E02 story 2.2, joursSilence.js) : les messages spontanés se taisent. Les livraisons
+      // du grand ménage sont écartées (jour_de_fete), les obligations se limitent aux réponses d'échange,
+      // l'annonce et le bilan ne tournent pas. Les réponses aux messages reçus, les ✅ et les boutons ne
+      // passent pas par ce transport.
+      const silence = jourDeSilence(db, today);
+
+      if (silence) summary.silence = true;
+
       // Annonce : annulations relevées à chaque passage, même hors fenêtre.
       guardAnnounce('startup', () => announcer.startup(db, nowIso));
-      guardAnnounce('prepare', () => announcer.prepare(db, now));
+      if (!silence) guardAnnounce('prepare', () => announcer.prepare(db, now));
+
+      // Aspirateur d'entretien le jour même (E02 story 2.7, fonction aspirateur_jour_meme) : relances du jour et rappels
+      // d'un passage partiel préparés à chaque passage, même hors fenêtre, jamais un jour de fête. Fonction éteinte : rien.
+      if (!silence && obligations.ready(db)) {
+        guardObligations('jour_meme_relances', () => preparerRelances(db, now));
+        guardObligations('jour_meme_partiels', () => preparerPartiels(db, now, { configFile: obligationsFile }));
+      }
       guardAnnounce('startup_digest', () => digest.startup(db, nowIso));
 
       if (paused(db)) return { ...summary, reason: 'paused' };
@@ -1087,6 +1473,16 @@ export function createProductionOutboxSender({
         return { ...summary, reason: 'disconnected' };
       }
 
+      // Regroupement (E02 story 2.6) : tout ce qui est dû au même destinataire au même moment part en un message,
+      // avant les envois un par un, jamais un jour de fête. Fonction éteinte : rien. Une erreur ici n'empêche rien.
+      if (!silence) {
+        try {
+          await bundlePass(db, today, summary);
+        } catch (error) {
+          log('erreur locale (regroupement)', { error: error?.name || 'Error' });
+        }
+      }
+
       for (const row of candidates(db, today, now)) {
         if (options.mode === 'live') {
           if (!isConnected()) break;
@@ -1094,9 +1490,21 @@ export function createProductionOutboxSender({
           if (paused(db)) break;
         }
 
+        // Simulation : ligne déjà simulée dans un message regroupé.
+        if (bundledKeys.has(row.delivery_key)) continue;
+
+        // Regroupement : la ligne attend le reste de son moment, sans écriture.
+        const attente = silence ? null : waitForBundle(db, TABLE_NM, row, clock());
+
+        if (attente) {
+          noteDeferred(row, attente);
+          summary.held += 1;
+          continue;
+        }
+
         // Écart avec le message précédent du même destinataire : le message
         // reste planned, sans écriture ni pause de 3 s.
-        const hold = recipientHold(db, row, clock());
+        const hold = silence ? null : recipientHold(db, row, clock());
 
         if (hold) {
           noteDeferred(row, hold);
@@ -1117,9 +1525,12 @@ export function createProductionOutboxSender({
         }
       }
 
-      // Passe des obligations : après le grand ménage, isolée.
+      // Passe des obligations : après le grand ménage, isolée. Un jour de fête,
+      // seuls les messages d'échange (agreement_*) peuvent partir.
       try {
-        const extra = await obligations.pass(db, today);
+        const extra = await obligations.pass(
+          db, today, silence ? { seulement: AGREEMENT_KINDS } : undefined
+        );
 
         if (extra.ran) summary.obligations = extra;
       } catch (error) {
@@ -1128,26 +1539,30 @@ export function createProductionOutboxSender({
         });
       }
 
-      // Annonce des tâches faites : en dernier, isolée elle aussi.
-      try {
-        const extra = await announcer.pass(db, today);
+      // Annonce des tâches faites : en dernier, isolée elle aussi. Pas un jour de fête.
+      if (!silence) {
+        try {
+          const extra = await announcer.pass(db, today);
 
-        if (extra.ran) summary.announce = extra;
-      } catch (error) {
-        log('erreur locale (annonce)', {
-          step: 'pass', error: error?.name || 'Error'
-        });
+          if (extra.ran) summary.announce = extra;
+        } catch (error) {
+          log('erreur locale (annonce)', {
+            step: 'pass', error: error?.name || 'Error'
+          });
+        }
       }
 
-      // Bilan du dimanche : après tous les autres messages, isolé.
-      try {
-        const extra = await digest.pass(db, today);
+      // Bilan du dimanche : après tous les autres messages, isolé. Pas un jour de fête.
+      if (!silence) {
+        try {
+          const extra = await digest.pass(db, today);
 
-        if (extra.ran) summary.digest = extra;
-      } catch (error) {
-        log('erreur locale (bilan)', {
-          step: 'pass', error: error?.name || 'Error'
-        });
+          if (extra.ran) summary.digest = extra;
+        } catch (error) {
+          log('erreur locale (bilan)', {
+            step: 'pass', error: error?.name || 'Error'
+          });
+        }
       }
 
       return summary;

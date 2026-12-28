@@ -46,6 +46,9 @@ import { localDueDay, parisDay } from './productionOutboxSender.js';
 
 const MAX_SENT_IDS = 500;
 
+// Fonction vocaux_groupe (E03 C) : ancien nom d'interrupteur.
+export const VOICE_GROUP_ALL_SWITCH = 'voice.group_all';
+
 // Motifs d'un message qui a passé G0 à G3 sans être retenu : le texte est
 // quand même gardé dans la mémoire du groupe (E17, Q-F1 acceptée).
 const PASSED_G3_REASONS = new Set([
@@ -217,6 +220,15 @@ export function createGroupFlow({
     });
   }
 
+  // Fonction vocaux_groupe allumée (ancien nom voice.group_all) ? Relue à chaque vocal ; un doute éteint.
+  function voiceGroupAll() {
+    try {
+      return loadSwitches(db)[VOICE_GROUP_ALL_SWITCH] === true;
+    } catch {
+      return false;
+    }
+  }
+
   // Les trois conditions du live, relues à chaque message (arrêt immédiat en
   // éteignant l'interrupteur).
   function liveState() {
@@ -295,8 +307,13 @@ export function createGroupFlow({
       // E17 : tout texte d'un auteur reconnu qui a passé G0 à G3 est gardé en
       // local, sans numéro, retenu par G4 ou non (aucun effet si les
       // interrupteurs memory.* sont éteints ou si la table est absente).
+      //
+      // E03 C : un texte issu d'un vocal, non retenu, n'est jamais gardé quand vocaux_groupe est allumée (il n'est ni
+      // enregistré ni envoyé nulle part) ; fonction éteinte, comme avant.
+      const unkeptVoice = typeof options.voiceText === 'string' && !result.retained && voiceGroupAll();
+
       if (
-        memory && author.ok && content.kind === 'text' && key.id &&
+        memory && author.ok && content.kind === 'text' && key.id && !unkeptVoice &&
         (result.retained || PASSED_G3_REASONS.has(result.reason))
       ) {
         memory.recordGroup({
@@ -346,6 +363,12 @@ export function createGroupFlow({
   // - la limite de sécurité des messages adressés au bot n'est pas atteinte.
   // Tout autre vocal du groupe reste ignoré, comme avant. Ne lève jamais, ne
   // marque rien comme vu (c'est decide() qui le fait, après la transcription).
+  //
+  // E03 C, fonction vocaux_groupe (ancien nom voice.group_all, éteinte par défaut) : le contrôle « répond au bot ou
+  // le mentionne » est levé, tout vocal d'un auteur reconnu est transcrit en local, puis son texte passe le même
+  // filtre G0 à G6 que le texte écrit. Les autres contrôles restent (portée direct_only, filtre ouvert, vocal de
+  // l'utilisateur, récent, non transféré, auteur reconnu, limites par heure : celle des messages adressés au bot
+  // pour un vocal adressé, celle des messages retenus pour les autres).
   function voiceEligibility(message, options = {}) {
     const no = (reason) => ({ eligible: false, reason });
 
@@ -396,9 +419,25 @@ export function createGroupFlow({
         isBotMessageId(note.quotedId) ||
         (note.quotedParticipant !== null && bots.has(note.quotedParticipant));
 
-      if (!direct) return no('not_direct');
+      const all = voiceGroupAll();
+
+      if (!direct && !all) return no('not_direct');
 
       const authorKey = `m${author.member.member_id}`;
+
+      if (!direct) {
+        const passive = state.counts(authorKey, nowMs);
+
+        if (
+          passive.author >= gateConfig.g5.per_author_per_hour ||
+          passive.group >= gateConfig.g5.per_group_per_hour
+        ) {
+          return no('rate_passive');
+        }
+
+        return { eligible: true, reason: 'group_all', queueKey: `group:${authorKey}` };
+      }
+
       const used = state.directCounts(authorKey, nowMs);
       const limits = directLimits(gateConfig);
 

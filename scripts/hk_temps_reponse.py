@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""
+Housekeeper — temps de réponse de l'agent par semaine (E03, story T3).
+Lecture seule : aucune écriture dans la base, aucun envoi.
+
+Source : la table hk_trace (une ligne par message traité, écrite par le suivi
+P11, schéma dans app/src/trace.js). Les réactions reçues (kind « reaction »)
+ne sont jamais comptées.
+
+Pour chaque semaine (du lundi au dimanche, heure de Paris), puis pour
+l'ensemble de la période :
+
+Privé
+- écrits et vocaux qui ont reçu une première réponse (reply_ms renseigné) :
+  nombre, médiane, 90e centile (rang le plus proche : le plus petit temps tel
+  qu'au moins 90 % des messages sont au plus aussi longs), part des messages
+  avec au moins une erreur Gemini, médiane des messages sans aucune erreur ;
+- ces mêmes chiffres pour les écrits seuls et pour les vocaux seuls (les
+  vocaux comprennent le temps de transcription) ;
+- nombre de silences : messages privés où l'agent s'est tu (résultat no_reply).
+
+Groupe
+- messages sans réponse (aucun texte ni ✅ envoyé) sur les messages envoyés à
+  Gemini (gemini_calls supérieur à 0), avec la répartition par résultat.
+
+Jetons (E03 étape F)
+- médiane de prompt_tokens, en privé et dans le groupe, sur les messages
+  envoyés à Gemini (gemini_calls supérieur à 0), avec leur nombre. Aucune
+  fenêtre ne change : ce chiffre sert seulement à juger la taille du contexte.
+
+Rien de privé n'est affiché : ni texte, ni numéro, ni identifiant (la table
+n'en contient pas), seulement des nombres et des mots du vocabulaire du suivi.
+
+Usage (depuis ~/housekeeper-ai-agent) :
+    python3 scripts/hk_temps_reponse.py
+    python3 scripts/hk_temps_reponse.py --depuis 2026-12-14
+    python3 scripts/hk_temps_reponse.py --db /chemin/vers/copie.sqlite --format json
+"""
+
+import argparse
+import json
+import math
+import re
+import sqlite3
+import statistics
+import sys
+from collections import defaultdict
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_DB = ROOT / "data" / "housekeeper.sqlite"
+TZ = ZoneInfo("Europe/Paris")
+
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MOIS = [
+    "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+    "septembre", "octobre", "novembre", "décembre",
+]
+
+SILENCE = "no_reply"
+MOT_SUR = re.compile(r"^[a-z][a-z_]{0,31}$")
+
+
+def table_exists(db, name):
+    return db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (name,),
+    ).fetchone() is not None
+
+
+def parse_instant(text):
+    """Instant ISO 8601 -> datetime Paris. Sans fuseau, on lit de l'UTC."""
+    if not text:
+        return None
+    raw = str(text).strip().replace("Z", "+00:00")
+    try:
+        moment = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(TZ)
+
+
+def debut_de_semaine(jour):
+    return jour - timedelta(days=jour.weekday())
+
+
+def jour_en_lettres(jour):
+    return f"{JOURS[jour.weekday()]} {jour.day} {MOIS[jour.month - 1]} {jour.year}"
+
+
+def centile(valeurs, p):
+    """Rang le plus proche : plus petit élément tel qu'au moins p % sont <= lui."""
+    if not valeurs:
+        return None
+    triees = sorted(valeurs)
+    rang = max(1, math.ceil(p * len(triees)))
+    return triees[rang - 1]
+
+
+def mediane(valeurs):
+    if not valeurs:
+        return None
+    return int(round(statistics.median(valeurs)))
+
+
+def pourcent(partie, total):
+    if not total:
+        return None
+    return round(100.0 * partie / total, 1)
+
+
+def chiffres_delais(lignes):
+    """lignes : liste de (reply_ms, gemini_errors) ; reply_ms déjà renseigné."""
+    delais = [reply for reply, _ in lignes]
+    avec_erreur = [reply for reply, erreurs in lignes if erreurs > 0]
+    sans_erreur = [reply for reply, erreurs in lignes if erreurs == 0]
+    return {
+        "nombre": len(lignes),
+        "mediane_ms": mediane(delais),
+        "centile_90_ms": centile(delais, 0.9),
+        "avec_erreur_gemini": len(avec_erreur),
+        "part_avec_erreur_gemini_pct": pourcent(len(avec_erreur), len(lignes)),
+        "mediane_sans_erreur_ms": mediane(sans_erreur),
+        "mediane_avec_erreur_ms": mediane(avec_erreur),
+    }
+
+
+def chiffres_jetons(valeurs):
+    """valeurs : prompt_tokens des messages envoyés à Gemini."""
+    return {"nombre": len(valeurs), "mediane": mediane(valeurs)}
+
+
+def vocabulaire(mot):
+    return mot if isinstance(mot, str) and MOT_SUR.match(mot) else "autre"
+
+
+def regrouper(lignes):
+    """lignes : (channel, kind, outcome, reply_ms, gemini_calls, gemini_errors, prompt_tokens)."""
+    prive = {"ensemble": [], "ecrits": [], "vocaux": []}
+    silences = 0
+    prive_total = 0
+    groupe_envoyes = 0
+    groupe_sans_reponse = 0
+    groupe_issues = defaultdict(int)
+    jetons = {"private": [], "group": []}
+
+    for channel, kind, outcome, reply_ms, calls, errors, prompt_tokens in lignes:
+        if kind not in ("text", "voice"):
+            continue
+        calls = int(calls or 0)
+        errors = int(errors or 0)
+        if calls > 0 and prompt_tokens is not None and channel in jetons:
+            jetons[channel].append(int(prompt_tokens))
+        if channel == "private":
+            prive_total += 1
+            if outcome == SILENCE:
+                silences += 1
+            if reply_ms is None:
+                continue
+            paire = (int(reply_ms), errors)
+            prive["ensemble"].append(paire)
+            prive["ecrits" if kind == "text" else "vocaux"].append(paire)
+        elif channel == "group" and calls > 0:
+            groupe_envoyes += 1
+            if reply_ms is None:
+                groupe_sans_reponse += 1
+                groupe_issues[vocabulaire(outcome)] += 1
+
+    return {
+        "prive": {
+            "messages": prive_total,
+            "avec_reponse": len(prive["ensemble"]),
+            "ensemble": chiffres_delais(prive["ensemble"]),
+            "ecrits": chiffres_delais(prive["ecrits"]),
+            "vocaux": chiffres_delais(prive["vocaux"]),
+            "silences": silences,
+            "jetons_prompt": chiffres_jetons(jetons["private"]),
+        },
+        "groupe": {
+            "envoyes_a_gemini": groupe_envoyes,
+            "sans_reponse": groupe_sans_reponse,
+            "part_sans_reponse_pct": pourcent(groupe_sans_reponse, groupe_envoyes),
+            "sans_reponse_par_resultat": dict(sorted(groupe_issues.items())),
+            "jetons_prompt": chiffres_jetons(jetons["group"]),
+        },
+    }
+
+
+def releve(db, depuis=None, aujourd_hui=None):
+    aujourd_hui = aujourd_hui or datetime.now(TZ).date()
+    donnees = {
+        "periode": {"depuis": depuis.isoformat() if depuis else None},
+        "table_presente": table_exists(db, "hk_trace"),
+        "semaines": [],
+        "total": None,
+    }
+    if not donnees["table_presente"]:
+        donnees["total"] = regrouper([])
+        return donnees
+
+    par_semaine = defaultdict(list)
+    toutes = []
+    for recu, channel, kind, outcome, reply_ms, calls, errors, prompt_tokens in db.execute(
+        "SELECT received_at, channel, kind, outcome, reply_ms, gemini_calls, "
+        "gemini_errors, prompt_tokens FROM hk_trace ORDER BY received_at"
+    ):
+        moment = parse_instant(recu)
+        if moment is None:
+            continue
+        jour = moment.date()
+        if depuis and jour < depuis:
+            continue
+        ligne = (channel, kind, outcome, reply_ms, calls, errors, prompt_tokens)
+        par_semaine[debut_de_semaine(jour)].append(ligne)
+        toutes.append(ligne)
+
+    for debut in sorted(par_semaine):
+        fin = debut + timedelta(days=6)
+        semaine = {
+            "debut": debut.isoformat(),
+            "fin": fin.isoformat(),
+            "libelle": f"semaine du {jour_en_lettres(debut)}",
+            "en_cours": debut <= aujourd_hui <= fin,
+        }
+        semaine.update(regrouper(par_semaine[debut]))
+        donnees["semaines"].append(semaine)
+
+    donnees["total"] = regrouper(toutes)
+    return donnees
+
+
+def secondes(valeur_ms):
+    if valeur_ms is None:
+        return "aucune"
+    return f"{valeur_ms / 1000:.1f} s".replace(".", ",")
+
+
+def pct(valeur):
+    return "aucune" if valeur is None else f"{valeur:.1f} %".replace(".", ",")
+
+
+def bloc_delais(titre, chiffres):
+    if not chiffres["nombre"]:
+        return f"  {titre:<9} aucun message avec réponse"
+    return (
+        f"  {titre:<9} {chiffres['nombre']:>4} message(s) ; médiane {secondes(chiffres['mediane_ms'])}, "
+        f"90e centile {secondes(chiffres['centile_90_ms'])} ; "
+        f"erreur Gemini {pct(chiffres['part_avec_erreur_gemini_pct'])} ; "
+        f"médiane sans erreur {secondes(chiffres['mediane_sans_erreur_ms'])}"
+    )
+
+
+def nombre_en_lettres(valeur):
+    return f"{valeur:,}".replace(",", " ")
+
+
+def bloc_jetons(prive, groupe):
+    morceaux = []
+    for titre, chiffres in (("privé", prive["jetons_prompt"]), ("groupe", groupe["jetons_prompt"])):
+        if chiffres["nombre"]:
+            morceaux.append(
+                f"{titre} {nombre_en_lettres(chiffres['mediane'])} ({chiffres['nombre']} message(s))"
+            )
+        else:
+            morceaux.append(f"{titre} aucun message envoyé à Gemini")
+    return "  Jetons du prompt, médiane : " + " ; ".join(morceaux)
+
+
+def lignes_de_bloc(bloc):
+    prive, groupe = bloc["prive"], bloc["groupe"]
+    lignes = [
+        f"  Privé : {prive['messages']} messages, dont {prive['avec_reponse']} avec réponse, "
+        f"{prive['silences']} silence(s)",
+        bloc_delais("Ensemble", prive["ensemble"]),
+        bloc_delais("Écrits", prive["ecrits"]),
+        bloc_delais("Vocaux", prive["vocaux"]),
+    ]
+    detail = ", ".join(f"{k} {v}" for k, v in groupe["sans_reponse_par_resultat"].items())
+    lignes.append(
+        f"  Groupe : {groupe['sans_reponse']} sans réponse sur {groupe['envoyes_a_gemini']} "
+        f"envoyés à Gemini ({pct(groupe['part_sans_reponse_pct'])})"
+        + (f" ; {detail}" if detail else "")
+    )
+    lignes.append(bloc_jetons(prive, groupe))
+    return lignes
+
+
+def en_texte(donnees):
+    if not donnees["table_presente"]:
+        return "Le suivi des messages (hk_trace) n'existe pas dans cette base."
+    lignes = ["Temps de réponse de l'agent, par semaine (heure de Paris)"]
+    if donnees["periode"]["depuis"]:
+        lignes.append(f"Depuis le {donnees['periode']['depuis']}")
+    lignes.append("")
+    if not donnees["semaines"]:
+        lignes.append("Aucun message suivi sur la période.")
+        return "\n".join(lignes)
+    for semaine in donnees["semaines"]:
+        en_cours = " (en cours)" if semaine["en_cours"] else ""
+        lignes.append(f"{semaine['libelle'].capitalize()}{en_cours}")
+        lignes.extend(lignes_de_bloc(semaine))
+        lignes.append("")
+    lignes.append("Ensemble de la période")
+    lignes.extend(lignes_de_bloc(donnees["total"]))
+    return "\n".join(lignes)
+
+
+def lire_jour(texte):
+    try:
+        return date.fromisoformat(texte)
+    except ValueError:
+        raise argparse.ArgumentTypeError("date attendue au format AAAA-MM-JJ")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--db", type=Path, default=DEFAULT_DB,
+                        help="base SQLite, ouverte en lecture seule")
+    parser.add_argument("--format", choices=["texte", "json"], default="texte")
+    parser.add_argument("--depuis", type=lire_jour, default=None, help="AAAA-MM-JJ")
+    parser.add_argument("--aujourdhui", type=lire_jour, default=None,
+                        help="jour de référence pour « semaine en cours » (essais)")
+    args = parser.parse_args(argv)
+
+    if not args.db.is_file():
+        print(f"Base introuvable : {args.db.name}.", file=sys.stderr)
+        return 2
+    uri = args.db.resolve().as_uri() + "?mode=ro"
+    db = None
+    try:
+        db = sqlite3.connect(uri, uri=True)
+        db.execute("PRAGMA query_only = ON")
+        donnees = releve(db, depuis=args.depuis, aujourd_hui=args.aujourdhui)
+    except sqlite3.Error as error:
+        print(f"Lecture impossible de la base : {error}", file=sys.stderr)
+        return 2
+    finally:
+        if db is not None:
+            db.close()
+
+    if args.format == "json":
+        print(json.dumps(donnees, ensure_ascii=False, indent=2))
+    else:
+        print(en_texte(donnees))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

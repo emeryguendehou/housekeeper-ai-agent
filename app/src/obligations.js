@@ -18,6 +18,8 @@ import { readFileSync } from 'node:fs';
 
 import { interrupteurs } from './fonctions.js';
 import { basculeActive, toursDuMoteur } from './tours/lecture.js';
+import { absentsLe, ajouterBonus, bonusDeRetour } from './tours/presences.js';
+import { absencesPourCalcul } from './absencesFonction.js';
 
 export const OBLIGATIONS_FILE =
   process.env.HOUSEKEEPER_OBLIGATIONS_FILE || '/app/config/obligations.json';
@@ -342,14 +344,17 @@ export function countedEvents(config, obligation, events, voidedIds = [], onDay 
 }
 
 // Plus petit Faits ; égalité : premier dans l'ordre circulaire qui suit le
-// dernier à l'avoir fait (order[0] si personne n'a rien fait).
-export function nextHolder(order, faits, last) {
-  const lowest = Math.min(...order.map((m) => faits[m]));
+// dernier à l'avoir fait (order[0] si personne n'a rien fait). `exclude` écarte des
+// membres pour ce tour (E04 : les absents) ; si tout le monde est écarté, personne ne l'est.
+export function nextHolder(order, faits, last, exclude = []) {
+  const retenus = order.filter((m) => !exclude.includes(m));
+  const kept = retenus.length ? retenus : order;
+  const lowest = Math.min(...kept.map((m) => faits[m]));
   const start = last ? (order.indexOf(last) + 1) % order.length : 0;
 
   for (let step = 0; step < order.length; step += 1) {
     const member = order[(start + step) % order.length];
-    if (faits[member] === lowest) return member;
+    if (kept.includes(member) && faits[member] === lowest) return member;
   }
 
   throw new Error('inatteignable');
@@ -362,17 +367,46 @@ export function retardOf(faits) {
   return Object.fromEntries(Object.entries(faits).map(([m, n]) => [m, top - n]));
 }
 
+// Les absences changent les comptes des obligations au tour par tour simples (poubelles,
+// lave-vaisselle) ; les textiles et l'aspirateur ont leurs propres tours.
+function compteLesAbsences(config, obligation) {
+  const spec = config.obligations[obligation];
+
+  return !spec.cadence && !spec.saturday_rotation;
+}
+
+// absences (E04 T1) : [{ membre, debut, fin }], vide par défaut. Sans absence, ou sans jour, le
+// résultat est celui d'avant. Avec absences : un membre revenu repart au plus petit compte des
+// présents (une seule fois), un absent du jour ne reçoit pas le tour, et `absents` figure dans
+// l'état quand il y en a.
 export function turnState(
-  config, obligation, events, voidedIds = [], baselineAfterId = 0, onDay = null
+  config, obligation, events, voidedIds = [], baselineAfterId = 0, onDay = null, absences = []
 ) {
   specOf(config, obligation, KIND_TURNS);
   const { order } = config;
   const counted = countedEvents(config, obligation, events, voidedIds, onDay);
 
-  const faits = Object.fromEntries(order.map((m) => [m, 0]));
+  let faits = Object.fromEntries(order.map((m) => [m, 0]));
 
   for (const event of counted) {
     if (event.id > baselineAfterId) faits[event.performed_by] += 1;
+  }
+
+  let absents = [];
+
+  if (absences.length && onDay !== null && compteLesAbsences(config, obligation)) {
+    const comptesAu = (fin) => {
+      const vus = Object.fromEntries(order.map((m) => [m, 0]));
+
+      for (const event of counted) {
+        if (event.id > baselineAfterId && event.day <= fin) vus[event.performed_by] += 1;
+      }
+
+      return vus;
+    };
+
+    faits = ajouterBonus(faits, bonusDeRetour({ membres: order, absences, jour: onDay, comptesAu }));
+    absents = absentsLe(order, absences, onDay);
   }
 
   const last = counted.length ? counted[counted.length - 1] : null;
@@ -380,16 +414,20 @@ export function turnState(
 
   for (const event of counted) passages[event.performed_by] = event.day;
 
-  return {
+  const etat = {
     obligation,
     faits,
     retard: retardOf(faits),
     dernier: last ? last.performed_by : null,
     dernier_jour: last ? last.day : null,
     dernier_passage: passages,
-    prochain: nextHolder(order, faits, last ? last.performed_by : null),
+    prochain: nextHolder(order, faits, last ? last.performed_by : null, absents),
     remise_a_zero_apres: baselineAfterId
   };
+
+  if (absents.length) etat.absents = absents;
+
+  return etat;
 }
 
 // Membres au seuil de retard, pour une obligation dont les alertes sont
@@ -402,7 +440,7 @@ export function retardAlerts(config, state) {
   const { order } = config;
 
   return Object.entries(state.retard)
-    .filter(([, n]) => n >= retard.threshold)
+    .filter(([m, n]) => n >= retard.threshold && !(state.absents ?? []).includes(m))
     .sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0]));
 }
 
@@ -745,23 +783,27 @@ export function parseRetardStateRef(value) {
 // Déséquilibre d'un membre pour une obligation : { level, stateRef }
 // calculés d'après le grand livre au jour donné (recalcul à l'envoi).
 export function retardPosition(
-  config, obligation, member, events, voidedIds = [], baselines = [], day = null
+  config, obligation, member, events, voidedIds = [], baselines = [], day = null, absences = []
 ) {
   specOf(config, obligation, KIND_TURNS);
   memberOf(config, member);
   const epoch = Math.max(
     0, ...baselines.filter((b) => b.obligation === obligation).map((b) => b.after_event_id)
   );
-  const state = turnState(config, obligation, events, voidedIds, epoch, day);
+  const state = turnState(config, obligation, events, voidedIds, epoch, day, absences);
   const top = Math.max(...Object.values(state.faits));
-
-  return {
+  const position = {
     level: state.retard[member],
     faits: state.faits[member],
     top,
     epoch,
     stateRef: retardStateRef(member, state.faits[member], top, epoch)
   };
+
+  // Absent ce jour-là : aucun message de retard (E04), la clé `absent` n'existe que dans ce cas.
+  if ((state.absents ?? []).includes(member)) position.absent = true;
+
+  return position;
 }
 
 // ============================================================
@@ -782,7 +824,8 @@ export function lastDone(config, obligation, events, voidedIds = [], onDay = nul
 // after_event_id) d'une obligation fait foi. Les événements datés après
 // le jour sont ignorés.
 export function stateOn(
-  config, day, events, voidedIds = [], baselines = [], overrides = [], reminders = [], moteur = null
+  config, day, events, voidedIds = [], baselines = [], overrides = [], reminders = [], moteur = null,
+  absences = []
 ) {
   parseDay(day);
   const result = {};
@@ -798,7 +841,7 @@ export function stateOn(
         0, ...baselines.filter((b) => b.obligation === name).map((b) => b.after_event_id)
       );
 
-      entry = turnState(config, name, events, voidedIds, after, day);
+      entry = turnState(config, name, events, voidedIds, after, day, absences);
       entry.alertes_retard = retardAlerts(config, entry)
         .map(([membre, retard]) => ({ membre, retard }));
 
@@ -884,7 +927,7 @@ export function loadSentNudges(db) {
 export function statesNow(db, config, day) {
   return stateOn(
     config, day, loadEvents(db), loadVoidIds(db), loadBaselines(db), loadOverrides(db),
-    loadSentNudges(db), toursDuMoteur(db)
+    loadSentNudges(db), toursDuMoteur(db), absencesPourCalcul(db)
   );
 }
 

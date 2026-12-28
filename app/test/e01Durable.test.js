@@ -580,9 +580,11 @@ describe('E01 : agent durable et interrupteurs par fonction', () => {
     const text = withDb((db) => statusReport(db, { now, env: {} }));
     const list = chargerFonctions();
 
-    assert.match(text, /Fonctions, 19 allumées, 2 éteintes\./);
+    // E02 stories 2.6 et 2.7 : « regroupement » et « aspirateur_jour_meme » restent éteintes tant qu'on ne les allume
+    // pas ; E04 T5 ajoute « vacances », ici allumée comme les autres par makeRuntime (33 fonctions, 4 éteintes).
+    assert.match(text, /Fonctions, 29 allumées, 4 éteintes\./);
     for (const { nom, libelle } of list) {
-      const position = ['volets', 'bilans'].includes(nom) ? 'éteinte' : 'allumée';
+      const position = ['volets', 'bilans', 'regroupement', 'aspirateur_jour_meme'].includes(nom) ? 'éteinte' : 'allumée';
       assert.ok(text.includes(`Fonction ${libelle}, ${position}.`), nom);
     }
     assert.ok(!text.includes(':'));

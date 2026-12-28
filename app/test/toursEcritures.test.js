@@ -20,6 +20,8 @@ import {
 import { applyContest, applyReplacement, applySwap, applySwapRevert, checkReplacement, checkSwap, checkSwapRevert } from '../src/cleaningAgreements.js';
 import { checkContest } from '../src/cleaningAgreements.js';
 import { appliquerSchema, schemaFile } from '../src/fonctions.js';
+import { applyReaction, initializeReactionDone } from '../src/reactionDone.js';
+import { retour } from '../src/tours/importBascule.js';
 import { TOOL_DECLARATIONS, executeHouseholdTool, initializeHouseholdTools } from '../src/householdTools.js';
 import { declareTurnDone } from '../src/obligationFlow.js';
 import { coverActive } from '../src/reactionSender.js';
@@ -124,7 +126,7 @@ function basculer(jour = '2026-12-24') {
   const tours = new Map();
   const cycle13 = insertCycle('2026-12-13', '2026-12-19');
 
-  for (const task of db.prepare("SELECT * FROM tm_tasks WHERE cleaning = 1 ORDER BY id").all()) {
+  for (const task of db.prepare("SELECT * FROM tm_tasks WHERE cleaning = 1 AND id LIKE 'cleaning:2026-12-13:%' ORDER BY id").all()) {
     const done = task.status === 'completed';
 
     tours.set(task.id, insertTour(
@@ -674,5 +676,166 @@ describe('sans ligne de bascule, comportement d avant', () => {
     assert.equal(typeof attestDone, 'function');
     assert.equal(typeof declareDone, 'function');
     assert.equal(typeof reopenTask, 'function');
+  });
+});
+
+// ============================================================
+// Avant et après la bascule (story 1.3, reportée au 29/12) : ce qui est posé avant la bascule et
+// terminé après elle. Le cycle du 27/12 est déjà dans tm_tasks (l'ancien générateur l'a ouvert le
+// 27/12 à 00:10) et est importé par la bascule ; les accords et les messages d'avant restent lus.
+// ============================================================
+
+describe('avant et après la bascule', () => {
+  const ACCORDS = ['declarations', 'reactions', 'echanges_remplacements'];
+  const BRUNO_ECHANGE = { kind: 'cleaning_swap', with_member: 'Bruno', my_task: 'common', their_task: 'bathroom' };
+  const T = (code) => `cleaning:2026-12-27:${code}`;
+  let envAccords;
+
+  function cycle2712() {
+    for (const [code, name] of Object.entries(PLAN27)) {
+      db.prepare(`
+        INSERT INTO tm_tasks (id, task_code, assigned_to, due_at, status, cleaning, created_at, updated_at)
+        VALUES (?, ?, ?, '2027-01-02T12:00:00+01:00', 'pending', 1, 'x', 'x')
+      `).run(T(code), code, name);
+    }
+
+    // Comme l'ancien générateur : échéance au samedi 02/01, avancée au 31/12 par une exception de fête.
+    db.prepare(`INSERT INTO tg_admin_ops (operation_key, kind, payload_json, reason, token, applied_at)
+      VALUES ('set-deadline:2026-12-27', 'override', '{}', 'fête', 't', '2026-12-08T21:07:25+01:00')`).run();
+    db.prepare(`INSERT INTO tg_cycle_overrides (cycle_sunday, deadline_day, kind, operation_key, created_at)
+      VALUES ('2026-12-27', '2026-12-31', 'holiday', 'set-deadline:2026-12-27', '2026-12-08T21:07:25+01:00')`).run();
+  }
+
+  function contexte(name, iso) {
+    counter += 1;
+
+    return {
+      memberId: ID[name], memberName: name, ownerJid: JID[name], messageKey: `chat:AB${counter}`,
+      isGroup: false, writeEnabled: true, groupWriteAllowed: false, now: new Date(iso)
+    };
+  }
+
+  beforeEach(() => {
+    envAccords = process.env.HOUSEKEEPER_AGREEMENTS_FILE;
+    process.env.HOUSEKEEPER_AGREEMENTS_FILE = join(REGLES_DIR, '..', 'config', 'agreements.json');
+
+    for (const nom of ACCORDS) {
+      db.prepare("INSERT OR REPLACE INTO sw_fonctions (nom, allumee, cle_operation, mis_a_jour) VALUES (?, 1, 'test', 'x')").run(nom);
+    }
+
+    initializeReactionDone(db);
+    cycle2712();
+  });
+
+  afterEach(() => {
+    if (envAccords === undefined) delete process.env.HOUSEKEEPER_AGREEMENTS_FILE;
+    else process.env.HOUSEKEEPER_AGREEMENTS_FILE = envAccords;
+  });
+
+  test('(a) un échange du grand ménage proposé avant la bascule est accepté après : les deux cycles permutés, journal, retour arrière', (t) => {
+    at(t, '2026-12-28T15:00:00+01:00');
+
+    const proposition = call('propose_exchange', BRUNO_ECHANGE, contexte('Alex', '2026-12-28T15:00:00+01:00'));
+
+    assert.equal(proposition.demande_envoyee, true, JSON.stringify(proposition));
+    assert.equal(one('SELECT status FROM hk_agreements WHERE id = ?', proposition.id).status, 'pending');
+
+    // Bascule le lendemain à 10:45 ; la demande attend toujours (24 h).
+    at(t, '2026-12-29T10:45:00+01:00');
+    basculer('2026-12-29');
+    assert.equal(basculeActive(db), true);
+
+    const reponse = call('answer_exchange', { answer: 'accept' }, contexte('Bruno', '2026-12-29T11:30:00+01:00'));
+
+    assert.equal(reponse.etat, 'appliqué', JSON.stringify(reponse));
+    assert.equal(reponse.ta_nouvelle_tache, 'le salon et les espaces communs');
+    assert.equal(one('SELECT status FROM hk_agreements WHERE id = ?', proposition.id).status, 'applied');
+
+    // Les tours, lus par les vues : cycle du 27/12 permuté, cycle du 10/01 permuté aussi.
+    assert.equal(one("SELECT assigned_to FROM tm_tasks WHERE id = ?", T('common')).assigned_to, 'Bruno');
+    assert.equal(one("SELECT assigned_to FROM tm_tasks WHERE id = ?", T('bathroom')).assigned_to, 'Alex');
+    assert.deepEqual(
+      rows("SELECT t.tache, m.name AS titulaire FROM tr_tours t JOIN tr_cycles c ON c.id = t.cycle_id JOIN members m ON m.id = t.titulaire_id WHERE c.dimanche = '2027-01-10' AND t.tache IN ('bathroom', 'kitchen')"),
+      [{ tache: 'bathroom', titulaire: 'Bruno' }, { tache: 'kitchen', titulaire: 'Alex' }]
+    );
+    assert.equal(rows(`SELECT * FROM tr_evenements WHERE action = 'échangé' AND cle LIKE 'echange:${proposition.id}:%'`).length, 4);
+    // Rien n'est écrit dans les anciennes tables de l'échange.
+    assert.equal(rows('SELECT * FROM hk_cycle_swaps').length, 0);
+    assert.equal(rows('SELECT * FROM hk_task_reassignments').length, 0);
+
+    // Retour arrière voie B : la ligne est désactivée ; le cycle du 27/12, qui existe dans tm_tasks, reprend l'échange.
+    debrancher(db);
+
+    const rapport = retour(db, { jour: '2026-12-29', maintenant: '2026-12-29T12:00:00+01:00' });
+
+    assert.equal(basculeActive(db), false);
+    assert.equal(one("SELECT assigned_to FROM tm_tasks WHERE id = ?", T('common')).assigned_to, 'Bruno');
+    assert.equal(one("SELECT assigned_to FROM tm_tasks WHERE id = ?", T('bathroom')).assigned_to, 'Alex');
+    assert.equal(rapport.rejoues.tm_tasks, 2);
+    // Le cycle du 10/01 n'existe pas dans l'ancien système : l'échange qui le touche est annoncé comme perdu.
+    assert.equal(rapport.perdus.nonRejoues.length, 2, JSON.stringify(rapport.perdus));
+    assert.ok(rapport.perdus.nonRejoues.every((ligne) => ligne.includes('cleaning:2027-01-10:') && ligne.includes("n'existe pas")), JSON.stringify(rapport.perdus));
+    // Une deuxième exécution ne rejoue plus rien.
+    assert.equal(retour(db, { jour: '2026-12-29', maintenant: '2026-12-29T12:05:00+01:00' }).rejoues.tm_tasks, 0);
+  });
+
+  test('(b) un ✅ posé après la bascule sur un rappel du grand ménage envoyé avant : tour fait, annulation par retrait du ✅, retour arrière', (t) => {
+    at(t, '2026-12-28T10:00:00+01:00');
+
+    // Rappel privé envoyé le 28/12 à Alex, pour sa tâche du 27/12 (common) ; message_id connu du transport.
+    db.prepare(`
+      INSERT INTO nm_delivery (delivery_key, kind, audience, member_id, cycle_sunday, delivery_day, task_ids,
+        fingerprint, body, preference_applies, status, message_id, created_at, updated_at)
+      VALUES ('prod:test:rappel-27', 'cleaning_reminder', 'member', ?, '2026-12-27', '2026-12-28', ?, 'f', 'corps', 1,
+        'sent', 'MSG-RAPPEL-27', 'x', 'x')
+    `).run(ID.Alex, JSON.stringify([T('common')]));
+
+    at(t, '2026-12-29T10:45:00+01:00');
+    basculer('2026-12-29');
+
+    const maintenant = new Date('2026-12-29T14:00:00+01:00');
+    const membre = { member_id: ID.Alex, name: 'Alex' };
+    const pose = transaction(() => applyReaction(db, {
+      targetId: 'MSG-RAPPEL-27', emoji: '✅', member: membre, isGroup: false, messageKey: 'react:ab1', now: maintenant,
+      emojis: new Set(['✅'])
+    }));
+
+    assert.equal(pose.action, 'declared', JSON.stringify(pose));
+    assert.equal(one("SELECT etat FROM tr_tours WHERE cle = 'gm:2026-12-27:common'").etat, 'fait');
+    assert.equal(one('SELECT status FROM tm_tasks WHERE id = ?', T('common')).status, 'completed');
+    assert.equal(rows("SELECT * FROM tr_evenements WHERE action = 'fait' AND cle LIKE 'declare:cleaning:2026-12-27:common%'").length, 1);
+
+    // Retour arrière voie B : la tâche est faite dans l'ancien système aussi.
+    debrancher(db);
+
+    const rapport = retour(db, { jour: '2026-12-29', maintenant: '2026-12-29T15:00:00+01:00' });
+
+    assert.equal(basculeActive(db), false);
+    assert.equal(rapport.rejoues.tm_events, 1);
+    assert.equal(one('SELECT status FROM tm_tasks WHERE id = ?', T('common')).status, 'completed');
+    assert.equal(retour(db, { jour: '2026-12-29', maintenant: '2026-12-29T15:05:00+01:00' }).rejoues.tm_events, 0);
+  });
+
+  test('(b) suite : le ✅ retiré après la bascule annule le tour fait', (t) => {
+    at(t, '2026-12-28T10:00:00+01:00');
+    db.prepare(`
+      INSERT INTO nm_delivery (delivery_key, kind, audience, member_id, cycle_sunday, delivery_day, task_ids,
+        fingerprint, body, preference_applies, status, message_id, created_at, updated_at)
+      VALUES ('prod:test:rappel-27', 'cleaning_reminder', 'member', ?, '2026-12-27', '2026-12-28', ?, 'f', 'corps', 1,
+        'sent', 'MSG-RAPPEL-27', 'x', 'x')
+    `).run(ID.Alex, JSON.stringify([T('common')]));
+    at(t, '2026-12-29T10:45:00+01:00');
+    basculer('2026-12-29');
+
+    const membre = { member_id: ID.Alex, name: 'Alex' };
+    const base = { targetId: 'MSG-RAPPEL-27', member: membre, isGroup: false, emojis: new Set(['✅']) };
+
+    assert.equal(transaction(() => applyReaction(db, { ...base, emoji: '✅', messageKey: 'react:ab2', now: new Date('2026-12-29T14:00:00+01:00') })).action, 'declared');
+
+    const retrait = transaction(() => applyReaction(db, { ...base, emoji: null, removed: true, messageKey: 'react:ab3', now: new Date('2026-12-29T14:10:00+01:00') }));
+
+    assert.equal(retrait.action, 'cancelled', JSON.stringify(retrait));
+    assert.equal(one("SELECT etat FROM tr_tours WHERE cle = 'gm:2026-12-27:common'").etat, 'prévu');
+    assert.equal(one('SELECT status FROM tm_tasks WHERE id = ?', T('common')).status, 'pending');
   });
 });

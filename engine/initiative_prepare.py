@@ -10,10 +10,11 @@ l'écriture des livraisons est faite par obligations_prepare.prepare, dans un
 bloc isolé, seulement si l'interrupteur initiative est allumé.
 
 Cas construits (F8a), chacun avec son interrupteur, tous éteints par défaut :
-  overdue_task  une tâche du grand ménage non notée faite après l'échéance
+  overdue_task  les tâches du grand ménage non notées faites après l'échéance
                 effective, au responsable, le dimanche qui suit l'échéance,
-                une seule fois par tâche (état « en_retard » de C2, donc cycle
-                encore déclarable) ;
+                un seul message par personne et par cycle qui cite toutes ses
+                tâches en retard (état « en_retard » de C2, donc cycle encore
+                déclarable ; E02 story 2.3) ;
   mop_blocked   la veille de l'échéance effective, aspirateur et serpillière
                 encore ouverts, au titulaire de l'aspirateur (seulement si
                 aucun rappel du grand ménage n'est déjà prévu ce jour-là,
@@ -32,8 +33,11 @@ Règles communes (valeurs de config/initiative.json, décidées par délégation
 - priorité entre cas le même jour : liste « priority » de la configuration ;
 - une préférence « plus de rappels » active du grand ménage bloque overdue_task
   et mop_blocked (fermé en cas de doute : préférence illisible = rien) ;
-- clés ob:initiative:<cas>:<référence>:m<membre> : jamais deux fois la même
-  tâche ou le même cycle ;
+- clés ob:initiative:<cas>:<référence>:m<membre> : jamais deux fois le même
+  cycle pour une même personne (référence = dimanche du cycle). Les tâches
+  déjà relancées sous l'ancien format (une clé par tâche, référence
+  <dimanche>_<tâche>) ne sont jamais citées de nouveau ;
+- jours de fête (E02 story 2.2) : un jour de silence, aucune initiative ;
 - aucun deux-points dans un texte, aucun numéro, aucun envoi.
 
 Commande (lecture seule, aucune écriture, aucun envoi) :
@@ -57,6 +61,7 @@ if str(ENGINE_DIR) not in sys.path:
 
 import cleaning_outcomes as outcomes  # noqa: E402
 import cycle_deadlines  # noqa: E402
+import jours_silence  # noqa: E402
 import obligation_rules as rules  # noqa: E402
 import obligation_texts as texts  # noqa: E402
 
@@ -237,11 +242,15 @@ def ordered_tasks(tasks):
     )
 
 
-def detect(cycles, day, config):
+def detect(cycles, day, config, sent_tasks=frozenset()):
     """Situations du jour, sans plafond ni préférence. cycles : sortie de
     cleaning_outcomes.load_cycles annotée par annotate_declarable. Retourne
     [{case, ref, member, task_code, deadline, sunday, state_ref}], dans
-    l'ordre des tâches. Fonction pure."""
+    l'ordre des tâches ; pour overdue_task, une seule situation par cycle et
+    par personne (E02 story 2.3), task_code est la première tâche en retard et
+    task_codes toutes (dans l'ordre des tâches). sent_tasks : tâches déjà
+    relancées sous l'ancien format, {(dimanche, tâche, membre)}, exclues.
+    Fonction pure."""
 
     day = rules.parse_day(day)
     found = []
@@ -250,8 +259,13 @@ def detect(cycles, day, config):
         deadline = rules.parse_day(cycle["deadline"])
         sunday = rules.parse_day(cycle["sunday"])
 
-        # overdue_task : le dimanche qui suit l'échéance effective.
+        # overdue_task : le dimanche qui suit l'échéance effective, un seul
+        # message par personne et par cycle, qui cite toutes ses tâches en
+        # retard. La clé et la référence d'état gardent la forme d'avant
+        # (première tâche), que l'agent revérifie encore à l'envoi.
         if next_sunday_after(deadline) == day:
+            late = {}
+
             for task in ordered_tasks(cycle["tasks"]):
                 if not task.get("assigned_to"):
                     continue
@@ -259,16 +273,23 @@ def detect(cycles, day, config):
                 if outcomes.cleaning_outcome(task, cycle, day) != outcomes.OUTCOME_OVERDUE:
                     continue
 
+                if (cycle["sunday"], task["task_code"], task["assigned_to"]) in sent_tasks:
+                    continue
+
+                late.setdefault(task["assigned_to"], []).append(task["task_code"])
+
+            for member, codes in late.items():
                 found.append({
                     "case": "overdue_task",
-                    "ref": f"{cycle['sunday']}_{task['task_code']}",
-                    "member": task["assigned_to"],
-                    "task_code": task["task_code"],
+                    "ref": cycle["sunday"],
+                    "member": member,
+                    "task_code": codes[0],
+                    "task_codes": codes,
                     "deadline": cycle["deadline"],
                     "sunday": cycle["sunday"],
                     "state_ref": state_ref(
-                        "overdue_task", cycle["sunday"], task["task_code"],
-                        task["assigned_to"], cycle["deadline"],
+                        "overdue_task", cycle["sunday"], codes[0],
+                        member, cycle["deadline"],
                     ),
                 })
 
@@ -301,12 +322,34 @@ def detect(cycles, day, config):
     return found
 
 
-def cleaning_reminder_planned(cycle, day):
+def cleaning_reminder_planned(cycle, day, silence=None, db=None, member=None):
     """Un rappel du grand ménage est-il prévu ce jour-là pour ce cycle
-    (cadence lundi, mercredi, vendredi, samedi, plus le jour de l'échéance) ?"""
+    (cadence lundi, mercredi, vendredi, samedi, plus le jour de l'échéance) ?
+    silence : jours de silence des fêtes (jours_silence.py), un rappel d'un
+    jour de silence passe au dernier jour parlant avant lui.
 
-    return rules.parse_day(day) in cycle_deadlines.reminder_days(
-        rules.parse_day(cycle["sunday"]), rules.parse_day(cycle["deadline"]),
+    Avec db (E02 story 2.5) et la fonction rappels_avancement allumée, la
+    réponse est toujours « non » : le rappel du jour peut être sauté après la
+    préparation de 09:45 (déclaration entre 09:45 et l'envoi, déclaration
+    annulée), donc le message « serpillière bloquée » est toujours préparé la
+    veille de l'échéance ; c'est l'agent qui décide à l'envoi, à partir du
+    rappel réellement présent dans nm_delivery (initiative.js,
+    cleaningReminderPlanned). Au plus un message par personne pour ce moment.
+    Sans db, ou fonction éteinte, rien ne change. member n'est plus utilisé,
+    il reste dans la signature pour les appelants existants."""
+
+    day = rules.parse_day(day)
+    sunday = rules.parse_day(cycle["sunday"])
+    cadence = (
+        cycle_deadlines.reminder_cadence(db) if db is not None
+        else cycle_deadlines.REMINDER_CADENCE
+    )
+
+    if db is not None and cadence == cycle_deadlines.AVANCEMENT_CADENCE:
+        return False
+
+    return day in cycle_deadlines.reminder_days(
+        sunday, rules.parse_day(cycle["deadline"]), cadence, silence,
     )
 
 
@@ -388,9 +431,41 @@ def preference_allows(db, member, day):
         return False
 
 
+def load_sent_overdue(db):
+    """Tâches déjà relancées sous l'ancien format (une clé par tâche,
+    ob:initiative:overdue_task:<dimanche>_<tâche>:m<id>), parties, ambiguës ou
+    réservées : {(dimanche, tâche, membre)}. Elles ne sont jamais relancées de
+    nouveau. Table absente : vide."""
+
+    if not table_exists(db, "ob_delivery"):
+        return frozenset()
+
+    placeholders = ", ".join("?" for _ in SENT_STATUSES)
+    found = set()
+
+    for row in db.execute(
+        f"""
+        SELECT delivery_key, state_ref FROM ob_delivery
+        WHERE kind = ? AND status IN ({placeholders})
+          AND delivery_key LIKE 'ob:initiative:overdue_task:%'
+        """,
+        (KIND, *SENT_STATUSES),
+    ).fetchall():
+        parts = str(row["delivery_key"]).split(":")
+        state = str(row["state_ref"]).split("|")
+
+        if len(parts) != 5 or "_" not in parts[3] or len(state) < 4:
+            continue
+
+        sunday, _, code = parts[3].partition("_")
+        found.add((sunday, code, state[3]))
+
+    return frozenset(found)
+
+
 def desired_initiatives(
     db, rules_config, config, day, members, switches, history=None,
-    all_cases=False,
+    all_cases=False, sent_tasks=None,
 ):
     """Initiatives à préparer le jour donné. Retourne (livraisons, notes) :
     mêmes champs que obligations_prepare.desired_reminders, plus "case".
@@ -407,13 +482,27 @@ def desired_initiatives(
     if not enabled:
         return [], notes
 
+    # Jours de fête (E02 story 2.2) : seulement si la fonction silence_fetes
+    # est allumée et que les règles listent des jours. Un jour de silence, le
+    # bot n'écrit pas de lui-même.
+    silence = jours_silence.lire(db, day)
+
+    if jours_silence.est_silencieux(silence, day):
+        notes.append({
+            "kind": KIND, "obligation": OBLIGATION,
+            "reason": jours_silence.MOTIF_SILENCE, "day": iso,
+        })
+
+        return [], notes
+
     cycles = outcomes.annotate_declarable(outcomes.load_cycles(db), iso)
     by_sunday = {c["sunday"]: c for c in cycles}
     history = load_history(db, day) if history is None else history
+    sent_tasks = load_sent_overdue(db) if sent_tasks is None else sent_tasks
     not_before = rules.reminder_not_before(rules_config, day)
     candidates = []
 
-    for item in detect(cycles, day, config):
+    for item in detect(cycles, day, config, sent_tasks):
         if item["case"] not in enabled:
             continue
 
@@ -422,7 +511,9 @@ def desired_initiatives(
         if (
             item["case"] == "mop_blocked"
             and config["mop_blocked"]["skip_when_cleaning_reminder"]
-            and cleaning_reminder_planned(cycle, day)
+            and cleaning_reminder_planned(
+                cycle, day, silence, db=db, member=item["member"],
+            )
         ):
             notes.append({
                 "kind": KIND, "obligation": OBLIGATION, "case": item["case"],
@@ -477,7 +568,7 @@ def desired_initiatives(
 
         if item["case"] == "overdue_task":
             body = texts.overdue_text(
-                name, item["task_code"], item["deadline"],
+                name, item["task_codes"], item["deadline"],
             )
         else:
             body = texts.mop_blocked_text(name, item["deadline"])

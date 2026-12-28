@@ -68,6 +68,10 @@ L'agent refuse de démarrer si la session ou la base ne sont pas accessibles à 
 
 La table des messages reçus ne garde aucun contenu. Le contenu d'une réponse à envoyer est effacé dès son état final. Les alertes de surveillance ne contiennent ni texte de message, ni numéro, ni identifiant ; les secrets des canaux sont dans `secrets/`, en droits 600, jamais montés dans un conteneur.
 
+## Fonctions récentes
+
+Les nouvelles fonctions (absences, remplacements, vacances, message unique, vocaux du groupe) sont éteintes par défaut. Éteintes, elles n'ajoutent ni outil, ni message, ni écriture. Les outils d'absence ne sont offerts qu'en privé ; dans le groupe, seule la réponse à une demande de remplaçant est permise, et seulement à un destinataire de la demande. Une demande d'effacement des données efface aussi les dates d'absence de la personne. Les retards ne sont jamais envoyés dans le groupe.
+
 ## Cycle de développement (DevSecOps)
 
 | Étape | Pratique |

@@ -4,6 +4,7 @@
 // passage à l'heure d'été ou d'hiver ne décale rien. Aucune valeur de règle ici :
 // rythme, ancre, délai de gel et fêtes viennent du fichier de règles.
 
+import { finDeMarge, prochainJourParlant } from '../joursSilence.js';
 import { derniereEntree, valeurAu } from './valeurs.js';
 
 export const FUSEAU = 'Europe/Paris';
@@ -181,7 +182,12 @@ export function premierJourRate(echeance) {
 }
 
 // Aspirateur : un tour prévu un jour donné laisse `marge` jours de plus ; il est
-// compté raté le lendemain de la fin de la marge.
-export function premierJourRateAspirateur(jourPrevu, marge) {
-  return ajouterJours(jourPrevu, marge + 1);
+// compté raté le lendemain de la fin de la marge. `silence` : jours de silence des fêtes
+// (joursSilence.js). La marge saute ces jours, et le tour n'est jamais compté raté un jour de
+// silence : il l'est le premier jour parlant qui suit la fin de la marge. Sans silence, la marge
+// est calendaire, comme avant.
+export function premierJourRateAspirateur(jourPrevu, marge, silence = []) {
+  if (!silence.length) return ajouterJours(jourPrevu, marge + 1);
+
+  return prochainJourParlant(silence, ajouterJours(finDeMarge(silence, jourPrevu, marge), 1));
 }

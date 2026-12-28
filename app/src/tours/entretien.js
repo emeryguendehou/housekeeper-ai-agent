@@ -3,26 +3,48 @@
 // idempotente (clés uniques, états contrôlés) et se fait dans sa propre transaction, si bien
 // qu'une relance de l'agent, deux fois de suite, n'écrit rien de plus.
 //
+//  0. vacances (E04 T5), seulement si la fonction « vacances » est allumée (éteinte, l'étape ne fait rien) : les tours
+//     ouverts d'un jour sans tour (tout le monde absent, ou un seul présent quand la règle vaut « libre ») sont annulés,
+//     ni ratés ni comptés ; rouverts si l'absence est annulée avant ce jour ; un grand ménage figé dont les présents
+//     sont trop peu nombreux est sauté de la même façon (vacances.js). Elle passe avant les ratés ;
 //  1. ratés : un tour ouvert dont le délai est passé devient raté (jamais un partiel, jamais un tour
 //     d'un cycle d'avant la bascule, gardés tels quels) ;
 //  2. tours d'avance : volets sur 8 jours, prochain samedi des textiles, prochain passage de
 //     l'aspirateur ; poubelles et lave-vaisselle n'en ont pas ; la dette d'un remplacé en volets ou
 //     textiles passe au prochain tour de son remplaçant (hors de la semaine du remplacement) ;
+//  2 bis. absences (E04), seulement si la fonction « absences » est allumée (éteinte, l'étape ne touche à rien) :
+//     les tours ouverts dont le titulaire est absent passent à un présent, ceux dont l'absence est finie ou
+//     annulée reviennent à leur titulaire sauf si leur rappel est déjà parti à celui qui les a repris ; si un
+//     tour change de main, les messages de volets et de textiles du jour sont refaits (rien ne se fait sans
+//     absence ni réattribution) ;
 //  3. gel : un cycle dont le jour de gel est atteint et qui n'a pas de tours est écrit, même en
-//     retard (poste éteint au gel), en rendant les dettes du grand ménage ;
+//     retard (poste éteint au gel), en rendant les dettes du grand ménage. Fonction « absences_grand_menage »
+//     allumée (E04 T2) : seuls les membres présents ce cycle-là sont répartis ; les tâches qui restent n'ont pas de
+//     tour. Une répartition impossible rend une alerte, envoyée à l'administratrice par demarrage.js ;
 //  4. écart mensuel : les premiers jours du mois, une ligne par tâche dans tr_ecarts.
 //
 // Les règles viennent du fichier lu par l'appelant (aucune valeur de règle dans ce code).
 
+import {
+  absencesAllumees, absencesGrandMenageActives, absencesGrandMenagePourCalcul, absencesPourCalcul, vacancesPourCalcul
+} from '../absencesFonction.js';
+import { rafraichirMessagesDesTours } from '../absencesMessages.js';
+import { remettreLesToursEnOrdre } from './absences.js';
 import { comptes, toursPrevus } from './comptes.js';
 import { dettesOuvertes, solderDette } from './dettes.js';
 import { lireAbsences, lireMembres, lireTours } from './donnees.js';
 import { estFait, ETAT, GENRE, ORIGINE } from './etats.js';
 import { calculerTours, ecartsGrandMenage } from './gel.js';
-import { ajouterJours, cyclesJusqua, jourSemaine } from './jours.js';
+import { prochainJourParlant, reglesSelonSilence, silenceDesRegles } from '../joursSilence.js';
+import { ajouterJours, cyclesJusqua, jourSemaine, premierJourRateAspirateur } from './jours.js';
 import { FOYER, etatBascule } from './lecture.js';
+import { absentLe, sansTourLe } from './presences.js';
 import { compteCommeRate, etatEffectif } from './rates.js';
-import { ajouterEvenementMoteur, identifiantMembre, marquerRate, rappelPartiPour, rattraperDette } from './service.js';
+import {
+  ajouterEvenementMoteur, annulerRemplacementDuTour, identifiantMembre, marquerRate, nomMembre, rappelPartiPour,
+  rattraperDette, remplacementActifDuTour
+} from './service.js';
+import { appliquerLesVacances } from './vacances.js';
 import { valeurAu } from './valeurs.js';
 
 export const JOURS_VOLETS_D_AVANCE = 8;
@@ -48,6 +70,21 @@ function lundiSuivant(jour) {
   return ajouterJours(jour, ((8 - jourSemaine(jour)) % 7) || 7);
 }
 
+// Jour à partir duquel compte une dette : celui de sa création, ou, pour un remplaçant trouvé à l'avance (tranche T3,
+// le tour porte un événement « rp: »), celui du tour remplacé quand il est plus tard : le remplaçant ne rend pas le tour
+// qu'il vient de prendre. Toute autre dette garde son jour de création, comme avant.
+function jourDeDette(db, dette) {
+  const creation = dette.creeLe.slice(0, 10);
+  const tour = dette.tourOrigine
+    ? db.prepare(`
+      SELECT t.jour FROM tr_tours t
+      WHERE t.id = ? AND EXISTS (SELECT 1 FROM tr_evenements e WHERE e.tour_id = t.id AND e.cle LIKE 'rp:%')
+    `).get(dette.tourOrigine)
+    : null;
+
+  return tour && tour.jour > creation ? tour.jour : creation;
+}
+
 function modeDe(regles, tache, jour) {
   return valeurAu(regles.tours_quotidien[tache]?.mode, jour);
 }
@@ -60,6 +97,9 @@ function marquerLesRates(db, { regles, jour, maintenant, bascule }) {
   const ouverts = db.prepare(`
     SELECT id, tache, genre, jour, etat, cle FROM tr_tours WHERE foyer_id = ? AND etat IN (?, ?)
   `).all(FOYER, ETAT.PREVU, ETAT.RAPPELE);
+  // Jours de silence des fêtes : l'aspirateur n'est jamais compté raté un jour de silence, sa marge
+  // les saute (rien ne change sans silence dans les règles).
+  const silence = silenceDesRegles(regles, jour);
   let marques = 0;
 
   for (const tour of ouverts) {
@@ -71,7 +111,7 @@ function marquerLesRates(db, { regles, jour, maintenant, bascule }) {
     } else if (tour.tache === 'aspirateur') {
       const marge = valeurAu(regles.tours_quotidien.aspirateur?.marge, tour.jour);
 
-      rate = marge !== undefined && jour > ajouterJours(tour.jour, marge);
+      rate = marge !== undefined && jour >= premierJourRateAspirateur(tour.jour, marge, silence);
     } else {
       rate = jour > tour.jour;
     }
@@ -97,10 +137,16 @@ function toursExistants(db, tache) {
 // les passages (le dernier passage a changé) est annulé : le tour juste est écrit à sa place. Un tour
 // déjà rappelé garde sa place (le rappel est parti, la personne a été prévenue). Journalisé, jamais
 // supprimé. Retourne le nombre de tours annulés.
-function annulerLesPrevusPerimes(db, { tache, prevu, maintenant }) {
+function annulerLesPrevusPerimes(db, { tache, prevu, maintenant, presences = [] }) {
   if (!prevu) return 0;
 
   let annules = 0;
+
+  // E04 : un tour confié à un remplaçant (recherche acceptée) dont le remplaçant est absent ce jour-là n'est jamais repris
+  // en silence par quelqu'un d'autre : le remplacement et sa dette sont annulés et le tour revient à celui qui avait
+  // demandé (qui en est prévenu, voir remplacements.js). S'il est absent lui aussi, les étapes qui suivent le traitent
+  // comme tout tour dont le titulaire est absent.
+  if (presences.length) rendreLesToursDesRemplacantsAbsents(db, { tache, maintenant, presences });
 
   const ouverts = db.prepare(`
     SELECT * FROM tr_tours
@@ -113,6 +159,8 @@ function annulerLesPrevusPerimes(db, { tache, prevu, maintenant }) {
 
     const rang = db.prepare("SELECT COUNT(*) AS n FROM tr_evenements WHERE tour_id = ? AND action = 'annulé'").get(tour.id).n;
 
+    // E04 : un remplacement actif de ce tour tombe avec sa dette (le tour juste est écrit à sa place).
+    annulerRemplacementDuTour(db, { tourId: tour.id, stamp: maintenant, raison: 'perime', rendre: true });
     db.prepare('UPDATE tr_tours SET etat = ? WHERE id = ?').run(ETAT.ANNULE, tour.id);
     ajouterEvenementMoteur(db, {
       tourId: tour.id, action: 'annulé', le: maintenant, cle: `perime:${tour.cle}:${rang}`,
@@ -121,14 +169,63 @@ function annulerLesPrevusPerimes(db, { tache, prevu, maintenant }) {
     annules += 1;
   }
 
+  // E04 : un tour d'avance prévu, jamais rappelé, au bon jour mais dont le titulaire est absent ce jour-là et
+  // n'est plus celui que donnent les passages, est annulé de la même façon : le tour juste est rouvert à sa place.
+  if (presences.length) {
+    const parAbsence = db.prepare(`
+      SELECT * FROM tr_tours
+      WHERE foyer_id = ? AND genre = ? AND tache = ? AND origine = ? AND etat = ? AND jour = ? AND titulaire_id != ?
+      ORDER BY id
+    `).all(FOYER, GENRE.QUOTIDIEN, tache, ORIGINE.MOTEUR, ETAT.PREVU, prevu.jour, identifiantMembre(db, prevu.titulaire));
+
+    for (const tour of parAbsence) {
+      if (!absentLe(presences, nomMembre(db, tour.titulaire_id), tour.jour) || rappelPartiPour(db, tour)) continue;
+
+      const rang = db.prepare("SELECT COUNT(*) AS n FROM tr_evenements WHERE tour_id = ? AND action = 'annulé'").get(tour.id).n;
+
+      annulerRemplacementDuTour(db, { tourId: tour.id, stamp: maintenant, raison: 'perime', rendre: true });
+      db.prepare('UPDATE tr_tours SET etat = ? WHERE id = ?').run(ETAT.ANNULE, tour.id);
+      ajouterEvenementMoteur(db, {
+        tourId: tour.id, action: 'annulé', le: maintenant, cle: `perime:${tour.cle}:${rang}`,
+        motif: JSON.stringify({ absent: true, jour_juste: prevu.jour })
+      });
+      annules += 1;
+    }
+  }
+
   return annules;
 }
 
-function poserToursDAvance(db, { regles, jour, maintenant, membres, absences, tours, semaines }) {
+// Les tours ouverts d'une tâche dont le titulaire est un remplaçant trouvé par la recherche et absent le jour du tour :
+// le remplacement et sa dette sont annulés, le tour revient à celui qui avait demandé. Journalisé, jamais supprimé.
+// Retourne le nombre de remplacements annulés.
+function rendreLesToursDesRemplacantsAbsents(db, { tache, maintenant, presences }) {
+  let rendus = 0;
+
+  for (const tour of db.prepare(`
+    SELECT * FROM tr_tours WHERE foyer_id = ? AND genre = ? AND tache = ? AND etat IN (?, ?) ORDER BY id
+  `).all(FOYER, GENRE.QUOTIDIEN, tache, ETAT.PREVU, ETAT.RAPPELE)) {
+    const actif = remplacementActifDuTour(db, tour.id);
+
+    if (!actif || Number(tour.titulaire_id) !== actif.vers) continue;
+
+    if (!absentLe(presences, nomMembre(db, tour.titulaire_id), tour.jour)) continue;
+
+    if (annulerRemplacementDuTour(db, { tourId: tour.id, stamp: maintenant, raison: 'remplacant_absent', rendre: true }).annule) {
+      rendus += 1;
+    }
+  }
+
+  return rendus;
+}
+
+function poserToursDAvance(db, { regles, jour, maintenant, membres, presences, tours, semaines, vacances = null }) {
   const dettes = dettesOuvertes(db);
   const interdits = dettes
     .filter((dette) => dette.tache === 'aspirateur')
-    .map((dette) => ({ membre: dette.membre, jourMin: lundiSuivant(dette.creeLe.slice(0, 10)) }));
+    .map((dette) => ({ membre: dette.membre, jourMin: lundiSuivant(jourDeDette(db, dette)) }));
+  // Jours de silence des fêtes : aucun tour d'aspirateur n'est posé un jour de silence.
+  const silence = silenceDesRegles(regles, jour);
   let crees = 0;
   let rattrapes = 0;
 
@@ -137,18 +234,28 @@ function poserToursDAvance(db, { regles, jour, maintenant, membres, absences, to
 
     if (!['rotation_jour', 'rotation_samedi', 'equilibre'].includes(mode)) continue;
 
-    const prevus = toursPrevus({
-      regles, tache, depuis: jour, jours: JOURS_VOLETS_D_AVANCE, membres, tours, absences, cycles: semaines, interdits
+    // Les tours de la rotation (volets, textiles) sont posés au titulaire de la rotation normale : un absent est
+    // remplacé ensuite par l'étape « absences » (un événement journalisé que lisent aussi les anciens lecteurs
+    // des volets). L'aspirateur, lui, se calcule avec les absences (aucun lecteur ne relit sa rotation).
+    const prevusAvecJoursSansTour = toursPrevus({
+      regles, tache, depuis: jour, jours: JOURS_VOLETS_D_AVANCE, membres, tours,
+      absences: mode === 'equilibre' ? presences : [], cycles: semaines, interdits
     });
-
     // Jamais de tour d'avance avant aujourd'hui : un tour dû dans le passé (agent arrêté ce jour-là, passage
     // antidaté) est posé aujourd'hui. Les rappels et l'échéance partent de ce jour.
-    const dusAujourdhui = prevus.map((prevu) => ({
+    const jourDePose = mode === 'equilibre' ? prochainJourParlant(silence, jour) : jour;
+    const dusAvecJoursSansTour = prevusAvecJoursSansTour.map((prevu) => ({
       ...prevu,
-      jour: prevu.jour < jour && !toursExistants(db, tache).some((tour) => tour.jour === prevu.jour) ? jour : prevu.jour
+      jour: prevu.jour < jour && !toursExistants(db, tache).some((tour) => tour.jour === prevu.jour) ? jourDePose : prevu.jour
     }));
+    // Vacances (E04 T5) : aucun tour n'est posé un jour sans tour. Le jour qui compte est celui où le tour sera
+    // vraiment posé (le jour de pose pour un passage dû dans le passé), pas le jour d'origine du passage. Fonction
+    // éteinte : la liste est celle d'avant.
+    const dusAujourdhui = vacances
+      ? dusAvecJoursSansTour.filter((prevu) => !sansTourLe(membres, presences, prevu.jour, vacances.seulPresent))
+      : dusAvecJoursSansTour;
 
-    if (mode === 'equilibre') annulerLesPrevusPerimes(db, { tache, prevu: dusAujourdhui[0] ?? null, maintenant });
+    if (mode === 'equilibre') annulerLesPrevusPerimes(db, { tache, prevu: dusAujourdhui[0] ?? null, maintenant, presences });
 
     for (const prevu of dusAujourdhui) {
       // Un tour ouvert de l'aspirateur (dans sa marge) tient lieu de prochain passage.
@@ -176,6 +283,10 @@ function poserToursDAvance(db, { regles, jour, maintenant, membres, absences, to
           const rang = db.prepare('SELECT COUNT(*) AS n FROM tr_evenements WHERE tour_id = ?').get(annule.id).n;
           const vers = identifiantMembre(db, prevu.titulaire);
 
+          // E04 : un tour rouvert au nom d'un autre ne garde jamais un remplacement d'avant (sécurité, les chemins qui
+          // annulent un tour l'ont déjà défait).
+          annulerRemplacementDuTour(db, { tourId: Number(annule.id), stamp: maintenant, raison: 'rouvert' });
+
           db.prepare('UPDATE tr_tours SET etat = ?, titulaire_id = ?, auteur_id = NULL WHERE id = ?').run(ETAT.PREVU, vers, annule.id);
           ajouterEvenementMoteur(db, {
             tourId: annule.id, action: 'échangé', le: maintenant, cle: `rouvert:${annule.cle}:${rang}`,
@@ -190,7 +301,7 @@ function poserToursDAvance(db, { regles, jour, maintenant, membres, absences, to
 
         // Aspirateur : le tour que l'équilibre donne au remplacé, au plus tôt le lundi suivant, solde sa dette.
         for (const dette of dettes.filter((ligne) => ligne.tache === tache && ligne.membre === prevu.titulaire)) {
-          if (prevu.jour >= lundiSuivant(dette.creeLe.slice(0, 10))) {
+          if (prevu.jour >= lundiSuivant(jourDeDette(db, dette))) {
             solderDette(db, dette.id, nouveauId);
           }
         }
@@ -199,14 +310,21 @@ function poserToursDAvance(db, { regles, jour, maintenant, membres, absences, to
 
     // Dette d'un remplacé en rotation (volets, textiles) : il reçoit le prochain tour de son
     // remplaçant, au plus tôt le lundi qui suit le remplacement.
+    // Un tour que le remplaçant n'a pris que pour dépanner quelqu'un d'autre (recherche d'un remplaçant, tranche T3)
+    // n'est pas son prochain tour : la dette attend le suivant.
     if (mode === 'equilibre') continue;
 
     for (const dette of dettes.filter((ligne) => ligne.tache === tache)) {
-      const jourMin = lundiSuivant(dette.creeLe.slice(0, 10));
+      const jourMin = lundiSuivant(jourDeDette(db, dette));
       const remplacantId = identifiantMembre(db, dette.remplacant);
       const prochain = db.prepare(`
         SELECT id FROM tr_tours
         WHERE foyer_id = ? AND genre = ? AND tache = ? AND etat IN (?, ?) AND jour >= ? AND titulaire_id = ?
+          AND NOT EXISTS (
+            SELECT 1 FROM tr_evenements e
+            WHERE e.tour_id = tr_tours.id AND e.action = 'échangé' AND e.cle LIKE 'rp:%'
+              AND NOT EXISTS (SELECT 1 FROM tr_evenements r WHERE r.cle = 'annule:' || e.cle)
+          )
         ORDER BY jour LIMIT 1
       `).get(FOYER, GENRE.QUOTIDIEN, tache, ETAT.PREVU, ETAT.RAPPELE, jourMin, remplacantId);
 
@@ -262,13 +380,14 @@ function ecrireCycleFige(db, { cycle, jour, maintenant, dettes }) {
   return ecrits;
 }
 
-function geler(db, { regles, jour, maintenant, membres, absences, tours, bascule }) {
+function geler(db, { regles, jour, maintenant, membres, absences, tours, bascule, absencesGrandMenage, presences, vacances = null }) {
   const dettes = dettesOuvertes(db).filter((dette) => !['volets', 'textiles', 'aspirateur', 'poubelles', 'lave_vaisselle'].includes(dette.tache));
   const passages = tours
     .filter((tour) => tour.genre === GENRE.QUOTIDIEN && estFait(tour))
     .map((tour) => ({ cle: tour.cle, tache: tour.tache, jour: tour.jour, auteur: tour.auteur ?? tour.titulaire }));
   const calcul = calculerTours({
-    regles, membres, tours, le: jour, bascule, avenir: 3, absences, passages,
+    regles, membres, tours, le: jour, bascule, avenir: 3, absences, passages, absencesGrandMenage,
+    vacances: vacances ? { ...vacances, absences: presences } : null,
     dettes: dettes.map((dette) => ({ membre: dette.membre, tache: dette.tache }))
   });
   const ecrits = [];
@@ -278,7 +397,8 @@ function geler(db, { regles, jour, maintenant, membres, absences, tours, bascule
     if (!cycle.fige || cycle.existant) continue;
 
     if (!cycle.ok) {
-      alertes.push({ dimanche: cycle.dimanche, raison: cycle.raison });
+      // Trop peu de présents à cause d'absences : ni tours ni alerte (E04 T2). Cycle sauté (E04 T5, vacances) : de même.
+      if (!cycle.parAbsence && !cycle.saute) alertes.push({ dimanche: cycle.dimanche, raison: cycle.raison });
       continue;
     }
 
@@ -302,7 +422,7 @@ function ecartDe(compte) {
 
 // Une ligne par tâche pour le mois du jour (UNIQUE foyer, mois, tâche : rejouer n'ajoute rien).
 // « peu déclaré » : un tour de volets ou de textiles du mois précédent n'a pas été déclaré.
-function ecrireEcartsDuMois(db, { regles, jour, membres, tours, absences, bascule }) {
+function ecrireEcartsDuMois(db, { regles, jour, membres, tours, presences, bascule }) {
   if (Number(jour.slice(8, 10)) > JOURS_POUR_ECART) return 0;
 
   const mois = jour.slice(0, 7);
@@ -320,7 +440,7 @@ function ecrireEcartsDuMois(db, { regles, jour, membres, tours, absences, bascul
   for (const tache of Object.keys(regles.tours_quotidien)) {
     const depuis = valeurAu(regles.tours_quotidien[tache].comptes_depuis, jour) ?? null;
     const compte = comptes({
-      tours, membres, taches: [tache], genre: GENRE.QUOTIDIEN, depuis, jusqua: jour, absences
+      tours, membres, taches: [tache], genre: GENRE.QUOTIDIEN, depuis, jusqua: jour, absences: presences
     })[tache];
     const detail = { comptes: compte };
 
@@ -355,8 +475,10 @@ function ecrireEcartsDuMois(db, { regles, jour, membres, tours, absences, bascul
 
 // regles : règles fusionnées valides. maintenant : instant ISO de Paris ; jour : son jour.
 // Retourne un résumé ; ne lève jamais (les erreurs d'étape sont rendues dans `erreurs`).
-export function entretenir(db, { regles, jour, maintenant }) {
+export function entretenir(db, { regles: reglesLues, jour, maintenant, obligationsFile = undefined }) {
   const etat = etatBascule(db);
+  // Jours de silence des fêtes : retirés des règles tant que la fonction n'est pas allumée.
+  const regles = reglesSelonSilence(db, reglesLues);
   const resume = {
     actif: etat.actif, rates: 0, tours_crees: 0, dettes_rattrapees: 0, cycles_ecrits: [], alertes: [],
     ecarts: 0, erreurs: []
@@ -377,17 +499,39 @@ export function entretenir(db, { regles, jour, maintenant }) {
   const bascule = etat.jour;
   const contexte = () => {
     const { membres } = lireMembres(db);
+    // absences : celles de fo_absences, comme avant (le grand ménage les compte au retour). presences : les
+    // absences qui comptent pour le quotidien, vides tant que la fonction « absences » n'est pas allumée.
     const absences = lireAbsences(db);
+    const presences = absencesPourCalcul(db);
     const tours = lireTours(db);
     const dimanches = [...new Set([
       ...db.prepare('SELECT dimanche FROM tr_cycles WHERE foyer_id = ?').all(FOYER).map((ligne) => ligne.dimanche),
       ...cyclesJusqua(regles, ajouterJours(jour, 120)).map((cycle) => cycle.dimanche)
     ])].sort().map((dimanche) => ({ dimanche }));
 
+    // Grand ménage réparti entre les présents (E04 T2) : null tant que la fonction n'est pas allumée, le grand
+    // ménage compte alors tous les membres, comme avant.
+    const absencesGrandMenage = absencesGrandMenageActives(db) ? absencesGrandMenagePourCalcul(db) : null;
+
+    // Vacances (E04 T5) : null tant que la fonction n'est pas allumée ou sans absence, rien ne change alors.
+    const vacances = vacancesPourCalcul(db, regles, jour, { memeSansAbsence: true });
+
     return {
-      regles, jour, maintenant, membres, absences, tours, semaines: dimanches, bascule
+      regles, jour, maintenant, membres, absences, presences, tours, semaines: dimanches, bascule,
+      absencesGrandMenage, vacances
     };
   };
+
+  const jourSansTour = etape('vacances', () => {
+    const { membres, presences, vacances } = contexte();
+
+    return vacances ? appliquerLesVacances(db, { regles, jour, maintenant, membres, absences: presences, vacances }) : null;
+  });
+
+  // Le résumé ne porte la clé « vacances » que si quelque chose a bougé.
+  if (jourSansTour && (jourSansTour.annules || jourSansTour.rouverts || jourSansTour.cycles.sautes.length || jourSansTour.cycles.rouverts.length || jourSansTour.cycles.echeance.length)) {
+    resume.vacances = jourSansTour;
+  }
 
   resume.rates = etape('rates', () => marquerLesRates(db, { regles, jour, maintenant, bascule })) ?? 0;
 
@@ -396,6 +540,26 @@ export function entretenir(db, { regles, jour, maintenant }) {
   if (avance) {
     resume.tours_crees = avance.crees;
     resume.dettes_rattrapees = avance.rattrapes;
+  }
+
+  // Fonction « absences » éteinte (ou sans ligne en base) : l'entretien ne touche à rien. Les tours déjà passés à
+  // un présent restent tels quels jusqu'à la commande « retour » de absencesAdmin.js (retour de niveau 1).
+  const ordre = !absencesAllumees(db) ? null : etape('absences', () => {
+    const { regles: reglesDuJour, membres, presences, semaines } = contexte();
+    const fait = remettreLesToursEnOrdre(db, { regles: reglesDuJour, membres, absences: presences, semaines, maintenant });
+
+    // Un tour de volets ou de textiles qui change de main après la préparation de 9 h 45 : les messages du jour
+    // sont refaits, comme après un échange, pour que le remplaçant soit prévenu.
+    if (fait.reattribues || fait.rendus) {
+      fait.messages = rafraichirMessagesDesTours(db, { now: new Date(maintenant), today: jour, obligationsFile });
+    }
+
+    return fait;
+  });
+
+  // Le résumé ne porte la clé « absences » que si quelque chose a bougé (sinon il reste celui d'avant).
+  if (ordre && (ordre.reattribues || ordre.rendus || ordre.restes.length || ordre.ignores.length || ordre.remplacementsAnnules.length)) {
+    resume.absences = ordre;
   }
 
   const gel = etape('gel', () => geler(db, contexte()));

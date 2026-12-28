@@ -1,0 +1,197 @@
+{
+  "description": "E02 story 2.5, rappels du grand ménage selon l'avancement. Cas partagés par engine/cycle_deadlines.py (tests/test_e02_avancement.py) et app/src/completionFlow.js (app/test/e02Avancement.test.js). « jours » : jours de rappel d'un cycle selon la cadence, avec ou sans jours de silence. « declarations » : déclaration récente d'un membre, lue dans tm_tasks et tm_events (clé declare: seulement, tâche du cycle qui couvre le jour, jour de Paris, veille ou jour même, déclaration annulée non comptée).",
+  "jours": [
+    {
+      "name": "cycle ordinaire, cadence d'avant",
+      "sunday": "2027-01-10", "deadline": "2027-01-16", "silence": [], "cadence": "every2",
+      "expected": ["2027-01-11", "2027-01-13", "2027-01-15", "2027-01-16"]
+    },
+    {
+      "name": "cycle ordinaire, selon l'avancement : mercredi, vendredi, échéance",
+      "sunday": "2027-01-10", "deadline": "2027-01-16", "silence": [], "cadence": "avancement",
+      "expected": ["2027-01-13", "2027-01-15", "2027-01-16"]
+    },
+    {
+      "name": "échéance avancée au jeudi 31/12, cadence d'avant",
+      "sunday": "2026-12-27", "deadline": "2026-12-31", "silence": [], "cadence": "every2",
+      "expected": ["2026-12-28", "2026-12-30", "2026-12-31"]
+    },
+    {
+      "name": "échéance avancée au jeudi 31/12, selon l'avancement",
+      "sunday": "2026-12-27", "deadline": "2026-12-31", "silence": [], "cadence": "avancement",
+      "expected": ["2026-12-30", "2026-12-31"]
+    },
+    {
+      "name": "échéance avancée au jeudi 31/12, jours de silence : un seul rappel le 30/12",
+      "sunday": "2026-12-27", "deadline": "2026-12-31", "silence": ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"], "cadence": "avancement",
+      "expected": ["2026-12-30"]
+    },
+    {
+      "name": "échéance avancée au jeudi 31/12, jours de silence, cadence d'avant",
+      "sunday": "2026-12-27", "deadline": "2026-12-31", "silence": ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"], "cadence": "every2",
+      "expected": ["2026-12-28", "2026-12-30"]
+    },
+    {
+      "name": "échéance un mercredi : un seul rappel",
+      "sunday": "2027-01-10", "deadline": "2027-01-13", "silence": [], "cadence": "avancement",
+      "expected": ["2027-01-13"]
+    },
+    {
+      "name": "échéance un mardi : un seul rappel, le jour de l'échéance",
+      "sunday": "2027-01-10", "deadline": "2027-01-12", "silence": [], "cadence": "avancement",
+      "expected": ["2027-01-12"]
+    },
+    {
+      "name": "échéance un lundi : un seul rappel, le jour de l'échéance",
+      "sunday": "2027-01-10", "deadline": "2027-01-11", "silence": [], "cadence": "avancement",
+      "expected": ["2027-01-11"]
+    },
+    {
+      "name": "échéance un vendredi : mercredi et vendredi",
+      "sunday": "2027-01-10", "deadline": "2027-01-15", "silence": [], "cadence": "avancement",
+      "expected": ["2027-01-13", "2027-01-15"]
+    },
+    {
+      "name": "mercredi en silence : le rappel recule au mardi",
+      "sunday": "2027-01-10", "deadline": "2027-01-16", "silence": ["2027-01-13"], "cadence": "avancement",
+      "expected": ["2027-01-12", "2027-01-15", "2027-01-16"]
+    },
+    {
+      "name": "mercredi et vendredi en silence : deux reculs, sans doublon avec le samedi",
+      "sunday": "2027-01-10", "deadline": "2027-01-16", "silence": ["2027-01-13", "2027-01-15"], "cadence": "avancement",
+      "expected": ["2027-01-12", "2027-01-14", "2027-01-16"]
+    }
+  ],
+  "declarations": [
+    {
+      "name": "déclaration du jeudi : comptée le jeudi et le vendredi, plus le samedi",
+      "tasks": [
+        {"id": "cleaning:2027-01-10:toilets", "task_code": "toilets", "assigned_to": "Bruno", "due_at": "2027-01-16T12:00:00+01:00", "status": "completed", "completed_at": "2027-01-14T19:00:00+01:00"},
+        {"id": "cleaning:2027-01-10:kitchen", "task_code": "kitchen", "assigned_to": "Bruno", "due_at": "2027-01-16T12:00:00+01:00", "status": "pending", "completed_at": null}
+      ],
+      "events": [
+        {"task_id": "cleaning:2027-01-10:toilets", "event_key": "declare:cleaning:2027-01-10:toilets", "actor": "Bruno"}
+      ],
+      "queries": [
+        {"member": "Bruno", "day": "2027-01-14", "expected": true},
+        {"member": "Bruno", "day": "2027-01-15", "expected": true},
+        {"member": "Bruno", "day": "2027-01-16", "expected": false},
+        {"member": "Bruno", "day": "2027-01-13", "expected": false},
+        {"member": "Alex", "day": "2027-01-15", "expected": false}
+      ]
+    },
+    {
+      "name": "témoignage : la déclaration de quelqu'un d'autre ne compte pas",
+      "tasks": [
+        {"id": "cleaning:2027-01-10:toilets", "task_code": "toilets", "assigned_to": "Bruno", "due_at": "2027-01-16T12:00:00+01:00", "status": "completed", "completed_at": "2027-01-14T19:00:00+01:00"}
+      ],
+      "events": [
+        {"task_id": "cleaning:2027-01-10:toilets", "event_key": "attest:cleaning:2027-01-10:toilets", "actor": "Chris"}
+      ],
+      "queries": [
+        {"member": "Bruno", "day": "2027-01-15", "expected": false},
+        {"member": "Chris", "day": "2027-01-15", "expected": false}
+      ]
+    },
+    {
+      "name": "remplacement : la tâche faite par un autre ne compte pas",
+      "tasks": [
+        {"id": "cleaning:2027-01-10:toilets", "task_code": "toilets", "assigned_to": "Bruno", "due_at": "2027-01-16T12:00:00+01:00", "status": "completed", "completed_at": "2027-01-14T19:00:00+01:00"}
+      ],
+      "events": [
+        {"task_id": "cleaning:2027-01-10:toilets", "event_key": "replace:cleaning:2027-01-10:toilets", "actor": "Chris"}
+      ],
+      "queries": [
+        {"member": "Bruno", "day": "2027-01-15", "expected": false},
+        {"member": "Chris", "day": "2027-01-15", "expected": false}
+      ]
+    },
+    {
+      "name": "déclaration annulée : la tâche est rouverte, elle ne compte pas",
+      "tasks": [
+        {"id": "cleaning:2027-01-10:toilets", "task_code": "toilets", "assigned_to": "Bruno", "due_at": "2027-01-16T12:00:00+01:00", "status": "pending", "completed_at": null}
+      ],
+      "events": [
+        {"task_id": "cleaning:2027-01-10:toilets", "event_key": "declare:cleaning:2027-01-10:toilets", "actor": "Bruno"}
+      ],
+      "queries": [
+        {"member": "Bruno", "day": "2027-01-15", "expected": false}
+      ]
+    },
+    {
+      "name": "déclaration refaite après une annulation : la dernière compte",
+      "tasks": [
+        {"id": "cleaning:2027-01-10:toilets", "task_code": "toilets", "assigned_to": "Bruno", "due_at": "2027-01-16T12:00:00+01:00", "status": "completed", "completed_at": "2027-01-15T09:00:00+01:00"}
+      ],
+      "events": [
+        {"task_id": "cleaning:2027-01-10:toilets", "event_key": "declare:cleaning:2027-01-10:toilets", "actor": "Bruno"},
+        {"task_id": "cleaning:2027-01-10:toilets", "event_key": "declare:cleaning:2027-01-10:toilets:g1", "actor": "Bruno"}
+      ],
+      "queries": [
+        {"member": "Bruno", "day": "2027-01-15", "expected": true},
+        {"member": "Bruno", "day": "2027-01-16", "expected": true}
+      ]
+    },
+    {
+      "name": "tâche d'un autre cycle : ne compte pas dans le cycle en cours",
+      "tasks": [
+        {"id": "cleaning:2026-12-27:toilets", "task_code": "toilets", "assigned_to": "Bruno", "due_at": "2027-01-02T12:00:00+01:00", "status": "completed", "completed_at": "2027-01-09T19:00:00+01:00"}
+      ],
+      "events": [
+        {"task_id": "cleaning:2026-12-27:toilets", "event_key": "declare:cleaning:2026-12-27:toilets", "actor": "Bruno"}
+      ],
+      "queries": [
+        {"member": "Bruno", "day": "2027-01-10", "expected": false},
+        {"member": "Bruno", "day": "2027-01-11", "expected": false}
+      ]
+    },
+    {
+      "name": "jour de Paris : 23 h 30 UTC est déjà le lendemain à Paris",
+      "tasks": [
+        {"id": "cleaning:2027-01-10:toilets", "task_code": "toilets", "assigned_to": "Bruno", "due_at": "2027-01-16T12:00:00+01:00", "status": "completed", "completed_at": "2027-01-14T23:30:00+00:00"}
+      ],
+      "events": [
+        {"task_id": "cleaning:2027-01-10:toilets", "event_key": "declare:cleaning:2027-01-10:toilets", "actor": "Bruno"}
+      ],
+      "queries": [
+        {"member": "Bruno", "day": "2027-01-15", "expected": true},
+        {"member": "Bruno", "day": "2027-01-16", "expected": true}
+      ]
+    },
+    {
+      "name": "tâche du quotidien ou non cleaning : ne compte pas",
+      "tasks": [
+        {"id": "bins:2027-01-14", "task_code": "bins", "assigned_to": "Bruno", "due_at": "2027-01-14T12:00:00+01:00", "status": "completed", "completed_at": "2027-01-14T19:00:00+01:00", "cleaning": 0}
+      ],
+      "events": [
+        {"task_id": "bins:2027-01-14", "event_key": "declare:bins:2027-01-14", "actor": "Bruno"}
+      ],
+      "queries": [
+        {"member": "Bruno", "day": "2027-01-15", "expected": false}
+      ]
+    },
+    {
+      "name": "ligne illisible : ignorée, les autres lignes comptent quand même",
+      "tasks": [
+        {"id": "cleaning:2027-01-10:bathroom", "task_code": "bathroom", "assigned_to": "Bruno", "due_at": "pas une date", "status": "completed", "completed_at": "2027-01-14T19:00:00+01:00"},
+        {"id": "cleaning:2027-01-10:common", "task_code": "common", "assigned_to": "Bruno", "due_at": "2027-01-16T12:00:00+01:00", "status": "completed", "completed_at": "pas une heure"},
+        {"id": "cleaning:2027-01-10:toilets", "task_code": "toilets", "assigned_to": "Bruno", "due_at": "2027-01-16T12:00:00+01:00", "status": "completed", "completed_at": "2027-01-14T19:00:00+01:00"},
+        {"id": "cleaning:2027-01-10:kitchen", "task_code": "kitchen", "assigned_to": "Chris", "due_at": "pas une date", "status": "completed", "completed_at": "2027-01-14T19:00:00+01:00"},
+        {"id": "cleaning:2027-01-10:mop", "task_code": "mop", "assigned_to": "Chris", "due_at": "2027-01-16T12:00:00+01:00", "status": "completed", "completed_at": "pas une heure"}
+      ],
+      "events": [
+        {"task_id": "cleaning:2027-01-10:bathroom", "event_key": "declare:cleaning:2027-01-10:bathroom", "actor": "Bruno"},
+        {"task_id": "cleaning:2027-01-10:common", "event_key": "declare:cleaning:2027-01-10:common", "actor": "Bruno"},
+        {"task_id": "cleaning:2027-01-10:toilets", "event_key": "declare:cleaning:2027-01-10:toilets", "actor": "Bruno"},
+        {"task_id": "cleaning:2027-01-10:kitchen", "event_key": "declare:cleaning:2027-01-10:kitchen", "actor": "Chris"},
+        {"task_id": "cleaning:2027-01-10:mop", "event_key": "declare:cleaning:2027-01-10:mop", "actor": "Chris"}
+      ],
+      "queries": [
+        {"member": "Bruno", "day": "2027-01-15", "expected": true},
+        {"member": "Bruno", "day": "2027-01-13", "expected": false},
+        {"member": "Chris", "day": "2027-01-15", "expected": false},
+        {"member": "Alex", "day": "2027-01-15", "expected": false}
+      ]
+    }
+  ]
+}

@@ -27,11 +27,19 @@ Ce que ça change :
 | Grand ménage (tous les 14 jours) | Répartition tournante, annonce, rappels, suivi pour s'assurer que le travail est fait, témoin, annulation, échange, remplacement, contestation, checklist détaillée |
 | Tours du quotidien | Volets, poubelles, lave-vaisselle, aspirateur, textiles : qui est le prochain, qui a du retard |
 | Règles des tours | Décrites dans un fichier lisible, validées par un schéma, avec date d’effet et explication ; dettes de remplacement, fêtes, signalement quand ce n’était pas à soi |
-| Conversation | En privé et dans le groupe, par texte, message vocal, réaction ou bouton |
+| Conversation | En privé et dans le groupe, par texte, message vocal, réaction ou bouton ; question « laquelle ? » quand une déclaration peut viser deux tâches, « mes prochains rappels » à la demande, vocaux du groupe transcrits sur place sans qu'il faille mentionner l'agent |
+| Absences et remplacements | Une absence déclarée retire la personne des tours pour ses dates ; recherche d'un remplaçant pour un tour du quotidien ou du grand ménage ; grand ménage réparti entre les présents ; vacances et jours sans tour quand il ne reste personne ou une seule personne |
+| Messages sobres | Un seul message par personne et par moment ; aspirateur d'entretien limité à trois rappels le jour même ; silence des jours de fête ; rappels du grand ménage qui suivent l'avancement |
 | Mémoire | Historique sur 12 mois, règles du foyer votées par les membres |
 | Messages spontanés | Annonce des tâches faites, initiatives, bilan du dimanche et du mois |
 | Exploitation | Bilan de santé demandé en privé, journal d'audit, effacement des données sur demande, un interrupteur par fonction, relevé des messages spontanés par semaine |
 | Fiabilité | Messages reçus et réponses suivis en base, pour reprendre après une coupure ; surveillance à part, avec alertes |
+
+## Fonctions récentes, éteintes par défaut
+
+Les absences et remplacements, le grand ménage entre présents, les vacances, le message unique par moment, les rappels du jour même, le silence des fêtes, la question « laquelle ? », « mes prochains rappels » et les vocaux du groupe ont chacun leur interrupteur dans `config/fonctions.json`. Tous sont éteints à l'installation, et l'agent se comporte alors comme avant.
+
+Ces fonctions sont vérifiées par les suites de tests et par des déroulés sur une copie de la base, sans envoi. Elles n'ont pas encore été essayées en conditions réelles : allumez-les une à une, d'abord sur une copie. Plusieurs supposent que la bascule vers le nouveau moteur de tours soit faite. La marche à suivre est dans [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ## Schéma de l'agent
 

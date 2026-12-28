@@ -1,0 +1,5983 @@
+{
+ "membres": [
+  "Alex",
+  "Bruno",
+  "Chris"
+ ],
+ "sans_tour": [
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-12"
+    }
+   ],
+   "jour": "2027-01-01",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-23"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-12"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-21"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": "rotation",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-22"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-02",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": "rotation",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-17"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2027-01-05",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-09"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-14"
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-12"
+    }
+   ],
+   "jour": "2027-01-09",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-22"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-12"
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    }
+   ],
+   "jour": "2027-01-04",
+   "seul_present": "rotation",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    }
+   ],
+   "jour": "2027-01-02",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-14"
+    }
+   ],
+   "jour": "2027-01-01",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-08"
+    }
+   ],
+   "jour": "2026-12-30",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-05"
+    }
+   ],
+   "jour": "2027-01-05",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2027-01-10",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    }
+   ],
+   "jour": "2027-01-05",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-15"
+    }
+   ],
+   "jour": "2027-01-17",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    }
+   ],
+   "jour": "2027-01-01",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-09"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-01"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-03"
+    }
+   ],
+   "jour": "2027-01-07",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-22"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-13",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    }
+   ],
+   "jour": "2027-01-09",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2026-12-31",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    }
+   ],
+   "jour": "2027-01-15",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-17",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-23"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-05"
+    }
+   ],
+   "jour": "2026-12-29",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-11"
+    }
+   ],
+   "jour": "2027-01-11",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-13",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": null
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-07",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-05",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2026-12-31",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-16"
+    }
+   ],
+   "jour": "2027-01-07",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-06"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-22"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-02"
+    }
+   ],
+   "jour": "2027-01-07",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-16"
+    }
+   ],
+   "jour": "2027-01-16",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-02"
+    }
+   ],
+   "jour": "2026-12-29",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-08"
+    }
+   ],
+   "jour": "2026-12-29",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-16"
+    }
+   ],
+   "jour": "2027-01-15",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-05",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-02"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2027-01-11",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-02"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2027-01-04",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-02"
+    }
+   ],
+   "jour": "2026-12-30",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-11"
+    }
+   ],
+   "jour": "2027-01-13",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2027-01-10",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-09"
+    }
+   ],
+   "jour": "2026-12-31",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-22"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-18"
+    }
+   ],
+   "jour": "2027-01-01",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-23"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2027-01-14",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-18"
+    }
+   ],
+   "jour": "2027-01-08",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-08"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-02"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2027-01-02",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-09"
+    }
+   ],
+   "jour": "2027-01-13",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-08"
+    }
+   ],
+   "jour": "2027-01-13",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-14",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-02"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-19"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-02"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": "rotation",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-12"
+    }
+   ],
+   "jour": "2027-01-14",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    }
+   ],
+   "jour": "2027-01-07",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-17",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-18"
+    }
+   ],
+   "jour": "2027-01-14",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-19"
+    }
+   ],
+   "jour": "2027-01-15",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-10",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-11"
+    }
+   ],
+   "jour": "2027-01-16",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2026-12-30",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-03"
+    }
+   ],
+   "jour": "2027-01-05",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-17"
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-02",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-19"
+    }
+   ],
+   "jour": "2027-01-09",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-16"
+    }
+   ],
+   "jour": "2027-01-17",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2027-01-16",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2027-01-05",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-16"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-16"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-01"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    }
+   ],
+   "jour": "2026-12-29",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-05"
+    }
+   ],
+   "jour": "2027-01-04",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-09",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-05"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-01"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-15"
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2027-01-10",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-02"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-02",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2027-01-14",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-11"
+    }
+   ],
+   "jour": "2026-12-31",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    }
+   ],
+   "jour": "2027-01-13",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-22"
+    }
+   ],
+   "jour": "2027-01-13",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-17"
+    }
+   ],
+   "jour": "2027-01-08",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-15"
+    }
+   ],
+   "jour": "2026-12-29",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-09",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2027-01-13",
+   "seul_present": "rotation",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-09"
+    }
+   ],
+   "jour": "2027-01-04",
+   "seul_present": "rotation",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-22"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-20"
+    }
+   ],
+   "jour": "2027-01-10",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-21"
+    }
+   ],
+   "jour": "2027-01-11",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-08",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-18"
+    }
+   ],
+   "jour": "2027-01-10",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-06"
+    }
+   ],
+   "jour": "2027-01-07",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-11"
+    }
+   ],
+   "jour": "2026-12-29",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-11"
+    }
+   ],
+   "jour": "2027-01-14",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-15",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": null
+    }
+   ],
+   "jour": "2027-01-10",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-04",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-19"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-20"
+    }
+   ],
+   "jour": "2027-01-08",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-14"
+    }
+   ],
+   "jour": "2026-12-31",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-18"
+    }
+   ],
+   "jour": "2027-01-01",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    }
+   ],
+   "jour": "2027-01-13",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-09"
+    }
+   ],
+   "jour": "2027-01-05",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-18"
+    }
+   ],
+   "jour": "2027-01-16",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-17",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-12"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-15"
+    }
+   ],
+   "jour": "2027-01-04",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2026-12-31",
+   "seul_present": "rotation",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-28",
+     "fin": "2027-01-01"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-14"
+    }
+   ],
+   "jour": "2027-01-09",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": "2027-01-12"
+    }
+   ],
+   "jour": "2027-01-10",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-14"
+    }
+   ],
+   "jour": "2027-01-09",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-06",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-18"
+    }
+   ],
+   "jour": "2026-12-31",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-07"
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": "libre",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-09"
+    }
+   ],
+   "jour": "2027-01-04",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-19"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-30",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": null
+    }
+   ],
+   "jour": "2026-12-31",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2027-01-02",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-16"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-02",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-01",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-21"
+    }
+   ],
+   "jour": "2026-12-28",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-16"
+    }
+   ],
+   "jour": "2027-01-12",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-28",
+     "fin": null
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-16"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-03",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-18"
+    }
+   ],
+   "jour": "2027-01-07",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-01",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-28",
+     "fin": "2027-01-04"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": null
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-07",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-07",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-07",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-14"
+    }
+   ],
+   "jour": "2027-01-01",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex",
+    "Bruno",
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-22"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-31",
+     "fin": "2027-01-13"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-11"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-22"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-10"
+    }
+   ],
+   "jour": "2027-01-03",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-10"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-23"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-08"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-06",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-02",
+     "fin": "2027-01-11"
+    }
+   ],
+   "jour": "2027-01-06",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Alex"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-31",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-30",
+     "fin": "2027-01-03"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-01",
+     "fin": "2027-01-06"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2026-12-29",
+     "fin": "2027-01-14"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-05",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-18"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-12"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-30",
+     "fin": "2027-01-04"
+    }
+   ],
+   "jour": "2027-01-02",
+   "seul_present": null,
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-29",
+     "fin": "2027-01-05"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2026-12-31",
+     "fin": null
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-21"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-20"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-17"
+    },
+    {
+     "membre": "Chris",
+     "debut": "2027-01-05",
+     "fin": "2027-01-13"
+    }
+   ],
+   "jour": "2027-01-09",
+   "seul_present": "libre",
+   "sans_tour": true,
+   "membres_du_jour": []
+  },
+  {
+   "absences": [
+    {
+     "membre": "Alex",
+     "debut": "2026-12-29",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-04",
+     "fin": "2027-01-19"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-07",
+     "fin": "2027-01-23"
+    }
+   ],
+   "jour": "2027-01-05",
+   "seul_present": "rotation",
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Chris"
+   ]
+  },
+  {
+   "absences": [
+    {
+     "membre": "Chris",
+     "debut": "2027-01-04",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-04",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-03",
+     "fin": "2027-01-07"
+    },
+    {
+     "membre": "Bruno",
+     "debut": "2027-01-05",
+     "fin": "2027-01-09"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-06",
+     "fin": "2027-01-15"
+    },
+    {
+     "membre": "Alex",
+     "debut": "2027-01-03",
+     "fin": "2027-01-12"
+    }
+   ],
+   "jour": "2027-01-10",
+   "seul_present": null,
+   "sans_tour": false,
+   "membres_du_jour": [
+    "Bruno",
+    "Chris"
+   ]
+  }
+ ],
+ "planning": [
+  {
+   "titulaires": [
+    "Alex",
+    "Chris",
+    "Chris",
+    "Alex",
+    "",
+    "Alex",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Chris, mercredi Chris, jeudi Alex, samedi Alex, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "Alex",
+    "Chris",
+    "Bruno",
+    "Alex",
+    "Chris",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Alex, mercredi Chris, jeudi Bruno, vendredi Alex, samedi Chris, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "",
+    "",
+    "",
+    "Chris",
+    "Bruno",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, vendredi Chris, samedi Bruno, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "Chris",
+    "Alex",
+    "Alex",
+    "Chris",
+    "",
+    "Bruno"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Chris, mercredi Alex, jeudi Alex, vendredi Chris, dimanche Bruno."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "",
+    "Alex",
+    "Alex",
+    "Alex",
+    "Bruno",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mercredi Alex, jeudi Alex, vendredi Alex, samedi Bruno, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "",
+    "Bruno",
+    "Chris",
+    "Bruno",
+    "Alex",
+    "Bruno",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Mardi Bruno, mercredi Chris, jeudi Bruno, vendredi Alex, samedi Bruno, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "Alex",
+    "Bruno",
+    "",
+    "Bruno",
+    "Chris",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Alex, mercredi Bruno, vendredi Bruno, samedi Chris, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "",
+    "Chris",
+    "Bruno",
+    "Chris",
+    "Bruno",
+    "Bruno",
+    ""
+   ],
+   "texte": "🪟 Volets cette semaine. Mardi Chris, mercredi Bruno, jeudi Chris, vendredi Bruno, samedi Bruno."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "Bruno",
+    "Alex",
+    "Alex",
+    "Alex",
+    "",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Alex, jeudi Alex, vendredi Alex, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "Chris",
+    "",
+    "",
+    "Bruno",
+    "",
+    "Alex",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Chris, jeudi Bruno, samedi Alex, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "",
+    "Chris",
+    "",
+    "Bruno",
+    "Chris",
+    "Bruno",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Mardi Chris, jeudi Bruno, vendredi Chris, samedi Bruno, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "Chris",
+    "Bruno",
+    "Bruno",
+    "Alex",
+    "Chris",
+    "Alex",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Chris, mardi Bruno, mercredi Bruno, jeudi Alex, vendredi Chris, samedi Alex, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "",
+    "Bruno",
+    "Bruno",
+    "Bruno",
+    "",
+    "Chris",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Mardi Bruno, mercredi Bruno, jeudi Bruno, samedi Chris, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "Chris",
+    "Chris",
+    "",
+    "Alex",
+    "Alex",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Chris, mercredi Chris, vendredi Alex, samedi Alex, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "",
+    "",
+    "Alex",
+    "Bruno",
+    "Chris",
+    "",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Mercredi Alex, jeudi Bruno, vendredi Chris, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Bruno",
+    "Bruno",
+    "Alex",
+    "Bruno",
+    "Bruno",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Bruno, mercredi Bruno, jeudi Alex, vendredi Bruno, samedi Bruno, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "Chris",
+    "",
+    "Chris",
+    "",
+    "Alex",
+    "Chris",
+    ""
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Chris, mercredi Chris, vendredi Alex, samedi Chris."
+  },
+  {
+   "titulaires": [
+    "Chris",
+    "Alex",
+    "Bruno",
+    "Bruno",
+    "Alex",
+    "Bruno",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Bruno, jeudi Bruno, vendredi Alex, samedi Bruno, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "",
+    "Alex",
+    "Bruno",
+    "Bruno",
+    "Chris",
+    "Bruno"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mercredi Alex, jeudi Bruno, vendredi Bruno, samedi Chris, dimanche Bruno."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "Bruno",
+    "Bruno",
+    "",
+    "Chris",
+    "Bruno",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Bruno, mercredi Bruno, vendredi Chris, samedi Bruno, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "Chris",
+    "Bruno",
+    "Bruno",
+    "Alex",
+    "Alex",
+    ""
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Chris, mercredi Bruno, jeudi Bruno, vendredi Alex, samedi Alex."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Bruno",
+    "Chris",
+    "Chris",
+    "",
+    "Chris",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Bruno, mercredi Chris, jeudi Chris, samedi Chris, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "Chris",
+    "Alex",
+    "Alex",
+    "Alex",
+    "Alex",
+    "",
+    "Bruno"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Chris, mardi Alex, mercredi Alex, jeudi Alex, vendredi Alex, dimanche Bruno."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Alex",
+    "Alex",
+    "Alex",
+    "Bruno",
+    "Chris",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Alex, mercredi Alex, jeudi Alex, vendredi Bruno, samedi Chris, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "Chris",
+    "Chris",
+    "Alex",
+    "Bruno",
+    "",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Chris, mercredi Chris, jeudi Alex, vendredi Bruno, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Bruno",
+    "Alex",
+    "Alex",
+    "Chris",
+    "Bruno",
+    "Bruno"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Bruno, mercredi Alex, jeudi Alex, vendredi Chris, samedi Bruno, dimanche Bruno."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Chris",
+    "",
+    "Chris",
+    "",
+    "",
+    ""
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, jeudi Chris."
+  },
+  {
+   "titulaires": [
+    "",
+    "",
+    "Alex",
+    "Bruno",
+    "Bruno",
+    "Alex",
+    "Bruno"
+   ],
+   "texte": "🪟 Volets cette semaine. Mercredi Alex, jeudi Bruno, vendredi Bruno, samedi Alex, dimanche Bruno."
+  },
+  {
+   "titulaires": [
+    "",
+    "Chris",
+    "Bruno",
+    "",
+    "",
+    "Bruno",
+    ""
+   ],
+   "texte": "🪟 Volets cette semaine. Mardi Chris, mercredi Bruno, samedi Bruno."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Chris",
+    "Chris",
+    "Bruno",
+    "",
+    "",
+    ""
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Chris, jeudi Bruno."
+  },
+  {
+   "titulaires": [
+    "",
+    "Alex",
+    "Alex",
+    "Bruno",
+    "Alex",
+    "Chris",
+    "Chris"
+   ],
+   "texte": "🪟 Volets cette semaine. Mardi Alex, mercredi Alex, jeudi Bruno, vendredi Alex, samedi Chris, dimanche Chris."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Bruno",
+    "Bruno",
+    "Chris",
+    "Bruno",
+    "",
+    "Bruno"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Bruno, mercredi Bruno, jeudi Chris, vendredi Bruno, dimanche Bruno."
+  },
+  {
+   "titulaires": [
+    "Alex",
+    "Chris",
+    "Bruno",
+    "Chris",
+    "Alex",
+    "Chris",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Alex, mardi Chris, mercredi Bruno, jeudi Chris, vendredi Alex, samedi Chris, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "",
+    "Bruno",
+    "Chris",
+    "",
+    "Alex",
+    "",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Mardi Bruno, mercredi Chris, vendredi Alex, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "",
+    "",
+    "Alex",
+    "Alex",
+    "Chris",
+    "Bruno",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Mercredi Alex, jeudi Alex, vendredi Chris, samedi Bruno, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Alex",
+    "Alex",
+    "Alex",
+    "Chris",
+    "Alex",
+    "Bruno"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Alex, mercredi Alex, jeudi Alex, vendredi Chris, samedi Alex, dimanche Bruno."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Chris",
+    "Bruno",
+    "",
+    "Alex",
+    "Chris",
+    "Bruno"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Bruno, vendredi Alex, samedi Chris, dimanche Bruno."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Bruno",
+    "",
+    "Alex",
+    "Alex",
+    "Bruno",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Bruno, jeudi Alex, vendredi Alex, samedi Bruno, dimanche Alex."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "Chris",
+    "Alex",
+    "Bruno",
+    "Chris",
+    "",
+    ""
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mardi Chris, mercredi Alex, jeudi Bruno, vendredi Chris."
+  },
+  {
+   "titulaires": [
+    "Bruno",
+    "",
+    "Bruno",
+    "",
+    "Bruno",
+    "Alex",
+    "Alex"
+   ],
+   "texte": "🪟 Volets cette semaine. Lundi Bruno, mercredi Bruno, vendredi Bruno, samedi Alex, dimanche Alex."
+  }
+ ]
+}

@@ -15,7 +15,10 @@ import { createProductionOutboxSender } from '../src/productionOutboxSender.js';
 import { initializeHouseholdTools } from '../src/householdTools.js';
 import { initializeReactionDone } from '../src/reactionDone.js';
 import { initializeDoneAnnounce } from '../src/doneAnnounce.js';
-import { digestBody, loadDigestConfig, rangeText } from '../src/weeklyDigest.js';
+import {
+  digestBody, initializeDigest, loadDigestConfig, nextBilanSunday, rangeText
+} from '../src/weeklyDigest.js';
+import { statusReport } from '../src/systemReport.js';
 import {
   CONFIG_DIR, FIXTURES, OB_SCHEMA, OBLIGATIONS_FILE, addDone, addOperation, setSwitch
 } from './obligationsHelpers.js';
@@ -76,16 +79,23 @@ function seed(database) {
   }
 }
 
-function addTask(code, member, { cycle = '2026-12-13', completed = null, by = member, status } = {}) {
+// due : le samedi du cycle (le 19/12 pour le cycle du 13/12).
+function addTask(code, member, {
+  cycle = '2026-12-13', completed = null, by = member, status, due = '2026-12-19'
+} = {}) {
   db.prepare(`
     INSERT INTO tm_tasks (id, task_code, assigned_to, due_at, status, cleaning,
                           created_at, updated_at, completed_at, completed_by)
-    VALUES (?, ?, ?, '2026-12-19T12:00:00+01:00', ?, 1, 'x', 'x', ?, ?)
+    VALUES (?, ?, ?, ?, ?, 1, 'x', 'x', ?, ?)
   `).run(
-    `cleaning:${cycle}:${code}`, code, member,
+    `cleaning:${cycle}:${code}`, code, member, `${due}T12:00:00+01:00`,
     status ?? (completed ? 'completed' : 'pending'), completed, completed ? by : null
   );
 }
+
+// Cycle du 27/12, échéance le samedi 02/01.
+const nextCycle = (code, member, completed = null, due = '2027-01-02') =>
+  addTask(code, member, { cycle: '2026-12-27', due, completed });
 
 function ordinaryWeek() {
   addTask('toilets', 'Alex', { completed: '2026-12-14T18:00:00+01:00' });
@@ -173,14 +183,62 @@ describe('P13 : contenu', () => {
     assert.doesNotMatch(text, /Chris a |cuisine|serpillière|volets|fois|aspirateur\./);
   });
 
-  test('rien de fait, pas de ligne sur la semaine ni de reproche', () => {
+  test('échéance passée sans aucune tâche faite : aucun bilan, ni semaine ni tours à venir', () => {
+    addTask('kitchen', 'Bruno');
+    addTask('toilets', 'Alex');
+    // Des tours du quotidien faits ne font pas un bilan de cycle.
+    addDone(db, 'bins', 'Alex', '2026-12-14');
+
+    assert.equal(body('2026-12-20'), null);
+  });
+
+  test('dimanche sans échéance : aucun bilan, même avec des tâches déjà faites avant', () => {
+    ordinaryWeek();
+    addDone(db, 'bins', 'Bruno', '2026-12-22');
+
+    // Le 27/12, l'échéance du 19/12 est derrière : la semaine du 20 au 26 n'en contient aucune.
+    assert.equal(body('2026-12-27'), null);
+    // Le jour même d'un grand ménage non plus : l'échéance est dans la semaine qui vient.
+    nextCycle('kitchen', 'Bruno');
+    assert.equal(body('2026-12-27'), null);
+  });
+
+  test('échéance avec une tâche faite : un bilan, avec les tours à venir', () => {
+    addTask('toilets', 'Alex', { completed: '2026-12-18T20:00:00+01:00' });
     addTask('kitchen', 'Bruno');
 
     const text = body('2026-12-20');
 
-    assert.doesNotMatch(text, /Semaine|Bruno a/);
-    assert.doesNotMatch(text, FORBIDDEN);
-    assert.match(text, /Prochain/);
+    assert.match(text, /^Semaine du 13 au 19 décembre\.\nAlex a fait les toilettes\./);
+    assert.match(text, /Prochains tours/);
+    assert.doesNotMatch(text, /Bruno a |cuisine/);
+  });
+
+  test('une tâche faite après l\'échéance et après la semaine ne fait pas un bilan', () => {
+    addTask('toilets', 'Alex', { completed: '2026-12-20T09:00:00+01:00' });
+    addTask('kitchen', 'Bruno');
+
+    assert.equal(body('2026-12-20'), null);
+  });
+
+  test('tâche annulée : ne compte pas comme faite', () => {
+    addTask('mop', 'Chris', { status: 'cancelled' });
+    addTask('kitchen', 'Bruno');
+
+    assert.equal(body('2026-12-20'), null);
+  });
+
+  test('échéance avancée par une fête, dans la semaine du cycle : bilan le dimanche qui suit', () => {
+    nextCycle('toilets', 'Alex', '2026-12-30T10:00:00+01:00');
+    nextCycle('kitchen', 'Bruno');
+    db.exec('PRAGMA foreign_keys = OFF');
+    db.prepare(`INSERT INTO tg_cycle_overrides
+      (cycle_sunday, deadline_day, kind, operation_key, created_at)
+      VALUES ('2026-12-27', '2026-12-31', 'holiday', 'k', 'x')`).run();
+
+    assert.match(body('2027-01-03', { monthly: false }), /^Semaine du 27 décembre au 2 janvier\.\nAlex a fait les toilettes\./);
+    assert.equal(body('2026-12-27'), null);
+    assert.equal(body('2027-01-10'), null);
   });
 
   test('mois écoulé le premier dimanche, toute la maison, aucun prénom', () => {
@@ -199,6 +257,66 @@ describe('P13 : contenu', () => {
 
     // Pas un premier dimanche : rien sur le mois.
     assert.equal(body('2027-01-10', { weekly: false, monthly: true }), null);
+  });
+
+  test('bilan du mois sans aucune tâche faite : aucun message, jamais réduit aux tours à venir', () => {
+    addTask('kitchen', 'Bruno');
+    addTask('mop', 'Chris', { status: 'cancelled' });
+
+    // Les tours à venir existent (le dimanche d'avant, ordinaryWeek en aurait donné), pas le reste.
+    assert.equal(body('2027-01-03', { weekly: true, monthly: true }), null);
+    assert.equal(body('2027-01-03', { weekly: false, monthly: true }), null);
+  });
+
+  test('bilan du mois sans échéance de cycle ce dimanche : le mois seul, avec les tours à venir', () => {
+    addDone(db, 'bins', 'Alex', '2026-12-05');
+    // 03/01 : pas de bilan de cycle (échéance du cycle du 27/12 le 02/01, aucune tâche faite).
+    nextCycle('kitchen', 'Bruno');
+
+    const text = body('2027-01-03', { weekly: true, monthly: true });
+
+    assert.match(text, /^Bilan du mois de décembre\.\nLa maison a sorti les poubelles\./);
+    assert.doesNotMatch(text, /Semaine/);
+    assert.match(text, /Prochains tours/);
+    assert.doesNotMatch(text, /retard|manqu|oubli|:/i);
+  });
+});
+
+describe('E02 2.8 : prochain bilan possible', () => {
+  const obligations = { obligationsFile: OBLIGATIONS_FILE };
+
+  test('après chaque cycle de 14 jours depuis le 29/11, ou le premier dimanche du mois', () => {
+    // 29/11 + 14 = 13/12 ; bilan le 20/12 ; puis le cycle du 27/12, bilan le 03/01 ; puis 17/01.
+    assert.equal(nextBilanSunday(db, '2026-12-14', { ...obligations, firstSunday: '2026-12-20' }), '2026-12-20');
+    assert.equal(nextBilanSunday(db, '2026-12-21', { ...obligations, firstSunday: '2026-12-20' }), '2027-01-03');
+    assert.equal(nextBilanSunday(db, '2027-01-04', { ...obligations, firstSunday: '2026-12-20' }), '2027-01-17');
+    // Le dimanche même, la demande compte ce dimanche.
+    assert.equal(nextBilanSunday(db, '2027-01-03', { ...obligations }), '2027-01-03');
+  });
+
+  test('bilan du mois seul : le premier dimanche ; ni l\'un ni l\'autre : rien', () => {
+    assert.equal(nextBilanSunday(db, '2027-01-04', { ...obligations, weekly: false, monthly: true }), '2027-02-07');
+    assert.equal(nextBilanSunday(db, '2027-01-04', { ...obligations, weekly: false, monthly: false }), null);
+  });
+
+  test('un dimanche déjà envoyé est passé', () => {
+    initializeDigest(db);
+    db.prepare(`INSERT INTO hk_digest (delivery_day, status, body, message_id, reserved_at, updated_at)
+      VALUES ('2027-01-03', 'sent', 'x', 'm', 'x', 'x')`).run();
+    assert.equal(nextBilanSunday(db, '2027-01-03', { ...obligations }), '2027-01-17');
+  });
+
+  test('cadence illisible : null, jamais d\'erreur', () => {
+    assert.equal(nextBilanSunday(db, '2027-01-03', { obligationsFile: join(tmp, 'absent.json') }), null);
+  });
+
+  test('la page d\'état dit « possible », jamais une date promise, sans deux-points', () => {
+    const text = statusReport(db, {
+      now: new Date('2026-12-27T12:00:00+01:00'), env: {}, surveillanceFile: join(tmp, 'absent.json')
+    });
+
+    assert.match(text, /Prochain bilan du groupe possible le dimanche 3 janvier, envoyé seulement s'il y a quelque chose à dire\./);
+    assert.ok(!text.includes(':'));
   });
 });
 
@@ -229,9 +347,28 @@ describe('P13 : envoi', () => {
     assert.equal(sent[0].content.mentions.length, 3);
     assert.deepEqual(rows(), [{ delivery_day: '2026-12-20', status: 'sent', reason: null }]);
 
-    // Le dimanche suivant, un nouveau bilan.
+    // Le dimanche suivant, aucune échéance dans la semaine : aucun bilan.
     await tick(sender(), '10:30', '2026-12-27');
+    assert.equal(sent.length, 1);
+
+    // Le dimanche d'après l'échéance du cycle du 27/12, avec une tâche faite : un bilan.
+    nextCycle('toilets', 'Alex', '2026-12-29T10:00:00+01:00');
+    nextCycle('kitchen', 'Bruno');
+    await tick(sender(), '10:30', '2027-01-03');
     assert.equal(sent.length, 2);
+    assert.deepEqual(rows().map((row) => row.delivery_day), ['2026-12-20', '2027-01-03']);
+  });
+
+  test('dimanche sans échéance, échéance sans tâche faite : rien ne part, rien n\'est réservé', async () => {
+    addTask('kitchen', 'Bruno');
+    addTask('toilets', 'Alex');
+    const out = sender();
+
+    await tick(out, '10:30', '2026-12-20');
+    await tick(out, '10:45', '2026-12-20');
+    await tick(out, '10:30', '2026-12-27');
+    assert.equal(sent.length, 0);
+    assert.deepEqual(rows(), []);
   });
 
   test('envoi ambigu jamais renvoyé, y compris après redémarrage', async () => {

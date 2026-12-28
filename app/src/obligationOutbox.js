@@ -83,6 +83,33 @@ import {
   retardPosition,
   saturdayTurn
 } from './obligations.js';
+import { absencesPourCalcul } from './absencesFonction.js';
+import { jourSansTour, problemeVacances, vacancesPourEnvoi } from './vacancesEnvoi.js';
+import {
+  INTERRUPTEUR_REMPLACANTS,
+  KIND_GROUPE,
+  OBLIGATION_REMPLACEMENT,
+  REPLACEMENT_KINDS
+} from './remplacementsConstantes.js';
+import { replacementMessageProblem } from './remplacements.js';
+import { regroupementAllume } from './regroupement.js';
+import { MOTIF_CHOIX_DU_FOYER, choixDesVolets, voletsEcartes } from './reglesMessages.js';
+import {
+  KIND_PARTIEL,
+  KIND_RELANCE,
+  KINDS_JOUR_MEME,
+  MOTIF_ABSENT,
+  MOTIF_CRENEAU_SUIVANT,
+  MOTIF_RELANCES_DU_JOUR,
+  OBLIGATION_ASPIRATEUR,
+  aspirateurJourMemeAllume,
+  creneauSuivantAtteint,
+  etapeDe,
+  membreAbsent,
+  partielProblem,
+  relanceDuTourExiste,
+  relanceProblem
+} from './aspirateurJourMeme.js';
 
 // Type de message -> suffixe de l'interrupteur de l'obligation. turn_nudge
 // (rappel d'un tour : textiles, aspirateur d'entretien) : <obligation>.reminders ;
@@ -91,7 +118,11 @@ export const OBLIGATION_KINDS = Object.freeze({
   calendar_reminder: 'reminders',
   weekly_planning: 'planning',
   turn_nudge: 'reminders',
-  retard_alert: 'retard'
+  retard_alert: 'retard',
+  // E02 story 2.7 : relances du jour et rappels d'un passage partiel de l'aspirateur d'entretien.
+  // Soumis en plus à la fonction aspirateur_jour_meme.
+  [KIND_RELANCE]: 'reminders',
+  [KIND_PARTIEL]: 'reminders'
 });
 
 // Obligations gérées par type de message.
@@ -99,7 +130,9 @@ export const KIND_OBLIGATIONS = Object.freeze({
   calendar_reminder: Object.freeze(['shutters']),
   weekly_planning: Object.freeze(['shutters']),
   turn_nudge: Object.freeze(['laundry', 'vacuum_regular']),
-  retard_alert: Object.freeze(['bins', 'dishwasher'])
+  retard_alert: Object.freeze(['bins', 'dishwasher']),
+  [KIND_RELANCE]: Object.freeze([OBLIGATION_ASPIRATEUR]),
+  [KIND_PARTIEL]: Object.freeze([OBLIGATION_ASPIRATEUR])
 });
 
 export const SUPPORTED_OBLIGATIONS = Object.freeze(
@@ -108,7 +141,7 @@ export const SUPPORTED_OBLIGATIONS = Object.freeze(
 
 // Ces messages sont privés, jamais dans le groupe : le retard d'un colocataire
 // n'est jamais montré aux autres.
-export const PRIVATE_ONLY_KINDS = Object.freeze([KIND_TURN_NUDGE, KIND_RETARD_ALERT]);
+export const PRIVATE_ONLY_KINDS = Object.freeze([KIND_TURN_NUDGE, KIND_RETARD_ALERT, KIND_RELANCE, KIND_PARTIEL]);
 
 // F7a et F8a (phase 6d) : messages d'échange (demande, résultat) et initiatives
 // du bot. Toujours privés, jamais dans le groupe. Leurs interrupteurs ne
@@ -121,6 +154,18 @@ export const EXTRA_KIND_OBLIGATIONS = Object.freeze({
   agreement_result: Object.freeze([AGREEMENT_OBLIGATION])
 });
 export const EXTRA_KINDS = Object.freeze(Object.keys(EXTRA_KIND_OBLIGATIONS));
+
+// E04 T3 : recherche d'un remplaçant. Les messages à une personne sont privés ; seul replacement_group va dans le
+// groupe (la question quand personne n'a dit oui, puis la fin si le groupe a été sollicité). Interrupteur
+// replacement.search ; revérifiés à l'envoi par replacementMessageProblem. Hors du plafond quotidien des
+// obligations (une demande ne doit pas être perdue derrière un rappel), l'écart de dix minutes reste.
+export const REPLACEMENT_KIND_OBLIGATIONS = Object.freeze(Object.fromEntries(
+  REPLACEMENT_KINDS.map((kind) => [kind, Object.freeze([OBLIGATION_REMPLACEMENT])])
+));
+export { REPLACEMENT_KINDS };
+// Ré-exporté pour le transport : un jour de silence des fêtes, seuls ces types partent (réponses à une
+// demande d'échange de la personne), voir pass(db, today, { seulement }).
+export { AGREEMENT_KINDS };
 export const MASTER_SWITCH = 'obligations.prepare';
 export const INTRO_EXCLUDED = Object.freeze(['Alex']);
 export const DEFAULT_DAILY_CAP = 3;
@@ -218,10 +263,10 @@ export function expectedState(config, row, context = []) {
 
     const position = retardPosition(
       config, row.obligation, ctx.memberName, ctx.events ?? [], ctx.voided ?? [],
-      ctx.baselines ?? [], row.delivery_day
+      ctx.baselines ?? [], row.delivery_day, ctx.absences ?? []
     );
 
-    if (position.level < config.retard.threshold) return null;
+    if (position.absent || position.level < config.retard.threshold) return null;
 
     return { stateRef: position.stateRef, holder: ctx.memberName, target: null };
   }
@@ -238,8 +283,9 @@ export function expectedState(config, row, context = []) {
   }
 
   if (row.kind === 'weekly_planning') {
+    // Vacances (E04 T5) : un jour sans tour est omis du planning (texte vide, comme engine/obligations_prepare.py).
     const holders = weekDays(row.delivery_day)
-      .map((day) => calendarHolder(config, row.obligation, day, overrides).holder);
+      .map((day) => (jourSansTour(ctx.vacances, day) ? '' : calendarHolder(config, row.obligation, day, overrides).holder));
 
     return { stateRef: weekStateRef(holders), holder: null, target: null };
   }
@@ -270,7 +316,11 @@ export function createObligationOutbox({
   groupParticipants = null,
   configFile = undefined,
   // P16 : envois du groupe d'une autre file (annonce), pour l'espacement.
-  extraPrior = () => []
+  extraPrior = () => [],
+  // E02 story 2.6 : une ligne qui attend le reste de son moment pour partir en un seul message (regroupement). Appelée
+  // dans pass avant l'écart entre messages ; retourne null (la ligne peut partir) ou { reason } (elle reste planned, sans
+  // écriture). Par défaut : jamais d'attente, comportement d'avant.
+  holdFor = () => null
 }) {
   const enabled = options.mode !== 'off';
   const simulated = new Set();
@@ -508,6 +558,11 @@ export function createObligationOutbox({
       for (const kind of AGREEMENT_KINDS) kinds.add(kind);
     }
 
+    // E04 T3 : recherche d'un remplaçant, l'interrupteur maître et la fonction remplacants allumés.
+    if (switches[INTERRUPTEUR_REMPLACANTS] === true) {
+      for (const kind of REPLACEMENT_KINDS) kinds.add(kind);
+    }
+
     return { master: true, kinds, switches };
   }
 
@@ -519,15 +574,28 @@ export function createObligationOutbox({
 
   // Contrôles d'une livraison (sous verrou) ; { jid } ou { skip } ou
   // { wait } (interrupteur éteint : reste planned, sans écriture).
-  function check(db, row, today, now = clock()) {
+  // messageId : identifiant du message regroupé en cours de composition (E02 story 2.6) ; les lignes déjà réservées pour
+  // ce message ne comptent pas contre le plafond quotidien, le message compte pour un.
+  function check(db, row, today, now = clock(), { messageId = null } = {}) {
     if (!row.delivery_key.startsWith('ob:')) return { skip: 'not_obligation_key' };
 
     const extra = EXTRA_KINDS.includes(row.kind);
+    const replacement = REPLACEMENT_KINDS.includes(row.kind);
 
-    if (!extra && !OBLIGATION_KINDS[row.kind]) return { skip: 'kind_not_supported' };
+    if (!extra && !replacement && !OBLIGATION_KINDS[row.kind]) return { skip: 'kind_not_supported' };
 
-    if (!(extra ? EXTRA_KIND_OBLIGATIONS : KIND_OBLIGATIONS)[row.kind].includes(row.obligation)) {
+    if (!(replacement ? REPLACEMENT_KIND_OBLIGATIONS : (extra ? EXTRA_KIND_OBLIGATIONS : KIND_OBLIGATIONS))[row.kind]
+      .includes(row.obligation)) {
       return { skip: 'obligation_not_supported' };
+    }
+
+    // Recherche d'un remplaçant : la question du groupe va dans le groupe, tout le reste est privé.
+    if (replacement) {
+      const groupe = row.kind === KIND_GROUPE;
+
+      if (groupe ? (row.audience !== 'group' || row.member_id !== null) : (row.audience !== 'member' || row.member_id === null)) {
+        return { skip: 'invalid_audience' };
+      }
     }
 
     // Initiatives et échanges : privés seulement, quoi que dise la ligne.
@@ -563,6 +631,8 @@ export function createObligationOutbox({
       if (!INITIATIVE_CASES.includes(name)) return { skip: 'kind_not_supported' };
 
       if (!active.switches[switchOfCase(name)]) return { wait: 'switch_off' };
+    } else if (replacement) {
+      if (active.switches[INTERRUPTEUR_REMPLACANTS] !== true) return { wait: 'switch_off' };
     } else if (!extra && !active.switches[switchOf(row.obligation, row.kind)]) {
       return { wait: 'switch_off' };
     } else if (extra) {
@@ -570,6 +640,27 @@ export function createObligationOutbox({
       const name = agreementMessageSwitch(db, row);
 
       if (name && active.switches[name] !== true) return { wait: 'switch_off' };
+    }
+
+    // E02 story 2.7 : les relances et rappels de partiel attendent la fonction aspirateur_jour_meme (éteinte : rien ne part).
+    if (KINDS_JOUR_MEME.includes(row.kind) && !aspirateurJourMemeAllume(db)) return { wait: 'switch_off' };
+
+    // E02 story 2.7 : le message « final » du lendemain n'est plus envoyé quand le tour a eu ses relances du jour (au moins
+    // une relance de ce tour a été préparée, quel que soit son sort, même si la fonction est éteinte depuis : jamais quatre
+    // messages). Un tour sans relance (fonction allumée en cours de tour, premier message tardif) garde son message final.
+    // Le tour raté ne change pas (règle des tours).
+    if (
+      row.kind === KIND_TURN_NUDGE && row.obligation === OBLIGATION_ASPIRATEUR &&
+      etapeDe(row.state_ref) === 'final' && relanceDuTourExiste(db, row)
+    ) {
+      return { skip: MOTIF_RELANCES_DU_JOUR };
+    }
+
+    // E02 story 2.6 : choix du foyer pour les volets (messages.volets). Le planning de la semaine ou le message de la
+    // veille est écarté selon la règle, seulement fonction regroupement allumée ; règle absente : les deux, comme avant.
+    if ((row.kind === 'weekly_planning' || row.kind === 'calendar_reminder') && regroupementAllume(db) &&
+      voletsEcartes(choixDesVolets(db, today), row.kind)) {
+      return { skip: MOTIF_CHOIX_DU_FOYER };
     }
 
     let config;
@@ -583,7 +674,17 @@ export function createObligationOutbox({
     let expected;
     let initiativeConfig = null;
 
-    if (extra) {
+    if (replacement) {
+      try {
+        const problem = replacementMessageProblem(db, row);
+
+        if (problem) return { skip: problem };
+      } catch {
+        return { skip: 'state_error' };
+      }
+
+      expected = { stateRef: row.state_ref, holder: null, target: null };
+    } else if (extra) {
       try {
         if (row.kind === INITIATIVE_KIND) {
           initiativeConfig = readInitiativeConfig();
@@ -605,10 +706,22 @@ export function createObligationOutbox({
       expected = { stateRef: row.state_ref, holder: null, target: null };
     }
 
-    try {
-      if (extra) throw new SkipState();
+    if (row.kind === KIND_PARTIEL) {
+      try {
+        const problem = partielProblem(db, row);
 
-      const context = { overrides: loadOverrides(db) };
+        if (problem) return { skip: problem };
+      } catch {
+        return { skip: 'state_error' };
+      }
+
+      expected = { stateRef: row.state_ref, holder: null, target: null };
+    }
+
+    try {
+      if (extra || replacement || row.kind === KIND_PARTIEL) throw new SkipState();
+
+      const context = { overrides: loadOverrides(db), vacances: vacancesPourEnvoi(db, today) };
 
       if (PRIVATE_ONLY_KINDS.includes(row.kind)) {
         // Les rappels des tours se vérifient sur le grand livre, relu ici.
@@ -617,11 +730,13 @@ export function createObligationOutbox({
         context.baselines = loadBaselines(db);
         context.reminders = loadSentNudges(db);
         context.moteur = toursDuMoteur(db);
+        context.absences = absencesPourCalcul(db);
         context.memberName = db.prepare('SELECT name FROM members WHERE id = ?')
           .get(row.member_id)?.name;
       }
 
-      expected = expectedState(config, row, context);
+      // Une relance se vérifie comme le rappel du tour dont elle suit le premier message (même état attendu).
+      expected = expectedState(config, row.kind === KIND_RELANCE ? { ...row, kind: KIND_TURN_NUDGE } : row, context);
     } catch (error) {
       if (!(error instanceof SkipState)) return { skip: 'state_error' };
     }
@@ -659,11 +774,35 @@ export function createObligationOutbox({
 
     if (!member || member.active !== 1) return { skip: 'member_inactive' };
 
+    // E04 T5 (fonction « vacances ») : aucun message à une personne absente ce jour-là, quel que soit le type ; aucun
+    // message spontané ni relance un jour sans tour. Fonction éteinte : null, rien ne change.
+    const vacances = problemeVacances(db, row, member.name, today, {
+      veille: 'calendar_reminder',
+      spontanes: ['calendar_reminder', KIND_TURN_NUDGE, KIND_RETARD_ALERT, INITIATIVE_KIND, ...KINDS_JOUR_MEME]
+    });
+
+    if (vacances) return { skip: vacances };
+
     if (
-      (row.kind === 'calendar_reminder' || row.kind === KIND_TURN_NUDGE) &&
+      (row.kind === 'calendar_reminder' || row.kind === KIND_TURN_NUDGE || row.kind === KIND_RELANCE) &&
       member.name !== expected.holder
     ) {
       return { skip: 'state_changed' };
+    }
+
+    // E02 story 2.7 : la relance suit un premier message parti ; relance et partiel ne partent pas à une personne absente.
+    if (KINDS_JOUR_MEME.includes(row.kind)) {
+      try {
+        // Après une coupure, deux messages du même tour ne partent pas à dix minutes d'écart : le créneau suivant est
+        // atteint, le message qui précède est écarté.
+        const problem = (creneauSuivantAtteint(db, row, now) ? MOTIF_CRENEAU_SUIVANT : null) ??
+          (row.kind === KIND_RELANCE ? relanceProblem(db, row) : null) ??
+          (membreAbsent(db, member.name, today) ? MOTIF_ABSENT : null);
+
+        if (problem) return { skip: problem };
+      } catch {
+        return { skip: 'state_error' };
+      }
     }
 
     if (!deliveryStatuses.includes(member.status)) {
@@ -683,10 +822,12 @@ export function createObligationOutbox({
     // Jamais plus d'un message par obligation, par personne et par jour, sauf
     // les échanges (plusieurs demandes possibles) et les initiatives (plafond
     // propre ci-dessous).
-    const twin = extra ? null : db.prepare(`
+    // Les relances et rappels de partiel (E02 story 2.7) sont des messages de plus du même tour : ils ne comptent pas ici.
+    const twin = extra || replacement || KINDS_JOUR_MEME.includes(row.kind) ? null : db.prepare(`
       SELECT 1 FROM ob_delivery
       WHERE obligation = ? AND member_id = ? AND delivery_day = ?
         AND delivery_key != ?
+        AND kind NOT IN ('turn_relance', 'turn_partial')
         AND status IN ('sent', 'ambiguous', 'reserved')
       LIMIT 1
     `).get(row.obligation, row.member_id, row.delivery_day, row.delivery_key);
@@ -714,6 +855,10 @@ export function createObligationOutbox({
       if (reason) return { skip: reason };
     }
 
+    // E04 T3 : hors du plafond des obligations, l'écart de dix minutes entre deux messages reste (recipientHold).
+    // E02 story 2.7 : de même pour les relances et rappels de partiel (trois messages au plus par tour, comptés à part).
+    if (replacement || KINDS_JOUR_MEME.includes(row.kind)) return { jid: member.whatsapp_id };
+
     // Échanges : plafond propre, hors du plafond des obligations (une demande
     // ne doit pas être perdue derrière un rappel).
     if (AGREEMENT_KINDS.includes(row.kind)) {
@@ -731,12 +876,17 @@ export function createObligationOutbox({
       return { jid: member.whatsapp_id };
     }
 
+    // Un message regroupé (E02 story 2.6, lignes qui partagent un message_id) compte pour 1 ; sans regroupement les
+    // identifiants sont uniques et le compte est celui des lignes.
+    // Les lignes du message regroupé en cours (même message_id) ne sont pas comptées : le message compte pour un.
     const count = db.prepare(`
-      SELECT COUNT(*) AS n FROM ob_delivery
+      SELECT COUNT(DISTINCT COALESCE(message_id, delivery_key)) AS n FROM ob_delivery
       WHERE member_id = ? AND delivery_day = ? AND delivery_key != ?
-        AND kind NOT IN ('agreement_request', 'agreement_result')
+        AND kind NOT IN ('agreement_request', 'agreement_result', 'replacement_request',
+          'replacement_group', 'replacement_result', 'replacement_closed', 'turn_relance', 'turn_partial')
         AND status IN ('sent', 'ambiguous', 'reserved')
-    `).get(row.member_id, row.delivery_day, row.delivery_key).n;
+        AND (? IS NULL OR message_id IS NULL OR message_id != ?)
+    `).get(row.member_id, row.delivery_day, row.delivery_key, messageId, messageId).n;
 
     if (count >= dailyCap(config)) return { skip: 'daily_cap' };
 
@@ -907,7 +1057,9 @@ export function createObligationOutbox({
   // après ses propres livraisons, dans le même tick. Retourne un résumé ;
   // ran vaut false quand il n'y avait rien à examiner (tables absentes,
   // interrupteurs éteints, hors fenêtre, pause...).
-  async function pass(db, today) {
+  // seulement : liste de types (par exemple AGREEMENT_KINDS un jour de silence
+  // des fêtes) ; les autres types ne sont pas examinés. Absent : tous.
+  async function pass(db, today, { seulement = null } = {}) {
     const summary = {
       ran: false, sent: 0, skipped: 0, ambiguous: 0, simulated: 0, held: 0
     };
@@ -917,6 +1069,10 @@ export function createObligationOutbox({
     if (!tablesReady(db)) return summary;
 
     const active = activeKinds(db);
+
+    if (seulement) {
+      active.kinds = new Set([...active.kinds].filter((kind) => seulement.includes(kind)));
+    }
 
     if (!active.master || active.kinds.size === 0) return summary;
 
@@ -940,7 +1096,8 @@ export function createObligationOutbox({
         if (paused(db)) break;
       }
 
-      const hold = recipientHold(db, row, clock());
+      // Regroupement (E02 story 2.6) : la ligne attend le reste de son moment, sans écriture.
+      const hold = holdFor(db, row, clock()) ?? recipientHold(db, row, clock());
 
       if (hold) {
         noteDeferred(row, hold);
@@ -963,5 +1120,11 @@ export function createObligationOutbox({
     return summary;
   }
 
-  return Object.freeze({ enabled, startup, expirePast, priorForNm, pass });
+  // checkRow, acquireLease et ready : pour le regroupement (productionOutboxSender.js, deliverBundle), qui envoie en un
+  // message des lignes des deux tables et applique à chacune les contrôles de son transport.
+  const ready = (db) => enabled && tablesReady(db);
+
+  return Object.freeze({
+    enabled, startup, expirePast, priorForNm, pass, checkRow: check, acquireLease, ready
+  });
 }

@@ -1,6 +1,12 @@
 // P16 : annonce groupée des tâches déclarées faites en privé. Base SQLite
 // temporaire, horloge simulée, faux envoi WhatsApp. Aucun réseau, numéros et
 // identifiants fictifs.
+//
+// Story 2.4 (E02) : l'annonce part 30 minutes après la dernière déclaration et
+// 60 minutes au plus après la première, sans la liste de ce qui reste. Ces
+// délais sont ceux d'un fichier de configuration écrit dans le dossier
+// temporaire du test : le vrai config/announce.json n'est pas lu, il change
+// au moment de l'activation sans toucher les tests.
 
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +30,13 @@ import {
 
 const PRODUCTION_SCHEMA = readFileSync(join(FIXTURES, 'production_schema.sql'), 'utf8');
 const AGREEMENTS_SCHEMA = readFileSync(join(FIXTURES, 'agreements_schema.sql'), 'utf8');
-const ANNOUNCE_FILE = join(CONFIG_DIR, 'announce.json');
+const SHIPPED_ANNOUNCE_FILE = join(CONFIG_DIR, 'announce.json');
+
+// Configuration d'essai de la story 2.4 : 30 minutes de calme, 60 au plus.
+const ANNOUNCE_TEST_CONFIG = Object.freeze({
+  quiet_minutes: 30, max_wait_minutes: 60, max_age_hours: 24, correction_max_age_days: 14
+});
+let ANNOUNCE_FILE;
 
 const ID = { Alex: 1, Bruno: 2, Chris: 3 };
 const JID = {
@@ -51,13 +63,6 @@ const ENV = {
 
 // Lundi 14/12, heure de Paris.
 const at = (time, day = '2026-12-14') => new Date(`${day}T${time}:00+01:00`);
-
-const REMAINING_ALL = [
-  'Reste à faire au plus tard le samedi 19 décembre.',
-  '@Alex, la salle de bain et les textiles, les toilettes.',
-  '@Bruno, la cuisine et l\'aspirateur dans toute la maison.',
-  '@Chris, le salon et les espaces communs, la serpillière.'
-];
 
 let tmp;
 let dbFile;
@@ -161,6 +166,8 @@ function readable(index = 0) {
 beforeEach(async () => {
   tmp = await mkdtemp(join(tmpdir(), 'hk-announce-'));
   dbFile = join(tmp, 'test.sqlite');
+  ANNOUNCE_FILE = join(tmp, 'announce.json');
+  await writeFile(ANNOUNCE_FILE, JSON.stringify(ANNOUNCE_TEST_CONFIG));
   db = new DatabaseSync(dbFile);
   seed(db);
   setSwitch(db, 'announce.done', true);
@@ -183,14 +190,41 @@ afterEach(async () => {
 });
 
 describe('P16 : regroupement et contenu', () => {
-  test('configuration livrée : 5 et 10 minutes', () => {
+  test('configuration d\'essai : 30 et 60 minutes', () => {
     assert.deepEqual(loadAnnounceConfig(ANNOUNCE_FILE), {
-      quietMs: 5 * 60_000, maxWaitMs: 10 * 60_000,
+      quietMs: 30 * 60_000, maxWaitMs: 60 * 60_000,
       maxAgeMs: 24 * 3_600_000, correctionMs: 14 * 86_400_000
     });
   });
 
-  test('un seul message, 5 minutes après la dernière déclaration, puis plus rien', async () => {
+  test('le fichier livré reste valable (ses valeurs changent à l\'activation, pas ce test)', () => {
+    const shipped = loadAnnounceConfig(SHIPPED_ANNOUNCE_FILE);
+
+    assert.ok(shipped, 'config/announce.json doit rester lisible et valide');
+    assert.ok(shipped.quietMs <= shipped.maxWaitMs);
+  });
+
+  test('deux déclarations à 0 et 10 minutes : rien à 39 minutes, un seul message à 40, sans liste', async () => {
+    const out = sender();
+
+    assert.equal(done('Alex', 'toilets').done, true);
+    await tick(out, '19:00');
+    now = at('19:10');
+    assert.equal(turn('Alex', 'bins').done, true);
+    await tick(out, '19:10');
+    await tick(out, '19:39');
+    assert.equal(sent.length, 0);
+    await tick(out, '19:40');
+
+    assert.equal(sent.length, 1);
+    assert.equal(readable(), 'Bonjour à tous.\n@Alex a fait les toilettes et sorti les poubelles.');
+    assert.ok(!readable().includes('Reste à faire'));
+
+    for (const time of ['19:41', '20:00', '20:30']) await tick(out, time);
+    assert.equal(sent.length, 1);
+  });
+
+  test('un seul message, 30 minutes après la dernière déclaration, puis plus rien', async () => {
     const out = sender();
 
     assert.equal(done('Alex', 'toilets').done, true);
@@ -199,34 +233,33 @@ describe('P16 : regroupement et contenu', () => {
     assert.equal(turn('Alex', 'bins').done, true);
     now = at('19:03');
     assert.equal(turn('Bruno', 'dishwasher').done, true);
-    await tick(out, '19:07');
+    await tick(out, '19:32');
     assert.equal(sent.length, 0);
-    await tick(out, '19:08');
+    await tick(out, '19:33');
 
     assert.equal(sent.length, 1);
     assert.equal(sent[0].jid, GROUP);
+    // Qui a fait quoi, et rien d'autre : ni les tâches ouvertes, ni la date limite.
     assert.equal(readable(), [
       'Bonjour à tous.',
       '@Alex a fait les toilettes et sorti les poubelles.',
-      '@Bruno a vidé le lave-vaisselle.',
-      'Reste à faire au plus tard le samedi 19 décembre.',
-      '@Alex, la salle de bain et les textiles.',
-      REMAINING_ALL[2],
-      REMAINING_ALL[3]
+      '@Bruno a vidé le lave-vaisselle.'
     ].join('\n'));
-    assert.equal(sent[0].content.mentions.length, 3);
+    // Alex et Bruno sont nommés ; Chris n'a rien fait, il n'est pas mentionné.
+    assert.equal(sent[0].content.mentions.length, 2);
     assert.ok(!batches()[0].body.includes(':'));
     assert.ok(!batches()[0].body.includes('Bonjour'));
+    assert.ok(!/reste|samedi|salle de bain/i.test(batches()[0].body));
 
-    for (const time of ['19:09', '19:30', '20:00']) await tick(out, time);
-    await tick(sender(), '20:30');
+    for (const time of ['19:34', '20:00', '20:30']) await tick(out, time);
+    await tick(sender(), '20:45');
     assert.equal(sent.length, 1);
     assert.deepEqual(batches().map((b) => b.status), ['sent']);
   });
 
-  test('au plus 10 minutes après la première, malgré des déclarations continues', async () => {
+  test('une déclaration toutes les 20 minutes : envoi au plus 60 minutes après la première', async () => {
     const out = sender();
-    const steps = [['19:00', 'bins'], ['19:04', 'dishwasher'], ['19:08', 'vacuum_regular']];
+    const steps = [['19:00', 'bins'], ['19:20', 'dishwasher'], ['19:40', 'vacuum_regular']];
 
     for (const [time, obligation] of steps) {
       now = at(time);
@@ -235,23 +268,34 @@ describe('P16 : regroupement et contenu', () => {
       assert.equal(sent.length, 0, time);
     }
 
-    await tick(out, '19:09');
+    // Un passage par minute : le calme de 30 minutes ne vient jamais (dernière
+    // déclaration à 19:40, calme à 20:10) ; c'est le délai maximal qui envoie.
+    // Le passage de 19:59 est celui qui précède l'échéance de 60 minutes : il
+    // envoie déjà, pour ne pas dépasser l'heure à cause du pas du transport.
+    for (let minute = 41; minute < 59; minute += 1) {
+      await tick(out, `19:${minute}`);
+      assert.equal(sent.length, 0, `19:${minute}`);
+    }
+
+    await tick(out, '19:59');
     assert.equal(sent.length, 1);
-    assert.ok(readable().includes(
-      "@Alex a passé l'aspirateur d'entretien, sorti les poubelles et vidé le lave-vaisselle."
-    ));
+    await tick(out, '20:00');
+    await tick(out, '20:30');
+    assert.equal(sent.length, 1);
+    assert.equal(readable(),
+      "Bonjour à tous.\n@Alex a passé l'aspirateur d'entretien, sorti les poubelles et vidé le lave-vaisselle.");
   });
 
-  test('un seul colocataire nommé : « Bonjour à tous. » ; rien à faire : aucune liste', async () => {
+  test('un seul colocataire nommé : « Bonjour à tous. » ; jamais de liste, même avec des tâches ouvertes', async () => {
     const out = sender();
 
-    db.exec(`UPDATE tm_tasks SET status = 'completed', completed_by = assigned_to,
-      completed_at = 'x'`);
     now = at('19:00');
     turn('Alex', 'laundry');
-    await tick(out, '19:05');
+    await tick(out, '19:30');
 
     assert.equal(readable(), 'Bonjour à tous.\n@Alex a lavé les textiles.');
+    // Le grand ménage a six tâches ouvertes : rien n'en est dit.
+    assert.equal(rows("SELECT COUNT(*) AS n FROM tm_tasks WHERE status = 'pending'")[0].n, 6);
   });
 
   test('témoignage : la personne qui a fait est nommée', async () => {
@@ -260,9 +304,13 @@ describe('P16 : regroupement et contenu', () => {
     assert.equal(call('attest_cleaning_task_done',
       { task_code: 'kitchen', responsible_name: 'Bruno' }, ctx('Alex')).done, true);
     assert.equal(turn('Alex', 'bins', { performed_by_name: 'Chris' }).done, true);
-    await tick(out, '19:05');
+    await tick(out, '19:30');
 
-    assert.ok(readable().includes('@Bruno a fait la cuisine.\n@Chris a sorti les poubelles.'));
+    assert.equal(readable(), [
+      'Bonjour à tous.',
+      '@Bruno a fait la cuisine.',
+      '@Chris a sorti les poubelles.'
+    ].join('\n'));
   });
 
   test('groupe, volets, doublon et échec : rien n\'est mis en file', () => {
@@ -292,7 +340,7 @@ describe('P16 : annulations', () => {
     done('Alex', 'toilets');
     now = at('19:02');
     assert.equal(cancel('Alex', 'toilets').cancelled, true);
-    for (const time of ['19:05', '19:15', '19:30']) await tick(out, time);
+    for (const time of ['19:05', '19:35', '19:50']) await tick(out, time);
 
     assert.equal(sent.length, 0);
     assert.deepEqual(items().map((i) => [i.status, i.reason]), [['dropped', 'cancelled']]);
@@ -303,14 +351,16 @@ describe('P16 : annulations', () => {
 
     done('Alex', 'toilets');
     turn('Alex', 'bins');
-    await tick(out, '19:05');
-    now = at('19:20');
+    await tick(out, '19:30');
+    assert.equal(sent.length, 1);
+    now = at('19:40');
     cancel('Alex', 'toilets');
     cancel('Alex', 'bins');
-    await tick(out, '19:21');
-    await tick(out, '19:25');
+    // Le correctif est mis en file à 19:41 : mêmes délais que l'annonce.
+    await tick(out, '19:41');
+    await tick(out, '20:10');
     assert.equal(sent.length, 1);
-    await tick(out, '19:26');
+    await tick(out, '20:11');
 
     assert.equal(sent.length, 2);
     assert.equal(readable(1), [
@@ -319,7 +369,7 @@ describe('P16 : annulations', () => {
       "Finalement @Alex n'a pas sorti les poubelles."
     ].join('\n'));
 
-    for (const time of ['19:40', '20:00']) await tick(out, time);
+    for (const time of ['20:20', '20:40']) await tick(out, time);
     assert.equal(sent.length, 2);
   });
 
@@ -327,19 +377,21 @@ describe('P16 : annulations', () => {
     const out = sender();
 
     done('Alex', 'toilets');
-    await tick(out, '19:05');
-    now = at('19:20');
-    cancel('Alex', 'toilets');
-    await tick(out, '19:21');
-    now = at('19:22');
-    assert.equal(done('Alex', 'toilets').done, true);
-    for (const time of ['19:27', '19:35']) await tick(out, time);
-    assert.equal(sent.length, 1);
-
+    await tick(out, '19:30');
     now = at('19:40');
     cancel('Alex', 'toilets');
-    await tick(out, '19:40');
-    await tick(out, '19:45');
+    await tick(out, '19:41');
+    now = at('19:42');
+    assert.equal(done('Alex', 'toilets').done, true);
+    for (const time of ['20:00', '20:15']) await tick(out, time);
+    assert.equal(sent.length, 1);
+
+    now = at('20:20');
+    cancel('Alex', 'toilets');
+    await tick(out, '20:20');
+    await tick(out, '20:49');
+    assert.equal(sent.length, 1);
+    await tick(out, '20:50');
     assert.equal(sent.length, 2);
     assert.ok(readable(1).includes("n'a pas fait les toilettes."));
   });
@@ -348,9 +400,9 @@ describe('P16 : annulations', () => {
     const out = sender();
 
     done('Alex', 'toilets');
-    await tick(out, '19:05');
+    await tick(out, '19:30');
     db.prepare("UPDATE tm_tasks SET status = 'cancelled' WHERE id = ?").run(taskId('toilets'));
-    for (const time of ['19:20', '19:30']) await tick(out, time);
+    for (const time of ['19:50', '20:10']) await tick(out, time);
     assert.equal(sent.length, 1);
   });
 });
@@ -380,7 +432,7 @@ describe('P16 : réaction et remplacement', () => {
 
     now = at('19:01');
     assert.equal(react(false, null, 'r2').action, 'cancelled');
-    await tick(sender(), '19:10');
+    await tick(sender(), '19:40');
     assert.equal(sent.length, 0);
   });
 
@@ -402,7 +454,7 @@ describe('P16 : réaction et remplacement', () => {
     process.env.HOUSEKEEPER_AGREEMENTS_FILE = join(CONFIG_DIR, 'agreements.json');
     now = at('11:00', '2026-12-15');
     replacement();
-    await tick(sender(), '11:05', '2026-12-15');
+    await tick(sender(), '11:30', '2026-12-15');
 
     const message = sent.filter((s) => s.jid === GROUP);
 
@@ -448,16 +500,43 @@ describe('P16 : transport', () => {
     assert.equal(sent.length, 1);
   });
 
+  test('déclaration à 20:45 : rien avant 21:00, rien le soir, envoi le lendemain à 10:00 seulement', async () => {
+    const out = sender();
+
+    now = at('20:45');
+    done('Alex', 'toilets');
+    await tick(out, '20:59');
+    await tick(out, '21:00');
+    await tick(out, '21:30');
+    await tick(out, '23:50');
+    await tick(out, '09:59', '2026-12-15');
+    assert.equal(sent.length, 0);
+    assert.deepEqual(items().map((i) => i.status), ['pending']);
+
+    await tick(out, '10:00', '2026-12-15');
+    assert.equal(sent.length, 1);
+    assert.equal(readable(), 'Bonjour à tous.\n@Alex a fait les toilettes.');
+  });
+
+  test('déclaration à 20:45, agent arrêté jusqu\'au surlendemain : abandonnée, jamais rattrapée', async () => {
+    now = at('20:45');
+    done('Alex', 'toilets');
+    await tick(sender(), '10:00', '2026-12-16');
+
+    assert.equal(sent.length, 0);
+    assert.deepEqual(items().map((i) => [i.status, i.reason]), [['dropped', 'expired']]);
+  });
+
   test('un message programmé du groupe attend 10 minutes après l\'annonce', async () => {
     const out = sender();
 
     done('Alex', 'toilets');
-    await tick(out, '19:05');
+    await tick(out, '19:30');
     db.prepare(`INSERT INTO nm_delivery (delivery_key, kind, audience, cycle_sunday, delivery_day,
       task_ids, fingerprint, body, preference_applies, status, created_at, updated_at)
       VALUES ('prod:test:late', 'cleaning_announcement', 'group', '2026-12-13', '2026-12-14',
         '[]', 'f', 'corps', 0, 'planned', 'x', 'x')`).run();
-    const summary = await tick(out, '19:10');
+    const summary = await tick(out, '19:35');
 
     assert.equal(summary.held, 1);
     assert.equal(sent.length, 1);
@@ -468,10 +547,10 @@ describe('P16 : transport', () => {
 
     done('Alex', 'toilets');
     failSend = true;
-    await tick(out, '19:05');
+    await tick(out, '19:30');
     failSend = false;
-    for (const time of ['19:20', '19:40']) await tick(out, time);
-    await tick(sender(), '20:00');
+    for (const time of ['19:50', '20:10']) await tick(out, time);
+    await tick(sender(), '20:30');
 
     assert.equal(sent.length, 0);
     assert.deepEqual(batches().map((b) => b.status), ['ambiguous']);
@@ -482,12 +561,12 @@ describe('P16 : transport', () => {
 
     done('Alex', 'toilets');
     failSend = true;
-    await tick(out, '19:05');
+    await tick(out, '19:30');
     failSend = false;
-    now = at('19:20');
+    now = at('19:40');
     cancel('Alex', 'toilets');
-    await tick(out, '19:20');
-    await tick(out, '19:25');
+    await tick(out, '19:40');
+    await tick(out, '20:10');
 
     assert.equal(sent.length, 1);
     assert.ok(readable().includes("Finalement @Alex n'a pas fait les toilettes."));
@@ -508,14 +587,14 @@ describe('P16 : transport', () => {
   test('pause, envoi au groupe coupé, configuration absente, simulation : rien ne part', async () => {
     done('Alex', 'toilets');
     db.exec("UPDATE hk_settings SET value = 'true' WHERE name = 'delivery_paused'");
-    await tick(sender(), '19:30');
+    await tick(sender(), '19:40');
     db.exec("UPDATE hk_settings SET value = 'false' WHERE name = 'delivery_paused'");
-    await tick(sender({ env: { HOUSEKEEPER_DELIVERY_GROUP_ENABLED: 'false' } }), '19:31');
-    await tick(sender({ announceFile: join(tmp, 'absent.json') }), '19:32');
+    await tick(sender({ env: { HOUSEKEEPER_DELIVERY_GROUP_ENABLED: 'false' } }), '19:41');
+    await tick(sender({ announceFile: join(tmp, 'absent.json') }), '19:42');
     await writeFile(join(tmp, 'bad.json'), '{"quiet_minutes": 0}');
-    await tick(sender({ announceFile: join(tmp, 'bad.json') }), '19:33');
-    await tick(sender({ env: { HOUSEKEEPER_DELIVERY_MODE: 'simulate' } }), '19:34');
-    await tick(sender({ env: { HOUSEKEEPER_OBLIGATIONS_ENABLED: 'false' } }), '19:35');
+    await tick(sender({ announceFile: join(tmp, 'bad.json') }), '19:43');
+    await tick(sender({ env: { HOUSEKEEPER_DELIVERY_MODE: 'simulate' } }), '19:44');
+    await tick(sender({ env: { HOUSEKEEPER_OBLIGATIONS_ENABLED: 'false' } }), '19:45');
 
     assert.equal(sent.length, 0);
     assert.deepEqual(items().map((i) => i.status), ['pending']);
@@ -535,12 +614,12 @@ describe('P16 : transport', () => {
       (cycle_sunday, deadline_day, kind, operation_key, created_at)
       VALUES ('2026-12-13', '2026-12-17', 'holiday', 'k', 'x')`).run();
     done('Alex', 'toilets');
-    await tick(sender(), '19:05');
-    assert.ok(readable().includes('Reste à faire au plus tard le jeudi 17 décembre.'));
+    await tick(sender(), '19:30');
+    assert.equal(readable(), 'Bonjour à tous.\n@Alex a fait les toilettes.');
 
     now = at('11:00', '2026-12-18');
     done('Alex', 'bathroom');
-    await tick(sender(), '11:05', '2026-12-18');
+    await tick(sender(), '11:30', '2026-12-18');
     assert.equal(readable(1), 'Bonjour à tous.\n@Alex a fait la salle de bain et les textiles.');
   });
 });
@@ -557,7 +636,9 @@ describe('P16 : parcours par la conversation', () => {
     WA_RECEIVE_DIAGNOSTICS: 'false'
   };
 
-  test('« c\'est fait » écrit en privé : mis en file', async (t) => {
+  // Un message privé passe par le runtime (faux Gemini) ; la déclaration est
+  // mise en file, le texte de la personne n'est jamais stocké dans la file.
+  async function declareByConversation(t, text) {
     t.mock.timers.enable({ apis: ['Date'], now: at('19:00') });
 
     for (const method of ['log', 'warn', 'error']) t.mock.method(console, method, () => {});
@@ -590,16 +671,36 @@ describe('P16 : parcours par la conversation', () => {
       await runtime.handleMessage({
         key: { remoteJid: JID.Alex, fromMe: false, id: 'PRIV1' },
         messageTimestamp: Math.floor(Date.now() / 1000),
-        message: { conversation: 'j\'ai fait les toilettes' }
-      }, 'j\'ai fait les toilettes');
-
-      assert.deepEqual(items().map((i) => [i.member, i.task, i.status]),
-        [['Alex', 'toilets', 'pending']]);
+        message: { conversation: text }
+      }, text);
     } finally {
       for (const [name, value] of Object.entries(previous)) {
         if (value === undefined) delete process.env[name];
         else process.env[name] = value;
       }
     }
+  }
+
+  test('« c\'est fait » écrit en privé : mis en file', async (t) => {
+    await declareByConversation(t, 'j\'ai fait les toilettes');
+
+    assert.deepEqual(items().map((i) => [i.member, i.task, i.status]),
+      [['Alex', 'toilets', 'pending']]);
+  });
+
+  test('« c\'est fait » avec une raison : l\'annonce dit seulement qui a fait quoi', async (t) => {
+    await declareByConversation(t,
+      'j\'ai fait les toilettes, en retard parce que j\'étais malade et que le reste attend');
+
+    const out = sender();
+
+    await tick(out, '19:29');
+    assert.equal(sent.length, 0);
+    await tick(out, '19:30');
+
+    assert.equal(sent.length, 1);
+    assert.equal(readable(), 'Bonjour à tous.\n@Alex a fait les toilettes.');
+    assert.ok(!/malade|retard|reste/i.test(batches()[0].body));
+    assert.ok(!/malade|retard/i.test(JSON.stringify(rows('SELECT * FROM hk_done_announce'))));
   });
 });

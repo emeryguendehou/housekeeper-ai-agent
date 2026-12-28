@@ -553,6 +553,73 @@ describe('F8a : transport des initiatives', () => {
 // 4. MESSAGES D'ÉCHANGE
 // ============================================================
 
+describe('E02 2.3 : relance à plusieurs tâches, une ligne par tâche', () => {
+  const SUNDAY_10 = '2026-12-20T10:00:00+01:00';
+  const KEY = 'ob:initiative:overdue_task:2026-12-13:m1';
+  // Même texte que engine/obligation_texts.py (retours à la ligne, aucun deux-points).
+  const BODY = 'Alex, ces tâches du grand ménage n\'ont pas été notées comme faites.\n'
+    + '- salle de bain et textiles\n- toilettes\nSi c\'est fait, dis-le-moi ici.';
+
+  function plantNew() {
+    // Les toilettes aussi sont en retard : la première tâche citée est la salle de bain.
+    sql("UPDATE tm_tasks SET status = 'pending', completed_at = NULL, completed_by = NULL WHERE id = 'cleaning:2026-12-13:toilets'");
+    plantRow({
+      key: KEY, member: 'Alex', day: '2026-12-20', stateRef: overdueRef('bathroom', 'Alex'), body: BODY
+    });
+  }
+
+  test('le texte à plusieurs lignes et la clé du nouveau format passent la vérification et partent tels quels', async () => {
+    switches(TRANSPORT);
+    plantNew();
+
+    const handle = new DatabaseSync(dbFile);
+
+    try {
+      assert.equal(initiativeProblem(handle, { delivery_key: KEY, state_ref: overdueRef('bathroom', 'Alex'), member_id: 1 }, '2026-12-20', CONFIG), null);
+    } finally {
+      handle.close();
+    }
+
+    const { sender, sent } = makeSender({ at: SUNDAY_10 });
+
+    await sender.tick();
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].jid, JID[1]);
+    // L'agent remplace le prénom en tête par « Bonjour Alex. » sur une ligne à part, les lignes de la
+    // liste passent telles quelles.
+    assert.equal(sent[0].text, BODY.replace('Alex, ces', 'Bonjour Alex.\nCes'));
+    assert.equal(sent[0].text.includes(':'), false);
+    assert.equal(statuses()[KEY], 'sent');
+
+    await sender.tick();
+    assert.equal(sent.length, 1);
+  });
+
+  test('la première tâche citée déclarée faite avant l\'envoi : toute la relance est écartée (limite connue)', async () => {
+    switches(TRANSPORT);
+    plantNew();
+    sql("UPDATE tm_tasks SET status = 'completed', completed_at = '2026-12-20T09:50:00+01:00', completed_by = 'Alex' WHERE id = 'cleaning:2026-12-13:bathroom'");
+
+    const { sender, sent } = makeSender({ at: SUNDAY_10 });
+
+    await sender.tick();
+    assert.deepEqual(sent, []);
+    assert.equal(statuses()[KEY], 'skipped:state_changed');
+  });
+
+  test('une autre tâche citée déclarée faite : la relance part quand même', async () => {
+    switches(TRANSPORT);
+    plantNew();
+    sql("UPDATE tm_tasks SET status = 'completed', completed_at = '2026-12-20T09:50:00+01:00', completed_by = 'Alex' WHERE id = 'cleaning:2026-12-13:toilets'");
+
+    const { sender, sent } = makeSender({ at: SUNDAY_10 });
+
+    await sender.tick();
+    assert.equal(sent.length, 1);
+    assert.equal(statuses()[KEY], 'sent');
+  });
+});
+
 describe('F7a : transport des messages d\'échange', () => {
   const TUESDAY_10 = '2026-12-15T10:00:00+01:00';
   const EXCHANGE = ['obligations.prepare', 'agreements', 'agreements.shutters'];

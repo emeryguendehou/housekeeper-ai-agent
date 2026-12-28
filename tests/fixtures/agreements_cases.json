@@ -5049,15 +5049,15 @@
    },
    {
     "bodies": {
-     "ob:initiative:overdue_task:2026-12-13_bathroom:m1": "Alex, la tâche salle de bain et textiles du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2026-12-13_mop:m3": "Chris, la tâche serpillière du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2026-12-13_vacuum_deep:m2": "Bruno, la tâche aspirateur du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici."
+     "ob:initiative:overdue_task:2026-12-13:m1": "Alex, la tâche salle de bain et textiles du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-13:m2": "Bruno, la tâche aspirateur du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-13:m3": "Chris, la tâche serpillière du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici."
     },
     "day": "2026-12-20",
     "keys": [
-     "ob:initiative:overdue_task:2026-12-13_bathroom:m1",
-     "ob:initiative:overdue_task:2026-12-13_mop:m3",
-     "ob:initiative:overdue_task:2026-12-13_vacuum_deep:m2"
+     "ob:initiative:overdue_task:2026-12-13:m1",
+     "ob:initiative:overdue_task:2026-12-13:m2",
+     "ob:initiative:overdue_task:2026-12-13:m3"
     ],
     "refs": [
      "overdue_task|2026-12-13|bathroom|Alex|2026-12-19",
@@ -5165,21 +5165,15 @@
    },
    {
     "bodies": {
-     "ob:initiative:overdue_task:2026-12-27_bathroom:m3": "Chris, la tâche salle de bain et textiles du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2026-12-27_common:m2": "Bruno, la tâche salon et espaces communs du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2026-12-27_kitchen:m1": "Alex, la tâche cuisine du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2026-12-27_mop:m1": "Alex, la tâche serpillière du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2026-12-27_toilets:m2": "Bruno, la tâche toilettes du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2026-12-27_vacuum_deep:m3": "Chris, la tâche aspirateur du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici."
+     "ob:initiative:overdue_task:2026-12-27:m1": "Alex, ces tâches du grand ménage n'ont pas été notées comme faites.\n- cuisine\n- serpillière\nSi c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-27:m2": "Bruno, ces tâches du grand ménage n'ont pas été notées comme faites.\n- salon et espaces communs\n- toilettes\nSi c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2026-12-27:m3": "Chris, ces tâches du grand ménage n'ont pas été notées comme faites.\n- salle de bain et textiles\n- aspirateur\nSi c'est fait, dis-le-moi ici."
     },
     "day": "2027-01-03",
     "keys": [
-     "ob:initiative:overdue_task:2026-12-27_bathroom:m3",
-     "ob:initiative:overdue_task:2026-12-27_common:m2",
-     "ob:initiative:overdue_task:2026-12-27_kitchen:m1",
-     "ob:initiative:overdue_task:2026-12-27_mop:m1",
-     "ob:initiative:overdue_task:2026-12-27_toilets:m2",
-     "ob:initiative:overdue_task:2026-12-27_vacuum_deep:m3"
+     "ob:initiative:overdue_task:2026-12-27:m1",
+     "ob:initiative:overdue_task:2026-12-27:m2",
+     "ob:initiative:overdue_task:2026-12-27:m3"
     ],
     "refs": [
      "overdue_task|2026-12-27|bathroom|Chris|2026-12-30",
@@ -5286,21 +5280,15 @@
    },
    {
     "bodies": {
-     "ob:initiative:overdue_task:2027-01-10_bathroom:m2": "Bruno, la tâche salle de bain et textiles du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2027-01-10_common:m1": "Alex, la tâche salon et espaces communs du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2027-01-10_kitchen:m3": "Chris, la tâche cuisine du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2027-01-10_mop:m2": "Bruno, la tâche serpillière du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2027-01-10_toilets:m3": "Chris, la tâche toilettes du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici.",
-     "ob:initiative:overdue_task:2027-01-10_vacuum_deep:m1": "Alex, la tâche aspirateur du grand ménage n'a pas été notée comme faite. Si c'est fait, dis-le-moi ici."
+     "ob:initiative:overdue_task:2027-01-10:m1": "Alex, ces tâches du grand ménage n'ont pas été notées comme faites.\n- salon et espaces communs\n- aspirateur\nSi c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2027-01-10:m2": "Bruno, ces tâches du grand ménage n'ont pas été notées comme faites.\n- salle de bain et textiles\n- serpillière\nSi c'est fait, dis-le-moi ici.",
+     "ob:initiative:overdue_task:2027-01-10:m3": "Chris, ces tâches du grand ménage n'ont pas été notées comme faites.\n- cuisine\n- toilettes\nSi c'est fait, dis-le-moi ici."
     },
     "day": "2027-01-17",
     "keys": [
-     "ob:initiative:overdue_task:2027-01-10_bathroom:m2",
-     "ob:initiative:overdue_task:2027-01-10_common:m1",
-     "ob:initiative:overdue_task:2027-01-10_kitchen:m3",
-     "ob:initiative:overdue_task:2027-01-10_mop:m2",
-     "ob:initiative:overdue_task:2027-01-10_toilets:m3",
-     "ob:initiative:overdue_task:2027-01-10_vacuum_deep:m1"
+     "ob:initiative:overdue_task:2027-01-10:m1",
+     "ob:initiative:overdue_task:2027-01-10:m2",
+     "ob:initiative:overdue_task:2027-01-10:m3"
     ],
     "refs": [
      "overdue_task|2027-01-10|bathroom|Bruno|2027-01-16",

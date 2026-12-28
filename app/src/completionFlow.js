@@ -37,6 +37,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
+import { interrupteurs } from './fonctions.js';
+import { dernierJourParlant, estSilencieux } from './joursSilence.js';
 import { localDueDay } from './productionOutboxSender.js';
 import { basculeActive } from './tours/lecture.js';
 import { marquerFaitGrandMenage, rouvrirGrandMenage } from './tours/service.js';
@@ -128,16 +130,125 @@ function tablePresent(db, name) {
   ).get(name));
 }
 
-export function reminderDays(sunday, deadline) {
+// Cadence des rappels du grand ménage (E02 story 2.5, jumelle de engine/cycle_deadlines.py).
+// « every2 » : lundi, mercredi, vendredi, samedi et jour d'échéance (comme avant). « avancement » :
+// mercredi, vendredi et jour d'échéance seulement, quand la fonction rappels_avancement est allumée.
+export const CADENCE_ANCIENNE = 'every2';
+export const CADENCE_AVANCEMENT = 'avancement';
+export const INTERRUPTEUR_AVANCEMENT = 'messages.rappels_avancement';
+export const REMINDER_CAP = 4;
+const JOURS_ANCIENNE = [0, 2, 4, 5];
+const JOURS_AVANCEMENT = [2, 4];
+
+// Cadence en vigueur : « avancement » si la fonction est allumée, sinon « every2 ». Fermé en cas de
+// doute, ne lève jamais.
+export function reminderCadence(db) {
+  try {
+    return interrupteurs(db)[INTERRUPTEUR_AVANCEMENT] === true ? CADENCE_AVANCEMENT : CADENCE_ANCIENNE;
+  } catch {
+    return CADENCE_ANCIENNE;
+  }
+}
+
+// silence : jours de silence des fêtes (joursSilence.js). Un jour de rappel en silence est remplacé par
+// le dernier jour parlant avant lui, après le dimanche ; s'il n'y en a pas, il tombe. Aucun doublon.
+// Sans silence, la liste est celle d'avant. cadence : voir reminderCadence, « every2 » par défaut.
+export function reminderDays(sunday, deadline, silence = [], cadence = CADENCE_ANCIENNE) {
   const days = [];
+  const jours = cadence === CADENCE_AVANCEMENT ? JOURS_AVANCEMENT : JOURS_ANCIENNE;
 
   for (let day = addDays(sunday, 1); day <= deadline; day = addDays(day, 1)) {
-    if ([0, 2, 4, 5].includes(weekday(day)) || day === deadline) {
+    if (jours.includes(weekday(day)) || day === deadline) {
       days.push(day);
     }
   }
 
-  return days;
+  if (!silence.length) return days;
+
+  const kept = [];
+
+  for (const day of days) {
+    const spoken = estSilencieux(silence, day) ? dernierJourParlant(silence, day, sunday) : day;
+
+    if (spoken !== null && !kept.includes(spoken)) kept.push(spoken);
+  }
+
+  return kept.sort();
+}
+
+// Le membre a-t-il déclaré lui-même, la veille ou le jour même (jour de Paris), une de ses tâches du
+// grand ménage du cycle qui couvre le jour ? Jumelle de cycle_deadlines.declared_recently (engine) :
+// seule compte la déclaration du membre pour sa propre tâche (clé declare:), ni un témoignage ni un
+// remplacement, et une déclaration annulée ne compte pas (la tâche n'est plus faite). Ne lève jamais.
+export function declaredRecently(db, memberName, today) {
+  try {
+    basculeActive(db);
+
+    if (!tablePresent(db, 'tm_tasks') || !tablePresent(db, 'tm_events')) return false;
+
+    const first = addDays(today, -1);
+    const tasks = db.prepare(`
+      SELECT id, due_at, completed_at FROM tm_tasks
+      WHERE cleaning = 1 AND assigned_to = ? AND status = 'completed' AND completed_at IS NOT NULL
+    `).all(memberName);
+
+    for (const task of tasks) {
+      // Une ligne illisible (échéance ou heure de fin invalide) est ignorée : les autres lignes comptent.
+      try {
+        const saturday = localDueDay(task.due_at);
+
+        if (weekday(saturday) !== 5) continue;
+
+        const sunday = addDays(saturday, -6);
+
+        if (!(sunday <= today && today <= saturday)) continue;
+
+        const done = parisDayOf(new Date(task.completed_at));
+
+        if (!(first <= done && done <= today)) continue;
+
+        const last = db.prepare(`
+          SELECT event_key, actor FROM tm_events
+          WHERE task_id = ? AND action = 'completed' ORDER BY id DESC LIMIT 1
+        `).get(task.id);
+
+        if (last && String(last.event_key).startsWith('declare:') && last.actor === memberName) return true;
+      } catch {
+        continue;
+      }
+    }
+  } catch {
+    return false;
+  }
+
+  return false;
+}
+
+// Rappels du grand ménage déjà réservés, envoyés ou ambigus pour ce membre et ce cycle, hors la clé
+// donnée (le rappel du jour lui-même). Jumelle de cycle_deadlines.reminders_counted.
+export function remindersCounted(db, memberId, sunday, exceptKey) {
+  return db.prepare(`
+    SELECT COUNT(*) AS n FROM nm_delivery
+    WHERE kind = 'cleaning_reminder' AND member_id = ? AND cycle_sunday = ?
+      AND status IN ('sent', 'ambiguous', 'reserved') AND delivery_key != ?
+  `).get(memberId, sunday, exceptKey).n;
+}
+
+// Motif pour lequel le rappel du jour est sauté, cadence « avancement » seulement : 'declared'
+// (déclaration récente du membre), 'cap' (4 rappels déjà préparés ou envoyés ce cycle), sinon null.
+// Jumelle de cycle_deadlines.reminder_skip_reason ; table absente ou erreur : null.
+export function reminderSkipReason(db, memberName, memberId, sunday, today) {
+  if (declaredRecently(db, memberName, today)) return 'declared';
+
+  try {
+    const key = `prod:remind:${today}:m${memberId}`;
+
+    if (remindersCounted(db, memberId, sunday, key) >= REMINDER_CAP) return 'cap';
+  } catch {
+    return null;
+  }
+
+  return null;
 }
 
 // Note des fêtes : copie EXACTE des gabarits de engine/notification_texts.py

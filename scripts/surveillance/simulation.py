@@ -72,6 +72,14 @@ class FauxCanaux:
         self.signaux = []
         self.erreurs = {}
 
+    def configures(self):
+        return {
+            "email": "email" in self.distants,
+            "autre_numero": "autre_numero" in self.distants,
+            "relais": False,
+            "poste": True,
+        }
+
     def distants_configures(self):
         return list(self.distants)
 

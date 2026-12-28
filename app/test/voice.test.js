@@ -39,7 +39,6 @@ import {
   validateVoiceConfig,
   voiceTooLong
 } from '../src/voice.js';
-import { normalizeCaptureConfig } from '../src/voiceCapture.js';
 import { CONFIG_DIR, OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -93,8 +92,8 @@ async function startFakeStt(handler = () => ({})) {
   };
 }
 
-// Capture forcée à éteinte : ces tests ne dépendent pas de l'interrupteur de
-// config/voice.json, qu'on allume pour un essai en conditions réelles.
+// La clé « capture » de config/voice.json n'est plus lue par le code (retirée en E03) : elle est gardée éteinte ici
+// pour que ces tests ne dépendent pas de ce fichier.
 const configFor = (url, extra = {}) => ({
   ...CONFIG, capture: { ...CONFIG.capture, enabled: false }, stt_url: url, ...extra
 });
@@ -414,7 +413,7 @@ describe('voix : parcours de bout en bout', () => {
   };
 
   // script : tours Gemini. extra : { voice, executeTool } pour le runtime.
-  function makeRuntime(script = [], { config = null, download, executeTool, noVoice = false, captureDir } = {}) {
+  function makeRuntime(script = [], { config = null, download, executeTool, noVoice = false } = {}) {
     const calls = { generate: [], sent: [], downloads: 0 };
     const queue = [...script];
     let sentCounter = 0;
@@ -437,8 +436,7 @@ describe('voix : parcours de bout en bout', () => {
 
     const voice = noVoice ? null : {
       download: download ?? (async () => { calls.downloads += 1; return Buffer.from('OggS-fake-opus'); }),
-      loadConfig: () => config ?? configFor(stt.url),
-      captureDir: captureDir ?? join(dir, 'voice_capture')
+      loadConfig: () => config ?? configFor(stt.url)
     };
 
     const runtime = createAgentRuntime({
@@ -1061,169 +1059,226 @@ describe('voix : parcours de bout en bout', () => {
     assert.equal(calls.downloads, 11);
   });
 
-  // ---------------- capture locale des vocaux privés d'Alex ----------------
+  // ---------------- E03 C : fonction vocaux_groupe (ancien nom voice.group_all) ----------------
 
-  const captureOn = (extra = {}) => ({
-    enabled: true, member_names: ['Alex'], retention_hours: 48, owner_uid: null, owner_gid: null, ...extra
+  const PAS_POUR_LE_BOT = 'on se retrouve ce soir à la maison';
+  const compterJournal = () => sqlAll("SELECT COUNT(*) AS n FROM hk_conversation_log WHERE scope = 'group'")[0].n;
+
+  test('vocaux_groupe allumée : un vocal sans lien avec le bot est transcrit, mais son texte non retenu n\'est ni gardé ni envoyé', async () => {
+    await stt.close();
+    stt = await startFakeStt(() => transcribed(PAS_POUR_LE_BOT, 0.95));
+    turnSwitch('memory.week', true);
+    turnSwitch('voice.group_all', true);
+
+    const { runtime, calls } = makeRuntime([]);
+
+    await runtime.handleVoice(voiceMessage({ jid: GROUP, id: 'GA1' }));
+
+    assert.equal(calls.downloads, 1);
+    assert.equal(stt.requests.length, 1);
+    assert.equal(calls.generate.length, 0, 'aucun appel Gemini');
+    assert.deepEqual(calls.sent, []);
+    assert.equal(compterJournal(), 0, 'rien dans hk_conversation_log');
+    assert.match(JSON.stringify(sqlAll('SELECT reason FROM hk_group_gate_stats')), /g4_no_match/);
+    assert.ok(!allLogs().includes(PAS_POUR_LE_BOT));
+
+    // Témoin : le même texte, écrit, est gardé par la mémoire (elle est bien allumée).
+    await runtime.handleMessage({
+      key: { remoteJid: GROUP, fromMe: false, id: 'TXT1', participant: ALEX },
+      messageTimestamp: nowSeconds(),
+      message: { conversation: PAS_POUR_LE_BOT }
+    }, PAS_POUR_LE_BOT);
+    assert.equal(compterJournal(), 1);
   });
-  const listCapture = (folder) => { try { return readdirSync(folder).sort(); } catch { return []; } };
-  const ageFile = (file, hours) => {
-    const when = (Date.now() - hours * 3600 * 1000) / 1000;
 
-    utimesSync(file, when, when);
-  };
+  test('vocaux_groupe éteinte ou sans ligne : le même vocal n\'est ni téléchargé ni transcrit, comme avant', async () => {
+    turnSwitch('voice.group_all', false);
 
-  test('capture éteinte : aucun dossier, aucun fichier (section absente = éteinte)', async () => {
-    assert.equal(normalizeCaptureConfig(undefined, assert.fail).enabled, false);
+    const eteinte = makeRuntime([]);
 
-    const folder = join(dir, 'cap');
-    const { runtime } = makeRuntime([{ text: 'Ok' }], { captureDir: folder });
-
-    await runtime.handleVoice(voiceMessage());
-
-    assert.deepEqual(listCapture(folder), []);
-    assert.equal(existsSync(folder), false);
+    assert.equal(eteinte.runtime.handleVoice(voiceMessage({ jid: GROUP })), undefined);
+    assert.equal(eteinte.calls.downloads, 0);
+    assert.equal(stt.requests.length, 0);
   });
 
-  test('capture allumée : audio brut et transcription d\'Alex en privé, droits 600, rien dans les journaux', async () => {
-    const folder = join(dir, 'cap');
-    const { runtime } = makeRuntime([{ text: 'Ok' }], {
-      captureDir: folder, config: configFor(stt.url, { capture: captureOn() })
-    });
+  test('vocaux_groupe allumée : les autres contrôles restent (transféré, inconnu, non ptt, ancien, autre groupe, portée, filtre fermé)', async () => {
+    turnSwitch('voice.group_all', true);
 
-    await runtime.handleVoice(voiceMessage());
+    const { runtime, calls } = makeRuntime([]);
+    const cases = {
+      'transféré': voiceMessage({ jid: GROUP, ctx: { isForwarded: true } }),
+      'auteur inconnu': voiceMessage({ jid: GROUP, participant: STRANGER }),
+      'fichier audio non ptt': voiceMessage({ jid: GROUP, ptt: false }),
+      'historique ancien': voiceMessage({ jid: GROUP, ts: nowSeconds() - 3600 }),
+      'autre groupe': voiceMessage({ jid: '120363999999999999@g.us' })
+    };
 
-    const files = listCapture(folder);
-
-    assert.equal(files.length, 2);
-    assert.ok(files.every((n) => /^\d{8}-\d{6}-[0-9a-f]{6}\.(ogg|json)$/.test(n)), files.join());
-
-    const ogg = files.find((n) => n.endsWith('.ogg'));
-    const json = files.find((n) => n.endsWith('.json'));
-
-    assert.equal(readFileSync(join(folder, ogg)).toString(), 'OggS-fake-opus');
-
-    const meta = JSON.parse(readFileSync(join(folder, json), 'utf8'));
-
-    assert.equal(meta.ok, true);
-    assert.equal(meta.text, SECRET);
-    assert.equal(meta.audio_bytes, 'OggS-fake-opus'.length);
-
-    if (process.platform !== 'win32') {
-      assert.equal(statSync(join(folder, ogg)).mode & 0o777, 0o600);
-      assert.equal(statSync(join(folder, json)).mode & 0o777, 0o600);
-      assert.equal(statSync(folder).mode & 0o777, 0o700);
+    for (const [name, message] of Object.entries(cases)) {
+      assert.equal(runtime.handleVoice(message), undefined, name);
     }
 
-    // Ni texte, ni nom de fichier, ni numéro dans les journaux.
-    assert.ok(!allLogs().includes(SECRET));
-    assert.ok(!allLogs().includes(ogg));
-    assert.ok(!allLogs().includes('33600000001'));
-    assert.match(allLogs(), /conservé localement/);
+    const off = makeRuntime([], { config: configFor(stt.url, { group_scope: 'off' }) });
+
+    assert.equal(off.runtime.handleVoice(voiceMessage({ jid: GROUP })), undefined);
+
+    turnSwitch('group.gate', false);
+
+    const closed = makeRuntime();
+
+    assert.equal(closed.runtime.handleVoice(voiceMessage({ jid: GROUP })), undefined);
+    assert.equal(calls.downloads + off.calls.downloads + closed.calls.downloads, 0);
+    assert.equal(stt.requests.length, 0);
   });
 
-  test('capture allumée : jamais un autre membre, jamais le groupe, jamais un membre inconnu', async () => {
-    const folder = join(dir, 'cap');
-    const ctx = { stanzaId: 'BOTSENT1', participant: BOT };
-    const { runtime } = makeRuntime([{ text: 'A' }, { text: 'B' }, { text: 'C' }, { text: 'D' }], {
-      captureDir: folder, config: configFor(stt.url, { capture: captureOn() })
+  test('vocaux_groupe allumée : un vocal qui mentionne le bot reste traité comme avant', async () => {
+    turnSwitch('voice.group_all', true);
+
+    const { runtime, calls } = makeRuntime([{ text: 'Oui' }]);
+
+    await runtime.handleVoice(voiceMessage({ jid: GROUP, ctx: { mentionedJid: [BOT] } }));
+
+    assert.equal(calls.downloads, 1);
+    assert.equal(calls.generate.length, 1);
+    assert.match(JSON.stringify(calls.generate[0].contents.at(-1)), /s'adresse directement à toi/);
+  });
+
+  // ---------------- E03 C : échecs d'un vocal du groupe ----------------
+  // Éligible seulement parce que vocaux_groupe est allumée (ni mention ni réponse à l'agent) : tout échec est muet.
+  // Adressé à l'agent (mention ou réponse) : les réponses d'avant restent.
+
+  const mentionBot = { mentionedJid: [BOT] };
+  const ECHECS = {
+    'trop long (durée annoncée)': {
+      seconds: 75, texte: () => tooLongText(CONFIG), journal: 'voice_too_long'
+    },
+    'trop long (refusé par le conteneur)': {
+      stt: () => ({ status: 413, json: { ok: false, reason: 'too_long' } }), 
+      texte: () => tooLongText(CONFIG), journal: 'voice_too_long'
+    },
+    'trop long (taille de l\'audio)': {
+      download: async () => Buffer.alloc(CONFIG.max_bytes + 1),
+      texte: () => tooLongText(CONFIG), journal: 'voice_too_long'
+    },
+    'non compris (rejeté par le conteneur)': {
+      stt: () => rejected('hallucination'), texte: () => UNCLEAR_TEXT, journal: 'voice_unclear'
+    },
+    'confiance basse (demande de confirmation)': {
+      stt: () => transcribed(SECRET, CONFIG.min_confidence - 0.01), 
+      texte: () => confirmText(SECRET), journal: 'voice_low_confidence'
+    }
+  };
+  const tracesDuGroupe = () => sqlAll(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'hk_bot_message_refs'"
+  ).length ? sqlAll('SELECT COUNT(*) AS n FROM hk_bot_message_refs')[0].n : 0;
+
+  for (const [nom, echec] of Object.entries(ECHECS)) {
+    test(`vocaux_groupe allumée, vocal non adressé à l'agent, ${nom} : aucune réponse, rien de gardé, rien envoyé à Gemini`, async () => {
+      await stt.close();
+      stt = await startFakeStt(echec.stt ?? (() => transcribed(PAS_POUR_LE_BOT, 0.95)));
+      turnSwitch('memory.week', true);
+      turnSwitch('reactions.context', true);
+      turnSwitch('voice.group_all', true);
+
+      const { runtime, calls } = makeRuntime([], { download: echec.download });
+
+      await runtime.handleVoice(voiceMessage({ jid: GROUP, id: 'GS1', ...(echec.seconds ? { seconds: echec.seconds } : {}) }));
+
+      assert.deepEqual(calls.sent, [], 'ni réponse, ni réaction');
+      assert.equal(calls.generate.length, 0, 'rien envoyé à Gemini');
+      assert.equal(sqlAll('SELECT COUNT(*) AS n FROM hk_conversation_log')[0].n, 0, 'rien dans la mémoire du groupe');
+      assert.equal(tracesDuGroupe(), 0, 'aucun message du bot à retrouver');
+      assert.ok(!allLogs().includes(SECRET));
+      assert.ok(!allLogs().includes(PAS_POUR_LE_BOT));
+      assert.equal(sqlAll('SELECT etat FROM wa_entree WHERE message_id = ?', `${GROUP}:GS1`)[0].etat, 'traité');
     });
 
-    await runtime.handleVoice(voiceMessage({ jid: BRUNO }));
-    await runtime.handleVoice(voiceMessage({ jid: CHRIS }));
-    await primeGroup(runtime);
-    await runtime.handleVoice(voiceMessage({ jid: GROUP, ctx }));
-    await runtime.handleVoice(voiceMessage({ jid: GROUP, ctx, participant: BRUNO }));
+    test(`vocaux_groupe allumée, vocal qui mentionne l'agent, ${nom} : la réponse d'avant est gardée`, async () => {
+      await stt.close();
+      stt = await startFakeStt(echec.stt ?? (() => transcribed(PAS_POUR_LE_BOT, 0.95)));
+      turnSwitch('memory.week', true);
+      turnSwitch('reactions.context', true);
+      turnSwitch('voice.group_all', true);
 
-    assert.ok(stt.requests.length >= 2, 'les vocaux ont bien été transcrits');
-    assert.deepEqual(listCapture(folder), []);
-  });
+      const { runtime, calls } = makeRuntime([], { download: echec.download });
+      const message = voiceMessage({ jid: GROUP, id: 'GD1', ctx: mentionBot, ...(echec.seconds ? { seconds: echec.seconds } : {}) });
 
-  test('capture allumée : une transcription rejetée est conservée avec son motif, pour rejouer les cas ratés', async () => {
+      await runtime.handleVoice(message);
+
+      assert.equal(calls.sent.length, 1);
+      assert.equal(calls.sent[0].jid, GROUP);
+      assert.equal(calls.sent[0].content.text, echec.texte());
+      assert.equal(calls.sent[0].options.quoted, message);
+      assert.equal(calls.generate.length, 0);
+      assert.equal(sqlAll("SELECT COUNT(*) AS n FROM hk_conversation_log WHERE scope = 'group'")[0].n, 1, 'gardée comme avant');
+      assert.equal(tracesDuGroupe(), 1);
+    });
+
+    test(`vocaux_groupe éteinte, ${nom} : le vocal adressé à l'agent répond comme avant, le vocal non adressé n'est pas traité`, async () => {
+      await stt.close();
+      stt = await startFakeStt(echec.stt ?? (() => transcribed(PAS_POUR_LE_BOT, 0.95)));
+      turnSwitch('voice.group_all', false);
+
+      const { runtime, calls } = makeRuntime([], { download: echec.download });
+
+      assert.equal(runtime.handleVoice(voiceMessage({ jid: GROUP, id: 'GE1' })), undefined);
+      await runtime.handleVoice(voiceMessage({ jid: GROUP, id: 'GE2', ctx: mentionBot, ...(echec.seconds ? { seconds: echec.seconds } : {}) }));
+
+      assert.deepEqual(calls.sent.map((s) => s.content.text), [echec.texte()]);
+    });
+  }
+
+  test('vocaux_groupe allumée : les échecs muets n\'usent pas le plafond des réponses fixes, un vocal adressé à l\'agent répond ensuite', async () => {
     await stt.close();
-    stt = await startFakeStt(() => rejected('lexical'));
+    stt = await startFakeStt(() => rejected('hallucination'));
+    turnSwitch('voice.group_all', true);
 
-    const folder = join(dir, 'cap');
-    const { runtime } = makeRuntime([], { captureDir: folder, config: configFor(stt.url, { capture: captureOn() }) });
+    const { runtime, calls } = makeRuntime([]);
 
-    await runtime.handleVoice(voiceMessage());
+    for (let i = 0; i < 6; i += 1) await runtime.handleVoice(voiceMessage({ jid: GROUP, id: `GP${i}` }));
 
-    const json = listCapture(folder).find((n) => n.endsWith('.json'));
-    const meta = JSON.parse(readFileSync(join(folder, json), 'utf8'));
+    assert.deepEqual(calls.sent, []);
 
-    assert.equal(meta.ok, false);
-    assert.equal(meta.reason, 'unclear');
-    assert.equal(meta.detail, 'lexical');
-    assert.equal(meta.text, null);
+    await runtime.handleVoice(voiceMessage({ jid: GROUP, id: 'GP9', ctx: mentionBot }));
+
+    assert.deepEqual(calls.sent.map((s) => s.content.text), [UNCLEAR_TEXT]);
   });
 
-  test('purge : les captures de plus de 48 h disparaissent, même capture éteinte ; les autres fichiers sont intacts', async () => {
-    const folder = join(dir, 'cap');
+  test('vocaux_groupe allumée : un vocal non adressé, bien transcrit et retenu par le filtre, est traité normalement', async () => {
+    await stt.close();
+    stt = await startFakeStt(() => transcribed('Housekeeper, tu peux me dire ce qu\'il reste à faire ?', 0.95));
+    turnSwitch('voice.group_all', true);
 
-    mkdirSync(folder, { recursive: true, mode: 0o700 });
+    const { runtime, calls } = makeRuntime([{ text: 'Je regarde' }]);
 
-    const old = join(folder, '20261201-101010-abcdef.ogg');
-    const oldJson = join(folder, '20261201-101010-abcdef.json');
-    const recent = join(folder, '20261214-090000-123456.ogg');
-    const foreign = join(folder, 'notes.txt');
+    await runtime.handleVoice(voiceMessage({ jid: GROUP, id: 'GR1' }));
 
-    for (const file of [old, oldJson, recent, foreign]) writeFileSync(file, 'x');
-
-    ageFile(old, 49);
-    ageFile(oldJson, 49);
-    ageFile(recent, 47);
-    ageFile(foreign, 400);
-
-    // Capture éteinte (config par défaut) : la purge a lieu quand même.
-    const { runtime } = makeRuntime([{ text: 'Ok' }], { captureDir: folder });
-
-    await runtime.handleVoice(voiceMessage());
-
-    assert.deepEqual(listCapture(folder), ['20261214-090000-123456.ogg', 'notes.txt']);
+    assert.equal(calls.downloads, 1);
+    assert.equal(stt.requests.length, 1);
   });
 
-  test('purge : au démarrage de l\'agent, sans aucun vocal et interrupteur vocal éteint', () => {
-    const folder = join(dir, 'cap');
+  // ---------------- clé « capture » : retirée du code (E03), tolérée dans le fichier ----------------
 
-    mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const listCapture = (folder) => { try { return readdirSync(folder).sort(); } catch { return []; } };
 
-    const old = join(folder, '20261201-101010-abcdef.ogg');
+  test('la clé capture du fichier est ignorée, son absence aussi', () => {
+    const { capture, ...sans } = CONFIG;
 
-    writeFileSync(old, 'x');
-    ageFile(old, 49);
-    turnSwitch(VOICE_SWITCH, false);
-    makeRuntime([], { captureDir: folder });
-
-    assert.deepEqual(listCapture(folder), []);
+    assert.ok(capture, 'config/voice.json contient encore la clé (l image en service l exige)');
+    assert.doesNotThrow(() => validateVoiceConfig(CONFIG));
+    assert.doesNotThrow(() => validateVoiceConfig(sans));
+    assert.doesNotThrow(() => validateVoiceConfig({ ...CONFIG, capture: { enabled: true, member_names: ['Alex'], retention_hours: 999 } }));
   });
 
-  test('purge : le délai configuré ne peut pas dépasser 48 h', async () => {
-    assert.throws(() => validateVoiceConfig({ ...CONFIG, capture: captureOn({ retention_hours: 49 }) }), VoiceConfigError);
-    assert.throws(() => validateVoiceConfig({ ...CONFIG, capture: captureOn({ retention_hours: 0 }) }), VoiceConfigError);
-    assert.throws(() => validateVoiceConfig({ ...CONFIG, capture: captureOn({ member_names: [] }) }), VoiceConfigError);
-    assert.throws(() => validateVoiceConfig({ ...CONFIG, capture: { enabled: 'oui' } }), VoiceConfigError);
-    assert.throws(() => validateVoiceConfig({ ...CONFIG, capture: captureOn({ owner_uid: -1 }) }), VoiceConfigError);
-    assert.doesNotThrow(() => validateVoiceConfig({ ...CONFIG, capture: captureOn({ retention_hours: 12 }) }));
-
-    const { capture, ...withoutCapture } = CONFIG;
-
-    assert.ok(capture);
-    assert.doesNotThrow(() => validateVoiceConfig(withoutCapture), 'section absente : éteinte');
-  });
-
-  test('capture : une écriture impossible ne gêne jamais le vocal', async () => {
-    const blocker = join(dir, 'fichier');
-
-    writeFileSync(blocker, 'x');
-
-    // Le « dossier » de capture est un fichier : la capture échoue, le vocal est traité.
+  test('un vocal privé n écrit aucun fichier de capture, même avec la clé allumée dans le fichier', async () => {
+    const folder = join(dir, 'voice_capture');
     const { runtime, calls } = makeRuntime([{ text: 'Ok' }], {
-      captureDir: join(blocker, 'sous'), config: configFor(stt.url, { capture: captureOn() })
+      config: configFor(stt.url, { capture: { enabled: true, member_names: ['Alex'], retention_hours: 48 } })
     });
 
     await runtime.handleVoice(voiceMessage());
 
     assert.deepEqual(textSends(calls).map((s) => s.content.text), ['Ok']);
+    assert.deepEqual(listCapture(folder), []);
     assert.ok(!allLogs().includes('conservé localement'));
   });
 });

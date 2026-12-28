@@ -115,16 +115,33 @@ export function eveText(name, targetDay, replaced = null) {
     : fill(EVE_TEMPLATE, { name: clean, day }));
 }
 
-export function planningText(holders) {
+// Textiles : rappel privé du samedi (jumeau de laundry_text de engine/obligation_texts.py, même gabarit ;
+// refait par absencesMessages.js quand le titulaire du samedi change après la préparation).
+export const LAUNDRY_TEMPLATE =
+  "{name}, cette semaine c'est à toi de laver les textiles de la maison, à faire aujourd'hui au plus tard.";
+
+export function laundryText(name) {
+  return checkBody(fill(LAUNDRY_TEMPLATE, { name: nameOf(name) }));
+}
+
+// omitEmpty (E04 T5, vacances) : un jour sans titulaire (texte vide) est omis du message, le premier jour gardé prend la
+// majuscule ; au moins un jour doit rester. Sans cette option, un prénom vide est refusé, comme avant.
+export function planningText(holders, { omitEmpty = false } = {}) {
   if (!Array.isArray(holders) || holders.length !== 7) {
     throw new Error('Sept titulaires attendus, du lundi au dimanche.');
   }
 
-  const parts = holders.map((holder, index) => {
-    const label = index === 0 ? 'Lundi' : WEEKDAYS[index];
+  const parts = [];
 
-    return `${label} ${nameOf(holder)}`;
+  holders.forEach((holder, index) => {
+    if (omitEmpty && typeof holder === 'string' && !holder.trim()) return;
+
+    const label = parts.length === 0 ? WEEKDAYS[index].charAt(0).toUpperCase() + WEEKDAYS[index].slice(1) : WEEKDAYS[index];
+
+    parts.push(`${label} ${nameOf(holder)}`);
   });
+
+  if (!parts.length) throw new Error('Prénom obligatoire.');
 
   return checkBody(fill(PLANNING_TEMPLATE, { days: parts.join(', ') }));
 }

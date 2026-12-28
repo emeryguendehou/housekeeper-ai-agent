@@ -440,6 +440,86 @@ class FichiersEtSecretsTest(BaseDeScenario):
         self.assertNotIn("Bonjour", journal)
 
 
+class CanauxDansEtatTest(BaseDeScenario):
+    """Story 8.3 : l'état dit quels canaux d'alerte sont configurés, en oui ou non seulement."""
+
+    def test_canaux_ecrits_en_booleens_et_rien_d_autre(self):
+        passer(self.banc, 0)
+        etat = self.banc.etat()
+        self.assertEqual(
+            etat["canaux"],
+            {"autre_numero": False, "email": True, "poste": True, "relais": False},
+        )
+        self.assertTrue(all(isinstance(valeur, bool) for valeur in etat["canaux"].values()))
+
+    def test_aucun_canal_distant(self):
+        self.banc.canaux = FauxCanaux(distants=())
+        passer(self.banc, 0)
+        self.assertEqual(
+            self.banc.etat()["canaux"],
+            {"autre_numero": False, "email": False, "poste": True, "relais": False},
+        )
+
+    def test_vrais_canaux_configures_aucune_valeur_secrete_dans_l_etat(self):
+        secrets = {
+            "HK_SMTP_HOTE": "smtp.exemple.test", "HK_SMTP_PORT": "465",
+            "HK_SMTP_UTILISATEUR": "UTILISATEUR-SECRET-17", "HK_SMTP_MOT_DE_PASSE": "MOTDEPASSE-SECRET-42",
+            "HK_SMTP_DESTINATAIRE": "destinataire-secret@exemple.test",
+            "HK_CALLMEBOT_TELEPHONE": "33699912345", "HK_CALLMEBOT_CLE": "CLE-CALLMEBOT-SECRETE",
+            "HK_RELAIS_URL": "https://hc-ping.example.test/UUID-SECRET-0123456789",
+        }
+        self.banc.secrets = secrets
+        self.banc.canaux = modcanaux.Canaux(secrets, poste=False)
+        passer(self.banc, 0)
+
+        etat = self.banc.etat()
+        self.assertEqual(
+            etat["canaux"],
+            {"autre_numero": True, "email": True, "poste": False, "relais": True},
+        )
+        sortie = toute_la_sortie(self.banc.donnees)
+        for valeur in secrets.values():
+            self.assertNotIn(valeur, sortie)
+        self.assertIsNone(RE_NUMERO.search(sortie))
+
+    def test_etat_ancien_sans_canaux_se_charge_et_garde_le_reste(self):
+        passer(self.banc, 0)
+        chemin = self.banc.donnees / "etat.json"
+        ancien = json.loads(chemin.read_text(encoding="utf-8"))
+        del ancien["canaux"]
+        chemin.write_text(json.dumps(ancien), encoding="utf-8")
+
+        passer(self.banc, 5)
+        etat = self.banc.etat()
+        self.assertEqual(etat["version"], 1)
+        self.assertEqual(etat["passages"], 2)
+        self.assertIn("canaux", etat)
+        self.assertEqual(sorted(etat["controles"]), sorted(ancien["controles"]))
+
+    def test_canaux_qui_ne_savent_pas_se_decrire_ne_cassent_pas_le_passage(self):
+        class Muet:
+            erreurs = {}
+
+            def distants_configures(self):
+                return []
+
+            def envoyer(self, sujet, corps, ignorer=(), avec_poste=True):
+                return {}
+
+            def signal_vie(self, echec=False):
+                return "absent"
+
+        self.banc.canaux = Muet()
+        passer(self.banc, 0)
+        self.assertNotIn("canaux", self.banc.etat())
+
+    def test_passage_a_blanc_n_ecrit_pas_les_canaux(self):
+        passer(self.banc, 0)
+        avant = (self.banc.donnees / "etat.json").read_bytes()
+        moteur.passage_a_blanc(self.banc.contexte())
+        self.assertEqual((self.banc.donnees / "etat.json").read_bytes(), avant)
+
+
 class ScenariosDeSimulationTest(unittest.TestCase):
     def jouer(self, nom):
         lignes = []

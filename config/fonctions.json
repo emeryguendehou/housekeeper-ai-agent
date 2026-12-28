@@ -132,6 +132,24 @@
       "variables": {"HOUSEKEEPER_OBLIGATIONS_ENABLED": "true"}
     },
     {
+      "nom": "silence_fetes",
+      "libelle": "silence des jours de fête",
+      "anciens": ["messages.silence_fetes"],
+      "variables": {}
+    },
+    {
+      "nom": "rappels_avancement",
+      "libelle": "rappels du grand ménage selon l'avancement",
+      "anciens": ["messages.rappels_avancement"],
+      "variables": {}
+    },
+    {
+      "nom": "absences",
+      "libelle": "absences déclarées par les membres",
+      "anciens": ["absences.declare"],
+      "variables": {}
+    },
+    {
       "nom": "suivi",
       "libelle": "suivi",
       "anciens": ["health.report", "trace.log"],
@@ -141,6 +159,60 @@
       "nom": "donnees",
       "libelle": "données",
       "anciens": ["data.erase", "data.purge"],
+      "variables": {}
+    },
+    {
+      "nom": "desambiguation",
+      "libelle": "question quand une déclaration est ambiguë",
+      "anciens": ["declarations.ask"],
+      "variables": {}
+    },
+    {
+      "nom": "prochains_rappels",
+      "libelle": "mes prochains rappels",
+      "anciens": ["reminders.upcoming"],
+      "variables": {}
+    },
+    {
+      "nom": "vocaux_groupe",
+      "libelle": "vocaux du groupe transcrits sans mention",
+      "anciens": ["voice.group_all"],
+      "variables": {}
+    },
+    {
+      "nom": "absences_grand_menage",
+      "libelle": "grand ménage réparti entre les présents",
+      "anciens": ["absences.cleaning"],
+      "variables": {}
+    },
+    {
+      "nom": "remplacants",
+      "libelle": "recherche d'un remplaçant pour un tour du quotidien",
+      "anciens": ["replacement.search"],
+      "variables": {}
+    },
+    {
+      "nom": "remplacants_grand_menage",
+      "libelle": "recherche d'un remplaçant pour un tour du grand ménage",
+      "anciens": ["replacement.cleaning"],
+      "variables": {}
+    },
+    {
+      "nom": "regroupement",
+      "libelle": "un seul message par personne et par moment",
+      "anciens": ["messages.regroupement"],
+      "variables": {}
+    },
+    {
+      "nom": "aspirateur_jour_meme",
+      "libelle": "aspirateur d'entretien, trois messages le jour même",
+      "anciens": ["messages.aspirateur_jour_meme"],
+      "variables": {}
+    },
+    {
+      "nom": "vacances",
+      "libelle": "vacances et une seule personne restante",
+      "anciens": ["absences.holiday"],
       "variables": {}
     }
   ]

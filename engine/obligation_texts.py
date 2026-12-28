@@ -89,9 +89,11 @@ def eve_text(name, target_day, replaced=None):
     return check_body(text)
 
 
-def planning_text(holders):
+def planning_text(holders, omit_empty=False):
     """Répartition de la semaine dans le groupe. holders : sept prénoms,
-    du lundi au dimanche."""
+    du lundi au dimanche. omit_empty (E04 T5, vacances) : un jour sans titulaire
+    (texte vide) est omis du message ; au moins un jour doit rester. Sans
+    cette option, un prénom vide est refusé, comme avant."""
 
     if not isinstance(holders, (list, tuple)) or len(holders) != 7:
         raise ValueError("Sept titulaires attendus, du lundi au dimanche.")
@@ -99,11 +101,17 @@ def planning_text(holders):
     parts = []
 
     for weekday, name in zip(WEEKDAYS, holders):
+        if omit_empty and isinstance(name, str) and not name.strip():
+            continue
+
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Prénom obligatoire.")
 
         label = weekday.capitalize() if not parts else weekday
         parts.append(f"{label} {name.strip()}")
+
+    if not parts:
+        raise ValueError("Prénom obligatoire.")
 
     return check_body(PLANNING_TEMPLATE.format(days=", ".join(parts)))
 
@@ -286,6 +294,14 @@ OVERDUE_TEMPLATE = (
     "{name}, la tâche {noun} du grand ménage n'a pas été notée comme faite. "
     "Si c'est fait, dis-le-moi ici."
 )
+# Plusieurs tâches (E02 story 2.3) : une tâche par ligne, précédée d'un
+# tiret, avec les libellés habituels. Les retours à la ligne passent check_body
+# (ni deux-points, ni limite de ligne) et le contrôle d'envoi de l'agent.
+OVERDUE_PLURAL_TEMPLATE = (
+    "{name}, ces tâches du grand ménage n'ont pas été notées comme faites.\n"
+    "{lines}\n"
+    "Si c'est fait, dis-le-moi ici."
+)
 MOP_BLOCKED_TEMPLATE = (
     "{name}, la serpillière attend que l'aspirateur soit passé, "
     "pense à le faire d'ici {day}."
@@ -315,17 +331,38 @@ def day_month(day):
 def overdue_text(name, task_code, deadline=None):
     """Tâche du grand ménage non notée faite le dimanche après l'échéance.
     deadline (AAAA-MM-JJ) : échéance du cycle (textiles compris dans la
-    salle de bain, cleaning_rules)."""
+    salle de bain, cleaning_rules).
 
-    if task_code not in OVERDUE_NOUNS:
-        raise ValueError(f"Tâche de grand ménage inconnue : {task_code!r}")
+    task_code : un code de tâche (texte d'avant, à l'identique) ou une liste
+    de codes (E02 story 2.3, un seul message par personne et par cycle : une
+    tâche par ligne précédée d'un tiret, dans l'ordre donné)."""
 
-    noun = OVERDUE_NOUNS[task_code]
+    codes = [task_code] if isinstance(task_code, str) else list(task_code)
 
-    if deadline is not None and includes_textiles(task_code, _iso_day(deadline)):
-        noun = OVERDUE_TEXTILES_NOUN
+    if not codes:
+        raise ValueError("Aucune tâche de grand ménage à citer.")
 
-    return check_body(OVERDUE_TEMPLATE.format(name=_name(name), noun=noun))
+    for code in codes:
+        if code not in OVERDUE_NOUNS:
+            raise ValueError(f"Tâche de grand ménage inconnue : {code!r}")
+
+    textiles = deadline is not None
+    nouns = []
+
+    for code in codes:
+        noun = OVERDUE_NOUNS[code]
+
+        if textiles and includes_textiles(code, _iso_day(deadline)):
+            noun = OVERDUE_TEXTILES_NOUN
+
+        nouns.append(noun)
+
+    if len(nouns) == 1:
+        return check_body(OVERDUE_TEMPLATE.format(name=_name(name), noun=nouns[0]))
+
+    lines = "\n".join(f"- {noun}" for noun in nouns)
+
+    return check_body(OVERDUE_PLURAL_TEMPLATE.format(name=_name(name), lines=lines))
 
 
 def mop_blocked_text(name, deadline_day):

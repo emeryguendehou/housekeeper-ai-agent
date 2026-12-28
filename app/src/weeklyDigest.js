@@ -1,5 +1,13 @@
 // P13 : bilan du dimanche dans le groupe, et bilan du mois le premier dimanche.
 //
+// E02 story 2.8 : un bilan ne part que s'il y a quelque chose à dire.
+// - le bilan de cycle ne part que le dimanche qui suit une échéance du grand
+//   ménage, quand au moins une tâche de ce cycle est faite ; un dimanche sans
+//   échéance, ou une échéance sans aucune tâche faite, n'en donne aucun ;
+// - le bilan du mois ne part que si au moins une tâche a été faite dans le
+//   mois, et jamais réduit aux tours à venir : les tours à venir s'ajoutent à
+//   un bilan, ils n'en font jamais un à eux seuls ;
+//
 // - ce qui a été fait du dimanche précédent au samedi, par personne (ordre
 //   fixe, sans compte ni classement), puis les tours à venir ;
 // - le premier dimanche du mois, en plus, le mois écoulé pour toute la maison,
@@ -20,7 +28,7 @@
 import { basculeActive } from './tours/lecture.js';
 import { readFileSync } from 'node:fs';
 
-import { currentCompletion } from './completionFlow.js';
+import { currentCompletion, listCycles } from './completionFlow.js';
 import { DEEDS, doneLines, longDay } from './doneAnnounce.js';
 import { greetDelivery, readParticipants } from './greeting.js';
 import {
@@ -290,17 +298,93 @@ export function upcomingLines(db, day, obligationsFile = OBLIGATIONS_FILE) {
   return lines;
 }
 
-// Texte complet du dimanche, ou null s'il n'y a rien à dire.
+// Une échéance du grand ménage est tombée entre le dimanche précédent et le
+// samedi, et au moins une tâche de ce cycle est faite (jusqu'au samedi inclus).
+// L'échéance est l'échéance effective : avancée par une fête, elle reste dans la
+// semaine du cycle. Au moindre doute (cycles illisibles), faux : un bilan en
+// moins vaut mieux qu'un bilan de trop.
+export function cycleBilanDue(db, day) {
+  const from = shiftDay(day, -7);
+  const to = shiftDay(day, -1);
+
+  try {
+    return listCycles(db).some((cycle) => cycle.deadline >= from && cycle.deadline <= to &&
+      cycle.tasks.some((task) => {
+        const doneDay = task.status === 'completed' && task.completed_at
+          ? parisDayOf(task.completed_at)
+          : null;
+
+        return doneDay !== null && doneDay <= to;
+      }));
+  } catch {
+    return false;
+  }
+}
+
+// Texte complet du dimanche, ou null s'il n'y a rien à dire. Les tours à venir
+// ne suffisent jamais : ils ne s'ajoutent qu'à un bilan qui dit déjà quelque
+// chose (E02 story 2.8).
 export function digestBody(db, {
   day, weekly = true, monthly = false, obligationsFile = OBLIGATIONS_FILE
 }) {
+  const said = [
+    ...(weekly && cycleBilanDue(db, day) ? weeklyLines(db, day) : []),
+    ...(monthly && isFirstSundayOfMonth(day) ? monthlyLines(db, day) : [])
+  ];
+
+  if (!said.length) return null;
+
   const lines = [
-    ...(weekly ? weeklyLines(db, day) : []),
-    ...(monthly && isFirstSundayOfMonth(day) ? monthlyLines(db, day) : []),
+    ...said,
     ...(weekly ? upcomingLines(db, day, obligationsFile) : [])
   ];
 
-  return lines.length ? lines.join('\n').replaceAll(':', ' ') : null;
+  return lines.join('\n').replaceAll(':', ' ');
+}
+
+// Prochain dimanche où un bilan peut partir, d'après la cadence du grand
+// ménage (fichier des obligations, bloc grand_menage) et le premier dimanche du mois. Le bilan ne
+// part que s'il y a quelque chose à dire : cette date n'est qu'une possibilité.
+// Rend null si la cadence est illisible. today : jour AAAA-MM-JJ de la demande.
+export function nextBilanSunday(db, today, {
+  weekly = true, monthly = false, firstSunday = null, obligationsFile = OBLIGATIONS_FILE
+} = {}) {
+  let anchor;
+  let interval;
+
+  try {
+    const block = loadObligationConfig(obligationsFile).grand_menage;
+
+    anchor = block.anchor;
+    interval = block.interval_days;
+  } catch {
+    return null;
+  }
+
+  if (!DAY_RE.test(anchor) || !Number.isInteger(interval) || interval < 7) return null;
+
+  const sent = new Set(
+    tablePresent(db, 'hk_digest')
+      ? db.prepare('SELECT delivery_day FROM hk_digest').all().map((row) => row.delivery_day)
+      : []
+  );
+  let sunday = shiftDay(today, (7 - dayOfWeek(today)) % 7);
+
+  if (firstSunday && sunday < firstSunday) sunday = firstSunday;
+
+  for (let step = 0; step < 60; step += 1, sunday = shiftDay(sunday, 7)) {
+    if (sent.has(sunday)) continue;
+
+    const gap = Math.round(
+      (Date.parse(`${shiftDay(sunday, -7)}T12:00:00Z`) - Date.parse(`${anchor}T12:00:00Z`)) / 86_400_000
+    );
+    const afterCycle = weekly && gap >= 0 && gap % interval === 0;
+    const monthDay = monthly && isFirstSundayOfMonth(sunday);
+
+    if (afterCycle || monthDay) return sunday;
+  }
+
+  return null;
 }
 
 export function digestContent(db, body, participants) {

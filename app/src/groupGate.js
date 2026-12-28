@@ -64,7 +64,10 @@ export const GROUP_WRITE_TOOL_NAMES = Object.freeze(new Set([
   'cancel_exchange',
   // C3 : remplacement et contestation, même condition agreements.group.
   'declare_cleaning_done_for_other',
-  'contest_cleaning_attestation'
+  'contest_cleaning_attestation',
+  // E04 T3 : réponse à la question du groupe quand personne n'a pris le tour. Déclaré seulement si la fonction
+  // remplacants est allumée, et exécuté seulement par un destinataire de la demande.
+  'answer_replacement_request'
 ]));
 
 export const GROUP_READ_TOOL_NAMES = Object.freeze(new Set([

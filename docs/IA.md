@@ -12,7 +12,7 @@ Un agent n'est utile ici que pour le langage. Le calendrier, l'équité et les d
 
 ## Outils exposés au modèle
 
-Chaque outil correspond à une action métier : consulter les tâches ou les tours, signaler qu'une tâche est faite, annuler, proposer un échange, répondre à une demande, enregistrer une décision du foyer, chercher dans l'historique, régler ses rappels. Ce sont des fonctions ciblées : il n'existe ni outil d'exécution de code, ni requête SQL libre, ni appel web.
+Chaque outil correspond à une action métier : consulter les tâches ou les tours, signaler qu'une tâche est faite, annuler, proposer un échange, répondre à une demande, enregistrer une décision du foyer, chercher dans l'historique, régler ses rappels, déclarer une absence, demander un remplaçant, connaître ses prochains rappels. Les outils des fonctions éteintes ne sont pas présentés au modèle. Ce sont des fonctions ciblées : il n'existe ni outil d'exécution de code, ni requête SQL libre, ni appel web.
 
 ## Contexte et mémoire
 
@@ -31,7 +31,7 @@ Chaque outil correspond à une action métier : consulter les tâches ou les tou
 
 ## Voix
 
-`whisper.cpp` tourne dans un conteneur sans accès à Internet ; l'audio ne touche pas le disque. Un filtre rejette les transcriptions vides, répétées ou inventées. Sous un seuil de confiance, l'agent cite ce qu'il a entendu et demande confirmation.
+`whisper.cpp` tourne dans un conteneur sans accès à Internet ; l'audio ne touche pas le disque. Un filtre rejette les transcriptions vides, répétées ou inventées. Sous un seuil de confiance, l'agent cite ce qu'il a entendu et demande confirmation. Dans le groupe, un vocal qui ne s'adresse pas à l'agent n'est transcrit que si la fonction `vocaux_groupe` est allumée ; si elle est allumée, un vocal non retenu ou non compris ne provoque aucune réponse, et rien n'est gardé quand le filtre ne retient pas le message.
 
 ## Classificateur Laya (optionnel)
 

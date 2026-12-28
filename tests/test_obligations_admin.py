@@ -1228,6 +1228,21 @@ class InertTests(unittest.TestCase):
             # un message qui indique la commande migrate à lancer ; aucun import.
             ROOT / "app" / "src" / "groupIdentity.js",
             ROOT / "scripts" / "hk_etat.py",
+            # E04 T1 : script d'essai sur une copie, il lance obligations_admin.py
+            # (aperçu des messages) par sous-processus ; aucun import.
+            ROOT / "scripts" / "essai_absences.sh",
+            # E03 lot 1 : même principe, script d'essai sur une copie (aperçu des messages
+            # par sous-processus, aucun import).
+            ROOT / "scripts" / "essai_lot1.sh",
+            # E02 story 2.6 : même principe, script d'essai du regroupement sur une copie
+            # (préparation des messages d'obligations par sous-processus, aucun import).
+            ROOT / "scripts" / "essai_regroupement.sh",
+            # E02 story 2.7 : même principe, script d'essai de l'aspirateur le jour même sur une copie
+            # (préparation des messages d'obligations par sous-processus, aucun import).
+            ROOT / "scripts" / "essai_aspirateur_jour_meme.sh",
+            # E04 T5 : même principe, script d'essai des vacances sur une copie (aperçu des messages par
+            # sous-processus, aucun import).
+            ROOT / "scripts" / "essai_vacances.sh",
             # P12 : l'agent prend l'empreinte des fichiers de règles de
             # config/ (journal d'audit) ; lecture seule, aucun import.
             ROOT / "app" / "src" / "auditState.js",

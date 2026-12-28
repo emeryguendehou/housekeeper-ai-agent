@@ -8,13 +8,22 @@
 // - supprime ses échanges privés : hk_conversation_log (conversation privée,
 //   réactions en contexte comprises) et ses références, agent_turns de sa
 //   conversation privée, vocaux gardés pour les essais ;
+// - efface aussi les dates de ses absences (INV-11, E04) : les lignes restent (leurs numéros sont cités par le
+//   journal des tours), les dates deviennent neutres et l'absence est marquée annulée, donc elle ne compte plus ;
+//   le texte de confirmation de ses outils d'absence est vidé dans le journal des écritures d'outils ; la clé de
+//   chaque absence dans le suivi (identifiant de la conversation, empreinte des dates, jour du retour) devient une
+//   valeur neutre et unique « efface-<numéro> » ;
+// - efface la date « jusqu'à quand » de ses recherches de remplaçant (E04, remplacementsEffacement.js) ;
 // - ne touche jamais aux tâches, tours, déclarations, journaux d'audit, aux
 //   échanges du groupe ni aux données d'un autre ;
 // - interrupteur data.erase (fermé par défaut) ; hk_erasure_log garde la date
 //   et les nombres, jamais un texte ni un numéro.
 
+import { ABSENCE_TOOL_NAMES } from './absencesOutils.js';
 import { foldText } from './groupGate.js';
 import { loadSwitches } from './obligations.js';
+import { effacerRemplacementsDuMembre } from './remplacementsEffacement.js';
+import { absencesAEffacer, effacerAbsencesDuMembre } from './tours/absences.js';
 
 export const ERASE_SWITCH = 'data.erase';
 export const CONFIRM_TTL_MS = 10 * 60 * 1000;
@@ -25,6 +34,16 @@ export const ERASE_TEXTS = Object.freeze({
     'C\'est définitif. Les tâches, les tours et les déclarations restent. ' +
     'Les messages restent sur vos téléphones et dans les anciennes sauvegardes du PC. ' +
     'Pour confirmer, écris « oui efface » dans les 10 minutes.',
+  // Variantes, seulement pour une personne qui a des absences déclarées (jamais sinon).
+  confirmAbsences:
+    'Je peux effacer tes échanges privés avec moi (historique, réactions et vocaux gardés) ' +
+    'et les dates de tes absences, qui ne compteront plus. ' +
+    'C\'est définitif. Les tâches, les tours et les déclarations restent. ' +
+    'Les messages restent sur vos téléphones et dans les anciennes sauvegardes du PC. ' +
+    'Pour confirmer, écris « oui efface » dans les 10 minutes.',
+  doneAbsences:
+    'C\'est effacé. Les dates de tes absences ne comptent plus, les tours qu\'elles avaient déplacés te reviennent ' +
+    'tant que leur rappel n\'est pas parti à un autre. Les tâches et les déclarations ne changent pas.',
   done: 'C\'est effacé. Les tâches, les tours et les déclarations ne changent pas.',
   cancelled: 'Rien n\'est effacé.',
   writeRequest: 'Pour effacer tes données, écris-moi « efface mes données ».',
@@ -64,9 +83,20 @@ export function initializeDataErasure(db) {
       happened_at TEXT NOT NULL,
       conversation_lines INTEGER NOT NULL,
       turns INTEGER NOT NULL,
-      voice_files INTEGER NOT NULL
+      voice_files INTEGER NOT NULL,
+      absences INTEGER NOT NULL DEFAULT 0
     );
   `);
+  migrerJournalEffacement(db);
+}
+
+// Migration explicite du journal d'effacement (E04) : la colonne `absences` est ajoutée au démarrage de l'agent aux
+// bases qui ont déjà la table, jamais pendant un effacement. Additive, idempotente (rejouer ne change rien), valeur 0
+// pour les lignes existantes.
+export function migrerJournalEffacement(db) {
+  if (!db.prepare('PRAGMA table_info(hk_erasure_log)').all().some((colonne) => colonne.name === 'absences')) {
+    db.exec('ALTER TABLE hk_erasure_log ADD COLUMN absences INTEGER NOT NULL DEFAULT 0');
+  }
 }
 
 // Fermé en cas de doute.
@@ -118,12 +148,32 @@ function eraseRows(db, { memberId, chatKeys, now }) {
       for (const key of keys) counts.turns += Number(remove.run(key).changes);
     }
 
+    // Dates d'absence (E04) : sans absence déclarée, rien n'est touché ni compté.
+    const absences = effacerAbsencesDuMembre(db, { membreId: memberId, stamp: now.toISOString() });
+
+    if (absences && present(db, 'hk_tool_actions') && keys.length) {
+      db.prepare(`
+        UPDATE hk_tool_actions SET result_json = '{}'
+        WHERE tool_name IN (${ABSENCE_TOOL_NAMES.map(() => '?').join(', ')})
+          AND owner_jid IN (${keys.map(() => '?').join(', ')}) AND result_json != '{}'
+      `).run(...ABSENCE_TOOL_NAMES, ...keys);
+    }
+
+    // Recherches de remplaçant (E04) : la date « jusqu'à quand » et toute clé qui garde l'identifiant de la conversation.
+    const remplacements = effacerRemplacementsDuMembre(db, { membreId: memberId });
+
     db.prepare('DELETE FROM hk_erase_request WHERE member_id = ?').run(memberId);
+
     db.prepare(`
       INSERT INTO hk_erasure_log
-        (member_id, happened_at, conversation_lines, turns, voice_files)
-      VALUES (?, ?, ?, ?, 0)
-    `).run(memberId, now.toISOString(), counts.lines, counts.turns);
+        (member_id, happened_at, conversation_lines, turns, voice_files, absences)
+      VALUES (?, ?, ?, ?, 0, ?)
+    `).run(memberId, now.toISOString(), counts.lines, counts.turns, absences);
+
+    if (absences) counts.absences = absences;
+
+    if (remplacements) counts.remplacements = remplacements;
+
     db.exec('COMMIT');
   } catch (error) {
     db.exec('ROLLBACK');
@@ -172,7 +222,11 @@ export function handleErasure(db, {
       `).run(files, memberId);
     }
 
-    return { reply: ERASE_TEXTS.done, erased: true, counts: { ...counts, voice: files } };
+    return {
+      reply: counts.absences ? ERASE_TEXTS.doneAbsences : ERASE_TEXTS.done,
+      erased: true,
+      counts: { ...counts, voice: files }
+    };
   }
 
   if (row) forget();
@@ -185,7 +239,10 @@ export function handleErasure(db, {
       'INSERT INTO hk_erase_request (member_id, requested_at) VALUES (?, ?)'
     ).run(memberId, now.toISOString());
 
-    return { reply: ERASE_TEXTS.confirm, erased: false };
+    return {
+      reply: absencesAEffacer(db, memberId) ? ERASE_TEXTS.confirmAbsences : ERASE_TEXTS.confirm,
+      erased: false
+    };
   }
 
   if (kind === 'refuse' && pending) return { reply: ERASE_TEXTS.cancelled, erased: false };

@@ -1,0 +1,350 @@
+{
+ "scenarios": [
+  {
+   "nom": "fin_decembre",
+   "maintenant": "2026-12-28T08:00:00Z",
+   "jours": 8,
+   "setup": [
+    "CREATE TABLE hk_comms_changes (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            operation_key TEXT NOT NULL\n                REFERENCES hk_comms_ops(operation_key),\n            table_name TEXT NOT NULL,\n            row_key TEXT NOT NULL,\n            before_json TEXT,\n            after_json TEXT,\n            happened_at TEXT NOT NULL\n        );",
+    "CREATE TABLE hk_comms_ops (\n            operation_key TEXT PRIMARY KEY,\n            kind TEXT NOT NULL CHECK(kind IN (\n                'identity_import',\n                'enable_delivery', 'pause', 'resume', 'revert'\n            )),\n            payload_json TEXT NOT NULL,\n            reason TEXT NOT NULL CHECK(reason != ''),\n            token TEXT NOT NULL,\n            applied_at TEXT NOT NULL,\n            reverted_by TEXT\n                REFERENCES hk_comms_ops(operation_key)\n        );",
+    "CREATE TABLE hk_completion_reversals (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          task_id TEXT NOT NULL REFERENCES tm_tasks(id),\n          generation INTEGER NOT NULL CHECK(generation >= 0),\n          original_event_key TEXT NOT NULL,\n          before_json TEXT NOT NULL,\n          attestation_json TEXT,\n          reversed_by TEXT NOT NULL,\n          role TEXT NOT NULL\n            CHECK(role IN ('declarant','witness','responsible','admin')),\n          source_ref TEXT,\n          operation_key TEXT REFERENCES ob_admin_ops(operation_key),\n          reversed_at TEXT NOT NULL,\n          UNIQUE(task_id, generation),\n          CHECK((role = 'admin') = (operation_key IS NOT NULL)));",
+    "CREATE TABLE hk_conversation_log (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          scope TEXT NOT NULL CHECK(scope IN ('private','group')),\n          conversation_member_id INTEGER REFERENCES members(id),\n          author_member_id INTEGER REFERENCES members(id),\n          msg_ref TEXT UNIQUE,\n          text TEXT NOT NULL CHECK(length(text) BETWEEN 1 AND 4000),\n          norm_text TEXT NOT NULL,\n          created_at TEXT NOT NULL,\n          CHECK((scope = 'private') = (conversation_member_id IS NOT NULL)));",
+    "CREATE TABLE hk_group_gate_stats (\n          day TEXT NOT NULL\n            CHECK(day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),\n          mode TEXT NOT NULL CHECK(mode IN ('shadow','live')),\n          outcome TEXT NOT NULL\n            CHECK(outcome GLOB '[a-z]*' AND outcome NOT GLOB '*[^a-z_]*'\n                  AND length(outcome) <= 40),\n          reason TEXT NOT NULL\n            CHECK(reason GLOB '[a-z]*' AND reason NOT GLOB '*[^a-z0-9_]*'\n                  AND length(reason) <= 40),\n          count INTEGER NOT NULL CHECK(count >= 1),\n          PRIMARY KEY (day, mode, outcome, reason));",
+    "CREATE TABLE hk_member_identity (\n            member_id INTEGER PRIMARY KEY\n                REFERENCES members(id),\n            lid_jid TEXT UNIQUE,\n            status TEXT NOT NULL CHECK(status IN (\n                'configured', 'verified', 'revoked'\n            )),\n            verified_at TEXT,\n            intro_sent_at TEXT,\n            private_delivery_enabled INTEGER NOT NULL DEFAULT 0\n                CHECK(private_delivery_enabled IN (0, 1)),\n            updated_at TEXT NOT NULL\n        );",
+    "INSERT INTO \"hk_member_identity\" VALUES(1,NULL,'verified',NULL,NULL,1,'x');",
+    "INSERT INTO \"hk_member_identity\" VALUES(2,NULL,'verified',NULL,NULL,1,'x');",
+    "INSERT INTO \"hk_member_identity\" VALUES(3,NULL,'verified',NULL,NULL,1,'x');",
+    "CREATE TABLE hk_reactions (\n          reaction_key TEXT PRIMARY KEY\n            CHECK(reaction_key GLOB 'react:*' OR reaction_key GLOB 'unreact:*'),\n          chat_kind TEXT NOT NULL CHECK(chat_kind IN ('private','group')),\n          target_key_json TEXT NOT NULL,\n          emoji TEXT NOT NULL CHECK(emoji IN ('✅','')),\n          status TEXT NOT NULL\n            CHECK(status IN ('reserved','sent','ambiguous','skipped')),\n          status_reason TEXT,\n          covers_json TEXT,\n          created_at TEXT NOT NULL,\n          updated_at TEXT NOT NULL,\n          CHECK((reaction_key GLOB 'react:*') = (emoji = '✅')));",
+    "CREATE TABLE hk_reminder_preferences (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    owner_jid TEXT NOT NULL,\n    mode TEXT NOT NULL,\n    scope TEXT NOT NULL,\n    start_date TEXT,\n    end_date TEXT,\n    weekday INTEGER,\n    reason TEXT,\n    source_message_key TEXT NOT NULL,\n    created_at TEXT NOT NULL,\n    revoked_at TEXT\n);",
+    "CREATE TABLE hk_settings (\n            name TEXT PRIMARY KEY,\n            value TEXT NOT NULL\n        );",
+    "INSERT INTO \"hk_settings\" VALUES('delivery_paused','false');",
+    "CREATE TABLE hk_task_attestations (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            task_id TEXT NOT NULL UNIQUE,\n            cycle_sunday TEXT NOT NULL,\n            witness TEXT NOT NULL,\n            responsible TEXT NOT NULL,\n            source_message_key TEXT NOT NULL,\n            created_at TEXT NOT NULL,\n            CHECK(witness != responsible)\n        );",
+    "CREATE TABLE members (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL UNIQUE,\n    whatsapp_id TEXT UNIQUE,\n    active INTEGER NOT NULL DEFAULT 1\n        CHECK(active IN (0, 1))\n);",
+    "INSERT INTO \"members\" VALUES(1,'Alex','33600000001@s.whatsapp.net',1);",
+    "INSERT INTO \"members\" VALUES(2,'Bruno','33600000002@s.whatsapp.net',1);",
+    "INSERT INTO \"members\" VALUES(3,'Chris','33600000003@s.whatsapp.net',1);",
+    "CREATE TABLE nm_admin_changes (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            operation_key TEXT NOT NULL\n                REFERENCES nm_admin_ops(operation_key),\n            table_name TEXT NOT NULL,\n            row_key TEXT NOT NULL,\n            before_json TEXT,\n            after_json TEXT,\n            happened_at TEXT NOT NULL\n        );",
+    "CREATE TABLE nm_admin_ops (\n            operation_key TEXT PRIMARY KEY,\n            kind TEXT NOT NULL CHECK(kind IN (\n                'delivery_resolve', 'revert'\n            )),\n            payload_json TEXT NOT NULL,\n            reason TEXT NOT NULL CHECK(reason != ''),\n            token TEXT NOT NULL,\n            applied_at TEXT NOT NULL,\n            reverted_by TEXT\n                REFERENCES nm_admin_ops(operation_key)\n        );",
+    "CREATE TABLE nm_delivery (\n            delivery_key TEXT PRIMARY KEY\n                CHECK(delivery_key LIKE 'prod:%'),\n            kind TEXT NOT NULL CHECK(kind IN (\n                'introduction', 'cleaning_announcement',\n                'cleaning_assignment', 'cleaning_reminder',\n                'attestation_notice', 'verification_followup'\n            )),\n            audience TEXT NOT NULL\n                CHECK(audience IN ('group', 'member')),\n            member_id INTEGER REFERENCES members(id),\n            cycle_sunday TEXT,\n            delivery_day TEXT NOT NULL,\n            task_ids TEXT NOT NULL,\n            fingerprint TEXT NOT NULL,\n            body TEXT NOT NULL\n                CHECK(length(body) BETWEEN 1 AND 1500),\n            preference_applies INTEGER NOT NULL\n                CHECK(preference_applies IN (0, 1)),\n            priority INTEGER NOT NULL DEFAULT 0,\n            status TEXT NOT NULL DEFAULT 'planned' CHECK(status IN (\n                'planned', 'reserved', 'sent',\n                'ambiguous', 'skipped', 'expired'\n            )),\n            status_reason TEXT,\n            message_id TEXT,\n            created_at TEXT NOT NULL,\n            updated_at TEXT NOT NULL,\n            reserved_at TEXT,\n            sent_at TEXT,\n            CHECK(\n                (kind = 'cleaning_announcement'\n                    AND audience = 'group' AND member_id IS NULL)\n                OR (kind != 'cleaning_announcement'\n                    AND audience = 'member' AND member_id IS NOT NULL)\n            ),\n            CHECK(preference_applies = (kind = 'cleaning_reminder'))\n        );",
+    "CREATE TABLE nm_delivery_log (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            delivery_key TEXT NOT NULL\n                REFERENCES nm_delivery(delivery_key),\n            event TEXT NOT NULL CHECK(event IN (\n                'planned', 'refreshed', 'replanned', 'reserved',\n                'sent', 'ambiguous', 'skipped', 'expired',\n                'simulated', 'resolved_sent', 'requeued'\n            )),\n            reason TEXT,\n            happened_at TEXT NOT NULL\n        );",
+    "CREATE TABLE nm_delivery_variant (\n            delivery_key TEXT NOT NULL\n                REFERENCES nm_delivery(delivery_key),\n            task_ids TEXT NOT NULL,\n            fingerprint TEXT NOT NULL,\n            body TEXT NOT NULL\n                CHECK(length(body) BETWEEN 1 AND 1500),\n            PRIMARY KEY (delivery_key, task_ids)\n        );",
+    "CREATE TABLE nm_sender_lease (\n            id INTEGER PRIMARY KEY CHECK(id = 1),\n            instance_id TEXT NOT NULL,\n            expires_at TEXT NOT NULL\n        );",
+    "CREATE TABLE ob_admin_changes (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          operation_key TEXT NOT NULL REFERENCES ob_admin_ops(operation_key),\n          table_name TEXT NOT NULL, row_key TEXT NOT NULL,\n          before_json TEXT, after_json TEXT, happened_at TEXT NOT NULL);",
+    "CREATE TABLE ob_admin_ops (\n          operation_key TEXT PRIMARY KEY,\n          kind TEXT NOT NULL CHECK(kind GLOB '[a-z]*' AND kind NOT GLOB '*[^a-z_]*'),\n          payload_json TEXT NOT NULL,\n          reason TEXT NOT NULL CHECK(reason != ''),\n          token TEXT NOT NULL, applied_at TEXT NOT NULL,\n          reverted_by TEXT REFERENCES ob_admin_ops(operation_key));",
+    "INSERT INTO \"ob_admin_ops\" VALUES('op-test','switch','{}','test','t','2026-12-10T12:00:00+01:00',NULL);",
+    "CREATE TABLE ob_baselines (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          obligation TEXT NOT NULL,\n          after_event_id INTEGER NOT NULL,\n          operation_key TEXT NOT NULL REFERENCES ob_admin_ops(operation_key),\n          created_at TEXT NOT NULL);",
+    "CREATE TABLE ob_calendar_overrides (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          obligation TEXT NOT NULL, day TEXT NOT NULL, member TEXT NOT NULL,\n          origin TEXT NOT NULL CHECK(origin IN ('admin','agreement')),\n          agreement_id INTEGER, operation_key TEXT,\n          created_at TEXT NOT NULL, revoked_at TEXT);",
+    "INSERT INTO \"ob_calendar_overrides\" VALUES(1,'shutters','2026-12-31','Bruno','admin',NULL,'op-test','2026-12-10T12:00:00+01:00',NULL);",
+    "CREATE TABLE ob_delivery (\n          delivery_key TEXT PRIMARY KEY CHECK(delivery_key LIKE 'ob:%'),\n          obligation TEXT NOT NULL CHECK(obligation GLOB '[a-z]*' AND obligation NOT GLOB '*[^a-z_]*'),\n          kind TEXT NOT NULL CHECK(kind GLOB '[a-z]*' AND kind NOT GLOB '*[^a-z_]*'),\n          audience TEXT NOT NULL CHECK(audience IN ('group','member')),\n          member_id INTEGER REFERENCES members(id),\n          delivery_day TEXT NOT NULL,\n          not_before TEXT NOT NULL DEFAULT '10:00' CHECK(not_before >= '10:00' AND not_before < '21:00'),\n          state_ref TEXT NOT NULL,\n          body TEXT NOT NULL CHECK(length(body) BETWEEN 1 AND 1500 AND instr(body, ':') = 0),\n          preference_scope TEXT,\n          priority INTEGER NOT NULL DEFAULT 0,\n          created_by TEXT NOT NULL CHECK(created_by IN ('scheduler','agent','admin')),\n          status TEXT NOT NULL DEFAULT 'planned' CHECK(status IN\n            ('planned','reserved','sent','ambiguous','skipped','expired')),\n          status_reason TEXT, message_id TEXT,\n          created_at TEXT NOT NULL, updated_at TEXT NOT NULL, reserved_at TEXT, sent_at TEXT,\n          CHECK((audience = 'group' AND member_id IS NULL) OR (audience = 'member' AND member_id IS NOT NULL)));",
+    "CREATE TABLE ob_delivery_log (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          delivery_key TEXT NOT NULL REFERENCES ob_delivery(delivery_key),\n          event TEXT NOT NULL CHECK(event GLOB '[a-z]*' AND event NOT GLOB '*[^a-z_]*'),\n          reason TEXT, happened_at TEXT NOT NULL);",
+    "CREATE TABLE ob_event_voids (\n          event_id INTEGER PRIMARY KEY REFERENCES ob_events(id),\n          voided_by TEXT NOT NULL,\n          role TEXT NOT NULL CHECK(role IN ('declarant','performer','admin')),\n          source_ref TEXT, operation_key TEXT REFERENCES ob_admin_ops(operation_key),\n          voided_at TEXT NOT NULL);",
+    "CREATE TABLE ob_events (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          event_key TEXT NOT NULL UNIQUE,\n          obligation TEXT NOT NULL CHECK(obligation GLOB '[a-z]*' AND obligation NOT GLOB '*[^a-z_]*'),\n          action TEXT NOT NULL CHECK(action IN ('done','need')),\n          day TEXT NOT NULL CHECK(day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),\n          performed_by TEXT,\n          declared_by TEXT NOT NULL,\n          holder_before TEXT,\n          source TEXT NOT NULL CHECK(source IN ('seed','private','group','admin')),\n          source_ref TEXT,\n          operation_key TEXT REFERENCES ob_admin_ops(operation_key),\n          created_at TEXT NOT NULL,\n          CHECK((action = 'done') = (performed_by IS NOT NULL)),\n          CHECK((source IN ('seed','admin')) = (operation_key IS NOT NULL)));",
+    "CREATE TABLE ob_sender_lease (\n          id INTEGER PRIMARY KEY CHECK(id = 1), instance_id TEXT NOT NULL, expires_at TEXT NOT NULL);",
+    "CREATE TABLE ob_switches (\n          name TEXT PRIMARY KEY CHECK(name GLOB '[a-z]*' AND name NOT GLOB '*[^a-z_.]*'),\n          enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),\n          operation_key TEXT NOT NULL REFERENCES ob_admin_ops(operation_key),\n          updated_at TEXT NOT NULL);",
+    "INSERT INTO \"ob_switches\" VALUES('obligations.prepare',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('laundry.reminders',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('vacuum_regular.reminders',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('bins.retard',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('dishwasher.retard',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('shutters.reminders',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('shutters.planning',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "CREATE TABLE tg_admin_changes (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            table_name TEXT NOT NULL,\n            row_key TEXT NOT NULL,\n            before_json TEXT,\n            after_json TEXT,\n            happened_at TEXT NOT NULL\n        );",
+    "CREATE TABLE tg_admin_ops (\n            operation_key TEXT PRIMARY KEY,\n            kind TEXT NOT NULL CHECK(kind IN (\n                'cancel_cycle', 'freeze_plan',\n                'reassign', 'override', 'revert'\n            )),\n            payload_json TEXT NOT NULL,\n            reason TEXT NOT NULL CHECK(reason != ''),\n            token TEXT NOT NULL,\n            applied_at TEXT NOT NULL,\n            reverted_by TEXT\n                REFERENCES tg_admin_ops(operation_key)\n        );",
+    "CREATE TABLE tg_cycle_allocations (\n            cycle_sunday TEXT NOT NULL\n                CHECK(cycle_sunday GLOB\n                      '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),\n            member_name TEXT NOT NULL,\n            heavy_code TEXT NOT NULL\n                CHECK(heavy_code IN ('bathroom', 'kitchen', 'common')),\n            light_code TEXT NOT NULL\n                CHECK(light_code IN ('toilets', 'vacuum_deep', 'mop')),\n            generator_version TEXT NOT NULL,\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            frozen_at TEXT NOT NULL,\n            PRIMARY KEY (cycle_sunday, member_name),\n            UNIQUE (cycle_sunday, heavy_code),\n            UNIQUE (cycle_sunday, light_code)\n        );",
+    "CREATE TABLE tg_cycle_labels (\n            cycle_sunday TEXT PRIMARY KEY\n                REFERENCES tg_cycle_overrides(cycle_sunday),\n            holiday_label TEXT NOT NULL\n                CHECK(length(holiday_label) BETWEEN 1 AND 80\n                      AND instr(holiday_label, ':') = 0),\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            created_at TEXT NOT NULL\n        );",
+    "CREATE TABLE tg_cycle_overrides (\n            cycle_sunday TEXT PRIMARY KEY,\n            deadline_day TEXT NOT NULL,\n            kind TEXT NOT NULL CHECK(kind IN ('holiday')),\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            created_at TEXT NOT NULL,\n            CHECK(deadline_day > cycle_sunday)\n        );",
+    "CREATE TABLE tg_rotation_meta (\n            id INTEGER PRIMARY KEY CHECK(id = 1),\n            anchor_sunday TEXT NOT NULL,\n            interval_days INTEGER NOT NULL\n                CHECK(interval_days IN (7, 14)),\n            base_sunday TEXT NOT NULL,\n            heavy_codes TEXT NOT NULL,\n            light_codes TEXT NOT NULL,\n            pairing TEXT NOT NULL\n                CHECK(pairing IN ('vary', 'fixed')),\n            previous_sunday TEXT NOT NULL,\n            previous_allocation_json TEXT NOT NULL,\n            previous_source TEXT NOT NULL\n                CHECK(previous_source != ''),\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            frozen_at TEXT NOT NULL\n        );",
+    "CREATE TABLE tg_rotation_plan (\n            slot INTEGER NOT NULL CHECK(slot IN (0, 1, 2)),\n            member_name TEXT NOT NULL,\n            heavy_code TEXT NOT NULL,\n            light_code TEXT NOT NULL,\n            PRIMARY KEY (slot, member_name),\n            UNIQUE (slot, heavy_code),\n            UNIQUE (slot, light_code),\n            UNIQUE (member_name, heavy_code),\n            UNIQUE (member_name, light_code)\n        );",
+    "CREATE TABLE tm_events (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    event_key TEXT NOT NULL UNIQUE,\n    task_id TEXT NOT NULL REFERENCES tm_tasks(id),\n    action TEXT NOT NULL CHECK(action IN ('created','started','completed','cancelled')),\n    actor TEXT,\n    happened_at TEXT NOT NULL\n);",
+    "CREATE TABLE tm_tasks (\n    id TEXT PRIMARY KEY,\n    task_code TEXT NOT NULL,\n    assigned_to TEXT,\n    due_at TEXT,\n    status TEXT NOT NULL DEFAULT 'pending'\n       CHECK(status IN ('pending','in_progress','completed','cancelled')),\n    cleaning INTEGER NOT NULL CHECK(cleaning IN (0,1)),\n    created_at TEXT NOT NULL,\n    updated_at TEXT NOT NULL,\n    completed_at TEXT,\n    completed_by TEXT,\n    CHECK(task_code != ''),\n    CHECK (status != 'completed' OR (completed_at IS NOT NULL AND completed_by IS NOT NULL))\n);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:bathroom','bathroom','Alex','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:bathroom','bathroom','Alex','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:toilets','toilets','Alex','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:toilets','toilets','Alex','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:kitchen','kitchen','Bruno','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:kitchen','kitchen','Bruno','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:vacuum_deep','vacuum_deep','Bruno','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:vacuum_deep','vacuum_deep','Bruno','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:common','common','Chris','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:common','common','Chris','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:mop','mop','Chris','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:mop','mop','Chris','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-27:bathroom','bathroom','Alex','2027-01-02T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-27:toilets','toilets','Alex','2027-01-02T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-27:kitchen','kitchen','Bruno','2027-01-02T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-27:vacuum_deep','vacuum_deep','Bruno','2027-01-02T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-27:common','common','Chris','2027-01-02T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-27:mop','mop','Chris','2027-01-02T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "CREATE INDEX nm_delivery_day ON nm_delivery(delivery_day, status);",
+    "CREATE INDEX nm_delivery_log_key ON nm_delivery_log(delivery_key, id);",
+    "CREATE INDEX ob_events_lookup\n          ON ob_events(obligation, action, id)\n        ;",
+    "CREATE UNIQUE INDEX ob_cal_override_active\n          ON ob_calendar_overrides(obligation, day) WHERE revoked_at IS NULL\n        ;",
+    "CREATE INDEX hk_conv_private\n          ON hk_conversation_log(scope, conversation_member_id, created_at)\n        ;",
+    "CREATE INDEX hk_conv_time\n          ON hk_conversation_log(scope, created_at)\n        ;",
+    "DELETE FROM \"sqlite_sequence\";",
+    "INSERT INTO \"sqlite_sequence\" VALUES('ob_calendar_overrides',1);"
+   ],
+   "attendu": {
+    "Alex": [
+     [
+      "2026-12-28",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2026-12-29",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2026-12-30",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2027-01-01",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2027-01-01",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-02",
+      "grand_menage",
+      "10:00"
+     ],
+     [
+      "2027-01-04",
+      "volets",
+      "18:00"
+     ]
+    ],
+    "Bruno": [
+     [
+      "2026-12-28",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2026-12-30",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2026-12-30",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-01",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2027-01-02",
+      "grand_menage",
+      "10:00"
+     ],
+     [
+      "2027-01-02",
+      "volets",
+      "18:00"
+     ]
+    ],
+    "Chris": [
+     [
+      "2026-12-28",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2026-12-28",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2026-12-30",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2026-12-31",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-01",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2027-01-02",
+      "grand_menage",
+      "10:00"
+     ],
+     [
+      "2027-01-03",
+      "volets",
+      "18:00"
+     ]
+    ]
+   }
+  },
+  {
+   "nom": "janvier",
+   "maintenant": "2027-01-04T08:00:00Z",
+   "jours": 8,
+   "setup": [
+    "CREATE TABLE hk_comms_changes (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            operation_key TEXT NOT NULL\n                REFERENCES hk_comms_ops(operation_key),\n            table_name TEXT NOT NULL,\n            row_key TEXT NOT NULL,\n            before_json TEXT,\n            after_json TEXT,\n            happened_at TEXT NOT NULL\n        );",
+    "CREATE TABLE hk_comms_ops (\n            operation_key TEXT PRIMARY KEY,\n            kind TEXT NOT NULL CHECK(kind IN (\n                'identity_import',\n                'enable_delivery', 'pause', 'resume', 'revert'\n            )),\n            payload_json TEXT NOT NULL,\n            reason TEXT NOT NULL CHECK(reason != ''),\n            token TEXT NOT NULL,\n            applied_at TEXT NOT NULL,\n            reverted_by TEXT\n                REFERENCES hk_comms_ops(operation_key)\n        );",
+    "CREATE TABLE hk_completion_reversals (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          task_id TEXT NOT NULL REFERENCES tm_tasks(id),\n          generation INTEGER NOT NULL CHECK(generation >= 0),\n          original_event_key TEXT NOT NULL,\n          before_json TEXT NOT NULL,\n          attestation_json TEXT,\n          reversed_by TEXT NOT NULL,\n          role TEXT NOT NULL\n            CHECK(role IN ('declarant','witness','responsible','admin')),\n          source_ref TEXT,\n          operation_key TEXT REFERENCES ob_admin_ops(operation_key),\n          reversed_at TEXT NOT NULL,\n          UNIQUE(task_id, generation),\n          CHECK((role = 'admin') = (operation_key IS NOT NULL)));",
+    "CREATE TABLE hk_conversation_log (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          scope TEXT NOT NULL CHECK(scope IN ('private','group')),\n          conversation_member_id INTEGER REFERENCES members(id),\n          author_member_id INTEGER REFERENCES members(id),\n          msg_ref TEXT UNIQUE,\n          text TEXT NOT NULL CHECK(length(text) BETWEEN 1 AND 4000),\n          norm_text TEXT NOT NULL,\n          created_at TEXT NOT NULL,\n          CHECK((scope = 'private') = (conversation_member_id IS NOT NULL)));",
+    "CREATE TABLE hk_group_gate_stats (\n          day TEXT NOT NULL\n            CHECK(day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),\n          mode TEXT NOT NULL CHECK(mode IN ('shadow','live')),\n          outcome TEXT NOT NULL\n            CHECK(outcome GLOB '[a-z]*' AND outcome NOT GLOB '*[^a-z_]*'\n                  AND length(outcome) <= 40),\n          reason TEXT NOT NULL\n            CHECK(reason GLOB '[a-z]*' AND reason NOT GLOB '*[^a-z0-9_]*'\n                  AND length(reason) <= 40),\n          count INTEGER NOT NULL CHECK(count >= 1),\n          PRIMARY KEY (day, mode, outcome, reason));",
+    "CREATE TABLE hk_member_identity (\n            member_id INTEGER PRIMARY KEY\n                REFERENCES members(id),\n            lid_jid TEXT UNIQUE,\n            status TEXT NOT NULL CHECK(status IN (\n                'configured', 'verified', 'revoked'\n            )),\n            verified_at TEXT,\n            intro_sent_at TEXT,\n            private_delivery_enabled INTEGER NOT NULL DEFAULT 0\n                CHECK(private_delivery_enabled IN (0, 1)),\n            updated_at TEXT NOT NULL\n        );",
+    "INSERT INTO \"hk_member_identity\" VALUES(1,NULL,'verified',NULL,NULL,1,'x');",
+    "INSERT INTO \"hk_member_identity\" VALUES(2,NULL,'verified',NULL,NULL,1,'x');",
+    "INSERT INTO \"hk_member_identity\" VALUES(3,NULL,'verified',NULL,NULL,1,'x');",
+    "CREATE TABLE hk_reactions (\n          reaction_key TEXT PRIMARY KEY\n            CHECK(reaction_key GLOB 'react:*' OR reaction_key GLOB 'unreact:*'),\n          chat_kind TEXT NOT NULL CHECK(chat_kind IN ('private','group')),\n          target_key_json TEXT NOT NULL,\n          emoji TEXT NOT NULL CHECK(emoji IN ('✅','')),\n          status TEXT NOT NULL\n            CHECK(status IN ('reserved','sent','ambiguous','skipped')),\n          status_reason TEXT,\n          covers_json TEXT,\n          created_at TEXT NOT NULL,\n          updated_at TEXT NOT NULL,\n          CHECK((reaction_key GLOB 'react:*') = (emoji = '✅')));",
+    "CREATE TABLE hk_reminder_preferences (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    owner_jid TEXT NOT NULL,\n    mode TEXT NOT NULL,\n    scope TEXT NOT NULL,\n    start_date TEXT,\n    end_date TEXT,\n    weekday INTEGER,\n    reason TEXT,\n    source_message_key TEXT NOT NULL,\n    created_at TEXT NOT NULL,\n    revoked_at TEXT\n);",
+    "CREATE TABLE hk_settings (\n            name TEXT PRIMARY KEY,\n            value TEXT NOT NULL\n        );",
+    "INSERT INTO \"hk_settings\" VALUES('delivery_paused','false');",
+    "CREATE TABLE hk_task_attestations (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            task_id TEXT NOT NULL UNIQUE,\n            cycle_sunday TEXT NOT NULL,\n            witness TEXT NOT NULL,\n            responsible TEXT NOT NULL,\n            source_message_key TEXT NOT NULL,\n            created_at TEXT NOT NULL,\n            CHECK(witness != responsible)\n        );",
+    "CREATE TABLE members (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL UNIQUE,\n    whatsapp_id TEXT UNIQUE,\n    active INTEGER NOT NULL DEFAULT 1\n        CHECK(active IN (0, 1))\n);",
+    "INSERT INTO \"members\" VALUES(1,'Alex','33600000001@s.whatsapp.net',1);",
+    "INSERT INTO \"members\" VALUES(2,'Bruno','33600000002@s.whatsapp.net',1);",
+    "INSERT INTO \"members\" VALUES(3,'Chris','33600000003@s.whatsapp.net',1);",
+    "CREATE TABLE nm_admin_changes (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            operation_key TEXT NOT NULL\n                REFERENCES nm_admin_ops(operation_key),\n            table_name TEXT NOT NULL,\n            row_key TEXT NOT NULL,\n            before_json TEXT,\n            after_json TEXT,\n            happened_at TEXT NOT NULL\n        );",
+    "CREATE TABLE nm_admin_ops (\n            operation_key TEXT PRIMARY KEY,\n            kind TEXT NOT NULL CHECK(kind IN (\n                'delivery_resolve', 'revert'\n            )),\n            payload_json TEXT NOT NULL,\n            reason TEXT NOT NULL CHECK(reason != ''),\n            token TEXT NOT NULL,\n            applied_at TEXT NOT NULL,\n            reverted_by TEXT\n                REFERENCES nm_admin_ops(operation_key)\n        );",
+    "CREATE TABLE nm_delivery (\n            delivery_key TEXT PRIMARY KEY\n                CHECK(delivery_key LIKE 'prod:%'),\n            kind TEXT NOT NULL CHECK(kind IN (\n                'introduction', 'cleaning_announcement',\n                'cleaning_assignment', 'cleaning_reminder',\n                'attestation_notice', 'verification_followup'\n            )),\n            audience TEXT NOT NULL\n                CHECK(audience IN ('group', 'member')),\n            member_id INTEGER REFERENCES members(id),\n            cycle_sunday TEXT,\n            delivery_day TEXT NOT NULL,\n            task_ids TEXT NOT NULL,\n            fingerprint TEXT NOT NULL,\n            body TEXT NOT NULL\n                CHECK(length(body) BETWEEN 1 AND 1500),\n            preference_applies INTEGER NOT NULL\n                CHECK(preference_applies IN (0, 1)),\n            priority INTEGER NOT NULL DEFAULT 0,\n            status TEXT NOT NULL DEFAULT 'planned' CHECK(status IN (\n                'planned', 'reserved', 'sent',\n                'ambiguous', 'skipped', 'expired'\n            )),\n            status_reason TEXT,\n            message_id TEXT,\n            created_at TEXT NOT NULL,\n            updated_at TEXT NOT NULL,\n            reserved_at TEXT,\n            sent_at TEXT,\n            CHECK(\n                (kind = 'cleaning_announcement'\n                    AND audience = 'group' AND member_id IS NULL)\n                OR (kind != 'cleaning_announcement'\n                    AND audience = 'member' AND member_id IS NOT NULL)\n            ),\n            CHECK(preference_applies = (kind = 'cleaning_reminder'))\n        );",
+    "CREATE TABLE nm_delivery_log (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            delivery_key TEXT NOT NULL\n                REFERENCES nm_delivery(delivery_key),\n            event TEXT NOT NULL CHECK(event IN (\n                'planned', 'refreshed', 'replanned', 'reserved',\n                'sent', 'ambiguous', 'skipped', 'expired',\n                'simulated', 'resolved_sent', 'requeued'\n            )),\n            reason TEXT,\n            happened_at TEXT NOT NULL\n        );",
+    "CREATE TABLE nm_delivery_variant (\n            delivery_key TEXT NOT NULL\n                REFERENCES nm_delivery(delivery_key),\n            task_ids TEXT NOT NULL,\n            fingerprint TEXT NOT NULL,\n            body TEXT NOT NULL\n                CHECK(length(body) BETWEEN 1 AND 1500),\n            PRIMARY KEY (delivery_key, task_ids)\n        );",
+    "CREATE TABLE nm_sender_lease (\n            id INTEGER PRIMARY KEY CHECK(id = 1),\n            instance_id TEXT NOT NULL,\n            expires_at TEXT NOT NULL\n        );",
+    "CREATE TABLE ob_admin_changes (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          operation_key TEXT NOT NULL REFERENCES ob_admin_ops(operation_key),\n          table_name TEXT NOT NULL, row_key TEXT NOT NULL,\n          before_json TEXT, after_json TEXT, happened_at TEXT NOT NULL);",
+    "CREATE TABLE ob_admin_ops (\n          operation_key TEXT PRIMARY KEY,\n          kind TEXT NOT NULL CHECK(kind GLOB '[a-z]*' AND kind NOT GLOB '*[^a-z_]*'),\n          payload_json TEXT NOT NULL,\n          reason TEXT NOT NULL CHECK(reason != ''),\n          token TEXT NOT NULL, applied_at TEXT NOT NULL,\n          reverted_by TEXT REFERENCES ob_admin_ops(operation_key));",
+    "INSERT INTO \"ob_admin_ops\" VALUES('op-test','switch','{}','test','t','2026-12-10T12:00:00+01:00',NULL);",
+    "CREATE TABLE ob_baselines (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          obligation TEXT NOT NULL,\n          after_event_id INTEGER NOT NULL,\n          operation_key TEXT NOT NULL REFERENCES ob_admin_ops(operation_key),\n          created_at TEXT NOT NULL);",
+    "CREATE TABLE ob_calendar_overrides (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          obligation TEXT NOT NULL, day TEXT NOT NULL, member TEXT NOT NULL,\n          origin TEXT NOT NULL CHECK(origin IN ('admin','agreement')),\n          agreement_id INTEGER, operation_key TEXT,\n          created_at TEXT NOT NULL, revoked_at TEXT);",
+    "INSERT INTO \"ob_calendar_overrides\" VALUES(1,'shutters','2026-12-31','Bruno','admin',NULL,'op-test','2026-12-10T12:00:00+01:00',NULL);",
+    "CREATE TABLE ob_delivery (\n          delivery_key TEXT PRIMARY KEY CHECK(delivery_key LIKE 'ob:%'),\n          obligation TEXT NOT NULL CHECK(obligation GLOB '[a-z]*' AND obligation NOT GLOB '*[^a-z_]*'),\n          kind TEXT NOT NULL CHECK(kind GLOB '[a-z]*' AND kind NOT GLOB '*[^a-z_]*'),\n          audience TEXT NOT NULL CHECK(audience IN ('group','member')),\n          member_id INTEGER REFERENCES members(id),\n          delivery_day TEXT NOT NULL,\n          not_before TEXT NOT NULL DEFAULT '10:00' CHECK(not_before >= '10:00' AND not_before < '21:00'),\n          state_ref TEXT NOT NULL,\n          body TEXT NOT NULL CHECK(length(body) BETWEEN 1 AND 1500 AND instr(body, ':') = 0),\n          preference_scope TEXT,\n          priority INTEGER NOT NULL DEFAULT 0,\n          created_by TEXT NOT NULL CHECK(created_by IN ('scheduler','agent','admin')),\n          status TEXT NOT NULL DEFAULT 'planned' CHECK(status IN\n            ('planned','reserved','sent','ambiguous','skipped','expired')),\n          status_reason TEXT, message_id TEXT,\n          created_at TEXT NOT NULL, updated_at TEXT NOT NULL, reserved_at TEXT, sent_at TEXT,\n          CHECK((audience = 'group' AND member_id IS NULL) OR (audience = 'member' AND member_id IS NOT NULL)));",
+    "CREATE TABLE ob_delivery_log (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          delivery_key TEXT NOT NULL REFERENCES ob_delivery(delivery_key),\n          event TEXT NOT NULL CHECK(event GLOB '[a-z]*' AND event NOT GLOB '*[^a-z_]*'),\n          reason TEXT, happened_at TEXT NOT NULL);",
+    "CREATE TABLE ob_event_voids (\n          event_id INTEGER PRIMARY KEY REFERENCES ob_events(id),\n          voided_by TEXT NOT NULL,\n          role TEXT NOT NULL CHECK(role IN ('declarant','performer','admin')),\n          source_ref TEXT, operation_key TEXT REFERENCES ob_admin_ops(operation_key),\n          voided_at TEXT NOT NULL);",
+    "CREATE TABLE ob_events (\n          id INTEGER PRIMARY KEY AUTOINCREMENT,\n          event_key TEXT NOT NULL UNIQUE,\n          obligation TEXT NOT NULL CHECK(obligation GLOB '[a-z]*' AND obligation NOT GLOB '*[^a-z_]*'),\n          action TEXT NOT NULL CHECK(action IN ('done','need')),\n          day TEXT NOT NULL CHECK(day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),\n          performed_by TEXT,\n          declared_by TEXT NOT NULL,\n          holder_before TEXT,\n          source TEXT NOT NULL CHECK(source IN ('seed','private','group','admin')),\n          source_ref TEXT,\n          operation_key TEXT REFERENCES ob_admin_ops(operation_key),\n          created_at TEXT NOT NULL,\n          CHECK((action = 'done') = (performed_by IS NOT NULL)),\n          CHECK((source IN ('seed','admin')) = (operation_key IS NOT NULL)));",
+    "CREATE TABLE ob_sender_lease (\n          id INTEGER PRIMARY KEY CHECK(id = 1), instance_id TEXT NOT NULL, expires_at TEXT NOT NULL);",
+    "CREATE TABLE ob_switches (\n          name TEXT PRIMARY KEY CHECK(name GLOB '[a-z]*' AND name NOT GLOB '*[^a-z_.]*'),\n          enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),\n          operation_key TEXT NOT NULL REFERENCES ob_admin_ops(operation_key),\n          updated_at TEXT NOT NULL);",
+    "INSERT INTO \"ob_switches\" VALUES('obligations.prepare',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('laundry.reminders',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('vacuum_regular.reminders',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('bins.retard',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('dishwasher.retard',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('shutters.reminders',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "INSERT INTO \"ob_switches\" VALUES('shutters.planning',1,'op-test','2026-12-10T12:00:00+01:00');",
+    "CREATE TABLE tg_admin_changes (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            table_name TEXT NOT NULL,\n            row_key TEXT NOT NULL,\n            before_json TEXT,\n            after_json TEXT,\n            happened_at TEXT NOT NULL\n        );",
+    "CREATE TABLE tg_admin_ops (\n            operation_key TEXT PRIMARY KEY,\n            kind TEXT NOT NULL CHECK(kind IN (\n                'cancel_cycle', 'freeze_plan',\n                'reassign', 'override', 'revert'\n            )),\n            payload_json TEXT NOT NULL,\n            reason TEXT NOT NULL CHECK(reason != ''),\n            token TEXT NOT NULL,\n            applied_at TEXT NOT NULL,\n            reverted_by TEXT\n                REFERENCES tg_admin_ops(operation_key)\n        );",
+    "CREATE TABLE tg_cycle_allocations (\n            cycle_sunday TEXT NOT NULL\n                CHECK(cycle_sunday GLOB\n                      '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),\n            member_name TEXT NOT NULL,\n            heavy_code TEXT NOT NULL\n                CHECK(heavy_code IN ('bathroom', 'kitchen', 'common')),\n            light_code TEXT NOT NULL\n                CHECK(light_code IN ('toilets', 'vacuum_deep', 'mop')),\n            generator_version TEXT NOT NULL,\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            frozen_at TEXT NOT NULL,\n            PRIMARY KEY (cycle_sunday, member_name),\n            UNIQUE (cycle_sunday, heavy_code),\n            UNIQUE (cycle_sunday, light_code)\n        );",
+    "CREATE TABLE tg_cycle_labels (\n            cycle_sunday TEXT PRIMARY KEY\n                REFERENCES tg_cycle_overrides(cycle_sunday),\n            holiday_label TEXT NOT NULL\n                CHECK(length(holiday_label) BETWEEN 1 AND 80\n                      AND instr(holiday_label, ':') = 0),\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            created_at TEXT NOT NULL\n        );",
+    "CREATE TABLE tg_cycle_overrides (\n            cycle_sunday TEXT PRIMARY KEY,\n            deadline_day TEXT NOT NULL,\n            kind TEXT NOT NULL CHECK(kind IN ('holiday')),\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            created_at TEXT NOT NULL,\n            CHECK(deadline_day > cycle_sunday)\n        );",
+    "CREATE TABLE tg_rotation_meta (\n            id INTEGER PRIMARY KEY CHECK(id = 1),\n            anchor_sunday TEXT NOT NULL,\n            interval_days INTEGER NOT NULL\n                CHECK(interval_days IN (7, 14)),\n            base_sunday TEXT NOT NULL,\n            heavy_codes TEXT NOT NULL,\n            light_codes TEXT NOT NULL,\n            pairing TEXT NOT NULL\n                CHECK(pairing IN ('vary', 'fixed')),\n            previous_sunday TEXT NOT NULL,\n            previous_allocation_json TEXT NOT NULL,\n            previous_source TEXT NOT NULL\n                CHECK(previous_source != ''),\n            operation_key TEXT NOT NULL\n                REFERENCES tg_admin_ops(operation_key),\n            frozen_at TEXT NOT NULL\n        );",
+    "CREATE TABLE tg_rotation_plan (\n            slot INTEGER NOT NULL CHECK(slot IN (0, 1, 2)),\n            member_name TEXT NOT NULL,\n            heavy_code TEXT NOT NULL,\n            light_code TEXT NOT NULL,\n            PRIMARY KEY (slot, member_name),\n            UNIQUE (slot, heavy_code),\n            UNIQUE (slot, light_code),\n            UNIQUE (member_name, heavy_code),\n            UNIQUE (member_name, light_code)\n        );",
+    "CREATE TABLE tm_events (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    event_key TEXT NOT NULL UNIQUE,\n    task_id TEXT NOT NULL REFERENCES tm_tasks(id),\n    action TEXT NOT NULL CHECK(action IN ('created','started','completed','cancelled')),\n    actor TEXT,\n    happened_at TEXT NOT NULL\n);",
+    "CREATE TABLE tm_tasks (\n    id TEXT PRIMARY KEY,\n    task_code TEXT NOT NULL,\n    assigned_to TEXT,\n    due_at TEXT,\n    status TEXT NOT NULL DEFAULT 'pending'\n       CHECK(status IN ('pending','in_progress','completed','cancelled')),\n    cleaning INTEGER NOT NULL CHECK(cleaning IN (0,1)),\n    created_at TEXT NOT NULL,\n    updated_at TEXT NOT NULL,\n    completed_at TEXT,\n    completed_by TEXT,\n    CHECK(task_code != ''),\n    CHECK (status != 'completed' OR (completed_at IS NOT NULL AND completed_by IS NOT NULL))\n);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:bathroom','bathroom','Alex','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:bathroom','bathroom','Alex','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:toilets','toilets','Alex','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:toilets','toilets','Alex','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:kitchen','kitchen','Bruno','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:kitchen','kitchen','Bruno','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:vacuum_deep','vacuum_deep','Bruno','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:vacuum_deep','vacuum_deep','Bruno','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:common','common','Chris','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:common','common','Chris','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-06:mop','mop','Chris','2026-12-12T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2026-12-13:mop','mop','Chris','2026-12-19T12:00:00+01:00','cancelled',1,'2026-12-13T00:05:00+01:00','2026-12-13T00:05:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2027-01-10:bathroom','bathroom','Alex','2027-01-16T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2027-01-10:toilets','toilets','Alex','2027-01-16T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2027-01-10:kitchen','kitchen','Bruno','2027-01-16T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2027-01-10:vacuum_deep','vacuum_deep','Bruno','2027-01-16T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2027-01-10:common','common','Chris','2027-01-16T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "INSERT INTO \"tm_tasks\" VALUES('cleaning:2027-01-10:mop','mop','Chris','2027-01-16T12:00:00+01:00','pending',1,'2026-12-10T12:00:00+01:00','2026-12-10T12:00:00+01:00',NULL,NULL);",
+    "CREATE INDEX nm_delivery_day ON nm_delivery(delivery_day, status);",
+    "CREATE INDEX nm_delivery_log_key ON nm_delivery_log(delivery_key, id);",
+    "CREATE INDEX ob_events_lookup\n          ON ob_events(obligation, action, id)\n        ;",
+    "CREATE UNIQUE INDEX ob_cal_override_active\n          ON ob_calendar_overrides(obligation, day) WHERE revoked_at IS NULL\n        ;",
+    "CREATE INDEX hk_conv_private\n          ON hk_conversation_log(scope, conversation_member_id, created_at)\n        ;",
+    "CREATE INDEX hk_conv_time\n          ON hk_conversation_log(scope, created_at)\n        ;",
+    "DELETE FROM \"sqlite_sequence\";",
+    "INSERT INTO \"sqlite_sequence\" VALUES('ob_calendar_overrides',1);"
+   ],
+   "attendu": {
+    "Alex": [
+     [
+      "2027-01-04",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-07",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-10",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-11",
+      "grand_menage",
+      "18:00"
+     ]
+    ],
+    "Bruno": [
+     [
+      "2027-01-05",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-08",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-11",
+      "grand_menage",
+      "18:00"
+     ],
+     [
+      "2027-01-11",
+      "volets",
+      "18:00"
+     ]
+    ],
+    "Chris": [
+     [
+      "2027-01-06",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-09",
+      "textiles",
+      "10:00"
+     ],
+     [
+      "2027-01-09",
+      "volets",
+      "18:00"
+     ],
+     [
+      "2027-01-11",
+      "grand_menage",
+      "18:00"
+     ]
+    ]
+   }
+  }
+ ]
+}

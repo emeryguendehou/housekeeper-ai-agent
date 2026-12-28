@@ -7,16 +7,30 @@
 // - le texte est construit ici et envoyé tel quel par l'application : Gemini
 //   ne le reçoit pas et ne peut pas inventer un chiffre ;
 // - uniquement des totaux et des réglages : aucun texte de conversation,
-//   aucun numéro, aucun prénom ;
+//   aucun numéro, aucun prénom ; seule exception, la page d'état (administrateur
+//   seulement) liste les absences déclarées avec le prénom et les dates, quand la
+//   fonction absences est allumée (E04, tranche T1), et les recherches de remplaçant en
+//   cours avec les prénoms, quand la fonction remplacants est allumée (E04, tranche T3) ;
 // - aucun deux-points, dates en toutes lettres.
+// - l'état de la surveillance à part (surveillanceEtat.js) y est ajouté, en lecture seule (E08 story 8.3).
 
+import { absencesActives, absencesGrandMenageActives } from './absencesFonction.js';
+import { jourSansTour, vacancesPourEnvoi } from './vacancesEnvoi.js';
+import { remplacantsLignes } from './remplacements.js';
+import { aspirateurJourMemeAllume, reglesManquantes } from './aspirateurJourMeme.js';
+import { SUBJECT_LABELS } from './declarationState.js';
+import { tachesDuCycle } from './tours/grandMenage.js';
+import { dernierInstantane } from './tours/instantane.js';
+import { cyclesJusqua } from './tours/jours.js';
+import { lireAbsences } from './tours/donnees.js';
 import { basculeActive } from './tours/lecture.js';
 import { readFileSync } from 'node:fs';
 
 import { longDay } from './doneAnnounce.js';
-import { loadDigestConfig, DIGEST_SWITCH, MONTHLY_SWITCH } from './weeklyDigest.js';
-import { loadSwitches, shiftDay, dayOfWeek } from './obligations.js';
+import { loadDigestConfig, nextBilanSunday, DIGEST_SWITCH, MONTHLY_SWITCH } from './weeklyDigest.js';
+import { loadSwitches, shiftDay } from './obligations.js';
 import { etatFonctions } from './fonctions.js';
+import { blocSurveillance, surveillanceFile } from './surveillanceEtat.js';
 
 export const REPORT_SWITCH = 'health.report';
 export const REPORT_TOOL = 'get_system_report';
@@ -116,7 +130,12 @@ const SKIP_REASONS = Object.freeze({
   private_delivery_disabled: 'envoi privé non autorisé',
   identity_not_usable: 'identité à vérifier',
   already_introduced: 'déjà présenté',
-  retard_once_per_day: 'un seul par jour'
+  retard_once_per_day: 'un seul par jour',
+  choix_du_foyer: 'choix du foyer',
+  relances_du_jour: 'trois messages le jour même',
+  premier_message_absent: 'premier message pas parti',
+  absent: 'personne absente',
+  creneau_suivant: 'message suivant du même tour déjà dû'
 });
 
 const VOICE_REASONS = Object.freeze({
@@ -127,14 +146,15 @@ const VOICE_REASONS = Object.freeze({
   voice_download_failed: 'non téléchargé'
 });
 
-// Tous les envois de la file : {day, status, reason, group, start}.
+// Tous les envois de la file : {day, status, reason, group, start}. Un message regroupé (E02 story 2.6) est écrit sur
+// plusieurs lignes qui partagent un message_id, dans l'une ou l'autre table : il compte pour UN envoi, ambigu compris.
 function deliveries(db) {
   const rows = [];
 
   if (present(db, 'nm_delivery')) {
     rows.push(...db.prepare(`
       SELECT delivery_day AS day, status, status_reason AS reason,
-             audience, kind, NULL AS start
+             audience, kind, NULL AS start, message_id
       FROM nm_delivery
     `).all());
   }
@@ -142,9 +162,19 @@ function deliveries(db) {
   if (present(db, 'ob_delivery')) {
     rows.push(...db.prepare(`
       SELECT delivery_day AS day, status, status_reason AS reason,
-             audience, kind, not_before AS start
+             audience, kind, not_before AS start, message_id
       FROM ob_delivery
     `).all());
+  }
+
+  const messages = new Set();
+
+  for (let i = rows.length - 1; i >= 0; i -= 1) {
+    const identifiant = rows[i].message_id;
+
+    if (typeof identifiant !== 'string' || !identifiant) continue;
+    if (messages.has(identifiant)) rows.splice(i, 1);
+    else messages.add(identifiant);
   }
 
   for (const table of ['hk_done_announce_batch', 'hk_digest']) {
@@ -225,6 +255,7 @@ function blockedVacuumLine(db) {
     FROM ob_delivery d JOIN members m ON m.id = d.member_id
     WHERE d.obligation = 'vacuum_regular' AND d.kind = 'turn_nudge'
       AND d.status IN ('sent', 'skipped', 'expired', 'ambiguous')
+      AND COALESCE(d.status_reason, '') != 'relances_du_jour'
     ORDER BY d.delivery_day DESC, d.updated_at DESC LIMIT 1
   `).get();
 
@@ -239,6 +270,166 @@ function blockedVacuumLine(db) {
 
   return `Tour d'aspirateur bloqué sur ${last.name}, le rappel en privé du ` +
     `${longDay(last.day)} n'est pas parti (${SKIP_REASONS[last.reason]}).`;
+}
+
+// Ce que fait la fonction quand certaines règles manquent : ce qui dépend d'une règle présente marche, le reste reste comme
+// avant (message du lendemain, aucun rappel de partiel).
+function effetDesReglesManquantes(manquantes) {
+  const semaine = manquantes.includes('aspirateur_relances_semaine');
+  const weekEnd = manquantes.includes('aspirateur_relances_week_end');
+  const partiel = manquantes.includes('aspirateur_rappels_partiel');
+
+  if (semaine && weekEnd && partiel) return 'rien ne change';
+
+  const effets = [];
+
+  if (semaine || weekEnd) {
+    effets.push(`pas de relances${semaine && weekEnd ? '' : semaine ? ' en semaine' : ' le week-end'}, le message du lendemain reste envoyé`);
+  }
+
+  if (partiel) effets.push('pas de rappel après un passage partiel');
+
+  return effets.join(', ');
+}
+
+// Aspirateur le jour même (E02 story 2.7) : page d'état seulement. Une ligne quand la fonction est allumée mais qu'une
+// règle manque, avec ce qui ne change pas (rien si les trois manquent). Aucun prénom.
+function aspirateurJourMemeLines(db, today) {
+  try {
+    if (!aspirateurJourMemeAllume(db)) return [];
+
+    const manquantes = reglesManquantes(db, today);
+
+    if (!manquantes.length) return [];
+
+    return [
+      `Aspirateur le jour même, la fonction est allumée mais ${manquantes.length === 1 ? 'une règle manque' : 'des règles manquent'} ` +
+      `(${manquantes.join(', ')}), ${effetDesReglesManquantes(manquantes)}.`
+    ];
+  } catch {
+    return [];
+  }
+}
+
+// Absences déclarées (E04) : page d'état seulement, quand la fonction est allumée et la bascule active.
+// Prénom et dates en toutes lettres, l'absence est comptée jusqu'à son dernier jour inclus.
+function absencesLines(db, today) {
+  try {
+    if (!absencesActives(db)) return [];
+
+    const list = lireAbsences(db)
+      .filter((absence) => absence.fin >= today)
+      .sort((a, b) => (a.debut < b.debut ? -1 : a.debut > b.debut ? 1 : a.id - b.id));
+
+    if (!list.length) return ['Absences déclarées, aucune.'];
+
+    return [
+      `Absences déclarées, ${list.length}.`,
+      ...list.map((absence) =>
+        `Absence de ${absence.membre}, du ${longDay(absence.debut)} au ${longDay(absence.fin)} inclus.`)
+    ];
+  } catch {
+    return [];
+  }
+}
+
+// Vrai si ce cycle est sauté pour les vacances (ligne de tr_cycles_sautes sans retour). Ne lève jamais.
+function cycleSaute(db, cycleId) {
+  try {
+    return Boolean(db.prepare('SELECT 1 FROM tr_cycles_sautes WHERE cycle_id = ? AND annule_le IS NULL').get(cycleId));
+  } catch {
+    return false;
+  }
+}
+
+// Vacances et une seule personne restante (E04 T5) : page d'état seulement, quand la fonction compte (allumée, avec
+// au moins une absence). Le nombre de jours sans tour dans les quatorze prochains jours, et une ligne par grand ménage
+// sauté. Aucun prénom, aucune alerte. Fonction éteinte : aucune ligne.
+function vacancesLines(db, today) {
+  try {
+    const vacances = vacancesPourEnvoi(db, today);
+
+    if (!vacances) return [];
+
+    const jours = Array.from({ length: 14 }, (_, i) => shiftDay(today, i)).filter((jour) => jourSansTour(vacances, jour));
+    const lignes = [];
+
+    if (jours.length) {
+      lignes.push(
+        `Vacances, ${count(jours.length, 'jour', 'jours')} sans tour dans les quatorze prochains jours, ` +
+        `du ${longDay(jours[0])} au ${longDay(jours[jours.length - 1])}.`
+      );
+    }
+
+    // La table des cycles sautés peut manquer (schéma pas encore appliqué) : les lignes des jours restent alors.
+    let sautes = [];
+
+    try {
+      sautes = db.prepare(`
+        SELECT c.dimanche, s.raison FROM tr_cycles_sautes s JOIN tr_cycles c ON c.id = s.cycle_id
+        WHERE s.annule_le IS NULL AND c.echeance >= ? ORDER BY c.dimanche
+      `).all(today);
+    } catch {
+      sautes = [];
+    }
+
+    for (const ligne of sautes) {
+      lignes.push(
+        `Grand ménage du ${longDay(ligne.dimanche)} sauté, ` +
+        `${ligne.raison === 'vacances' ? 'personne n\'est présent' : 'une seule personne est présente'}.`
+      );
+    }
+
+    return lignes;
+  } catch {
+    return [];
+  }
+}
+
+// Grand ménage réparti entre les présents (E04 T2) : page d'état seulement, quand la fonction est allumée. Une ligne
+// par cycle à venir dont des tâches n'ont pas de titulaire (deux présents sur trois membres, par exemple), et une
+// ligne pour un cycle dont le gel est passé sans qu'aucune répartition ne soit écrite. Aucun prénom.
+function grandMenageSansTitulaireLines(db, today) {
+  try {
+    if (!absencesGrandMenageActives(db)) return [];
+
+    const regles = dernierInstantane(db)?.regles;
+
+    if (!regles?.taches) return [];
+
+    const lignes = [];
+    const ecrits = db.prepare('SELECT id, dimanche, echeance FROM tr_cycles WHERE foyer_id = 1 AND echeance >= ? ORDER BY dimanche')
+      .all(today);
+
+    for (const cycle of ecrits) {
+      const taches = tachesDuCycle(regles, cycle.echeance);
+      // Un cycle sauté pour les vacances est dit par la ligne des vacances, pas ici (E04 T5).
+      if (cycleSaute(db, cycle.id)) continue;
+
+      const posees = new Set(db.prepare("SELECT tache FROM tr_tours WHERE cycle_id = ? AND etat != 'annulé'")
+        .all(cycle.id).map((ligne) => ligne.tache));
+      const sans = [...taches.grosses, ...taches.petites].filter((code) => !posees.has(code));
+
+      if (sans.length) {
+        lignes.push(
+          `Grand ménage du ${longDay(cycle.dimanche)}, ${count(sans.length, 'tâche', 'tâches')} sans titulaire, ` +
+          `${sans.map((code) => SUBJECT_LABELS[code] ?? code).join(', ')}.`
+        );
+      }
+    }
+
+    const connus = new Set(db.prepare('SELECT dimanche FROM tr_cycles WHERE foyer_id = 1').all().map((ligne) => ligne.dimanche));
+
+    for (const cycle of cyclesJusqua(regles, shiftDay(today, 14))) {
+      if (cycle.gel <= today && cycle.echeance >= today && !connus.has(cycle.dimanche)) {
+        lignes.push(`Grand ménage du ${longDay(cycle.dimanche)}, aucune répartition écrite, aucune tâche n'a de titulaire.`);
+      }
+    }
+
+    return lignes;
+  } catch {
+    return [];
+  }
 }
 
 // ============================================================
@@ -401,7 +592,7 @@ function auditLines(db) {
   ];
 }
 
-export function statusReport(db, { now = new Date(), env = process.env } = {}) {
+export function statusReport(db, { now = new Date(), env = process.env, surveillanceFile: surveillanceEtat = undefined } = {}) {
   const stamp = parisStamp(now);
   const today = stamp.day;
   const switches = loadSwitches(db);
@@ -466,22 +657,33 @@ export function statusReport(db, { now = new Date(), env = process.env } = {}) {
   }
 
   lines.push(ambiguousLine(rows, 'Envois ambigus à régler'));
+  lines.push(...absencesLines(db, today));
+  lines.push(...grandMenageSansTitulaireLines(db, today));
+  lines.push(...vacancesLines(db, today));
+  lines.push(...remplacantsLignes(db));
+  lines.push(...aspirateurJourMemeLines(db, today));
 
   const digest = loadDigestConfig();
 
   if (digest && (switches[DIGEST_SWITCH] || switches[MONTHLY_SWITCH])) {
-    let next = shiftDay(today, (7 - dayOfWeek(today)) % 7);
+    // Un bilan ne part que s'il y a quelque chose à dire (story 2.8) : la date est celle du
+    // prochain dimanche possible, après une échéance du grand ménage ou le premier du mois.
+    const next = nextBilanSunday(db, today, {
+      weekly: switches[DIGEST_SWITCH] === true,
+      monthly: switches[MONTHLY_SWITCH] === true,
+      firstSunday: digest.firstSunday
+    });
 
-    if (next < digest.firstSunday) next = digest.firstSunday;
-
-    const done = present(db, 'hk_digest') && db.prepare(
-      'SELECT 1 FROM hk_digest WHERE delivery_day = ?'
-    ).get(next);
-
-    if (done) next = shiftDay(next, 7);
-
-    lines.push(`Prochain bilan du groupe, ${longDay(next)}.`);
+    if (next) {
+      lines.push(
+        `Prochain bilan du groupe possible le ${longDay(next)}, ` +
+        'envoyé seulement s\'il y a quelque chose à dire.'
+      );
+    }
   }
+
+  // Surveillance à part (E08 story 8.3) : lecture seule de son état, jamais d'erreur.
+  lines.push(...blocSurveillance({ file: surveillanceEtat ?? surveillanceFile(env), now }));
 
   lines.push(...auditLines(db));
 

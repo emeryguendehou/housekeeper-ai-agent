@@ -15,7 +15,8 @@
 // Fermé en cas de doute : table présente et fonction sans ligne, ou liste
 // illisible, tout est éteint.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export function fonctionsFile() {
@@ -28,9 +29,14 @@ export function schemaFile() {
 }
 
 // Tables neuves de E01 (sw_fonctions, wa_entree, wa_sortie), sans effet si
-// elles existent déjà.
+// elles existent déjà. Puis, s'il est à côté, schema/e04.sql (fo_absences_suivi, E04 T1) : un fichier
+// absent n'est pas une erreur (image ou dossier plus ancien).
 export function appliquerSchema(db, file = schemaFile()) {
   db.exec(readFileSync(file, 'utf8'));
+
+  const suite = join(dirname(file), 'e04.sql');
+
+  if (basename(file) === 'e01.sql' && existsSync(suite)) db.exec(readFileSync(suite, 'utf8'));
 }
 
 // Liste validée : [{ nom, libelle, anciens, variables }].

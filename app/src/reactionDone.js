@@ -37,6 +37,7 @@ import {
   sourceRef
 } from './completionFlow.js';
 import { fonctionEteinte } from './fonctions.js';
+import { lignesDuMessage } from './regroupement.js';
 import { noteDoneAnnounce } from './doneAnnounce.js';
 import { caseOfKey } from './initiative.js';
 import { taskThe } from './obligationTexts.js';
@@ -174,17 +175,11 @@ function addDays(day, count) {
   return date.toISOString().slice(0, 10);
 }
 
-function findDelivery(db, messageId) {
-  for (const table of ['nm_delivery', 'ob_delivery']) {
-    if (!tablePresent(db, table)) continue;
-
-    const rows = db.prepare(`SELECT * FROM ${table} WHERE message_id = ?`).all(messageId);
-
-    if (rows.length === 1) return { table, row: rows[0] };
-    if (rows.length > 1) return null;
-  }
-
-  return null;
+// Toutes les lignes d'un message envoyé (E02 story 2.6) : une seule en général, plusieurs quand le message a regroupé
+// des sujets (même message_id, lignes des deux tables). Seules les lignes envoyées, ambiguës ou réservées comptent.
+// Lisible fonction « regroupement » éteinte : un message déjà regroupé le reste.
+function findDeliveries(db, messageId) {
+  return lignesDuMessage(db, messageId, [...SENT_STATUSES]);
 }
 
 function cycleChoices(accepted) {
@@ -283,7 +278,8 @@ function obligationCandidates(db, row, member, today, config, choice = null) {
     }
 
     day = target;
-  } else if (row.kind === 'turn_nudge' && OBLIGATION_PHRASES[obligation]) {
+  // E02 story 2.7 : une relance du jour (turn_relance) est lue comme le rappel du tour dont elle suit le premier message.
+  } else if ((row.kind === 'turn_nudge' || row.kind === 'turn_relance') && OBLIGATION_PHRASES[obligation]) {
     if (String(row.state_ref).split('|')[0] !== member.name) return { ignore: 'no_own_task' };
 
     if (today < row.delivery_day || today > addDays(row.delivery_day, NUDGE_MAX_AGE_DAYS)) {
@@ -320,20 +316,8 @@ function obligationCandidates(db, row, member, today, config, choice = null) {
 }
 
 // { table, key, candidates } ou { ignore: motif }.
-function resolveTarget(db, { targetId, member, isGroup, today, config, choice }) {
-  const found = findDelivery(db, targetId);
-
-  if (!found) return { ignore: 'unknown_message' };
-
-  const { table, row } = found;
-
-  if (!SENT_STATUSES.has(row.status)) return { ignore: 'unknown_message' };
-  if ((row.audience === 'group') !== isGroup) return { ignore: 'wrong_chat' };
-
-  if (row.audience !== 'group' && row.member_id !== member.member_id) {
-    return { ignore: 'not_recipient' };
-  }
-
+// Candidats d'UNE ligne de livraison (tâches que la réaction peut viser), ou { ignore: motif }.
+function candidatesOf(db, { table, row }, { member, today, config, choice }) {
   let result;
 
   if (table === 'nm_delivery') {
@@ -353,7 +337,64 @@ function resolveTarget(db, { targetId, member, isGroup, today, config, choice })
     result = chosen.length ? { candidates: chosen } : { ignore: 'no_own_task' };
   }
 
-  return { table, key: row.delivery_key, ...result };
+  return result;
+}
+
+const candidateId = (c) => `${c.type}|${c.taskCode ?? c.obligation}|${c.cycle ?? c.day ?? ''}`;
+
+// { table, key, candidates } ou { ignore: motif }.
+function resolveTarget(db, { targetId, member, isGroup, today, config, choice }) {
+  const found = findDeliveries(db, targetId);
+
+  if (!found.length) return { ignore: 'unknown_message' };
+
+  // Un message regroupé a un seul destinataire : les contrôles du destinataire valent pour toutes ses lignes.
+  const [{ row: first }] = found;
+
+  if ((first.audience === 'group') !== isGroup) return { ignore: 'wrong_chat' };
+
+  if (first.audience !== 'group' && first.member_id !== member.member_id) {
+    return { ignore: 'not_recipient' };
+  }
+
+  const context = { member, today, config, choice };
+
+  // Un seul sujet : comme toujours.
+  if (found.length === 1) {
+    const result = candidatesOf(db, found[0], context);
+
+    return { table: found[0].table, key: found[0].row.delivery_key, ...result };
+  }
+
+  // Message regroupé : les candidats de chaque ligne, sans doublon. Plusieurs candidats : la question « laquelle »
+  // est posée comme pour tout message qui porte plusieurs tâches. Aucun : le motif de la première ligne.
+  const candidates = [];
+  const origin = new Map();
+  let firstIgnore = null;
+
+  for (const line of found) {
+    const result = candidatesOf(db, line, context);
+
+    if (!result.candidates) {
+      firstIgnore ??= result;
+      continue;
+    }
+
+    for (const candidate of result.candidates) {
+      const id = candidateId(candidate);
+
+      if (origin.has(id)) continue;
+
+      origin.set(id, line);
+      candidates.push(candidate);
+    }
+  }
+
+  if (!candidates.length) return { table: found[0].table, key: found[0].row.delivery_key, ...(firstIgnore ?? { ignore: 'not_a_task' }) };
+
+  const line = candidates.length === 1 ? origin.get(candidateId(candidates[0])) : found[0];
+
+  return { table: line.table, key: line.row.delivery_key, candidates };
 }
 
 // Codes des tâches qu'un bouton joint à cette livraison pourrait déclarer
@@ -374,7 +415,7 @@ export function buttonChoices(db, { table, row, now = new Date() }) {
     result = cleaningCandidates(db, JSON.parse(row.task_ids), found, today);
   } else if (row.kind === 'initiative') {
     result = initiativeCandidates(db, row, found, today);
-  } else if (row.kind === 'turn_nudge' || row.kind === 'retard_alert') {
+  } else if (row.kind === 'turn_nudge' || row.kind === 'turn_relance' || row.kind === 'retard_alert') {
     result = obligationCandidates(db, row, found, today, null, row.obligation);
   } else {
     return [];

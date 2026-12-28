@@ -21,6 +21,10 @@ const ECRITURES_BASCULE = {
   'service.js': ['tr_evenements', 'tr_dettes'],
   'dettes.js': ['tr_dettes'],
   'entretien.js': ['tr_ecarts'],
+  // E04 T1 : les absences déclarées et leur suivi (les tours sont écrits par service.js).
+  'absences.js': ['fo_absences', 'fo_absences_suivi'],
+  // E04 T5 : les cycles du grand ménage sautés pour les vacances (jamais supprimés).
+  'vacances.js': ['tr_cycles_sautes'],
   'importBascule.js': null
 };
 const nomDe = (fichier) => fichier.split('/').pop();

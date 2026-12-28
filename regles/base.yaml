@@ -171,3 +171,35 @@ fetes:
   valeur: [2027-01-01]
   depuis: 2026-12-08
   pourquoi: Les jours de fête il n'y a pas de ménage, le grand ménage du cycle finit la veille du premier jour de fête.
+
+absences:
+  duree_max:
+    valeur: 31
+    depuis: 2026-12-27
+    pourquoi: Une absence déclarée dure au plus 31 jours, elle se renouvelle si besoin ; au-delà, c'est une situation à régler avec le foyer.
+  grand_menage:
+    valeur: semaine_entiere
+    depuis: 2026-12-27
+    pourquoi: Un membre absent toute la semaine d'un grand ménage, du dimanche à l'échéance incluse, n'est pas dans la répartition de ce cycle quand il n'est pas encore figé. L'autre valeur possible est jour_echeance, absent le jour de l'échéance.
+  seul_present:
+    valeur: libre
+    depuis: 2026-12-28
+    pourquoi: Un jour où une seule personne est présente, rien ne lui est imposé ni réclamé, aucun tour de rotation, d'aspirateur ni de rappel, et ce qu'elle fait est compté. L'autre valeur possible est rotation, la personne seule garde tous les tours.
+  vacances_cycle:
+    valeur: saute
+    depuis: 2026-12-28
+    pourquoi: Un grand ménage dont les présents sont moins nombreux que le minimum toute la semaine est sauté, ni raté ni compté, et la grille de 14 jours ne bouge pas, rien n'est décalé.
+
+remplacement:
+  delai_reponse:
+    valeur: 60
+    depuis: 2026-12-27
+    pourquoi: Quand quelqu'un ne peut pas faire son tour du quotidien, les autres présents ont une heure pour répondre, comptée depuis le premier message réellement envoyé ; ensuite la question passe au groupe.
+  taches:
+    valeur: [aspirateur, volets, textiles]
+    depuis: 2026-12-27
+    pourquoi: Seuls les tours de l'aspirateur d'entretien, des volets et des textiles peuvent être redonnés à quelqu'un d'autre par une recherche de remplaçant.
+  restantes:
+    valeur: volontaires
+    depuis: 2026-12-27
+    pourquoi: Quand un grand ménage n'a que deux présents, une grosse et une petite tâche restent sans personne. Le dimanche du cycle, à partir de 10 h, l'agent demande aux présents s'ils veulent la prendre en plus de leurs tâches, une recherche par tâche. Un oui crée le tour au nom du volontaire ; personne, la tâche est sautée pour ce cycle. L'autre valeur possible est sautees, la tâche est sautée sans rien demander.

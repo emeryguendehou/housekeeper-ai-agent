@@ -44,7 +44,12 @@ Règles :
 - titulaire déjà passé : si « volets ouverts » est déjà enregistré pour le
   jour visé, aucune veille n'est préparée ;
 - tout est fermé par défaut : obligations.prepare, puis l'interrupteur de
-  chaque message. Tables absentes : sortie immédiate, sans erreur.
+  chaque message. Tables absentes : sortie immédiate, sans erreur ;
+- vacances et une seule personne restante (E04 T5, fonction « vacances »
+  éteinte par défaut) : aucun message pour un membre absent ce jour-là, aucun
+  rappel un jour sans tour (tout le monde absent, ou un seul présent quand la
+  règle absences.seul_present vaut « libre »), le planning des volets omet les
+  jours sans titulaire. Éteinte, ou sans absence, rien ne change.
 
 Écritures : uniquement ob_delivery et ob_delivery_log, sous BEGIN IMMEDIATE.
 Le journal ne contient ni texte ni numéro.
@@ -62,7 +67,9 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
+import absences as absences_mod  # noqa: E402  (E04 T5)
 import fonctions  # noqa: E402
+import jours_silence  # noqa: E402
 import obligation_rules as rules  # noqa: E402
 import obligation_texts as texts  # noqa: E402
 import tours_lecture  # noqa: E402
@@ -99,13 +106,20 @@ MASTER_SWITCH = "obligations.prepare"
 # (initiative.overdue_task, initiative.mop_blocked).
 INITIATIVE_SWITCH = "initiative"
 INITIATIVE_KIND = "initiative"
+# Messages spontanés qu'un jour de fête fait taire (E02 story 2.2) : veille et
+# planning des volets, rappels des tours, déséquilibre, initiatives du bot.
+SPONTANEOUS_KINDS = (KIND_EVE, KIND_WEEK, KIND_NUDGE, KIND_RETARD, INITIATIVE_KIND)
 
 INPUT_TABLES = (
     "members", "ob_switches", "ob_events", "ob_event_voids",
     "ob_calendar_overrides", "ob_baselines",
 )
 DELIVERY_TABLES = ("ob_delivery", "ob_delivery_log", "ob_sender_lease")
-REASONS_REINSTATE = ("replaced", "no_longer_needed")
+# Motifs d'écart propres aux vacances (E04 T5) : une absence annulée, ou une
+# personne revenue, remet le message en route.
+MOTIF_ABSENT = "absent"
+MOTIF_VACANCES = "vacances"
+REASONS_REINSTATE = ("replaced", "no_longer_needed", MOTIF_ABSENT, MOTIF_VACANCES)
 
 HINT = "obligations_admin.py migrate --apply"
 
@@ -238,7 +252,19 @@ def load_ledger(db):
         # Après la bascule : les tours écrits par le moteur (aspirateur,
         # textiles) ; None avant.
         "moteur": tours_lecture.tours_du_moteur(db),
+        # E04 T1 : absences en vigueur, vides sans bascule active et sans
+        # la fonction « absences » allumée.
+        "absences": load_absences(db),
     }
+
+
+def load_absences(db):
+    """Absences pour les calculs ([] sauf bascule active et fonction
+    allumée). Ne lève jamais."""
+
+    import absences
+
+    return absences.lire_absences_pour_calcul(db)
 
 
 def load_nudge_history(db):
@@ -422,6 +448,7 @@ def desired_reminders(config, day, members, ledger):
             due = rules.cadence_reminder(
                 config, name, ledger["events"], ledger["voided"], after, day,
                 ledger.get("nudges", ()), since, ledger.get("moteur"),
+                ledger.get("silence"),
             )
 
             if due is None:
@@ -462,6 +489,7 @@ def desired_reminders(config, day, members, ledger):
         for item in rules.retard_alert_candidates(
             config, obligation, ledger["events"], ledger["voided"],
             ledger["baselines"], day, ledger["alerts"],
+            ledger.get("absences", ()),
         ):
             per_member.setdefault(item["member"], []).append(item)
 
@@ -522,11 +550,16 @@ def desired_reminders(config, day, members, ledger):
 # LIVRAISONS SOUHAITÉES (fonction pure)
 # ============================================================
 
-def desired_deliveries(config, day, members, overrides, done_days):
+def desired_deliveries(
+    config, day, members, overrides, done_days, vacances=None,
+):
     """
     Livraisons à préparer le jour `day` (date). Retourne (liste, notes) ;
     notes : [{"kind", "reason", ...}] pour ce qui n'est pas préparé.
     Pure : aucune lecture de base.
+    vacances (E04 T5) : None (comme avant) ou le contexte de
+    absences.vacances_pour_calcul ; une veille pour un jour sans tour n'est
+    pas préparée et le planning de la semaine omet les jours sans titulaire.
     """
 
     settings = rules.message_settings(config)
@@ -538,7 +571,12 @@ def desired_deliveries(config, day, members, overrides, done_days):
     target = day + timedelta(days=1)
     holder = rules.calendar_holder(config, OBLIGATION, target, overrides)
 
-    if target.isoformat() in done_days:
+    if absences_mod.jour_sans_tour(vacances, target.isoformat()):
+        notes.append({
+            "kind": KIND_EVE, "reason": MOTIF_VACANCES,
+            "day": target.isoformat(),
+        })
+    elif target.isoformat() in done_days:
         notes.append({
             "kind": KIND_EVE, "reason": "already_done",
             "day": target.isoformat(),
@@ -572,10 +610,21 @@ def desired_deliveries(config, day, members, overrides, done_days):
 
     # Répartition de la semaine : le dimanche seulement, dans le groupe.
     if day.weekday() == 6:
+        # Vacances (E04 T5) : un jour sans titulaire est omis du planning
+        # (nom vide, comme dans l'état attendu de l'envoi).
         names = [
-            rules.calendar_holder(config, OBLIGATION, d, overrides)["holder"]
+            "" if absences_mod.jour_sans_tour(vacances, d.isoformat())
+            else rules.calendar_holder(config, OBLIGATION, d, overrides)["holder"]
             for d in week_days(day)
         ]
+
+        if vacances is not None and not any(names):
+            notes.append({
+                "kind": KIND_WEEK, "reason": MOTIF_VACANCES,
+                "day": (day + timedelta(days=1)).isoformat(),
+            })
+
+            return deliveries, notes
 
         deliveries.append({
             "delivery_key": week_key((day + timedelta(days=1)).isoformat()),
@@ -588,7 +637,9 @@ def desired_deliveries(config, day, members, overrides, done_days):
             "target_day": (day + timedelta(days=1)).isoformat(),
             "not_before": settings["planning_not_before"],
             "state_ref": week_state_ref(names),
-            "body": texts.planning_text(names),
+            "body": texts.planning_text(
+                names, omit_empty=vacances is not None
+            ),
             "preference_scope": OBLIGATION,
             "priority": 0,
         })
@@ -621,6 +672,57 @@ def add_log(db, key, event, reason, stamp):
         """,
         (key, event, reason, stamp),
     )
+
+
+def apply_vacances(wanted, notes, vacances, day):
+    """
+    Vacances et une seule personne restante (E04 T5). vacances : None (rien
+    ne change, sortie identique) ou le contexte de
+    absences.vacances_pour_calcul. Écarte :
+    - tout message privé pour un membre absent le jour de la livraison ;
+    - un jour sans tour (tout le monde absent, ou un seul présent quand la
+      règle vaut « libre »), tout message spontané privé qui concerne ce jour
+      (la veille concerne le lendemain, déjà traité par desired_deliveries).
+    Retourne (livraisons gardées, notes, {clé écartée: motif}). Pure.
+    """
+
+    if vacances is None:
+        return wanted, notes, {}
+
+    iso = day.isoformat()
+    kept = []
+    dropped = {}
+    extra = []
+
+    for delivery in wanted:
+        if delivery["audience"] != "member":
+            kept.append(delivery)
+            continue
+
+        reason = None
+
+        if absences_mod.absent_le(
+            vacances["absences"], delivery["member"], iso
+        ):
+            reason = MOTIF_ABSENT
+        elif (
+            delivery["kind"] != KIND_EVE
+            and delivery["kind"] in SPONTANEOUS_KINDS
+            and absences_mod.jour_sans_tour(vacances, iso)
+        ):
+            reason = MOTIF_VACANCES
+
+        if reason is None:
+            kept.append(delivery)
+            continue
+
+        dropped[delivery["delivery_key"]] = reason
+        extra.append({
+            "kind": delivery["kind"], "obligation": delivery["obligation"],
+            "member": delivery["member"], "reason": reason, "day": iso,
+        })
+
+    return kept, notes + extra, dropped
 
 
 def decide(existing, wanted):
@@ -723,11 +825,74 @@ def prepare(
 
             return report
 
+        # Jours de fête (E02 story 2.2) : seulement si la fonction
+        # silence_fetes est allumée et que les règles listent des jours
+        # (jours_silence.py). Ce n'est pas un interrupteur : le silence vaut
+        # aussi pour l'aperçu. Un jour de silence, aucun message spontané
+        # n'est préparé et ceux déjà planned du jour sont écartés ; les
+        # messages d'échange (agreement_*) répondent à un geste d'un membre
+        # et ne sont pas touchés.
+        quiet = jours_silence.etat(db, day)
+        silence = quiet["jours"]
+
+        if quiet["avertissement"]:
+            report["warnings"].append(quiet["avertissement"])
+
+        if jours_silence.est_silencieux(silence, day):
+            stamp = timestamp()
+            placeholders = ", ".join("?" for _ in SPONTANEOUS_KINDS)
+            rows = db.execute(
+                f"""
+                SELECT delivery_key, kind FROM ob_delivery
+                WHERE delivery_day = ? AND status = 'planned'
+                  AND kind IN ({placeholders})
+                ORDER BY delivery_key
+                """,
+                (day.isoformat(), *SPONTANEOUS_KINDS),
+            ).fetchall()
+
+            for row in rows:
+                report["deliveries"].append({
+                    "delivery_key": row["delivery_key"],
+                    "kind": row["kind"],
+                    "action": f"skip:{jours_silence.MOTIF_SILENCE}",
+                })
+
+                if not apply:
+                    continue
+
+                result = db.execute(
+                    """
+                    UPDATE ob_delivery
+                    SET status = 'skipped', status_reason = ?, updated_at = ?
+                    WHERE delivery_key = ? AND status = 'planned'
+                    """,
+                    (jours_silence.MOTIF_SILENCE, stamp, row["delivery_key"]),
+                )
+
+                if result.rowcount == 1:
+                    add_log(
+                        db, row["delivery_key"], "skipped",
+                        jours_silence.MOTIF_SILENCE, stamp,
+                    )
+
+            report["skipped"] = jours_silence.MOTIF_SILENCE
+            report["message"] = (
+                f"Le {day.isoformat()} est un jour de fête : aucun message "
+                "spontané n'est préparé."
+            )
+
+            if apply:
+                db.execute("COMMIT")
+
+            return report
+
         members = load_members(db)
         overrides = load_overrides(db)
         done_days = load_done_days(db)
+        vacances = absences_mod.vacances_pour_calcul(db, day.isoformat())
         wanted, notes = desired_deliveries(
-            config, day, members, overrides, done_days
+            config, day, members, overrides, done_days, vacances
         )
         by_kind = {k: [d for d in wanted if d["kind"] == k] for k in KINDS}
 
@@ -740,6 +905,7 @@ def prepare(
         try:
             ledger = load_ledger(db)
             ledger["retard_today"] = load_retard_today(db, day)
+            ledger["silence"] = silence
             extra, extra_notes = desired_reminders(
                 config, day, members, ledger
             )
@@ -778,6 +944,10 @@ def prepare(
                     "Initiatives du bot non préparées (aucune écriture pour "
                     "elles) : " + str(exc)
                 )
+
+        # Vacances (E04 T5) : messages pour un absent, rappels d'un jour sans
+        # tour. Fonction éteinte, ou sans absence : rien n'est écarté.
+        wanted, notes, dropped = apply_vacances(wanted, notes, vacances, day)
 
         report["notes"] = notes
         kinds_on = [
@@ -911,7 +1081,9 @@ def prepare(
                 if row["delivery_key"] in wanted_keys:
                     continue
 
-                reason = "replaced" if by_kind[kind] else "no_longer_needed"
+                reason = dropped.get(row["delivery_key"]) or (
+                    "replaced" if by_kind[kind] else "no_longer_needed"
+                )
                 report["deliveries"].append({
                     "delivery_key": row["delivery_key"],
                     "kind": kind,
@@ -950,10 +1122,11 @@ def prepare(
                 if row["delivery_key"] in wanted_keys:
                     continue
 
+                reason = dropped.get(row["delivery_key"], "no_longer_needed")
                 report["deliveries"].append({
                     "delivery_key": row["delivery_key"],
                     "kind": kind,
-                    "action": "skip:no_longer_needed",
+                    "action": f"skip:{reason}",
                 })
 
                 if not apply:
@@ -965,13 +1138,13 @@ def prepare(
                     SET status = 'skipped', status_reason = ?, updated_at = ?
                     WHERE delivery_key = ? AND status = 'planned'
                     """,
-                    ("no_longer_needed", stamp, row["delivery_key"]),
+                    (reason, stamp, row["delivery_key"]),
                 )
 
                 if result.rowcount == 1:
                     add_log(
                         db, row["delivery_key"], "skipped",
-                        "no_longer_needed", stamp,
+                        reason, stamp,
                     )
 
         # Initiatives planned du jour devenues sans objet (tâche faite entre
@@ -989,10 +1162,11 @@ def prepare(
                 if row["delivery_key"] in wanted_keys:
                     continue
 
+                reason = dropped.get(row["delivery_key"], "no_longer_needed")
                 report["deliveries"].append({
                     "delivery_key": row["delivery_key"],
                     "kind": INITIATIVE_KIND,
-                    "action": "skip:no_longer_needed",
+                    "action": f"skip:{reason}",
                 })
 
                 if not apply:
@@ -1004,13 +1178,13 @@ def prepare(
                     SET status = 'skipped', status_reason = ?, updated_at = ?
                     WHERE delivery_key = ? AND status = 'planned'
                     """,
-                    ("no_longer_needed", stamp, row["delivery_key"]),
+                    (reason, stamp, row["delivery_key"]),
                 )
 
                 if result.rowcount == 1:
                     add_log(
                         db, row["delivery_key"], "skipped",
-                        "no_longer_needed", stamp,
+                        reason, stamp,
                     )
 
         if apply:
@@ -1392,20 +1566,40 @@ def preview(path, start, days, config_path=None, as_json=False):
                 except ValueError:
                     cycle, nm_deliveries = None, []
 
-                wanted, notes = desired_deliveries(
-                    config, day, members, overrides, done_days
-                )
-                extra, extra_notes = desired_reminders(
-                    config, day, members,
-                    {
-                        **base_ledger,
-                        "alerts": base_ledger["alerts"] + sim_alerts,
-                        "nudges": base_ledger["nudges"] + sim_nudges,
-                        "retard_today": set(),
-                    },
-                )
-                wanted = wanted + extra
-                notes = notes + extra_notes
+                # Jours de fête (E02 story 2.2) : seulement si la fonction
+                # silence_fetes est allumée et que les règles listent des
+                # jours ; le silence vaut aussi pour l'aperçu.
+                quiet = jours_silence.etat(db, day)
+                silence_day = quiet["jours"]
+                is_silent = jours_silence.est_silencieux(silence_day, day)
+
+                if is_silent:
+                    wanted = []
+                    notes = [{
+                        "kind": "silence",
+                        "reason": jours_silence.MOTIF_SILENCE,
+                        "day": day_iso,
+                    }]
+                else:
+                    vacances = absences_mod.vacances_pour_calcul(db, day_iso)
+                    wanted, notes = desired_deliveries(
+                        config, day, members, overrides, done_days, vacances
+                    )
+                    extra, extra_notes = desired_reminders(
+                        config, day, members,
+                        {
+                            **base_ledger,
+                            "alerts": base_ledger["alerts"] + sim_alerts,
+                            "nudges": base_ledger["nudges"] + sim_nudges,
+                            "retard_today": set(),
+                            "silence": silence_day,
+                        },
+                    )
+                    wanted = wanted + extra
+                    notes = notes + extra_notes
+                    wanted, notes, _dropped = apply_vacances(
+                        wanted, notes, vacances, day
+                    )
 
                 nm_visible = []
 
@@ -1513,7 +1707,11 @@ def preview(path, start, days, config_path=None, as_json=False):
                         "déjà enregistrés comme faits."
                     )
 
-            if not ob_view:
+            if is_silent:
+                lines.append(
+                    "Jour de fête : aucun message spontané ce jour-là."
+                )
+            elif not ob_view:
                 lines.append("Aucun message d'obligation ce jour.")
 
             for delivery, transport, ok in sorted(

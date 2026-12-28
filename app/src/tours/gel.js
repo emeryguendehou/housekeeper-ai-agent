@@ -13,6 +13,8 @@ import { repartirCycle, tachesDuCycle, toursDeRepartition } from './grandMenage.
 import {
   ajouterJours, cycleAncre, cyclesJusqua, descriptionCycle, estFige
 } from './jours.js';
+import { presentsDuCycle, raisonDuCycle } from './presences.js';
+import { valeurAu } from './valeurs.js';
 
 const JOURS_PAR_SEMAINE = 7;
 const SEMAINES_PREVUES = 2;
@@ -79,10 +81,18 @@ export function ecartsGrandMenage(regles, membres, tours, le, bascule, jour) {
 //  regles : règles fusionnées ; membres : noms présents dans l'ordre ;
 //  tours : tours connus (grand ménage importé ou déjà écrit, et passages du quotidien) ;
 //  le : jour du calcul ; bascule : jour de la bascule ; avenir : nombre de cycles à proposer
-//  après le dernier cycle connu ; absences : { membre, debut, fin }.
+//  après le dernier cycle connu ; absences : { membre, debut, fin } ;
+//  absencesGrandMenage (E04 T2) : null (défaut, le grand ménage compte tous les membres comme avant) ou la liste
+//  des absences qui comptent pour la répartition d'un cycle pas encore posé. Avec une liste (même vide) et la règle
+//  absences.grand_menage, la répartition d'un cycle se fait entre les membres présents, et une tâche qui a une règle
+//  « apres » n'est jamais attribuée sans la tâche dont elle dépend.
+//  vacances (E04 T5) : null (défaut, comme avant) ou { seulPresent, cycleSaute, absences } ; un cycle dont les présents
+//  sont trop peu nombreux toute la semaine est sauté (ligne.saute vaut « vacances » ou « seul_present »), pas réparti,
+//  sans lacune ni alerte.
 // Sortie : { cycles, quotidien, retards, ecarts, lacunes }.
 export function calculerTours({
-  regles, membres, tours, le, bascule, avenir = 3, absences = [], passages = [], dettes = []
+  regles, membres, tours, le, bascule, avenir = 3, absences = [], passages = [], dettes = [],
+  absencesGrandMenage = null, vacances = null
 }) {
   const toursGm = tours.filter((tour) => tour.genre === GENRE.GRAND_MENAGE);
   const connus = new Set(toursGm.map((tour) => tour.dimanche));
@@ -97,14 +107,36 @@ export function calculerTours({
     const importe = importes.has(cycle.dimanche);
     const fige = estFige({ ...cycle, importe }, le);
     const ligne = { ...cycle, importe, fige, existant: posees.length > 0 };
+    const saute = vacances ? raisonDuCycle(regles, membres, vacances.absences, cycle, vacances) : null;
+
+    if (saute) ligne.saute = saute;
 
     if (posees.length) {
       ligne.tours = posees;
       ligne.repartition = Object.fromEntries(posees.map((tour) => [tour.tache, tour.titulaire]));
-    } else {
-      const resultat = repartirCycle({
-        regles, cycle, membres, tours: tousTours, le, bascule, absences, dettes
+    } else if (saute) {
+      // Cycle sauté (E04 T5) : ni tours, ni lacune, ni alerte ; le grand ménage suivant n'est pas décalé.
+      Object.assign(ligne, {
+        ok: false, raison: `cycle sauté (${saute})`, alerte: false, parAbsence: true, provisoire: true
       });
+    } else {
+      const mode = absencesGrandMenage === null ? undefined : valeurAu(regles.absences?.grand_menage, cycle.echeance);
+      const reparti = mode !== undefined;
+      const presents = reparti ? presentsDuCycle(membres, absencesGrandMenage, cycle, mode) : membres;
+      const resultat = repartirCycle({
+        regles, cycle, membres: presents, tours: tousTours, le, bascule, absences, dettes, exigerApres: reparti
+      });
+
+      // Trop peu de présents à cause d'absences (le foyer, lui, a assez de membres) : le cycle n'est pas réparti et
+      // ce n'est pas une alerte (le cas des vacances est une autre tranche).
+      if (
+        reparti && !resultat.ok && presents.length < membres.length
+        && membres.length >= valeurAu(regles.cycle.membres_min, cycle.echeance)
+        && resultat.detail?.presents === presents.length && resultat.detail?.minimum > presents.length
+      ) {
+        resultat.alerte = false;
+        resultat.parAbsence = true;
+      }
 
       Object.assign(ligne, resultat, { provisoire: true });
 
@@ -137,11 +169,12 @@ export function calculerTours({
   ].map((cycle) => ({ dimanche: cycle.dimanche }));
 
   for (const tache of Object.keys(regles.tours_quotidien)) {
+    // Vacances (E04 T5) : un jour sans tour n'a ni prochain titulaire ni tour prévu. Sans contexte, comme avant.
     const prochain = prochainTitulaire({
-      regles, tache, jour: le, membres, tours: faits, absences, le, cycles: semaines
+      regles, tache, jour: le, membres, tours: faits, absences, le, cycles: semaines, vacances
     });
     const prevus = toursPrevus({
-      regles, tache, depuis: le, jours: PROCHAINS_JOURS, membres, tours: faits, absences, cycles: semaines
+      regles, tache, depuis: le, jours: PROCHAINS_JOURS, membres, tours: faits, absences, cycles: semaines, vacances
     });
 
     quotidien[tache] = { prochain, prevus };

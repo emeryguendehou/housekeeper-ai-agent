@@ -341,8 +341,7 @@ describe('P11 : suivi par message', () => {
           ...config,
           capture: { ...config.capture, enabled: false },
           stt_url: `http://127.0.0.1:${server.address().port}`
-        }),
-        captureDir: join(dir, 'capture')
+        })
       }
     });
 

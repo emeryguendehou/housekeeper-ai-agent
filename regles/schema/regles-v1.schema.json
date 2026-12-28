@@ -471,6 +471,295 @@
         }
       ]
     },
+    "entree_modeAbsence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "enum": [
+            "semaine_entiere",
+            "jour_echeance"
+          ]
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_modeAbsence": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeAbsence"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeAbsence"
+          }
+        }
+      ]
+    },
+    "regleFoyer_modeAbsence": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeAbsence"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeAbsence"
+          }
+        }
+      ]
+    },
+    "entree_modeRestantes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "enum": [
+            "volontaires",
+            "sautees"
+          ]
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_modeRestantes": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeRestantes"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeRestantes"
+          }
+        }
+      ]
+    },
+    "regleFoyer_modeRestantes": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeRestantes"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeRestantes"
+          }
+        }
+      ]
+    },
+    "entree_modeVolets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "enum": [
+            "planning_et_veille",
+            "planning",
+            "veille"
+          ]
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_modeVolets": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeVolets"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeVolets"
+          }
+        }
+      ]
+    },
+    "regleFoyer_modeVolets": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeVolets"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeVolets"
+          }
+        }
+      ]
+    },
+    "entree_listeHeures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(1[0-9]|20):[0-5][0-9]$"
+          }
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_listeHeures": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_listeHeures"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_listeHeures"
+          }
+        }
+      ]
+    },
+    "regleFoyer_listeHeures": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_listeHeures"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_listeHeures"
+          }
+        }
+      ]
+    },
+    "entree_rappelsPartiel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_rappelsPartiel": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_rappelsPartiel"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_rappelsPartiel"
+          }
+        }
+      ]
+    },
+    "regleFoyer_rappelsPartiel": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_rappelsPartiel"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_rappelsPartiel"
+          }
+        }
+      ]
+    },
     "retrait": {
       "type": "object",
       "additionalProperties": false,
@@ -615,6 +904,60 @@
         },
         "fetes": {
           "$ref": "#/definitions/regle_listeJours"
+        },
+        "absences": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "duree_max": {
+              "$ref": "#/definitions/regle_entierPositif"
+            },
+            "grand_menage": {
+              "$ref": "#/definitions/regle_modeAbsence"
+            },
+            "seul_present": {
+              "$ref": "#/definitions/regle_modeSeulPresent"
+            },
+            "vacances_cycle": {
+              "$ref": "#/definitions/regle_modeVacancesCycle"
+            }
+          }
+        },
+        "remplacement": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "delai_reponse": {
+              "$ref": "#/definitions/regle_entierPositif"
+            },
+            "taches": {
+              "$ref": "#/definitions/regle_listeCodes"
+            },
+            "restantes": {
+              "$ref": "#/definitions/regle_modeRestantes"
+            }
+          }
+        },
+        "messages": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "silence": {
+              "$ref": "#/definitions/regle_listeJours"
+            },
+            "volets": {
+              "$ref": "#/definitions/regle_modeVolets"
+            },
+            "aspirateur_relances_semaine": {
+              "$ref": "#/definitions/regle_listeHeures"
+            },
+            "aspirateur_relances_week_end": {
+              "$ref": "#/definitions/regle_listeHeures"
+            },
+            "aspirateur_rappels_partiel": {
+              "$ref": "#/definitions/regle_rappelsPartiel"
+            }
+          }
         }
       },
       "required": [
@@ -728,6 +1071,60 @@
         },
         "fetes": {
           "$ref": "#/definitions/regleFoyer_listeJours"
+        },
+        "absences": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "duree_max": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            },
+            "grand_menage": {
+              "$ref": "#/definitions/regleFoyer_modeAbsence"
+            },
+            "seul_present": {
+              "$ref": "#/definitions/regleFoyer_modeSeulPresent"
+            },
+            "vacances_cycle": {
+              "$ref": "#/definitions/regleFoyer_modeVacancesCycle"
+            }
+          }
+        },
+        "remplacement": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "delai_reponse": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            },
+            "taches": {
+              "$ref": "#/definitions/regleFoyer_listeCodes"
+            },
+            "restantes": {
+              "$ref": "#/definitions/regleFoyer_modeRestantes"
+            }
+          }
+        },
+        "messages": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "silence": {
+              "$ref": "#/definitions/regleFoyer_listeJours"
+            },
+            "volets": {
+              "$ref": "#/definitions/regleFoyer_modeVolets"
+            },
+            "aspirateur_relances_semaine": {
+              "$ref": "#/definitions/regleFoyer_listeHeures"
+            },
+            "aspirateur_relances_week_end": {
+              "$ref": "#/definitions/regleFoyer_listeHeures"
+            },
+            "aspirateur_rappels_partiel": {
+              "$ref": "#/definitions/regleFoyer_rappelsPartiel"
+            }
+          }
         }
       },
       "required": [
@@ -736,6 +1133,119 @@
     },
     "fichierFusionne": {
       "$ref": "#/definitions/fichierBase"
+    },
+    "entree_modeSeulPresent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "enum": [
+            "libre",
+            "rotation"
+          ]
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_modeSeulPresent": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeSeulPresent"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeSeulPresent"
+          }
+        }
+      ]
+    },
+    "regleFoyer_modeSeulPresent": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeSeulPresent"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeSeulPresent"
+          }
+        }
+      ]
+    },
+    "entree_modeVacancesCycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "enum": [
+            "saute"
+          ]
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_modeVacancesCycle": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeVacancesCycle"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeVacancesCycle"
+          }
+        }
+      ]
+    },
+    "regleFoyer_modeVacancesCycle": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_modeVacancesCycle"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_modeVacancesCycle"
+          }
+        }
+      ]
     }
   }
 }

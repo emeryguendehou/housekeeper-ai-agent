@@ -28,6 +28,7 @@ import {
   normalizeForSearch
 } from './conversationMemory.js';
 import { loadSwitches } from './obligations.js';
+import { composerCorps, lignesDuMessage, prenomDe } from './regroupement.js';
 
 export const REACTION_CONTEXT_SWITCH = 'reactions.context';
 export const EXCERPT_CHARS = 80;
@@ -83,25 +84,22 @@ export function linkBotMessage(db, { sentId, chatJid, messageId, suffix = '', no
 // Message du bot désigné par targetId DANS cette conversation : { text, ms } ou
 // null (inconnu, autre conversation, message d'un colocataire).
 function botMessage(db, { targetId, memberId, isGroup }) {
-  for (const table of ['nm_delivery', 'ob_delivery']) {
-    const present = db.prepare(
-      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?"
-    ).get(table);
+  // Un message regroupé (E02 story 2.6) a plusieurs lignes qui partagent le message_id : le texte est celui du message
+  // entier, composé comme à l'envoi (sans la salutation). Un message seul n'a qu'une ligne.
+  const lignes = lignesDuMessage(db, targetId, ['sent', 'ambiguous', 'reserved']);
 
-    if (!present) continue;
-
-    const row = db.prepare(`
-      SELECT audience, member_id, body, sent_at FROM ${table}
-      WHERE message_id = ? AND status IN ('sent', 'ambiguous', 'reserved')
-    `).get(targetId);
-
-    if (!row) continue;
-
+  if (lignes.length) {
+    const [{ row }] = lignes;
     const here = isGroup
       ? row.audience === 'group'
       : row.audience === 'member' && Number(row.member_id) === memberId;
 
-    return here ? { text: scrubForMemory(row.body), ms: Date.parse(row.sent_at) } : null;
+    if (!here) return null;
+
+    const prenom = row.audience === 'member' ? prenomDe(db, row.member_id) : null;
+    const corps = lignes.length === 1 ? row.body : composerCorps(lignes, prenom);
+
+    return { text: scrubForMemory(corps), ms: Date.parse(row.sent_at) };
   }
 
   const row = db.prepare(`

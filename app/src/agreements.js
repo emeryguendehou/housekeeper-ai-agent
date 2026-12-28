@@ -52,6 +52,7 @@ import {
   checkSwap,
   checkSwapRevert,
   mopDepends,
+  rechercheOuverteSur,
   tablesPresent
 } from './cleaningAgreements.js';
 import {
@@ -497,6 +498,7 @@ const TEXT = Object.freeze({
   notTheirTask: 'Cette tâche n’est pas la sienne pour ce grand ménage.',
   taskDone: 'Cette tâche est déjà notée comme faite.',
   taskPending: 'Il y a déjà une demande en cours pour cette tâche.',
+  searchOpen: 'Je cherche déjà quelqu’un pour cette tâche, elle ne peut pas changer de mains pour le moment.',
   swapFixed: 'Cet échange n’est pas possible, la suite est déjà préparée.',
   swapRevertBlocked: 'Cet échange ne peut plus être annulé, la situation a changé.',
   noSuchTask: 'Je ne trouve pas cette tâche dans ce grand ménage ni dans le précédent.',
@@ -520,7 +522,8 @@ function swapRefusalText(code, config) {
     not_your_task: TEXT.notYourTask,
     not_their_task: TEXT.notTheirTask,
     task_done: TEXT.taskDone,
-    later_cycle_ready: TEXT.swapFixed
+    later_cycle_ready: TEXT.swapFixed,
+    search_open: TEXT.searchOpen
   }[code] ?? TEXT.unavailable;
 }
 const tooFar = (days) => `Je ne peux échanger que dans les ${days} jours qui viennent.`;
@@ -1493,6 +1496,8 @@ function openClaim(db, ctx, { key, kind, voter, mode, cycle, task, payload }) {
   if (pending.some((row) => JSON.parse(row.targets_json).some((target) => targets.includes(target)))) {
     return refuse('target_pending', TEXT.taskPending);
   }
+
+  if (rechercheOuverteSur(db, cycle.sunday, task.task_code)) return refuse('search_open', TEXT.searchOpen);
 
   const limited = limitsRefusal(db, ctx, pending, [voter]);
 

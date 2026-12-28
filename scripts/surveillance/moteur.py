@@ -385,6 +385,23 @@ def _envoyer(contexte, etat, actions):
 
 
 # ----------------------------------------------------------------------
+# Canaux d'alerte configurés, pour « fais-moi un état » (E08, story 8.3)
+# ----------------------------------------------------------------------
+
+def _canaux_configures(contexte):
+    """Oui ou non pour chaque canal d'alerte (poste, courriel, autre numéro, relais).
+
+    Jamais une adresse, un numéro ni une clé : l'agent lit cet état et ne doit
+    jamais voir les secrets (INV-9). Rend None si les canaux ne savent pas se
+    décrire, auquel cas l'état n'est pas touché."""
+    try:
+        actifs = contexte.canaux.configures()
+    except Exception:
+        return None
+    return {str(nom): bool(valeur) for nom, valeur in sorted(actifs.items())}
+
+
+# ----------------------------------------------------------------------
 # Passage
 # ----------------------------------------------------------------------
 
@@ -429,6 +446,9 @@ def executer_passage(contexte):
 
     # 4. Décisions, puis enregistrement avant tout envoi.
     _decider(contexte, etat, resultats, en_maintenance, interruption, actions)
+    canaux = _canaux_configures(contexte)
+    if canaux is not None:
+        etat["canaux"] = canaux
     contexte.sauver(etat)
 
     # 5. Envois (aucun pendant une maintenance).

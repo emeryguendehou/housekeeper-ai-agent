@@ -19,6 +19,8 @@ import {
   shiftDay
 } from './obligations.js';
 import { eveText, planningText } from './obligationTexts.js';
+import { jourSansTour, vacancesPourEnvoi } from './vacancesEnvoi.js';
+import { absentLe } from './tours/presences.js';
 
 export const SHUTTERS = 'shutters';
 export const KIND_EVE = 'calendar_reminder';
@@ -27,7 +29,9 @@ const KIND_SWITCH = Object.freeze({ [KIND_EVE]: 'shutters.reminders', [KIND_WEEK
 const MASTER_SWITCH = 'obligations.prepare';
 const DEFAULT_EVE_NOT_BEFORE = '18:00';
 const DEFAULT_PLANNING_NOT_BEFORE = '10:05';
-const REASONS_REINSTATE = Object.freeze(['replaced', 'no_longer_needed']);
+// E04 T5 : « absent » et « vacances » sont écartés quand la personne est absente ou que le jour n'a pas de tour ; une absence
+// annulée, ou un retour, les remet en route.
+const REASONS_REINSTATE = Object.freeze(['replaced', 'no_longer_needed', 'absent', 'vacances']);
 
 export const eveKey = (targetDay, memberId) => `ob:${SHUTTERS}:eve:${targetDay}:m${memberId}`;
 export const weekKey = (monday) => `ob:${SHUTTERS}:week:${monday}`;
@@ -43,14 +47,19 @@ export function messageSettings(config) {
 
 // Livraisons voulues le jour donné. members : { prénom: { id, name } }.
 // Retourne { deliveries, notes } ; pure (aucune lecture de base).
-export function desiredShutters(config, day, members, overrides, doneDays) {
+// vacances (E04 T5) : null (comme avant) ou le contexte de vacancesPourEnvoi ; une veille pour un jour sans tour n'est pas
+// voulue, le planning omet les jours sans titulaire, et rien n'est voulu pour une personne absente ce jour-là (le motif de
+// chaque clé écartée est rendu dans `dropped`).
+export function desiredShutters(config, day, members, overrides, doneDays, vacances = null) {
   const settings = messageSettings(config);
   const deliveries = [];
   const notes = [];
   const target = shiftDay(parseDay(day), 1);
   const holder = calendarHolder(config, SHUTTERS, target, overrides);
 
-  if (doneDays.has(target)) {
+  if (jourSansTour(vacances, target)) {
+    notes.push({ kind: KIND_EVE, reason: 'vacances', day: target });
+  } else if (doneDays.has(target)) {
     notes.push({ kind: KIND_EVE, reason: 'already_done', day: target });
   } else if (!members[holder.holder]) {
     notes.push({ kind: KIND_EVE, reason: 'member_unknown', day: target });
@@ -76,10 +85,15 @@ export function desiredShutters(config, day, members, overrides, doneDays) {
 
   // Répartition de la semaine : le dimanche seulement, dans le groupe.
   if (new Date(`${day}T12:00:00Z`).getUTCDay() === 0) {
-    const names = Array.from({ length: 7 }, (_, i) =>
-      calendarHolder(config, SHUTTERS, shiftDay(day, i + 1), overrides).holder);
+    const names = Array.from({ length: 7 }, (_, i) => (
+      jourSansTour(vacances, shiftDay(day, i + 1))
+        ? ''
+        : calendarHolder(config, SHUTTERS, shiftDay(day, i + 1), overrides).holder
+    ));
 
-    deliveries.push({
+    if (vacances && !names.some(Boolean)) {
+      notes.push({ kind: KIND_WEEK, reason: 'vacances', day: shiftDay(day, 1) });
+    } else deliveries.push({
       delivery_key: weekKey(shiftDay(day, 1)),
       obligation: SHUTTERS,
       kind: KIND_WEEK,
@@ -90,13 +104,24 @@ export function desiredShutters(config, day, members, overrides, doneDays) {
       target_day: shiftDay(day, 1),
       not_before: settings.planningNotBefore,
       state_ref: names.join(','),
-      body: planningText(names),
+      body: planningText(names, { omitEmpty: Boolean(vacances) }),
       preference_scope: SHUTTERS,
       priority: 0
     });
   }
 
-  return { deliveries, notes };
+  // Une personne absente ce jour-là ne reçoit rien de privé (E04 T5).
+  const dropped = {};
+  const kept = deliveries.filter((delivery) => {
+    if (!vacances || delivery.audience !== 'member' || !absentLe(vacances.absences, delivery.member, day)) return true;
+
+    dropped[delivery.delivery_key] = 'absent';
+    notes.push({ kind: delivery.kind, obligation: delivery.obligation, member: delivery.member, reason: 'absent', day });
+
+    return false;
+  });
+
+  return { deliveries: kept, notes, dropped };
 }
 
 // Action pour une livraison voulue face à l'existant (create, reinstate,
@@ -150,7 +175,9 @@ export function reconcileShutters(db, { now, today, configFile = undefined, crea
     WHERE obligation = ? AND action = 'done'
       AND id NOT IN (SELECT event_id FROM ob_event_voids)
   `).all(SHUTTERS).map((row) => row.day));
-  const { deliveries: wanted } = desiredShutters(config, today, members, overrides, doneDays);
+  const { deliveries: wanted, dropped } = desiredShutters(
+    config, today, members, overrides, doneDays, vacancesPourEnvoi(db, today)
+  );
   const wantedKeys = new Set(wanted.map((d) => d.delivery_key));
   const stamp = now.toISOString();
   const actions = [];
@@ -209,7 +236,7 @@ export function reconcileShutters(db, { now, today, configFile = undefined, crea
     for (const row of rows) {
       if (wantedKeys.has(row.delivery_key)) continue;
 
-      const reason = wanted.some((d) => d.kind === kind) ? 'replaced' : 'no_longer_needed';
+      const reason = dropped[row.delivery_key] ?? (wanted.some((d) => d.kind === kind) ? 'replaced' : 'no_longer_needed');
 
       actions.push({ key: row.delivery_key, action: `skip:${reason}` });
 

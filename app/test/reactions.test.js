@@ -440,7 +440,8 @@ describe('runtime de l\'agent', () => {
 
     assert.deepEqual(reactSends(calls), []);
     assert.deepEqual(events(), []);
-    // Réponse non vide envoyée comme avant (privé : NO_REPLY n'est pas filtré ici).
+    // E03 : le NO_REPLY ne part plus en privé ; le refus n'est pas une écriture, donc la
+    // relance a lieu et la réponse de la relance (ici celle par défaut du faux Gemini) part.
     assert.equal(textSends(calls).length, 1);
   });
 

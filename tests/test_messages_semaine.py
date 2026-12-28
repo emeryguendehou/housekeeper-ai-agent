@@ -421,6 +421,50 @@ class Regroupement(unittest.TestCase):
         self.assertEqual(alice["compte"], 1)
 
 
+class AspirateurJourMeme(unittest.TestCase):
+    """E02 story 2.7 : relances du jour (turn_relance) et rappels d'un passage partiel (turn_partial)."""
+
+    def setUp(self):
+        self.dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dossier.cleanup)
+
+    def lire(self, base, *args):
+        code, sortie, erreur = lancer(
+            "--db", str(base.chemin), "--format", "json", "--aujourdhui", "2026-12-30", *args)
+        self.assertEqual(code, 0, erreur)
+        return json.loads(sortie)
+
+    def test_relances_du_jour_exclues_comme_le_premier_message(self):
+        base = Base(self.dossier.name)
+        base.ob("vacuum_regular", "turn_nudge", 1, "2026-12-22T17:00:00.000Z", "2026-12-22", message_id="a")
+        base.ob("vacuum_regular", "turn_relance", 1, "2026-12-22T18:15:00.000Z", "2026-12-22", message_id="b")
+        base.ob("vacuum_regular", "turn_relance", 1, "2026-12-22T19:30:00.000Z", "2026-12-22", message_id="c")
+        base.fermer()
+        sem = semaine(self.lire(base), "2026-12-21")
+        alice = personne(sem, "Alice")
+        self.assertEqual(alice["compte"], 0)
+        self.assertEqual(alice["aspirateur_du_jour_exclu"], 3)
+
+    def test_relances_comptees_si_demande(self):
+        base = Base(self.dossier.name)
+        base.ob("vacuum_regular", "turn_nudge", 1, "2026-12-22T17:00:00.000Z", "2026-12-22", message_id="a")
+        base.ob("vacuum_regular", "turn_relance", 1, "2026-12-22T18:15:00.000Z", "2026-12-22", message_id="b")
+        base.fermer()
+        alice = personne(semaine(self.lire(base, "--compter-aspirateur"), "2026-12-21"), "Alice")
+        self.assertEqual(alice["compte"], 2)
+        self.assertEqual(alice["aspirateur_du_jour_exclu"], 0)
+
+    def test_rappels_d_un_passage_partiel_sont_comptes(self):
+        base = Base(self.dossier.name)
+        base.ob("vacuum_regular", "turn_partial", 1, "2026-12-22T18:15:00.000Z", "2026-12-22", message_id="p1")
+        base.ob("vacuum_regular", "turn_partial", 1, "2026-12-22T19:30:00.000Z", "2026-12-22", message_id="p2")
+        base.fermer()
+        alice = personne(semaine(self.lire(base), "2026-12-21"), "Alice")
+        self.assertEqual(alice["compte"], 2)
+        self.assertEqual(alice["aspirateur_du_jour_exclu"], 0)
+        self.assertEqual(alice["par_type"], {"vacuum_regular/turn_partial": 2})
+
+
 class HeureDeParis(unittest.TestCase):
     def test_minuit_utc_et_paris(self):
         dossier = tempfile.TemporaryDirectory()

@@ -12,7 +12,8 @@
 
 import { readFileSync } from 'node:fs';
 
-import { reminderDays, listCycles } from './completionFlow.js';
+import { reminderDays, listCycles, reminderCadence, declaredRecently, CADENCE_AVANCEMENT } from './completionFlow.js';
+import { lireSilence } from './joursSilence.js';
 import {
   OPEN_STATUSES,
   OUTCOME_BLOCKED,
@@ -174,6 +175,45 @@ export function initiativeCapProblem(db, row, config) {
 
 // Revalidation à l'envoi (sous verrou). Retourne null si l'initiative est
 // encore voulue, sinon la raison d'écart. today : jour de Paris.
+// Un rappel du grand ménage est-il prévu ce jour pour ce membre ? Jumelle de
+// engine/initiative_prepare.cleaning_reminder_planned (E02 story 2.5). Fonction éteinte : le calendrier
+// des rappels, comme avant. Fonction rappels_avancement allumée : le rappel du jour est un fait, pas un
+// calendrier. Le message « serpillière bloquée » est toujours préparé la veille de l'échéance ; à
+// l'envoi, le rappel du membre est « prévu » seulement s'il existe dans nm_delivery (ce cycle, ce jour)
+// et n'est pas écarté :
+//  - envoyé, ambigu ou réservé : il est parti ou part, le message est écarté (un seul message) ;
+//  - encore planned : il part, sauf déclaration récente du membre (le seul écart décidé à l'envoi, voir
+//    productionOutboxSender.js, recent_declaration) ;
+//  - absent (sauté à la préparation de 9 h 45, plafond de 4), skipped ou expired : le message est gardé.
+// La passe du grand ménage (nm_delivery) précède celle des obligations dans le même passage, et les deux
+// partent à partir de 18 h en semaine, 10 h le week-end (notBefore et reminder_hours) : au moment où la
+// serpillière est jugée, le rappel a déjà eu sa chance de partir.
+function cleaningReminderPlanned(db, memberName, sunday, deadline, today) {
+  const cadence = reminderCadence(db);
+
+  if (cadence !== CADENCE_AVANCEMENT) {
+    return reminderDays(sunday, deadline, lireSilence(db, today), cadence).includes(today);
+  }
+
+  const member = db.prepare('SELECT id FROM members WHERE name = ? AND active = 1').get(memberName);
+
+  if (!member) return false;
+
+  // Une seule clé par membre et par jour (prod:remind:<jour>:m<id>) : au plus une ligne.
+  const reminder = db.prepare(`
+    SELECT status FROM nm_delivery
+    WHERE kind = 'cleaning_reminder' AND member_id = ? AND cycle_sunday = ? AND delivery_day = ?
+  `).get(member.id, sunday, today);
+
+  if (!reminder) return false;
+
+  if (['sent', 'ambiguous', 'reserved'].includes(reminder.status)) return true;
+
+  if (reminder.status === 'planned') return !declaredRecently(db, memberName, today);
+
+  return false;
+}
+
 export function initiativeProblem(db, row, today, config) {
   const name = caseOfKey(row.delivery_key);
 
@@ -218,7 +258,7 @@ export function initiativeProblem(db, row, today, config) {
       return 'state_changed';
     }
 
-    if (config.mop_blocked.skip_when_cleaning_reminder && reminderDays(sunday, deadline).includes(today)) {
+    if (config.mop_blocked.skip_when_cleaning_reminder && cleaningReminderPlanned(db, who, sunday, deadline, today)) {
       return 'cleaning_reminder_planned';
     }
 

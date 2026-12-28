@@ -60,6 +60,42 @@
       "eteintes": ["conversation_groupe"],
       "absentes": [],
       "anciens_eteints": ["group.gate"]
+    },
+    {
+      "name": "silence des jours de fête éteint",
+      "eteintes": ["silence_fetes"],
+      "absentes": [],
+      "anciens_eteints": ["messages.silence_fetes"]
+    },
+    {
+      "name": "silence des jours de fête sans ligne, donc éteint",
+      "eteintes": [],
+      "absentes": ["silence_fetes"],
+      "anciens_eteints": ["messages.silence_fetes"]
+    },
+    {
+      "name": "rappels selon l'avancement éteints",
+      "eteintes": ["rappels_avancement"],
+      "absentes": [],
+      "anciens_eteints": ["messages.rappels_avancement"]
+    },
+    {
+      "name": "rappels selon l'avancement sans ligne, donc éteints",
+      "eteintes": [],
+      "absentes": ["rappels_avancement"],
+      "anciens_eteints": ["messages.rappels_avancement"]
+    },
+    {
+      "name": "absences éteintes",
+      "eteintes": ["absences"],
+      "absentes": [],
+      "anciens_eteints": ["absences.declare"]
+    },
+    {
+      "name": "absences sans ligne, donc éteintes",
+      "eteintes": [],
+      "absentes": ["absences"],
+      "anciens_eteints": ["absences.declare"]
     }
   ]
 }

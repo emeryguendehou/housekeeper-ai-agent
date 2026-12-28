@@ -18,7 +18,6 @@
 import { readFileSync } from 'node:fs';
 
 import { normalizeJid } from './groupGate.js';
-import { normalizeCaptureConfig } from './voiceCapture.js';
 
 export const VOICE_SWITCH = 'voice.transcribe';
 
@@ -62,8 +61,8 @@ export function validateVoiceConfig(config) {
     'min_confidence invalide.'
   );
 
-  // Capture locale des vocaux privés d'un membre nommé : absente = éteinte.
-  normalizeCaptureConfig(config.capture, (message) => ensure(false, message));
+  // La clé « capture » (capture locale des vocaux d'essai, retirée en E03) peut encore figurer dans le fichier : elle
+  // est ignorée, sans contrôle. Son absence est tout aussi valide.
 
   let url = null;
 

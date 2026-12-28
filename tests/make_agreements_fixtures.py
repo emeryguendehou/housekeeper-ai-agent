@@ -499,13 +499,43 @@ def initiative_parity(repo, rules, initiative):
     days = []
     day = date(2026, 12, 14)
 
+    def per_task_refs(deliveries, detected):
+        """Côté JavaScript, initiativeProblem valide chaque tâche à part. Côté
+        Python (E02 story 2.3), une livraison regroupe les tâches en retard
+        d'une personne et cite la première dans sa référence d'état : chaque
+        livraison est développée ici en une référence par tâche citée."""
+
+        refs = []
+
+        for d in deliveries:
+            parts = d["state_ref"].split("|")
+
+            if d["case"] != "overdue_task":
+                refs.append(d["state_ref"])
+                continue
+
+            for item in detected:
+                if (
+                    item["case"] == "overdue_task" and item["sunday"] == parts[1]
+                    and item["member"] == parts[3]
+                ):
+                    refs += [
+                        initiative.state_ref("overdue_task", item["sunday"], code,
+                                             item["member"], item["deadline"])
+                        for code in item["task_codes"]
+                    ]
+
+        return sorted(refs)
+
     while day <= date(2027, 1, 20):
         deliveries, notes = initiative.desired_initiatives(
             db, config, loose, day, members, {}, history=[], all_cases=True,
         )
+        cycles = outcomes.annotate_declarable(outcomes.load_cycles(db), day.isoformat())
+        detected = initiative.detect(cycles, day, loose, frozenset())
         days.append({
             "day": day.isoformat(),
-            "refs": sorted(d["state_ref"] for d in deliveries),
+            "refs": per_task_refs(deliveries, detected),
             "keys": sorted(d["delivery_key"] for d in deliveries),
             "bodies": {d["delivery_key"]: d["body"] for d in deliveries},
             "skipped": sorted(

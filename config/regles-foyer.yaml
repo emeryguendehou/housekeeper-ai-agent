@@ -16,3 +16,36 @@
 # aucun ordre de membres et aucun interrupteur ici.
 
 format: regles-v1
+
+# Jours de fête (E02 story 2.2) : liste des jours où les messages spontanés de
+# l'agent se taisent. Elle ne change pas l'échéance du grand ménage (voir fetes
+# dans les règles de base). Elle ne fait effet que si la fonction silence_fetes
+# est allumée.
+messages:
+  silence:
+    valeur: [2026-12-31, 2027-01-01]
+    depuis: 2026-12-23
+    pourquoi: Le 31 décembre et le 1er janvier les messages spontanés se taisent. Les 24 et 25 décembre, déjà passés, restent hors de la liste pour ne pas réécrire l'historique. Les réponses aux messages reçus restent possibles et l'échéance du grand ménage ne change pas.
+  # Volets (E02 story 2.6) : ce que l'agent envoie pour les volets. planning_et_veille est le fonctionnement
+  # d'avant (le planning de la semaine au groupe et le message de la veille). planning garde le planning seul,
+  # veille garde le message de la veille seul. Ne fait effet que si la fonction regroupement est allumée.
+  volets:
+    valeur: planning_et_veille
+    depuis: 2026-12-28
+    pourquoi: Les deux messages continuent comme avant tant que le foyer n'a pas choisi autrement.
+  # Aspirateur le jour même (E02 story 2.7) : les messages d'un tour d'aspirateur d'entretien partent le jour du tour
+  # seulement, le premier à l'heure habituelle des rappels (config/obligations.json), puis les relances ci-dessous. Rien
+  # n'est envoyé le lendemain. Ne fait effet que si la fonction aspirateur_jour_meme est allumée.
+  aspirateur_relances_semaine:
+    valeur: ["19:15", "20:30"]
+    depuis: 2026-12-28
+    pourquoi: En semaine le premier message part à 18 h, puis deux relances à 19 h 15 et à 20 h 30, le jour du tour seulement, trois messages au plus.
+  aspirateur_relances_week_end:
+    valeur: ["14:00", "18:00"]
+    depuis: 2026-12-28
+    pourquoi: Le week-end le premier message part à 10 h, puis deux relances à 14 h et à 18 h, le jour du tour seulement, trois messages au plus.
+  # Passage partiel (E02 story 2.7) : combien de rappels de ce qui reste après un passage partiel de l'aspirateur.
+  aspirateur_rappels_partiel:
+    valeur: 3
+    depuis: 2026-12-28
+    pourquoi: Quand quelqu'un déclare un passage partiel de l'aspirateur, l'agent rappelle ce qui reste trois fois au plus, le tour reste compté.

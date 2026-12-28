@@ -35,12 +35,20 @@ supérieur comptent dans Faits.
 import json
 import re
 
+import sys
+
 from datetime import date, timedelta
 from pathlib import Path
 
 
 ENGINE_DIR = Path(__file__).resolve().parent
 ROOT = ENGINE_DIR.parent
+
+if str(ENGINE_DIR) not in sys.path:
+    sys.path.insert(0, str(ENGINE_DIR))
+
+import absences as _absences  # noqa: E402  (E04 T1, fonctions pures)
+
 DEFAULT_CONFIG = ROOT / "config" / "obligations.json"
 
 DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -555,19 +563,23 @@ def counted_events(
     return sorted(kept, key=_sort_key)
 
 
-def next_holder(order, faits, last):
+def next_holder(order, faits, last, exclude=()):
     """
     Plus petit Faits ; égalité : premier dans l'ordre circulaire qui
     suit le dernier à l'avoir fait (ordre[0] si personne n'a rien fait).
+    `exclude` écarte des membres pour ce tour (E04 : les absents) ; si tout
+    le monde est écarté, personne ne l'est. Sans exclusion, rien ne change.
     """
 
-    lowest = min(faits[m] for m in order)
+    kept = [m for m in order if m not in exclude] if exclude else list(order)
+    kept = kept or list(order)
+    lowest = min(faits[m] for m in kept)
     start = (order.index(last) + 1) % len(order) if last else 0
 
     for step in range(len(order)):
         member = order[(start + step) % len(order)]
 
-        if faits[member] == lowest:
+        if member in kept and faits[member] == lowest:
             return member
 
     raise AssertionError("inatteignable")
@@ -581,11 +593,27 @@ def retard_of(faits):
     return {m: top - n for m, n in faits.items()}
 
 
+def _counts_absences(config, obligation):
+    """Les absences changent les comptes des obligations au tour par tour
+    simples (poubelles, lave-vaisselle) ; les textiles et l'aspirateur ont
+    leurs propres tours."""
+
+    spec = config["obligations"][obligation]
+
+    return "cadence" not in spec and "saturday_rotation" not in spec
+
+
 def turn_state(
     config, obligation, events, voided_ids=(),
-    baseline_after_id=0, on_day=None,
+    baseline_after_id=0, on_day=None, absences=(),
 ):
-    """État d'une obligation au tour par tour, calculé depuis le grand livre."""
+    """État d'une obligation au tour par tour, calculé depuis le grand livre.
+
+    absences (E04 T1) : [{"membre", "debut", "fin"}], vide par défaut. Sans
+    absence, ou sans jour, le résultat est celui d'avant. Avec absences :
+    un membre revenu repart au plus petit compte des présents (une seule
+    fois), un absent du jour ne reçoit pas le tour, et `absents` figure dans
+    l'état quand il y en a."""
 
     _spec(config, obligation, KIND_TURNS)
     order = config["order"]
@@ -597,13 +625,33 @@ def turn_state(
         if event["id"] > baseline_after_id:
             faits[event["performed_by"]] += 1
 
+    absents = []
+
+    if absences and on_day is not None and _counts_absences(config, obligation):
+        today = parse_day(on_day).isoformat()
+
+        def counts_at(end):
+            seen = {m: 0 for m in order}
+
+            for event in counted:
+                if event["id"] > baseline_after_id and event["day"] <= end:
+                    seen[event["performed_by"]] += 1
+
+            return seen
+
+        faits = _absences.ajouter_bonus(
+            faits,
+            _absences.bonus_de_retour(order, absences, today, counts_at),
+        )
+        absents = _absences.absents_le(order, absences, today)
+
     last = counted[-1] if counted else None
     passages = {m: None for m in order}
 
     for event in counted:
         passages[event["performed_by"]] = event["day"]
 
-    return {
+    state = {
         "obligation": obligation,
         "faits": faits,
         "retard": retard_of(faits),
@@ -611,10 +659,15 @@ def turn_state(
         "dernier_jour": last["day"] if last else None,
         "dernier_passage": passages,
         "prochain": next_holder(
-            order, faits, last["performed_by"] if last else None
+            order, faits, last["performed_by"] if last else None, absents
         ),
         "remise_a_zero_apres": baseline_after_id,
     }
+
+    if absents:
+        state["absents"] = absents
+
+    return state
 
 
 def retard_alerts(config, state):
@@ -632,7 +685,7 @@ def retard_alerts(config, state):
     order = config["order"]
     late = [
         (m, n) for m, n in state["retard"].items()
-        if n >= retard["threshold"]
+        if n >= retard["threshold"] and m not in state.get("absents", ())
     ]
 
     return sorted(late, key=lambda item: (-item[1], order.index(item[0])))
@@ -657,7 +710,7 @@ def last_done(config, obligation, events, voided_ids=(), on_day=None):
 
 def state_on(
     config, day, events, voided_ids=(), baselines=(), overrides=(),
-    reminders=(), moteur=None,
+    reminders=(), moteur=None, absences=(),
 ):
     """
     État de toutes les obligations au jour J (lecture seule).
@@ -689,7 +742,7 @@ def state_on(
                 default=0,
             )
             entry = turn_state(
-                config, name, events, voided_ids, after, day
+                config, name, events, voided_ids, after, day, absences
             )
             entry["alertes_retard"] = [
                 {"membre": m, "retard": n}
@@ -851,7 +904,7 @@ def latest_baseline(baselines, obligation):
 
 def cadence_replay(
     config, obligation, events, voided_ids=(), baseline_after_id=0, day=None,
-    reminders=(), baseline_day=None, moteur=None,
+    reminders=(), baseline_day=None, moteur=None, silence=None,
 ):
     """
     Aspirateur d'entretien : état au jour J, rejoué jour par jour depuis le
@@ -874,6 +927,12 @@ def cadence_replay(
       normal : le tour manqué reste compté mais ne la fait pas sauter en
       plus au tour suivant.
 
+    silence : jours de silence des fêtes (jours_silence.py, ensemble de date ;
+    E02 story 2.2). La marge saute ces jours, et un tour n'est
+    jamais compté manqué un jour de silence : il l'est le premier jour parlant
+    qui suit la fin de la marge (même règle que le jumeau Node,
+    app/src/tours/jours.js). Sans silence (valeur par défaut), rien ne change.
+
     Retourne None sans passage noté ni cadence.start.
     """
 
@@ -895,8 +954,30 @@ def cadence_replay(
     if not origins:
         return None
 
-    margin = timedelta(days=cadence["final_day"] - cadence["first_day"])
+    margin_days = cadence["final_day"] - cadence["first_day"]
+    margin = timedelta(days=margin_days)
     first = timedelta(days=cadence["first_day"])
+
+    if silence:
+        import jours_silence
+
+    def end_of(start):
+        """Dernier jour de la marge d'un tour commencé ce jour-là."""
+
+        if not silence:
+            return start + margin
+
+        return jours_silence.fin_de_marge(silence, start, margin_days)
+
+    def first_missed(start):
+        """Premier jour où ce tour est compté manqué."""
+
+        if not silence:
+            return start + margin + timedelta(days=1)
+
+        return jours_silence.premier_jour_rate_aspirateur(
+            silence, start, margin_days
+        )
     since = parse_day(baseline_day) if baseline_day else None
     sent = {}
 
@@ -935,9 +1016,9 @@ def cadence_replay(
         return ref + (timedelta(days=1) if source == "missed" else first)
 
     while current <= day:
-        if turn is not None and current > turn[1] + margin:
+        if turn is not None and current >= first_missed(turn[1]):
             miss = {
-                "member": turn[0], "day": turn[1] + margin, "redeemed": False,
+                "member": turn[0], "day": end_of(turn[1]), "redeemed": False,
             }
             misses.append(miss)
             cycle.append(miss)
@@ -993,7 +1074,7 @@ def cadence_replay(
             if premier is None or m["day"] < parse_day(premier["jour"])
         ]
         ecrits_rates = [
-            {"member": t["titulaire"], "day": parse_day(t["jour"]) + margin}
+            {"member": t["titulaire"], "day": end_of(parse_day(t["jour"]))}
             for t in ecrits if t["etat"] == "raté"
         ]
         tous_les_rates = avant + ecrits_rates
@@ -1022,7 +1103,7 @@ def cadence_replay(
 
     if ouvert is not None:
         jour_tour = parse_day(ouvert["jour"])
-        deadline = jour_tour + margin
+        deadline = end_of(jour_tour)
 
         if jour_tour <= day <= deadline:
             rappele = any(
@@ -1035,12 +1116,12 @@ def cadence_replay(
             elif day == deadline:
                 stage = "final"
     elif turn is not None:
-        deadline = turn[1] + margin
+        deadline = end_of(turn[1])
 
         if day == deadline:
             stage = "final"
     elif due is not None and day >= due:
-        stage, deadline = "first", day + margin
+        stage, deadline = "first", end_of(day)
 
     return {
         "holder": holder,
@@ -1058,7 +1139,7 @@ def cadence_replay(
 
 def cadence_reminder(
     config, obligation, events, voided_ids=(), baseline_after_id=0, day=None,
-    reminders=(), baseline_day=None, moteur=None,
+    reminders=(), baseline_day=None, moteur=None, silence=None,
 ):
     """
     Aspirateur d'entretien : rappel privé à préparer le jour J, ou None.
@@ -1072,7 +1153,7 @@ def cadence_reminder(
 
     state = cadence_replay(
         config, obligation, events, voided_ids, baseline_after_id, day,
-        reminders, baseline_day, moteur,
+        reminders, baseline_day, moteur, silence,
     )
 
     if state is None or state["stage"] is None:
@@ -1151,7 +1232,7 @@ def parse_retard_state_ref(value):
 
 def retard_alert_candidates(
     config, obligation, events, voided_ids=(), baselines=(), day=None,
-    history=(),
+    history=(), absences=(),
 ):
     """
     Messages de déséquilibre à envoyer à des retardataires (poubelles,
@@ -1180,7 +1261,9 @@ def retard_alert_candidates(
     if since is None:
         return []
 
-    state = turn_state(config, obligation, events, voided_ids, epoch, day)
+    state = turn_state(
+        config, obligation, events, voided_ids, epoch, day, absences
+    )
     top = max(state["faits"].values())
     leaders = [m for m in order if state["faits"][m] == top]
     min_days = retard.get("min_days_between_alerts", DEFAULT_RETARD_MIN_DAYS)
@@ -1190,6 +1273,10 @@ def retard_alert_candidates(
         level = state["retard"][member]
 
         if level < retard["threshold"]:
+            continue
+
+        # Un absent ce jour-là ne reçoit aucun message de retard (E04).
+        if member in state.get("absents", ()):
             continue
 
         past = [

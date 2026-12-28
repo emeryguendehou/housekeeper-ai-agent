@@ -31,6 +31,9 @@ const MOTIF_DATE = /\d{4}-\d{2}-\d{2}/g;
 const MOTIF_NUMERO = /(?:\+|\b00)?\d(?:[ .-]?\d){7,}/;
 const ENTIER_NUMERO = 10_000_000;
 const CLES_DATES = new Set(['ancre', 'comptes_depuis']);
+// Règles dont la valeur est une liste de jours (dates réelles contrôlées) : les fêtes, et les jours de
+// silence des messages (E02 story 2.2).
+const LISTES_DE_JOURS = new Set(['fetes', 'messages.silence']);
 const PAR_SEMAINE = 7;
 const MAX_ERREURS = 12;
 
@@ -267,7 +270,7 @@ function controlerSens(regles, { fusionne }) {
 
       if (estRetrait(entree)) return;
 
-      const valeurs = lieu === 'fetes' ? entree.valeur : CLES_DATES.has(cle) ? [entree.valeur] : [];
+      const valeurs = LISTES_DE_JOURS.has(lieu) ? entree.valeur : CLES_DATES.has(cle) ? [entree.valeur] : [];
 
       for (const jour of valeurs) {
         if (!estJour(jour)) erreurs.push({ chemin: ici, message: `la date « ${jour} » n'existe pas` });

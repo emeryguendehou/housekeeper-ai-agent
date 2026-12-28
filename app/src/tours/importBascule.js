@@ -696,7 +696,8 @@ export function retour(db, { jour, maintenant = horodatageParis() }) {
             (event_key, obligation, action, day, performed_by, declared_by, holder_before, source, source_ref, operation_key, created_at)
           VALUES (?, ?, 'done', ?, ?, ?, ?, ?, ?, NULL, ?)`).run(e.cle, obligation, jourDeclare, acteur, temoin ?? acteur,
           nomDe(db, e.titulaire_id), e.source, reference, e.le), 'ob_events');
-      } else if (e.action === 'annulé' && e.cle.startsWith('annule:') && !e.cle.startsWith('annule:echange:')) {
+      } else if (e.action === 'annulé' && e.cle.startsWith('annule:') && !e.cle.startsWith('annule:echange:')
+        && !e.cle.startsWith('annule:absence:')) {
         const ancien = db.prepare('SELECT id FROM ob_events WHERE event_key = ?').get(e.cle.slice(7));
 
         if (ancien) {
@@ -712,7 +713,9 @@ export function retour(db, { jour, maintenant = horodatageParis() }) {
       }
     }
 
-    // Échanges de volets : lignes ob_calendar_overrides, sans doublon, révoquées si annulées.
+    // Échanges de volets : lignes ob_calendar_overrides, sans doublon, révoquées si annulées. Les remplacements
+    // dus à une absence (clé absence:..., E04) passent ici comme les échanges, et leur révocation (annule:absence:...,
+    // absence annulée ou raccourcie) les révoque : une absence annulée redevient active dans l'ancien système.
     for (const e of dejaTraites.filter((x) => x.tache === 'volets' && x.action === 'échangé')) {
       const motif = JSON.parse(e.motif);
       const membre = nomDe(db, motif.vers);

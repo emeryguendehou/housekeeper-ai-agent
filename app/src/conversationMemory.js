@@ -29,6 +29,7 @@ import { createHash } from 'node:crypto';
 
 import { foldText } from './groupGate.js';
 import { loadSwitches } from './obligations.js';
+import { composerCorps, prenomDe, trierLignes } from './regroupement.js';
 import { scrubMentions } from './observation/journal.js';
 
 export const MEMORY_TABLE = 'hk_conversation_log';
@@ -219,6 +220,10 @@ function deliveryEntries(db, { include, memberId, fromMs, beforeMs }) {
 
   if (!wantGroup && !wantMember) return entries;
 
+  // Un message regroupé (E02 story 2.6) a plusieurs lignes qui partagent un message_id : une seule entrée, au texte
+  // composé comme à l'envoi. Une ligne sans message_id, ou seule, reste une entrée à elle seule.
+  const regroupes = new Map();
+
   for (const table of ['nm_delivery', 'ob_delivery']) {
     try {
       if (!tablePresent(db, table)) continue;
@@ -226,7 +231,7 @@ function deliveryEntries(db, { include, memberId, fromMs, beforeMs }) {
       // Borne SQL large (un jour de marge sur les formats d'heure), borne
       // exacte en JS.
       const rows = db.prepare(`
-        SELECT delivery_key, audience, sent_at, body FROM ${table}
+        SELECT delivery_key, kind, member_id, message_id, audience, sent_at, body FROM ${table}
         WHERE status = 'sent' AND sent_at >= ?
           AND ((? = 1 AND audience = 'group')
             OR (? = 1 AND audience = 'member' AND member_id = ?))
@@ -242,6 +247,13 @@ function deliveryEntries(db, { include, memberId, fromMs, beforeMs }) {
 
         if (!Number.isFinite(ts) || ts < fromMs || ts >= beforeMs) continue;
 
+        if (row.message_id) {
+          if (!regroupes.has(row.message_id)) regroupes.set(row.message_id, []);
+
+          regroupes.get(row.message_id).push({ table, row, ts });
+          continue;
+        }
+
         entries.push({
           ts,
           order: 0,
@@ -253,6 +265,25 @@ function deliveryEntries(db, { include, memberId, fromMs, beforeMs }) {
       }
     } catch {
       // Une table de livraison illisible n'empêche pas la mémoire.
+    }
+  }
+
+  for (const lignes of regroupes.values()) {
+    try {
+      const ordonnees = trierLignes(lignes);
+      const [{ row, ts }] = ordonnees;
+      const prenom = row.audience === 'member' ? prenomDe(db, row.member_id) : null;
+
+      entries.push({
+        ts,
+        order: 0,
+        tie: String(row.delivery_key),
+        who: 'le bot',
+        place: row.audience === 'group' ? 'groupe' : PRIVATE_PLACE,
+        text: scrubForMemory(ordonnees.length === 1 ? row.body : composerCorps(ordonnees, prenom))
+      });
+    } catch {
+      // Un message illisible n'empêche pas la mémoire.
     }
   }
 

@@ -29,6 +29,7 @@ if str(ROOT / "engine") not in sys.path:
     sys.path.insert(0, str(ROOT / "engine"))
 
 import fonctions  # noqa: E402
+import jours_silence  # noqa: E402
 import tours_lecture  # noqa: E402
 DEFAULT_DB = ROOT / "data" / "housekeeper.sqlite"
 
@@ -556,6 +557,49 @@ def print_outcomes(db, today):
         )
 
 
+def print_silence(db, today):
+    """E02 story 2.2 : silence des messages spontanés les jours de fête
+    (fonction silence_fetes et liste messages.silence des règles), lecture
+    seule."""
+
+    print("\n=== Jours de fête : silence des messages spontanés ===")
+
+    allume = jours_silence.silence_allume(db)
+    lues = jours_silence.regles_du_silence(db, today)
+    print("  fonction silence_fetes : " + (
+        "allumée" if allume else "éteinte (aucun message n'est tu)"
+    ))
+
+    if lues["valide_le"] is None:
+        print("  instantané des règles : aucun lu")
+    else:
+        print(f"  instantané des règles lu : {lues['valide_le']}")
+
+    if lues["avertissement"]:
+        print(f"  {lues['avertissement']}")
+
+    a_venir = sorted(day for day in lues["jours"] if day >= today)
+
+    if a_venir:
+        print("  jours de silence à venir : " + ", ".join(
+            fr_date(day) for day in a_venir
+        ))
+        if allume:
+            print("  ces jours-là, les messages spontanés sont tus.")
+        else:
+            print(
+                "  ces jours-là, les messages spontanés ne seront tus qu'une "
+                "fois la fonction allumée."
+            )
+    elif not lues["avertissement"]:
+        print("  aucun jour de silence à venir dans les règles")
+
+    jours_passes = [day for day in lues["jours"] if day < today]
+
+    if jours_passes:
+        print(f"  jours de silence passés : {len(jours_passes)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
@@ -609,6 +653,7 @@ def main():
 
     print_variants(db, today)
     print_holidays(db, today)
+    print_silence(db, today)
     print_outcomes(db, today)
 
     print("\n=== Scheduler et notifications ===")

@@ -134,9 +134,9 @@ class PreparationTests(InitBase):
         self.assertEqual(
             [r["delivery_key"] for r in rows],
             [
-                "ob:initiative:overdue_task:2026-12-13_bathroom:m1",
-                "ob:initiative:overdue_task:2026-12-13_common:m3",
-                "ob:initiative:overdue_task:2026-12-13_kitchen:m2",
+                "ob:initiative:overdue_task:2026-12-13:m1",
+                "ob:initiative:overdue_task:2026-12-13:m2",
+                "ob:initiative:overdue_task:2026-12-13:m3",
             ],
         )
 
@@ -153,15 +153,27 @@ class PreparationTests(InitBase):
 
         alex = next(r for r in rows if r["member_id"] == 1)
 
-        self.assertEqual(alex["body"], texts.overdue_text("Alex", "bathroom", "2026-12-19"))
+        # E02 story 2.3 : un seul message par personne et par cycle, qui cite
+        # toutes ses tâches en retard ; la référence d'état garde la première
+        # tâche (format que l'agent revérifie à l'envoi).
+        self.assertEqual(
+            alex["body"], texts.overdue_text("Alex", ["bathroom", "toilets"], "2026-12-19")
+        )
         self.assertEqual(alex["state_ref"], "overdue_task|2026-12-13|bathroom|Alex|2026-12-19")
+        bruno = next(r for r in rows if r["member_id"] == 2)
+        self.assertEqual(
+            bruno["body"], texts.overdue_text("Bruno", ["kitchen", "vacuum_deep"], "2026-12-19")
+        )
+        chris = next(r for r in rows if r["member_id"] == 3)
+        self.assertEqual(
+            chris["body"], texts.overdue_text("Chris", ["common", "mop"], "2026-12-19")
+        )
+        self.assertEqual(chris["state_ref"], "overdue_task|2026-12-13|common|Chris|2026-12-19")
 
-        # Les autres tâches de chaque personne sont écartées : 1 par jour.
-        reasons = [(n["member"], n["reason"]) for n in report["notes"] if n.get("case") == "overdue_task"]
+        # Plus d'écart « une par jour » entre les tâches d'une même personne.
+        reasons = [n for n in report["notes"] if n.get("case") == "overdue_task"]
 
-        self.assertEqual(sorted(reasons), [
-            ('Alex', 'one_per_day'), ('Bruno', 'one_per_day'), ('Chris', 'one_per_day'),
-        ] * 1 + [])
+        self.assertEqual(reasons, [])
 
     def test_rien_les_autres_jours(self):
         set_switches(self.db, **BOTH_ON)
@@ -196,13 +208,15 @@ class PreparationTests(InitBase):
         self.run_prepare(SUNDAY)
 
         by_key = {r["delivery_key"]: r for r in self.init_rows()}
-        old = by_key["ob:initiative:overdue_task:2026-12-13_bathroom:m1"]
+        mine = by_key["ob:initiative:overdue_task:2026-12-13:m1"]
 
-        self.assertEqual((old["status"], old["status_reason"]), ("skipped", "no_longer_needed"))
-        # Les toilettes d'Alex, encore en retard, prennent le relais.
-        self.assertEqual(
-            by_key["ob:initiative:overdue_task:2026-12-13_toilets:m1"]["status"], "planned"
-        )
+        # E02 story 2.3 : le message unique d'Alex, encore planned, ne cite
+        # plus que les toilettes (texte d'une seule tâche, première tâche en
+        # retard dans la référence d'état).
+        self.assertEqual(mine["status"], "planned")
+        self.assertEqual(mine["body"], texts.overdue_text("Alex", "toilets", "2026-12-19"))
+        self.assertEqual(mine["state_ref"], "overdue_task|2026-12-13|toilets|Alex|2026-12-19")
+        self.assertEqual(len([r for r in self.init_rows() if r["member_id"] == 1]), 1)
 
     def test_toutes_les_taches_faites_plus_rien(self):
         set_switches(self.db, **BOTH_ON)

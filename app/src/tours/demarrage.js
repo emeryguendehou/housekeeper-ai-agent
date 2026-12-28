@@ -11,7 +11,10 @@
 
 import { join } from 'node:path';
 
+import { absencesGrandMenageActives } from '../absencesFonction.js';
+import { jourEnLettres } from '../absencesOutils.js';
 import { parisTimestamp } from '../completionFlow.js';
+import { avancerRemplacements } from '../remplacements.js';
 import { prenomsDesMembres } from './donnees.js';
 import { entretenir } from './entretien.js';
 import { mettreAJourInstantane } from './instantane.js';
@@ -90,6 +93,73 @@ export function entretenirTours({ db, regles, clock }) {
   }
 }
 
+// Recherche d'un remplaçant (E04 T3) : fait avancer les demandes en cours, juste après l'entretien (un tour devenu raté
+// ou fait entre-temps annule sa demande). Fonction « remplacants » éteinte, ou sans règles lues : ne fait rien.
+// Ne lève jamais.
+export function avancerLesRemplacements({ db, regles, clock }) {
+  try {
+    if (!regles) return null;
+
+    const resume = avancerRemplacements(db, { regles, maintenant: parisTimestamp(clock()) });
+
+    if (resume.erreurs.length) {
+      console.warn(`⚠️ Recherche de remplaçant, ${resume.erreurs.length} demande(s) en erreur.`);
+    }
+
+    return resume;
+  } catch (erreur) {
+    console.warn(`⚠️ Recherche de remplaçant impossible (${erreur.name}).`);
+
+    return null;
+  }
+}
+
+// Motifs dits à l'administratrice quand un grand ménage ne peut pas être réparti (E04 T2). Aucun deux-points.
+const MOTIFS_ALERTE_GEL = {
+  'trop peu de membres présents': 'il y a trop peu de membres présents',
+  'trop de membres présents': 'il y a trop de membres présents',
+  'aucune répartition possible': 'aucune répartition n\'est possible'
+};
+
+function sansAccents(texte) {
+  return String(texte).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '');
+}
+
+// Alerte de l'administratrice quand le gel d'un cycle du grand ménage échoue (E04 T2, fonction
+// « absences_grand_menage » allumée seulement : éteinte, rien ne part, comme avant). Un seul message par cycle et par
+// raison : la clé d'envoi (alerte-gel:<dimanche>:<raison>) empêche tout doublon, même après un redémarrage.
+// Même mécanisme que l'alerte des règles invalides. Ne lève jamais. Retourne [{ cle, etat }].
+export async function envoyerAlertesGel({ db, sortie, adminNom, resume, jour }) {
+  const envoyees = [];
+
+  try {
+    if (!resume?.alertes?.length || !sortie || !adminNom || !absencesGrandMenageActives(db)) return envoyees;
+
+    const chat = chatAdministratrice(db, adminNom);
+
+    if (!chat) return envoyees;
+
+    for (const alerte of resume.alertes) {
+      const cle = `alerte-gel:${alerte.dimanche}:${sansAccents(alerte.raison)}`;
+      const motif = MOTIFS_ALERTE_GEL[alerte.raison] ?? 'la répartition est impossible';
+      const text = `Bonjour ${adminNom}, le grand ménage du ${jourEnLettres(alerte.dimanche, jour)} n'a pas pu être réparti, ` +
+        `${motif}. Rien n'a été annoncé.`;
+
+      try {
+        const { etat } = await sortie.envoyer({ cle, chat, content: { text } });
+
+        envoyees.push({ cle, etat });
+      } catch (erreur) {
+        envoyees.push({ cle, etat: 'échec', erreur: erreur.name });
+      }
+    }
+  } catch (erreur) {
+    console.warn(`⚠️ Alerte du gel impossible (${erreur.name}).`);
+  }
+
+  return envoyees;
+}
+
 // Lecture au démarrage puis toutes les cinq minutes. Retourne { premiere, derniere, arreter }.
 export function demarrerRegles({
   db, sortie, clock = () => new Date(), env = process.env, adminNom = null,
@@ -108,7 +178,13 @@ export function demarrerRegles({
 
     derniere = await lireEtMettreAJour({ db, sortie, clock, env, adminNom });
 
-    entretenirTours({ db, regles: derniere.regles ?? null, clock });
+    const resume = entretenirTours({ db, regles: derniere.regles ?? null, clock });
+
+    avancerLesRemplacements({ db, regles: derniere.regles ?? null, clock });
+
+    await envoyerAlertesGel({
+      db, sortie, adminNom, resume, jour: parisTimestamp(clock()).slice(0, 10)
+    });
 
     if (derniere.etat !== 'à jour') {
       if (derniere.etat !== avant) console.warn(`⚠️ Règles des tours, état ${derniere.etat}.`);

@@ -106,6 +106,45 @@ docker compose run --rm -v "$PWD/app/tools":/app/tools:ro ai-agent \
 
 La date donnée à `--du` est le jour de la bascule. Sur la vraie base : conteneurs arrêtés, sauvegarde faite, puis la commande `appliquer` avec `--vraie-base`. La commande `retour` revient à l'ancien calcul en reprenant ce qui a été déclaré entre-temps. Les corrections se font ensuite avec `tools/toursAdmin.js`.
 
+## Fonctions récentes (éteintes par défaut)
+
+Chaque fonction se règle par `python3 engine/fonctions_admin.py set <nom> on --apply` et se coupe avec `off`, sans redémarrage. Sans ligne en base, une fonction est éteinte. Sans `--apply`, la commande montre seulement ce qui changerait.
+
+| Fonction | Ce qu'elle fait | Prérequis |
+|---|---|---|
+| `absences` | Un membre déclare en privé une absence (dates de début et de fin) ; il sort des tours pour ces dates, qui passent au présent suivant. L'absence se modifie ou s'annule. | Bascule des tours faite |
+| `absences_grand_menage` | Le grand ménage est réparti entre les présents. Un membre absent toute la semaine du cycle n'a pas de tour ; les tâches sans titulaire ne sont ni comptées ni ratées. L'administrateur est averti si la répartition est impossible. | Bascule, `absences` |
+| `remplacants` | Quand un membre dit qu'il ne peut pas faire un tour du quotidien, les autres présents reçoivent la question en privé. La question passe au groupe si personne n'a dit oui au bout d'une heure. Une dette est créée pour celui qui a demandé. | Bascule |
+| `remplacants_grand_menage` | La même recherche pour un tour du grand ménage, ou un volontaire pour une tâche sans titulaire. | Bascule, `remplacants` |
+| `vacances` | Un jour où personne n'est présent, ou où une seule personne reste (selon la règle `absences.seul_present`), n'a aucun tour. Aucun message ne part à une personne absente. | Bascule, `absences` |
+| `regroupement` | Ce qui est dû à la même personne au même moment part en un seul message. La règle `messages.volets` choisit ce qui est envoyé pour les volets. | Aucun |
+| `aspirateur_jour_meme` | Les messages de l'aspirateur d'entretien partent le jour du tour seulement, trois au plus, aux heures des règles du foyer. | Bascule pour le passage partiel |
+| `silence_fetes` | Les jours de fête listés dans `config/regles-foyer.yaml`, aucun message spontané. Les réponses aux messages reçus restent possibles et l'échéance du grand ménage ne change pas. | Aucun |
+| `rappels_avancement` | Les rappels du grand ménage partent le mercredi, le vendredi et le jour de l'échéance. Un membre qui a déclaré lui-même une de ses tâches la veille ou le jour même n'est pas rappelé ce jour-là, avec un plafond de quatre rappels par cycle. | Aucun |
+| `desambiguation` | Quand « j'ai fini » peut viser deux tâches, l'agent pose la question « laquelle ? » au lieu d'enregistrer. | Aucun |
+| `prochains_rappels` | Un membre demande en privé ses prochains rappels et reçoit les dates et heures prévues. | Aucun |
+| `vocaux_groupe` | Un vocal du groupe est transcrit sur place même sans mention de l'agent, puis le filtre du groupe décide comme pour un écrit. Rien n'est gardé si le filtre ne le retient pas. Le périmètre de `config/voice.json` reste prioritaire. | Aucun |
+
+Quelques changements n'ont pas d'interrupteur propre : une seule relance de retard par personne et par cycle (elle suit la fonction des initiatives), un bilan du dimanche envoyé seulement s'il y a quelque chose à dire, une annonce des tâches faites sans la liste de ce qui reste, et le dernier modèle Gemini qui a répondu essayé en premier. Ils sont couverts par les suites de tests.
+
+Les règles associées sont dans `regles/base.yaml` et `config/regles-foyer.yaml` (durée maximale d'une absence, tâches remplaçables, délai de réponse, jours de fête, heures des relances).
+
+Ces fonctions sont éprouvées par les suites de tests et par des déroulés multi-cycles sur une copie de la base. Elles n'ont pas encore été essayées en conditions réelles. Les scripts `scripts/essai_*.sh` rejouent chaque cas sur une copie, sans rien envoyer, la vraie base n'étant ouverte qu'en lecture seule. Ils supposent une base déjà en service : l'agent doit avoir démarré au moins une fois, ce qui enregistre les règles du foyer, et des tours doivent être en cours. Par exemple :
+
+```bash
+bash scripts/essai_absences.sh
+bash scripts/essai_regroupement.sh
+bash scripts/essai_vacances.sh
+```
+
+Ils utilisent l'image construite par `docker compose build ai-agent`. Trois relevés en lecture seule aident à suivre ces fonctions une fois allumées : le contrôle du regroupement des messages, les temps de réponse par semaine, et la part des règles en service que l'administrateur peut vérifier lui-même :
+
+```bash
+python3 scripts/hk_controle_regroupement.py
+python3 scripts/hk_temps_reponse.py
+python3 scripts/hk_releve_okr8.py
+```
+
 ## Suivre les messages spontanés
 
 `python3 scripts/hk_messages_semaine.py` compte, par semaine et par personne, les messages privés envoyés par l'agent de sa propre initiative. Lecture seule.

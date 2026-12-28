@@ -357,7 +357,8 @@ describe('parité avec les règles Python (fixture partagée)', () => {
     assert.equal(switchOf('bins', 'retard_alert'), 'bins.retard');
     assert.equal(switchOf('dishwasher', 'retard_alert'), 'dishwasher.retard');
     assert.deepEqual([...KIND_OBLIGATIONS.retard_alert], ['bins', 'dishwasher']);
-    assert.deepEqual([...PRIVATE_ONLY_KINDS], ['turn_nudge', 'retard_alert']);
+    // E02 story 2.7 : les relances du jour et les rappels d'un passage partiel de l'aspirateur sont privés aussi.
+    assert.deepEqual([...PRIVATE_ONLY_KINDS], ['turn_nudge', 'retard_alert', 'turn_relance', 'turn_partial']);
   });
 
   test('état attendu côté envoi : samedi inéligible, rien de dû, retard sous le seuil = null', () => {

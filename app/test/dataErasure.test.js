@@ -18,9 +18,9 @@ import {
   ERASE_TEXTS,
   classifyErasure,
   handleErasure,
-  initializeDataErasure
+  initializeDataErasure,
+  migrerJournalEffacement
 } from '../src/dataErasure.js';
-import { createVoiceCapture } from '../src/voiceCapture.js';
 import { OB_SCHEMA, addOperation, setSwitch, repliAnciensNoms } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -184,37 +184,59 @@ describe('confirmation explicite et portée', () => {
   });
 });
 
-describe('vocaux gardés', () => {
-  let dir;
+describe('migration explicite du journal d\'effacement (colonne absences)', () => {
+  const colonnes = (db) => db.prepare('PRAGMA table_info(hk_erasure_log)').all().map((c) => c.name);
+  const ANCIENNE = `
+    CREATE TABLE hk_erasure_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, member_id INTEGER NOT NULL, happened_at TEXT NOT NULL,
+      conversation_lines INTEGER NOT NULL, turns INTEGER NOT NULL, voice_files INTEGER NOT NULL
+    );
+    INSERT INTO hk_erasure_log (member_id, happened_at, conversation_lines, turns, voice_files)
+      VALUES (1, '2026-12-13T16:30:00.000Z', 3, 2, 0);
+  `;
 
-  const capture = { enabled: true, memberNames: ['alex'], retentionHours: 48, ownerUid: null, ownerGid: null };
+  test('base neuve : la colonne est créée avec la table', () => {
+    const db = new DatabaseSync(':memory:');
 
-  beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'hk-erase-voice-'));
+    initializeDataErasure(db);
+    assert.deepEqual(colonnes(db), [
+      'id', 'member_id', 'happened_at', 'conversation_lines', 'turns', 'voice_files', 'absences'
+    ]);
   });
 
-  afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+  test('table d\'avant : la colonne est ajoutée au démarrage, les lignes gardées avec 0, rejouer ne change rien', () => {
+    const db = new DatabaseSync(':memory:');
+
+    db.exec(ANCIENNE);
+    assert.equal(colonnes(db).includes('absences'), false);
+
+    initializeDataErasure(db);
+
+    assert.equal(colonnes(db).includes('absences'), true);
+    assert.deepEqual({ ...db.prepare('SELECT member_id, conversation_lines, turns, voice_files, absences FROM hk_erasure_log').get() },
+      { member_id: 1, conversation_lines: 3, turns: 2, voice_files: 0, absences: 0 });
+
+    const schema = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'hk_erasure_log'").get().sql;
+
+    initializeDataErasure(db);
+    migrerJournalEffacement(db);
+    assert.equal(db.prepare("SELECT sql FROM sqlite_master WHERE name = 'hk_erasure_log'").get().sql, schema);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM hk_erasure_log').get().n, 1);
   });
 
-  test('seulement ceux du membre, les anciens sans membre s\'il est seul capturé', async () => {
-    const voice = createVoiceCapture({ dir });
-    const record = (memberId) => voice.record(capture, { audio: Buffer.from('a'), result: {}, memberId });
+  test('un effacement sans absence ne change pas le schéma et note 0 absence', () => {
+    const db = new DatabaseSync(':memory:');
 
-    record(1);
-    record(2);
-    record(null);
-    writeFileSync(join(dir, 'note.txt'), 'x');
+    db.exec(TABLES);
+    initializeDataErasure(db);
+    seed(db);
 
-    assert.equal(voice.eraseMember(1), 2);
-    assert.equal((await readdir(dir)).length, 5);
-    assert.equal(voice.eraseMember(1, { includeUnlabelled: true }), 2);
+    const schema = JSON.stringify(db.prepare("SELECT name, sql FROM sqlite_master ORDER BY name").all().map((r) => ({ ...r })));
 
-    const left = await readdir(dir);
-
-    assert.equal(left.length, 3);
-    assert.ok(left.includes('note.txt'));
-    assert.equal(voice.eraseMember(1, { includeUnlabelled: true }), 0);
+    handleErasure(db, { text: 'efface mes données', memberId: 1, chatKeys: [ALEX], now: NOW });
+    assert.equal(handleErasure(db, { text: 'oui efface', memberId: 1, chatKeys: [ALEX], now: LATER(1000) }).erased, true);
+    assert.equal(JSON.stringify(db.prepare("SELECT name, sql FROM sqlite_master ORDER BY name").all().map((r) => ({ ...r }))), schema);
+    assert.deepEqual({ ...db.prepare('SELECT member_id, absences FROM hk_erasure_log').get() }, { member_id: 1, absences: 0 });
   });
 });
 

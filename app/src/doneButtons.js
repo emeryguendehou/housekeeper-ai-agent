@@ -80,6 +80,35 @@ export function withDoneButtons(db, row, table, content, { now = new Date() } = 
   }
 }
 
+// Message regroupé (E02 story 2.6) : les boutons de chacune de ses lignes, réunis. Un code n'apparaît qu'une fois, dix
+// boutons au plus. lignes : [{ table, row }] (les lignes du message, dans l'ordre de ses sujets). Mêmes règles que
+// withDoneButtons : privé seulement, jamais d'erreur, sans bouton en cas de doute.
+export function withBundleDoneButtons(db, lignes, content, { now = new Date() } = {}) {
+  try {
+    if (
+      !lignes.length || lignes[0].row.audience !== 'member' || !buttonsDoneOn(db) ||
+      fonctionEteinte(db, 'declarations')
+    ) return content;
+
+    const codes = [];
+
+    for (const { table, row } of lignes) {
+      for (const code of buttonChoices(db, { table, row, now })) {
+        if (!codes.includes(code)) codes.push(code);
+      }
+    }
+
+    const buttons = codes
+      .filter((code) => BUTTON_LABELS[code])
+      .slice(0, MAX_BUTTONS)
+      .map((code) => ({ id: `${DONE_PREFIX}${code}`, label: BUTTON_LABELS[code] }));
+
+    return buttons.length ? { ...content, doneButtons: buttons } : content;
+  } catch {
+    return content;
+  }
+}
+
 // ============================================================
 // ENVOI
 // ============================================================
