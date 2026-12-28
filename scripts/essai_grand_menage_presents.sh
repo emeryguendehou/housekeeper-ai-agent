@@ -10,11 +10,12 @@
 set -e
 cd "$(dirname "$0")/.."
 dossier=$(mktemp -d)
-chmod 777 "$dossier"
+chmod 700 "$dossier"
+trap 'rm -rf "$dossier"' EXIT
 python3 -c "import sqlite3,sys; s=sqlite3.connect('file:data/housekeeper.sqlite?mode=ro', uri=True); d=sqlite3.connect(sys.argv[1]); s.backup(d)" "$dossier/copie.sqlite"
 python3 -B scripts/ancien_plan.py --db "$dossier/copie.sqlite" --du 2026-12-28 --jours 30 --sortie "$dossier/ancien.json" > /dev/null
 essai() {
-  timeout 300 docker run --rm --pull never --network none -e TZ=Europe/Paris -e HOUSEKEEPER_REGLES_DIR=/app/regles \
+  timeout 300 docker run --rm --pull never --network none --user "$(id -u):$(id -g)" -e TZ=Europe/Paris -e HOUSEKEEPER_REGLES_DIR=/app/regles \
     -v "$PWD/app/src":/app/src:ro -v "$PWD/app/tools":/app/tools:ro -v "$PWD/config":/app/config:ro \
     -v "$PWD/schema":/app/schema:ro -v "$PWD/regles":/app/regles:ro -v "$dossier":/copie \
     housekeeper-ai-agent-ai-agent:latest node --no-warnings "$@"
@@ -55,4 +56,4 @@ python3 -B engine/fonctions_admin.py --db "$dossier/copie_eteinte.sqlite" set ab
 essai /app/tools/absencesAdmin.js declarer --db /copie/copie_eteinte.sqlite --par Chris --debut 2027-01-24 --fin 2027-01-30 --le 2026-12-28 | grep -E '"message"'
 essai /app/tools/absencesAdmin.js entretien --db /copie/copie_eteinte.sqlite --le 2027-01-11 > /dev/null
 tours "$dossier/copie_eteinte.sqlite"
-echo "copie dans $dossier (la vraie base n'a pas bougé)"
+echo "copie supprimée (la vraie base n'a pas bougé)"
