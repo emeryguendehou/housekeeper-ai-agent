@@ -258,6 +258,39 @@ describe('boucle à blanc', () => {
     assert.deepEqual([d.decision, d.modele, d.repli], ['envoyer', 'gemini-3.5-flash-lite', 0]);
   });
 
+  test('créneau sans aucun modèle : repris une seule fois, dix minutes plus tard', async () => {
+    livraison();
+    mode('m1');
+    const { runtime, calls, horloge } = machine([
+      { status: 503 }, { status: 503 }, envoyer('Le lave-vaisselle est à vider.')
+    ]);
+
+    await runtime.reflechir();
+    horloge.t = a('09:55');
+    await runtime.reflechir();
+    assert.equal(calls.generate.length, 2, 'pas avant dix minutes');
+
+    horloge.t = a('10:01');
+    await runtime.reflechir();
+    horloge.t = a('10:30');
+    await runtime.reflechir();
+
+    assert.equal(calls.generate.length, 3);
+    assert.deepEqual(decisions().map((d) => [d.cle.endsWith(':reprise'), d.decision, d.repli]), [
+      [false, null, 1], [true, 'envoyer', 0]
+    ]);
+  });
+
+  test('faits cités par leur texte : ramenés à leur numéro, les inconnus retirés', () => {
+    const faits = [{ id: 'F1', texte: 'Nous sommes mardi 29 décembre 2026.' }, { id: 'F2', texte: 'La cuisine reste à faire.' }];
+    const { decision } = analyserDecision(JSON.stringify({
+      decision: 'reporter', raison: 'Plus tard.', heure: '18:00',
+      faits: ['La cuisine reste à faire.', 'F1 Nous sommes mardi', 'mardi 29 décembre', 'une phrase inventée de toutes pièces']
+    }), faits);
+
+    assert.deepEqual(decision.faits, ['F2', 'F1']);
+  });
+
   test('garde-fous : deux-points, prénom hors faits, date inventée, sujet obligatoire tu', async () => {
     livraison();
     mode('m1');
