@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""
+Housekeeper — relevé de la boucle à blanc. Lecture seule : aucune
+écriture dans la base, aucun envoi, aucun fichier produit.
+
+Par jour et par destinataire, côte à côte :
+- à gauche, les messages réellement partis (nm_delivery, ob_delivery et, pour
+  le groupe, l'annonce des tâches faites et le bilan) ;
+- à droite, ce que l'agent aurait décidé (table ag_decisions).
+
+Les textes et les raisons ne sont affichés que pour Alex et le groupe. Les
+conversations privées des autres membres le restent : pour eux, seulement la
+décision, l'heure et des comptes. Les longues suites de chiffres sont masquées.
+
+Usage (depuis ~/housekeeper-ai-agent) :
+    python3 scripts/hk_agent_a_blanc.py
+    python3 scripts/hk_agent_a_blanc.py --db /chemin/vers/copie.sqlite --jours 3
+    python3 scripts/hk_agent_a_blanc.py --personne groupe --format json
+"""
+
+import argparse
+import json
+import re
+import sqlite3
+import sys
+import textwrap
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+from itertools import zip_longest
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_DB = ROOT / "data" / "housekeeper.sqlite"
+TZ = ZoneInfo("Europe/Paris")
+
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MOIS = [
+    "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+    "septembre", "octobre", "novembre", "décembre",
+]
+
+GROUPE = "groupe"
+# Destinataires dont le relevé montre les textes et les raisons (prénoms en minuscules).
+DETAILLES = ("alex", GROUPE)
+FILTRES = {
+    "jour_de_fete": "jour de fête", "pause": "pause demandée", "absent": "absent",
+    "budget_atteint": "budget de la semaine atteint", "plafond_appels": "plafond d'appels du jour",
+}
+
+
+def table_exists(db, name):
+    return db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (name,),
+    ).fetchone() is not None
+
+
+def instant(text):
+    """Instant ISO 8601 -> datetime Paris. Sans fuseau, on lit de l'UTC."""
+    if not text:
+        return None
+    try:
+        moment = datetime.fromisoformat(str(text).strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(TZ)
+
+
+def jour_en_lettres(jour):
+    numero = "1er" if jour.day == 1 else str(jour.day)
+    return f"{JOURS[jour.weekday()]} {numero} {MOIS[jour.month - 1]} {jour.year}"
+
+
+def heure(moment):
+    return f"{moment.hour} h {moment.minute:02d}"
+
+
+def masquer(texte):
+    return None if texte is None else re.sub(r"\+?\d{9,}", "[numéro]", " ".join(str(texte).split()))
+
+
+def lire_partis(db):
+    """Messages réellement partis : un message = (destinataire, message_id)."""
+    lignes = []
+
+    for table, sujet in (("nm_delivery", "kind"), ("ob_delivery", "obligation || '/' || kind")):
+        if not table_exists(db, table):
+            continue
+        for cle, type_, audience, membre, message_id, body, statut, envoye, reserve in db.execute(
+            f"""
+            SELECT delivery_key, {sujet}, audience, member_id, message_id, body, status, sent_at, reserved_at
+            FROM {table} WHERE status IN ('sent', 'ambiguous')
+            """
+        ):
+            lignes.append((
+                GROUPE if audience == "group" else membre, message_id or f"{table}:{cle}",
+                instant(envoye or reserve), type_, body, statut == "ambiguous",
+            ))
+
+    if table_exists(db, "hk_done_announce_batch"):
+        for numero, message_id, envoye in db.execute(
+            "SELECT id, message_id, sent_at FROM hk_done_announce_batch WHERE status = 'sent'"
+        ):
+            lignes.append((GROUPE, message_id or f"annonce:{numero}", instant(envoye), "annonce_faites", None, False))
+
+    if table_exists(db, "hk_digest"):
+        for jour, message_id, envoye in db.execute(
+            "SELECT delivery_day, message_id, sent_at FROM hk_digest WHERE status = 'sent'"
+        ):
+            lignes.append((GROUPE, message_id or f"bilan:{jour}", instant(envoye), "bilan", None, False))
+
+    messages = {}
+    for destinataire, identifiant, moment, type_, body, incertain in lignes:
+        if moment is None:
+            continue
+        message = messages.setdefault((destinataire, identifiant), {
+            "destinataire": destinataire, "moment": moment, "types": [], "textes": [], "incertain": False,
+        })
+        message["moment"] = min(message["moment"], moment)
+        message["types"].append(type_)
+        message["incertain"] = message["incertain"] or incertain
+        if body and masquer(body) not in message["textes"]:
+            message["textes"].append(masquer(body))
+
+    return sorted(messages.values(), key=lambda m: m["moment"])
+
+
+def lire_decisions(db):
+    if not table_exists(db, "ag_decisions"):
+        return []
+
+    decisions = []
+    for (membre, declencheur, decision, raison, texte, faits, refus, modele, duree, entree, sortie, repli,
+         cree) in db.execute(
+        """
+        SELECT member_id, declencheur, decision, raison, texte, faits_json, refus, modele, duree_ms,
+               jetons_entree, jetons_sortie, repli, cree_le
+        FROM ag_decisions ORDER BY cree_le, id
+        """
+    ):
+        moment = instant(cree)
+        if moment is None:
+            continue
+        note = re.search(r"\[heure (\d{2}:\d{2})\]$", raison or "")
+        try:
+            cites = [masquer(f.get("texte")) for f in json.loads(faits or "[]")]
+        except (ValueError, AttributeError):
+            cites = []
+        filtre = (raison or "").removeprefix("filtre:") if (raison or "").startswith("filtre:") else None
+        decisions.append({
+            "destinataire": GROUPE if membre is None else membre,
+            "moment": moment,
+            "declencheur": declencheur,
+            "decision": decision,
+            "filtre": filtre,
+            "raison": masquer((raison or "")[:note.start()].strip() if note else raison),
+            "heure_voulue": note.group(1) if note else None,
+            "texte": masquer(texte),
+            "faits_cites": cites,
+            "refus": refus.split(",") if refus else [],
+            "modele": modele,
+            "duree_ms": duree,
+            "jetons_entree": entree,
+            "jetons_sortie": sortie,
+            "repli": bool(repli),
+        })
+
+    return decisions
+
+
+def detaille(nom):
+    return nom.casefold() in DETAILLES
+
+
+def releve(db, *, depuis, jusqu_au, personne=None):
+    membres = dict(db.execute("SELECT id, name FROM members ORDER BY id"))
+    noms = {**membres, GROUPE: GROUPE}
+    partis = lire_partis(db)
+    decisions = lire_decisions(db)
+
+    if personne:
+        voulus = {cle for cle, nom in noms.items() if nom.casefold() == personne.casefold()}
+        if not voulus:
+            raise ValueError(f"Destinataire inconnu. Choix : {', '.join(noms.values())}.")
+    else:
+        voulus = set(noms)
+
+    def garder(element):
+        return element["destinataire"] in voulus and depuis <= element["moment"].date() <= jusqu_au
+
+    partis = [p for p in partis if garder(p)]
+    decisions = [d for d in decisions if garder(d)]
+    jours = []
+
+    for jour in sorted({e["moment"].date() for e in partis + decisions}):
+        personnes = []
+        for cle, nom in noms.items():
+            reels = [p for p in partis if p["destinataire"] == cle and p["moment"].date() == jour]
+            agent = [d for d in decisions if d["destinataire"] == cle and d["moment"].date() == jour]
+            if not reels and not agent:
+                continue
+            complet = detaille(nom)
+            personnes.append({
+                "nom": nom,
+                "parti": [{
+                    "heure": heure(p["moment"]),
+                    **({"types": p["types"], "textes": p["textes"]} if complet else {}),
+                    "incertain": p["incertain"],
+                } for p in reels],
+                "agent": [{
+                    "heure": heure(d["moment"]),
+                    **({k: v for k, v in d.items() if k not in ("destinataire", "moment")} if complet
+                       else {"decision": d["decision"], "heure_voulue": d["heure_voulue"]}),
+                } for d in agent],
+            })
+        jours.append({"jour": jour.isoformat(), "jour_en_lettres": jour_en_lettres(jour), "personnes": personnes})
+
+    resume = {}
+    for cle, nom in noms.items():
+        reels = [p for p in partis if p["destinataire"] == cle]
+        agent = [d for d in decisions if d["destinataire"] == cle]
+        if not reels and not agent:
+            continue
+        appels = [d for d in agent if d["modele"]]
+        durees = [d["duree_ms"] for d in appels if d["duree_ms"] is not None]
+        refus = Counter(m for d in agent for m in d["refus"])
+        sans_appel = Counter(d["filtre"] for d in agent if d["filtre"])
+        if not detaille(nom):
+            # Des comptes seulement : un motif (« absent », « pause ») dirait ce qui est privé.
+            refus = {}
+            sans_appel = {"total": sum(sans_appel.values())} if sans_appel else {}
+        resume[nom] = {
+            "partis": len(reels),
+            "aurait_envoye": sum(d["decision"] == "envoyer" and not d["refus"] for d in agent),
+            "reporte": sum(d["decision"] == "reporter" and not d["refus"] for d in agent),
+            "tu": sum(d["decision"] == "se_taire" and not d["refus"] for d in agent),
+            "decisions_refusees": sum(bool(d["refus"]) for d in agent),
+            "motifs_de_refus": dict(refus),
+            "sans_appel": dict(sans_appel),
+            "replis": sum(d["repli"] for d in agent),
+            "appels": len(appels),
+            "duree_moyenne_ms": round(sum(durees) / len(durees)) if durees else None,
+            "jetons_entree": sum(d["jetons_entree"] or 0 for d in appels),
+            "jetons_sortie": sum(d["jetons_sortie"] or 0 for d in appels),
+        }
+
+    return {
+        "lecture_seule": True, "fuseau": "Europe/Paris",
+        "depuis": depuis.isoformat(), "jusqu_au": jusqu_au.isoformat(),
+        "envois_par_la_boucle": 0, "jours": jours, "resume": resume,
+    }
+
+
+def blocs_partis(parti):
+    for p in parti:
+        quoi = ", ".join(p.get("types", ["message"]))
+        yield f"{p['heure']}  {quoi}{' (envoi incertain)' if p['incertain'] else ''}"
+        for texte in p.get("textes", []):
+            yield f"  « {texte} »"
+
+
+def heure_voulue(d):
+    return f" à {d['heure_voulue']}".replace(":", " h ") if d["heure_voulue"] else ""
+
+
+def blocs_agent(agent):
+    for d in agent:
+        if "raison" not in d:
+            decision = d["decision"].replace("_", " ") if d["decision"] else "aucune décision"
+            yield f"{d['heure']}  {decision}{heure_voulue(d)}"
+            continue
+        debut = f"{d['heure']}  {d['declencheur']}"
+        if d["filtre"]:
+            yield f"{debut}  aucun appel, {FILTRES.get(d['filtre'], d['filtre'])}"
+            continue
+        if d["decision"] is None:
+            yield f"{debut}  pas de réponse utilisable, {d['raison']}"
+            continue
+        yield f"{debut}  {d['decision'].replace('_', ' ')}{heure_voulue(d)}"
+        if d["refus"]:
+            yield f"  REFUSÉ par les garde-fous, {', '.join(d['refus'])}"
+        yield f"  pourquoi, {d['raison']}"
+        if d["texte"]:
+            yield f"  « {d['texte']} »"
+
+
+def en_texte(donnees, largeur=150):
+    colonne = max(30, (largeur - 7) // 2)
+
+    def plier(blocs):
+        lignes = []
+        for bloc in blocs:
+            marge = len(bloc) - len(bloc.lstrip(" "))
+            lignes += textwrap.wrap(
+                bloc, colonne, subsequent_indent=" " * (marge + 2)
+            ) or [""]
+        return lignes or ["rien"]
+
+    sortie = [
+        "Boucle à blanc, lecture seule. La boucle n'envoie rien.",
+        f"Du {jour_en_lettres(date.fromisoformat(donnees['depuis']))} "
+        f"au {jour_en_lettres(date.fromisoformat(donnees['jusqu_au']))}.",
+    ]
+
+    if not donnees["jours"]:
+        sortie.append("Aucun message parti et aucune décision sur la période.")
+
+    for jour in donnees["jours"]:
+        sortie += ["", jour["jour_en_lettres"].capitalize()]
+        for personne in jour["personnes"]:
+            sortie.append(f"  {personne['nom']}")
+            sortie.append(f"    {'PARTI RÉELLEMENT':<{colonne}} | CE QUE L'AGENT AURAIT FAIT")
+            for gauche, droite in zip_longest(
+                plier(blocs_partis(personne["parti"])), plier(blocs_agent(personne["agent"])), fillvalue=""
+            ):
+                sortie.append(f"    {gauche:<{colonne}} | {droite}".rstrip())
+
+    if donnees["resume"]:
+        sortie += ["", "Résumé"]
+        for nom, r in donnees["resume"].items():
+            sortie.append(
+                f"  {nom}. Partis {r['partis']}. Agent, envoyer {r['aurait_envoye']}, reporter {r['reporte']}, "
+                f"se taire {r['tu']}, refusées {r['decisions_refusees']}, replis {r['replis']}, "
+                f"appels {r['appels']}, jetons {r['jetons_entree']} et {r['jetons_sortie']}."
+            )
+            if r["motifs_de_refus"]:
+                sortie.append("    Refus. " + ", ".join(f"{m} {n}" for m, n in r["motifs_de_refus"].items()) + ".")
+            if r["sans_appel"]:
+                sortie.append(
+                    "    Sans appel. " + ", ".join(f"{FILTRES.get(m, m)} {n}" for m, n in r["sans_appel"].items()) + "."
+                )
+
+    return "\n".join(sortie)
+
+
+def lire_jour(texte):
+    try:
+        return date.fromisoformat(texte)
+    except ValueError:
+        raise argparse.ArgumentTypeError("date attendue au format AAAA-MM-JJ") from None
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Relevé de la boucle à blanc (lecture seule).")
+    parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="base SQLite à lire")
+    parser.add_argument("--jours", type=int, default=7, help="nombre de jours jusqu'à la fin (7)")
+    parser.add_argument("--depuis", type=lire_jour, help="premier jour, AAAA-MM-JJ")
+    parser.add_argument("--jusqu-au", type=lire_jour, dest="jusqu_au", help="dernier jour, AAAA-MM-JJ")
+    parser.add_argument("--personne", help="un prénom, ou groupe")
+    parser.add_argument("--format", choices=("texte", "json"), default="texte")
+    parser.add_argument("--largeur", type=int, default=150, help="largeur de l'affichage texte")
+    args = parser.parse_args(argv)
+
+    if args.jours < 1:
+        print("--jours doit être au moins 1.", file=sys.stderr)
+        return 2
+    if not args.db.is_file():
+        print("Base introuvable.", file=sys.stderr)
+        return 2
+
+    jusqu_au = args.jusqu_au or datetime.now(TZ).date()
+    depuis = args.depuis or jusqu_au - timedelta(days=args.jours - 1)
+
+    if jusqu_au < depuis:
+        print("--jusqu-au est avant --depuis.", file=sys.stderr)
+        return 2
+
+    uri = args.db.resolve().as_uri() + "?mode=ro"
+    db = None
+    try:
+        db = sqlite3.connect(uri, uri=True, timeout=5)
+        db.execute("PRAGMA query_only = ON")
+        donnees = releve(db, depuis=depuis, jusqu_au=jusqu_au, personne=args.personne)
+    except ValueError as erreur:
+        print(str(erreur), file=sys.stderr)
+        return 2
+    except sqlite3.Error as erreur:
+        print(f"Base illisible ({erreur.__class__.__name__}).", file=sys.stderr)
+        return 2
+    finally:
+        if db is not None:
+            db.close()
+
+    if args.format == "json":
+        print(json.dumps(donnees, ensure_ascii=False, indent=2))
+    else:
+        print(en_texte(donnees, args.largeur))
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

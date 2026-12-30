@@ -168,9 +168,12 @@ equilibre:
     pourquoi: Seuil de retard de base, utilisé quand un tour n'a pas son propre seuil.
 
 fetes:
-  valeur: [2027-01-01]
-  depuis: 2026-12-08
-  pourquoi: Les jours de fête il n'y a pas de ménage, le grand ménage du cycle finit la veille du premier jour de fête.
+  - valeur: [2027-01-01]
+    depuis: 2026-12-08
+    pourquoi: Les jours de fête il n'y a pas de ménage, le grand ménage du cycle finit la veille du premier jour de fête.
+  - valeur: [2026-12-24, 2026-12-25, 2026-12-31, 2027-01-01]
+    depuis: 2027-01-03
+    pourquoi: Les 24, 25 et 31 décembre 2026 sont des jours de fête. À effet du 3 janvier 2027 pour que l'échéance déjà figée du cycle du 27 décembre reste le 31 décembre.
 
 absences:
   duree_max:

@@ -455,10 +455,19 @@ describe('B4 : contrôle des dates réelles et schéma', () => {
   });
 
   test('la liste de fêtes et celle du silence sont indépendantes : l échéance ne bouge pas', () => {
-    const lecture = lire({ base: BLOC_YAML('2026-12-31') });
+    // La liste de fêtes du dépôt change avec le calendrier : elle est comparée à elle-même, lue sans
+    // puis avec la liste de silence, sur une date de silence qu'aucune version des fêtes ne porte.
+    const jourDuSilence = '2027-05-08';
+    const sans = lire();
+    const avec = lire({ base: BLOC_YAML(jourDuSilence) });
 
-    assert.equal(lecture.ok, true);
-    assert.deepEqual(lecture.regles.fetes.valeur, ['2027-01-01']);
+    assert.equal(sans.ok, true, JSON.stringify(sans.erreurs));
+    assert.equal(avec.ok, true, JSON.stringify(avec.erreurs));
+    assert.ok(sans.regles.fetes, 'le dépôt porte une liste de fêtes');
+    assert.ok(!JSON.stringify(sans.regles.fetes).includes(jourDuSilence));
+    assert.deepEqual(avec.regles.fetes, sans.regles.fetes);
+    // Et dans l'autre sens : aucune fête n'entre dans la liste de silence.
+    assert.deepEqual(silenceDesRegles(avec.regles, '2026-12-28'), [jourDuSilence]);
   });
 });
 

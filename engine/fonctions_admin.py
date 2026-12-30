@@ -82,6 +82,7 @@ def apply_schema(db, path=SCHEMA_PATH):
     if Path(path).name == "e01.sql" and suite.exists():
         for statement in statements(suite.read_text(encoding="utf-8")):
             db.execute(statement)
+    if Path(path).name == "e01.sql" and Path(path).with_name("agent.sql").exists(): apply_schema(db, Path(path).with_name("agent.sql"))
 
 
 def require_audit(db):

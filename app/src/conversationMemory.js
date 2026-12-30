@@ -617,6 +617,27 @@ export function createConversationMemory({ db, clock = () => new Date() }) {
       }
     },
 
+    // Trace d'un geste sans texte (fonction contexte_complet) : ✅ posé ou retiré par l'agent (authorMemberId null),
+    // appui sur un bouton (la personne). prefixe « ok: » ou « btn: » : référence propre, qui dit le genre de la ligne
+    // à la lecture (noyau/fil.js) et garde l'idempotence.
+    recordMarque({ scope, memberId = null, authorMemberId = null, prefixe, chatJid, messageId, text }) {
+      try {
+        if (!recordingOn(db)) return false;
+
+        return recordMessage(db, {
+          scope,
+          conversationMemberId: scope === 'private' ? memberId : null,
+          authorMemberId,
+          msgRef: `${prefixe}${messageRef(prefixe, chatJid, messageId).slice(0, 32 - prefixe.length)}`,
+          text,
+          now: clock()
+        });
+      } catch {
+        warnOnce();
+        return false;
+      }
+    },
+
     // Contexte des 7 derniers jours ; null = repli sur l'historique actuel.
     weekContext({ isGroup, memberId, chatJid, messageId }) {
       try {

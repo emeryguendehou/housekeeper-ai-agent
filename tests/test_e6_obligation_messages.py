@@ -9,11 +9,12 @@ Housekeeper — tests du transport des obligations côté moteur
   du 12 au 19/12, remplacement (écarté puis rétabli), titulaire déjà passé ;
 - étape protégée du scheduler : isolée, une fois par jour, ne retarde pas
   le grand ménage, octet pour octet identique côté nm_delivery ;
-- aperçu en lecture seule sur une copie de la vraie base.
+- aperçu en lecture seule sur une copie de la base d'avant la bascule des
+  tours.
 
-Bases temporaires, membres fictifs. La vraie base n'est lue qu'en lecture
-seule (sqlite3 backup() vers un répertoire temporaire) ; son empreinte est
-vérifiée avant et après. Aucun envoi WhatsApp.
+Bases temporaires, membres fictifs. La vraie base n'est pas lue : l'aperçu part
+d'une copie de la sauvegarde d'avant la bascule, dont l'empreinte est vérifiée
+avant et après l'aperçu. Aucun envoi WhatsApp.
     python3 -B -m unittest discover -s tests -v
 """
 
@@ -35,12 +36,14 @@ from types import SimpleNamespace
 from unittest import mock
 
 from test_production_prepare import Base, FIXTURES, ROOT, TZ, fingerprint
+from test_cleaning_rotation import (
+    BEFORE_SWITCHOVER_DB, NO_BEFORE_SWITCHOVER, snapshot_before_switchover,
+)
 
 sys.dont_write_bytecode = True
 
 ENGINE = ROOT / "engine"
 ADMIN = ENGINE / "obligations_admin.py"
-REAL_DB = ROOT / "data" / "housekeeper.sqlite"
 
 if str(ENGINE) not in sys.path:
     sys.path.insert(0, str(ENGINE))
@@ -980,18 +983,25 @@ class T09SharedFixture(unittest.TestCase):
 # APERÇU (copie de la vraie base, lecture seule)
 # ============================================================
 
-@unittest.skipUnless(REAL_DB.is_file(), "base réelle absente")
+@unittest.skipUnless(BEFORE_SWITCHOVER_DB.is_file(), NO_BEFORE_SWITCHOVER)
 class T10Preview(unittest.TestCase):
 
     def snapshot(self, tmp):
-        dest = Path(tmp) / "snapshot.sqlite"
-        src = sqlite3.connect(REAL_DB.as_uri() + "?mode=ro", uri=True)
-        dst = sqlite3.connect(dest)
+        # Copie de la base d'avant la bascule des tours. Les volets déclarés
+        # faits dans le foyer retirent des veilles : la semaine regardée est
+        # remise sans déclaration (dans la copie seulement).
+        dest = snapshot_before_switchover(tmp)
+        declared = (
+            "SELECT id FROM ob_events WHERE obligation = 'shutters' "
+            "AND day BETWEEN '2026-12-12' AND '2026-12-21'"
+        )
+        conn = sqlite3.connect(dest)
         try:
-            src.backup(dst)
+            conn.execute(f"DELETE FROM ob_event_voids WHERE event_id IN ({declared})")
+            conn.execute(f"DELETE FROM ob_events WHERE id IN ({declared})")
+            conn.commit()
         finally:
-            dst.close()
-            src.close()
+            conn.close()
         return dest
 
     def run_preview(self, db, *args):

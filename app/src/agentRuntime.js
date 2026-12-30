@@ -1,5 +1,4 @@
 
-import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 import {
@@ -59,9 +58,15 @@ import {
   reactionContextOn
 } from './reactionContext.js';
 import {
-  coverSubject, declarationContext, namedCancellation, talksAboutDeclarations
+  SUBJECT_LABELS, coverSubject, declarationContext, namedCancellation, talksAboutDeclarations
 } from './declarationState.js';
+// Cœur d'agent (fonction contexte_complet, éteinte par défaut).
+import {
+  CONTEXTE_MAX_CHARS, FIL_MAX_CHARS, contexteCitation, contexteCompletAllume, lireFil
+} from './noyau/fil.js';
+import { lireEtatFoyer } from './noyau/etatFoyer.js';
 import { initializeDoneAnnounce } from './doneAnnounce.js';
+import { parisDay } from './productionOutboxSender.js';
 import {
   AGREEMENT_TOOL_NAMES,
   CLAIM_TOOL_NAMES,
@@ -93,22 +98,22 @@ import {
   handleErasure,
   initializeDataErasure
 } from './dataErasure.js';
+// Appels Gemini (extraits de ce fichier, partagés avec la boucle proactive).
+import {
+  GeminiError,
+  createChoixModeles,
+  estRecuperable,
+  generate,
+  interpretResponse
+} from './noyau/gemini.js';
+
+export { conversationFile, delaiParAppel, orderModels } from './noyau/gemini.js';
 
 // ============================================================
 // CONFIGURATION
 // ============================================================
 
 const DB_FILE = '/app/data/housekeeper.sqlite';
-
-const API =
-  'https://generativelanguage.googleapis.com/v1beta';
-
-const MODELS = [
-  'gemini-4-hydrogen',
-  'gemini-3.8-flash',
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite'
-];
 
 const MAX_TOOL_ROUNDS = 6;
 
@@ -122,10 +127,40 @@ export const BUTTON_TEXTS = Object.freeze({
 const BUTTON_REPEAT_MS = 10 * 60 * 1000;
 const MAX_MESSAGE_LENGTH = 3000;
 const MAX_HISTORY = 16;
-// Les réponses réussies prennent 1 à 15 s ; au-delà on passe au modèle suivant.
-const REQUEST_TIMEOUT_MS = 25000;
 
-// E03 lot 2 (C2) : fonction cahier_garde, ancien nom d'interrupteur handbook.colon_guard. Relue à chaque réponse ;
+// Rafales (fonction rafales, éteinte par défaut) : plusieurs messages rapprochés d'une même personne ne
+// donnent qu'une réponse. Attente après le dernier message, et au plus après le premier.
+export const INTERRUPTEUR_RAFALES = 'messages.burst';
+export const RAFALE_ATTENTE_MS = 5000;
+export const RAFALE_MAX_MS = 20000;
+// Après une coupure, des messages écrits à des heures ou des jours différents arrivent d'un coup : seuls ceux envoyés
+// à quelques dizaines de secondes du premier, le même jour, sont regroupés. Chaque déclaration garde ainsi sa date.
+export const RAFALE_ECART_ENVOI_MS = 30000;
+// Arrêt du processus : temps laissé aux traitements en cours (un appel Gemini dure jusqu'à 25 s). index.js l'utilise,
+// compose.yaml (stop_grace_period) doit rester au-dessus.
+export const ARRET_ATTENTE_MS = 35000;
+
+// Agent proactif (fonction agent_proactif, éteinte par défaut) : même nom que dans noyau/reflexion.js, qui n'est chargé que
+// fonction allumée.
+const INTERRUPTEUR_AGENT_PROACTIF = 'agent.proactive';
+
+function allume(db, interrupteur) {
+  try {
+    return loadSwitches(db)[interrupteur] === true;
+  } catch {
+    return false;
+  }
+}
+
+// Le message d'une rafale auquel la réponse et le ✅ se rattachent : le dernier qui parle d'une déclaration, sinon le
+// dernier adressé à l'agent, sinon le dernier.
+export function porteurDeRafale(lot) {
+  return lot.findLast((e) => talksAboutDeclarations(e.text)) ??
+    lot.findLast((e) => e.identity.direct === true) ??
+    lot.at(-1);
+}
+
+// Fonction cahier_garde, ancien nom d'interrupteur handbook.colon_guard. Relue à chaque réponse ;
 // absente du catalogue, éteinte, ou doute : false.
 export const INTERRUPTEUR_CAHIER_GARDE = 'handbook.colon_guard';
 
@@ -135,42 +170,6 @@ export function cahierGardeAllumee(db) {
   } catch {
     return false;
   }
-}
-
-// E03 lot 2 (D1) : délai par appel de génération, réglable dans config/conversation.json (clé gemini_timeout_ms,
-// entier de 1 000 à 60 000). Fichier ou valeur absente ou invalide : 25 000 ms, comme avant. Relu à chaque appel.
-export function conversationFile() {
-  return process.env.HOUSEKEEPER_CONVERSATION_FILE || '/app/config/conversation.json';
-}
-
-export function delaiParAppel(file = conversationFile()) {
-  try {
-    const valeur = JSON.parse(readFileSync(file, 'utf8'))?.gemini_timeout_ms;
-
-    return Number.isInteger(valeur) && valeur >= 1000 && valeur <= 60000 ? valeur : REQUEST_TIMEOUT_MS;
-  } catch {
-    return REQUEST_TIMEOUT_MS;
-  }
-}
-// Un modèle saturé ou muet passe en dernier pendant ce délai.
-const MODEL_COOLDOWN_MS = 5 * 60 * 1000;
-
-// E03 : ordre d'essai des modèles. Le dernier modèle qui a répondu passe en
-// premier s'il est dans la liste et pas en pause ; viennent ensuite les autres
-// sans pause, dans l'ordre de la liste, puis ceux en pause. cooling est une
-// Map nom vers instant de fin de pause (ms), nowMs l'instant courant (ms).
-export function orderModels(models, { lastGood = null, cooling = null, nowMs = 0 } = {}) {
-  const list = Array.isArray(models) ? models : [];
-  const paused = (name) => Number(cooling?.get?.(name)) > nowMs;
-  const first = lastGood !== null && list.includes(lastGood) && !paused(lastGood)
-    ? [lastGood]
-    : [];
-
-  return [
-    ...first,
-    ...list.filter((name) => !first.includes(name) && !paused(name)),
-    ...list.filter((name) => paused(name) && !first.includes(name))
-  ];
 }
 
 // E03 : le mot NO_REPLY (silence voulu par Gemini) ne part jamais. Seul, avec
@@ -204,6 +203,59 @@ export function cleanAnswer(text, { isGroup = false, direct = false } = {}) {
 // E03 : réponse envoyée quand Gemini se tait alors qu'une vraie écriture a eu
 // lieu sans ✅ (aucun deux-points).
 export const NOTED_TEXT = "C'est noté.";
+
+// Secours d'avant, quand Gemini lâche après une écriture.
+export const RECOVERY_TEXT =
+  'J’ai enregistré ta demande, mais je n’ai pas pu terminer ma réponse. Tu peux me demander de vérifier ce qui a été mémorisé.';
+
+// Noms des écritures dans le secours qui nomme ce qui est noté (fonction contexte_complet).
+const ECRITURES = Object.freeze({
+  set_my_reminder_preference: 'ta préférence de rappel',
+  cancel_my_reminder_preference: 'le retrait de ta préférence de rappel',
+  signal_turn_needed: 'ton signalement',
+  report_not_my_turn: 'ta remarque sur ce tour',
+  record_decision: 'ta décision',
+  revoke_decision: 'le retrait de la décision',
+  answer_rule_proposal: 'ta réponse sur la règle proposée',
+  declare_absence: 'ton absence',
+  cancel_absence: 'l’annulation de ton absence',
+  ask_replacement: 'ta demande de remplacement',
+  answer_replacement_request: 'ta réponse à la demande de remplacement',
+  cancel_replacement_request: 'l’annulation de ta demande de remplacement',
+  propose_exchange: 'ta demande d’échange',
+  answer_exchange: 'ta réponse à l’échange',
+  cancel_exchange: 'l’annulation de l’échange',
+  declare_cleaning_done_for_other: 'ta déclaration à la place d’un autre, qui attend sa confirmation',
+  contest_cleaning_attestation: 'ta contestation'
+});
+
+function enumerer(noms) {
+  return noms.length < 2 ? noms.join('') : `${noms.slice(0, -1).join(', ')} et ${noms.at(-1)}`;
+}
+
+// Sujets couverts par des déclarations (« la cuisine et les toilettes »), chaîne vide si aucun.
+function sujetsCouverts(covers) {
+  return enumerer([...new Set((covers || []).map(coverSubject).filter(Boolean))].map((s) => SUBJECT_LABELS[s]));
+}
+
+// Texte de secours qui dit ce qui a été noté, d'après les résultats des outils (aucun deux-points). Rien de nommable :
+// le secours d'avant.
+export function texteSecours(toolContext) {
+  const faits = sujetsCouverts(toolContext?.doneCovers);
+  const annules = sujetsCouverts(toolContext?.cancelCovers);
+  const autres = enumerer([...new Set((toolContext?.ecrits || []).map((nom) => ECRITURES[nom]).filter(Boolean))]);
+  const phrases = [];
+
+  if (faits) phrases.push(`C’est noté comme fait pour ${faits}.`);
+  if (annules) phrases.push(`L’annulation est notée pour ${annules}.`);
+  if (autres) phrases.push(`J’ai enregistré ${autres}.`);
+
+  if (!phrases.length) return RECOVERY_TEXT;
+
+  if (toolContext.doneFailures > 0) phrases.push('Une autre déclaration n’a pas été notée.');
+
+  return `${phrases.join(' ')} Je n’ai pas pu terminer ma réponse.`;
+}
 
 const SYSTEM_PROMPT_TEMPLATE = `
 Tu es Housekeeper, un véritable assistant IA
@@ -880,178 +932,8 @@ function saveTurn(db, chatKey, role, content) {
 }
 
 // ============================================================
-// GEMINI API
-// ============================================================
-
-class GeminiError extends Error {
-  constructor(status, reason = 'API_ERROR') {
-    super(`Gemini HTTP ${status}`);
-    this.status = status;
-    this.reason = reason;
-  }
-}
-
-async function apiRequest(
-  fetchImpl,
-  key,
-  path,
-  init = {},
-  timeoutMs = REQUEST_TIMEOUT_MS
-) {
-  const controller = new AbortController();
-
-  const timeout = setTimeout(
-    () => controller.abort(),
-    timeoutMs
-  );
-
-  try {
-    const response = await fetchImpl(
-      `${API}${path}`,
-      {
-        ...init,
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': key
-        },
-        signal: controller.signal
-      }
-    );
-
-    if (!response.ok) {
-      throw new GeminiError(response.status);
-    }
-
-    return await response.json();
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function availableModels(fetchImpl, key) {
-  const visible = new Set();
-  let pageToken = '';
-
-  for (let page = 0; page < 10; page++) {
-    const query = new URLSearchParams({
-      pageSize: '100'
-    });
-
-    if (pageToken) {
-      query.set('pageToken', pageToken);
-    }
-
-    const response = await apiRequest(
-      fetchImpl,
-      key,
-      `/models?${query}`
-    );
-
-    for (const model of response.models || []) {
-      if (
-        (model.supportedGenerationMethods || [])
-          .includes('generateContent')
-      ) {
-        visible.add(
-          model.name.replace(/^models\//, '')
-        );
-      }
-    }
-
-    pageToken = response.nextPageToken || '';
-
-    if (!pageToken) break;
-  }
-
-  return MODELS.filter(
-    (name) => visible.has(name)
-  );
-}
-
-function interpretResponse(response) {
-  const candidate = response.candidates?.[0];
-
-  const reason =
-    candidate?.finishReason || 'NO_CANDIDATE';
-
-  if (reason === 'MAX_TOKENS') {
-    throw new GeminiError(0, 'MAX_TOKENS');
-  }
-
-  if (
-    [
-      'SAFETY',
-      'PROHIBITED_CONTENT',
-      'SPII',
-      'BLOCKLIST'
-    ].includes(reason)
-  ) {
-    throw new Error(
-      `Réponse refusée par Gemini (${reason}).`
-    );
-  }
-
-  const parts = candidate?.content?.parts || [];
-
-  const calls = parts
-    .filter((part) => part.functionCall)
-    .map((part) => part.functionCall);
-
-  const text = parts
-    .filter(
-      (part) =>
-        !part.thought &&
-        typeof part.text === 'string'
-    )
-    .map((part) => part.text)
-    .join('')
-    .trim();
-
-  if (!calls.length && !text) {
-    throw new GeminiError(0, reason);
-  }
-
-  return { parts, calls, text };
-}
-
-// ============================================================
 // FUNCTION CALLING
 // ============================================================
-
-// Appel de génération, compté dans le suivi du message (durée, code HTTP et
-// jetons annoncés par l'API ; jamais le contenu).
-async function generate(fetchImpl, key, model, body) {
-  const trace = currentTrace();
-  const startedMs = trace?.clockMs();
-
-  try {
-    const response = await apiRequest(
-      fetchImpl,
-      key,
-      `/models/${encodeURIComponent(model)}:generateContent`,
-      { method: 'POST', body },
-      delaiParAppel()
-    );
-
-    // body et response : simples références pour l'export Langfuse (éteint par défaut), jamais copiées ici.
-    trace?.gemini({
-      model,
-      ms: trace.clockMs() - startedMs,
-      status: 200,
-      usage: response.usageMetadata,
-      body,
-      response,
-      startMs: startedMs
-    });
-
-    return response;
-  } catch (error) {
-    trace?.gemini({
-      model, ms: trace.clockMs() - startedMs, status: error?.status ?? 0, body, startMs: startedMs
-    });
-    throw error;
-  }
-}
 
 async function runModel({
   db,
@@ -1144,12 +1026,16 @@ async function runModel({
     const toolResults = [];
 
     for (const call of output.calls) {
+      const ecrituresAvant = toolContext?.writesApplied;
       const result = executeTool(
         db,
         call.name,
         call.args || {},
         toolContext
       );
+
+      // Outils qui ont réellement écrit ce tour-ci, pour le texte de secours.
+      if (toolContext?.writesApplied > ecrituresAvant) toolContext.ecrits?.push(call.name);
 
       console.log(`🔧 Outil Gemini : ${call.name}`);
       currentTrace()?.step('tool', { name: call.name });
@@ -1202,7 +1088,9 @@ export function createAgentRuntime({
   // Paramètres de test ; valeurs de production par défaut.
   dbFile = DB_FILE,
   executeTool = executeHouseholdTool,
-  clock = () => new Date()
+  clock = () => new Date(),
+  // Minuteries des rafales.
+  minuteries = { poser: setTimeout, annuler: clearTimeout }
 }) {
   // Préférences réellement appliquées seulement en mode live.
   const deliveryLive =
@@ -1336,6 +1224,11 @@ export function createAgentRuntime({
   // état et base dans groupFlow.js. Ouvert ou fermé par la fonction
   // conversation_groupe.
   const startedAtMs = clock().getTime();
+  // Identifiants de l'agent (numéro et @lid).
+  const identifiantsAgent = () => [
+    ...parseBotJids(process.env.HOUSEKEEPER_BOT_JIDS),
+    ...(typeof botJids === 'function' ? botJids() : botJids)
+  ];
 
   groupFlow = createGroupFlow({
     db,
@@ -1347,48 +1240,13 @@ export function createAgentRuntime({
     clock,
     startedAtMs,
     memory,
-    botJids: () => [
-      ...parseBotJids(process.env.HOUSEKEEPER_BOT_JIDS),
-      ...(typeof botJids === 'function' ? botJids() : botJids)
-    ]
+    botJids: identifiantsAgent
   });
 
   const chatQueues = new Map();
 
-  let modelsCache = null;
-  let modelsCacheUntil = 0;
-
-  const coolingModels = new Map();
-
-  // E03 : dernier modèle Gemini qui a répondu (jamais « report » ni
-  // « recovery »), essayé en premier au message suivant.
-  let lastGoodModel = null;
-
-  async function getModels() {
-    if (
-      modelsCache &&
-      Date.now() < modelsCacheUntil
-    ) {
-      return modelsCache;
-    }
-
-    const models = await availableModels(
-      fetchImpl,
-      key
-    );
-
-    if (!models.length) {
-      throw new Error(
-        'Aucun modèle Gemini autorisé disponible.'
-      );
-    }
-
-    modelsCache = models;
-    modelsCacheUntil =
-      Date.now() + 60 * 60 * 1000;
-
-    return models;
-  }
+  // Liste des modèles, dernier modèle qui a répondu (jamais « report » ni « recovery ») et modèles en pause.
+  const modeles = createChoixModeles({ fetchImpl, key, clock });
 
   // Date du message : une déclaration est datée de son envoi, même traitée
   // après une coupure. Absente ou future : l'heure courante.
@@ -1545,10 +1403,47 @@ export function createAgentRuntime({
     };
   }
 
+  // Fonction contexte_complet : les ✅ et les appuis sur un bouton entrent en mémoire, pour que l'agent sache ensuite
+  // ce qu'il a confirmé. Éteinte, rien n'est écrit. Ne lève jamais.
+  function noterGeste(identity, { prefixe, messageId, text, auteur = null }) {
+    if (!contexteCompletAllume(db)) return;
+
+    memory.recordMarque({
+      scope: identity.isGroup ? 'group' : 'private',
+      memberId: identity.member?.member_id ?? null,
+      authorMemberId: auteur,
+      prefixe,
+      chatJid: identity.chatJid,
+      messageId,
+      text
+    });
+  }
+
+  function noterCoche(identity, messageId, covers, retiree = false) {
+    const sujets = sujetsCouverts(covers) || 'une déclaration';
+    const qui = identity.isGroup ? ` de ${identity.member?.name}` : '';
+
+    noterGeste(identity, {
+      prefixe: 'ok:',
+      messageId: retiree ? `${messageId}#retrait` : messageId,
+      text: retiree
+        ? `✅ retiré après l'annulation pour ${sujets}.`
+        : `✅ posé sur le message${qui} pour confirmer ${sujets}.`
+    });
+  }
+
+  // ✅ parti, ou en attente de la connexion dans wa_sortie.
+  function cochePosee(reaction) {
+    return reaction.status === 'sent' || reaction.reason === 'waiting';
+  }
+
+  // lot : les messages d'une rafale, dans l'ordre ({ message, text, identity, cle }), message et text étant ceux du
+  // porteur. null : un seul message, comme avant.
   async function processMessage(
     message,
     text,
-    identity
+    identity,
+    lot = null
   ) {
     // Groupe : seul le texte nettoyé par le filtre (G6) peut partir.
     if (identity.isGroup) text = identity.text;
@@ -1575,13 +1470,31 @@ export function createAgentRuntime({
       return;
     }
 
+    // Rafale : chaque message garde sa clé d'entrée. Un message déjà traité n'est pas repris.
+    const retenus = lot
+      ? lot.filter((e) => e.cle === messageKey || entree.prendre(e.cle, identity.chatJid))
+      : null;
+    const autres = retenus ? retenus.filter((e) => e.cle !== messageKey).map((e) => e.cle) : [];
+    const terminer = (etat) => {
+      for (const cle of [messageKey, ...autres]) entree.terminer(cle, etat);
+    };
+
+    // Le texte du porteur et ceux des autres messages de la rafale, dans l'ordre.
+    const texteDe = (e) => (e.identity.isGroup ? e.identity.text : e.text);
+
+    if (retenus) text = retenus.map(texteDe).join('\n');
+
     let sendAttempted = false;
     const coupuresAvant = coupures;
     const reprise = {
       queueKey: identity.memoryKey,
       kind: identity.isGroup ? 'group' : 'private',
       type: identity.origin === 'voice' ? 'voice' : 'text',
-      run: () => processMessage(message, text, identity)
+      // Rafale : la reprise repart du texte de chaque message, jamais du texte déjà assemblé.
+      run: () => (retenus
+        ? processMessage(message, retenus.find((e) => e.cle === messageKey).text, identity, retenus)
+        : processMessage(message, text, identity)),
+      autres
     };
 
     // Identité fixée par le code, jamais par Gemini.
@@ -1596,6 +1509,8 @@ export function createAgentRuntime({
       writeEnabled: true,
       // Heure du message (déclarations) et heure du traitement.
       now: messageDate(message),
+      // Rafale : les clés de tous les messages du lot (householdTools.js). Absent pour un message seul.
+      ...(autres.length ? { clesRafale: [messageKey, ...autres] } : {}),
       processedAt: clock(),
       // Écriture dans le groupe : seulement pour la liste blanche, et
       // seulement ici (le runtime n'arrive à ce point que si le live est
@@ -1619,7 +1534,8 @@ export function createAgentRuntime({
       systemReport: null,
       // E03 lot 2 : exporteur Langfuse, pour la ligne de l'état (administratrice) ; nombre d'écritures du tour.
       mesures: exporter,
-      writesApplied: 0
+      writesApplied: 0,
+      ecrits: []
     };
 
     // E03 lot 2 (B1) : motif du filtre et nombre d'écritures, gardés par le suivi seulement si mesures_tri est
@@ -1665,7 +1581,7 @@ export function createAgentRuntime({
         );
 
         if (status !== 'verified') {
-          entree.terminer(messageKey);
+          terminer();
           trace?.outcome('identity_unverified');
           return;
         }
@@ -1714,7 +1630,7 @@ export function createAgentRuntime({
           if (identity.isGroup) groupFlow.rememberBotMessage(sent?.key?.id);
 
           trace?.replied('text');
-          entree.terminer(messageKey);
+          terminer();
           trace?.outcome('replied');
 
           if (erasure.erased) {
@@ -1738,6 +1654,10 @@ export function createAgentRuntime({
       // Vocal transcrit : une seule ligne fonctionnelle, jamais pour un texte
       // (donc jamais quand l'interrupteur voice.transcribe est éteint).
       const originLine = identity.origin === 'voice' ? `\n${VOICE_CONTEXT_LINE}` : '';
+      const rafaleLine = retenus?.length > 1
+        ? `\nLa personne a envoyé ${retenus.length} messages rapprochés, repris ci-dessous dans l'ordre. ` +
+          'Une seule réponse.'
+        : '';
 
       const userText = text.slice(
         0,
@@ -1763,14 +1683,79 @@ export function createAgentRuntime({
         messageId
       }) ?? null;
 
-      toolContext.memoryFloorMs = weekContext?.floorMs ?? null;
+      // Fonction contexte_complet (éteinte par défaut) : état du foyer et message cité à chaque tour, fil unifié
+      // à la place de l'historique des 7 jours quand memory.week est allumé. Données, jamais des consignes. Éteinte, les
+      // trois valent null et la requête est celle d'avant.
+      const complet = contexteCompletAllume(db);
+      let etat = null;
+      let citation = null;
+      let fil = null;
+
+      if (complet) {
+        try {
+          etat = lireEtatFoyer(db, {
+            isGroup: identity.isGroup,
+            memberId,
+            memberName: toolContext.memberName,
+            ownerJid: identity.ownerJid,
+            now: clock(),
+            features,
+            chatJid: identity.chatJid,
+            messageId
+          });
+        } catch {
+          etat = null;
+        }
+
+        // Rafale : le premier message qui en cite un autre.
+        for (const e of retenus ?? [{ message }]) {
+          if (citation) break;
+
+          try {
+            citation = contexteCitation(db, {
+              content: e.message.message,
+              isGroup: identity.isGroup,
+              memberId,
+              groupJid,
+              botJids: identifiantsAgent(),
+              now: clock()
+            });
+          } catch {
+            citation = null;
+          }
+        }
+
+        if (features.memory?.week && memberId !== null) {
+          try {
+            fil = lireFil(db, {
+              isGroup: identity.isGroup,
+              memberId,
+              chatJid: identity.chatJid,
+              messageId,
+              now: clock(),
+              // Le fil est coupé avant l'état.
+              maxChars: Math.min(
+                FIL_MAX_CHARS,
+                CONTEXTE_MAX_CHARS - (etat?.text.length ?? 0) - (citation?.text.length ?? 0)
+              ),
+              search: features.memory.search
+            });
+          } catch {
+            fil = null;
+          }
+        }
+      }
+
+      const historique = fil ?? weekContext;
+
+      toolContext.memoryFloorMs = historique?.floorMs ?? null;
 
       // F6 : décisions en vigueur, jointes au message comme données (jamais au
       // prompt système), seulement si decisions.notes est allumé. Fermé en cas
       // d'erreur : le message part alors sans ce bloc.
       let decisionsContext = null;
 
-      if (features.decisions?.notes && memberId !== null) {
+      if (!etat && features.decisions?.notes && memberId !== null) {
         try {
           decisionsContext = buildDecisionsContext(db, {
             isGroup: identity.isGroup,
@@ -1791,7 +1776,7 @@ export function createAgentRuntime({
       let agreementsContext = null;
 
       if (
-        anyAgreementFeature(features.agreements) && memberId !== null &&
+        !etat && anyAgreementFeature(features.agreements) && memberId !== null &&
         (!identity.isGroup || features.agreements.group)
       ) {
         try {
@@ -1810,13 +1795,13 @@ export function createAgentRuntime({
       // Privé : le message est gardé avant l'appel à Gemini (il reste en
       // mémoire même si Gemini échoue). Le groupe est gardé par le filtre.
       if (!identity.isGroup && memberId !== null) {
-        memory?.recordPrivate({
-          memberId,
-          role: 'user',
-          chatJid: identity.chatJid,
-          messageId,
-          text: userText
-        });
+        const recus = retenus
+          ? retenus.map((e) => ({ messageId: e.message.key.id, text: e.text.slice(0, MAX_MESSAGE_LENGTH) }))
+          : [{ messageId, text: userText }];
+
+        for (const recu of recus) {
+          memory?.recordPrivate({ memberId, role: 'user', chatJid: identity.chatJid, ...recu });
+        }
       }
 
       toolContext.userText = userText;
@@ -1824,7 +1809,7 @@ export function createAgentRuntime({
       // État réel des déclarations, seulement si la personne en parle.
       let stateContext = '';
 
-      if (toolContext.memberName && talksAboutDeclarations(userText)) {
+      if (!etat && toolContext.memberName && talksAboutDeclarations(userText)) {
         try {
           stateContext = declarationContext(db, toolContext.memberName, clock());
         } catch {
@@ -1833,22 +1818,24 @@ export function createAgentRuntime({
       }
 
       const contents = [
-        ...(weekContext ? [] : readHistory(db, identity.memoryKey, historySince)),
+        ...(historique ? [] : readHistory(db, identity.memoryKey, historySince)),
         {
           role: 'user',
           parts: [{
             text:
-              `${context}${originLine}\n\n` +
-              (weekContext ? `${weekContext.text}\n\n` : '') +
+              `${context}${originLine}${rafaleLine}\n\n` +
+              (historique ? `${historique.text}\n\n` : '') +
               (decisionsContext ? `${decisionsContext.text}\n\n` : '') +
               (agreementsContext ? `${agreementsContext.text}\n\n` : '') +
+              (etat ? `${etat.text}\n\n` : '') +
               (stateContext ? `${stateContext}\n\n` : '') +
+              (citation ? `${citation.text}\n\n` : '') +
               `Message reçu :\n${userText}`
           }]
         }
       ];
 
-      const models = await getModels();
+      const models = await modeles.liste();
 
       let result = null;
       let usedModel = null;
@@ -1857,11 +1844,7 @@ export function createAgentRuntime({
         ? ['declare_my_cleaning_task_done', 'attest_cleaning_task_done']
         : [];
 
-      const ordered = orderModels(models, {
-        lastGood: lastGoodModel,
-        cooling: coolingModels,
-        nowMs: clock().getTime()
-      });
+      const ordered = modeles.ordre(models);
 
       for (const model of ordered) {
         try {
@@ -1879,7 +1862,7 @@ export function createAgentRuntime({
           });
 
           usedModel = model;
-          lastGoodModel = model;
+          modeles.reussi(model);
           break;
         } catch (error) {
           // Le rapport est déjà construit : il part même si Gemini ne conclut
@@ -1896,8 +1879,8 @@ export function createAgentRuntime({
           // une deuxième action différente.
           if (toolContext.writeApplied) {
             result = {
-              answer:
-                'J’ai enregistré ta demande, mais je n’ai pas pu terminer ma réponse. Tu peux me demander de vérifier ce qui a été mémorisé.',
+              // Fonction contexte_complet : le secours nomme ce qui est noté.
+              answer: complet ? texteSecours(toolContext) : RECOVERY_TEXT,
               toolRounds: 0
             };
 
@@ -1905,25 +1888,11 @@ export function createAgentRuntime({
             break;
           }
 
-          const recoverable = (
-            error instanceof GeminiError &&
-            (
-              [
-                403, 404, 429,
-                500, 502, 503, 504
-              ].includes(error.status) ||
-              error.reason === 'MAX_TOKENS' ||
-              error.reason === 'NO_CANDIDATE'
-            )
-          ) || error.name === 'AbortError';
-
-          if (!recoverable) throw error;
+          if (!estRecuperable(error)) throw error;
 
           if (erreurReseau(error)) reseau = true;
 
-          if ([429, 500, 502, 503, 504].includes(error.status) || error.name === 'AbortError') {
-            coolingModels.set(model, clock().getTime() + MODEL_COOLDOWN_MS);
-          }
+          modeles.echoue(model, error);
 
           console.warn(
             `⚠️ Gemini ${model} indisponible ` +
@@ -2051,6 +2020,15 @@ export function createAgentRuntime({
       const doneTurn = doneTurnNow();
       const removeReaction = removeReactionNow();
 
+      // Comptes justes : Gemini se tait alors que le ✅ seul ne dit pas tout (autre auteur, plusieurs, échec). Le
+      // reçu écrit par le code part, ✅ ou non. Fonction éteinte, recuNecessaire n'est jamais posé.
+      if (
+        isNoReply(answer) && toolContext.recuNecessaire && toolContext.recu &&
+        (!identity.isGroup || identity.direct === true)
+      ) {
+        answer = toolContext.recu;
+      }
+
       // Gemini se tait alors qu'une vraie écriture a eu lieu sans ✅ : la
       // personne reçoit au moins une confirmation. Dans le groupe, seulement
       // quand le message s'adresse à l'agent (sans adresse directe : silence).
@@ -2093,6 +2071,8 @@ export function createAgentRuntime({
             });
 
             console.log(`↩️ Retrait du ✅ : ${removal.status}.`);
+
+            if (removal.status === 'done') noterCoche(identity, messageId, toolContext.cancelCovers, true);
           } catch (error) {
             console.warn(`⚠️ Retrait du ✅ échoué (${error.name}).`);
           }
@@ -2114,6 +2094,7 @@ export function createAgentRuntime({
             );
 
             if (reaction.status === 'sent') trace?.replied('reaction');
+            if (cochePosee(reaction)) noterCoche(identity, messageId, toolContext.doneCovers);
           } catch (error) {
             console.warn(`⚠️ Réaction ✅ échouée (${error.name}).`);
           }
@@ -2210,7 +2191,10 @@ export function createAgentRuntime({
         );
       }
 
-      entree.terminer(messageKey);
+      terminer();
+
+      // Agent proactif : une écriture est un événement (déclaration ou accord).
+      if (toolContext.writesApplied > 0) signaler(toolContext.doneSuccesses > 0 ? 'declaration' : 'accord');
 
       trace?.outcome(sendText ? 'replied' : doneTurn ? 'reacted' : 'no_reply');
 
@@ -2232,7 +2216,7 @@ export function createAgentRuntime({
       }
 
       // Envoi douteux : wa_sortie le marque ambigu, il n'est pas renvoyé.
-      entree.terminer(messageKey, sendAttempted ? 'traité' : 'écarté');
+      terminer(sendAttempted ? 'traité' : 'écarté');
       trace?.outcome(sendAttempted ? 'unknown_delivery' : 'failed');
 
       console.error(
@@ -2275,8 +2259,10 @@ export function createAgentRuntime({
   let enCoupure = false;
 
   function differer(cle, reprise, motif, options) {
-    if (motif === 'panne') entree.terminer(cle, 'écarté');
-    else entree.remettre(cle, options);
+    for (const une of [cle, ...(reprise.autres ?? [])]) {
+      if (motif === 'panne') entree.terminer(une, 'écarté');
+      else entree.remettre(une, options);
+    }
 
     differes.set(cle, { ...reprise, motif, echecA: clock().getTime() });
   }
@@ -2292,7 +2278,7 @@ export function createAgentRuntime({
 
     // La connexion est déjà revenue : repris tout de suite.
     if (coupures !== coupuresAvant) {
-      entree.remettre(cle);
+      for (const une of [cle, ...(reprise.autres ?? [])]) entree.remettre(une);
       rejouer(cle, reprise);
       return true;
     }
@@ -2307,7 +2293,7 @@ export function createAgentRuntime({
   function rejouer(cle, reprise) {
     // Conversation éteinte depuis la coupure : l'arrêt vaut aussi ici.
     if (fonctionEteinte(db, reprise.kind === 'group' ? 'conversation_groupe' : 'conversation_privee')) {
-      entree.terminer(cle, 'écarté');
+      for (const une of [cle, ...(reprise.autres ?? [])]) entree.terminer(une, 'écarté');
       return;
     }
 
@@ -2341,7 +2327,7 @@ export function createAgentRuntime({
           continue;
         }
 
-        entree.reouvrir(cle);
+        for (const une of [cle, ...(reprise.autres ?? [])]) entree.reouvrir(une);
       }
 
       rejouer(cle, reprise);
@@ -2377,6 +2363,15 @@ export function createAgentRuntime({
       );
     }
 
+    if (allume(db, INTERRUPTEUR_RAFALES)) return ajouterARafale(message, text, identity, cle);
+
+    // Fonction éteinte pendant une attente : ce qui attendait passe d'abord.
+    viderRafale(identity.memoryKey);
+
+    return traiterSeul(message, text, identity);
+  }
+
+  function traiterSeul(message, text, identity) {
     // P11 : le suivi part de la réception (l'attente en file compte).
     const trace = tracer.start(identity.isGroup ? 'group' : 'private', 'text');
 
@@ -2384,6 +2379,136 @@ export function createAgentRuntime({
       identity.memoryKey,
       () => tracer.run(trace, () => processMessage(message, text, identity))
     );
+  }
+
+  // ==========================================================
+  // RAFALES (fonction rafales, éteinte par défaut)
+  // ==========================================================
+
+  // Une attente par personne (même clé que la file de la conversation).
+  const rafales = new Map();
+  // Arrêt demandé : plus aucune attente.
+  let arretDemande = false;
+
+  function ajouterARafale(message, text, identity, cle) {
+    const file = identity.memoryKey;
+    const texte = String((identity.isGroup ? identity.text : text) ?? '');
+    // Traité seul : un message sans texte utile, et ce que le code lit lui-même mot pour mot (effacement).
+    const seul = arretDemande || !texte.trim() || (erasureOn(db) && classifyErasure(texte) !== null);
+    const envoi = messageDate(message);
+    let rafale = rafales.get(file);
+
+    // Le texte assemblé n'est jamais tronqué : une rafale trop longue part avant d'ajouter. De même un message envoyé
+    // trop loin du premier, ou un autre jour.
+    if (rafale && (
+      seul || rafale.longueur + texte.length + 1 > MAX_MESSAGE_LENGTH ||
+      Math.abs(envoi.getTime() - rafale.envoi.getTime()) > RAFALE_ECART_ENVOI_MS ||
+      parisDay(envoi) !== parisDay(rafale.envoi)
+    )) {
+      viderRafale(file);
+      rafale = null;
+    }
+
+    if (seul) return traiterSeul(message, text, identity);
+
+    if (!rafale) {
+      rafale = {
+        lot: [],
+        longueur: 0,
+        envoi,
+        debut: clock().getTime(),
+        trace: tracer.start(identity.isGroup ? 'group' : 'private', 'text')
+      };
+      rafale.fini = new Promise((resolve) => { rafale.resoudre = resolve; });
+      // index.js n'attend pas la promesse : un échec ne doit pas arrêter le processus.
+      rafale.fini.catch(() => {});
+      rafales.set(file, rafale);
+    } else {
+      minuteries.annuler(rafale.minuterie);
+    }
+
+    rafale.lot.push({ message, text, identity, cle });
+    rafale.longueur += texte.length + 1;
+
+    const attente = Math.max(0, Math.min(RAFALE_ATTENTE_MS, rafale.debut + RAFALE_MAX_MS - clock().getTime()));
+
+    rafale.minuterie = minuteries.poser(() => viderRafale(file), attente);
+
+    return rafale.fini;
+  }
+
+  // La rafale en attente entre dans la file de la personne. Rien si aucune n'attend.
+  function viderRafale(file) {
+    const rafale = rafales.get(file);
+
+    if (!rafale) return;
+
+    rafales.delete(file);
+    minuteries.annuler(rafale.minuterie);
+    rafale.resoudre(enqueue(file, () => tracer.run(rafale.trace, () => traiterRafale(rafale.lot))));
+  }
+
+  function traiterRafale(lot) {
+    const porteur = porteurDeRafale(lot);
+
+    if (lot.length === 1) return processMessage(porteur.message, porteur.text, porteur.identity);
+
+    const identity = {
+      ...porteur.identity,
+      // Groupe : adressée à l'agent si un des messages l'est.
+      ...(porteur.identity.isGroup ? { direct: lot.some((e) => e.identity.direct === true) } : {})
+    };
+
+    return processMessage(porteur.message, porteur.text, identity, lot);
+  }
+
+  // Arrêt du processus : ce qui attend est traité tout de suite, et la promesse ne se résout qu'une fois les
+  // traitements en cours finis. Fonction éteinte et rien en attente : rien à attendre.
+  async function viderRafales() {
+    if (!rafales.size && !allume(db, INTERRUPTEUR_RAFALES)) return;
+
+    arretDemande = true;
+
+    for (const file of [...rafales.keys()]) viderRafale(file);
+
+    while (chatQueues.size) await Promise.allSettled([...chatQueues.values()]);
+  }
+
+  // ==========================================================
+  // AGENT PROACTIF, À BLANC (fonction agent_proactif, éteinte par défaut)
+  // ==========================================================
+
+  // Événements signalés par la conversation, pris par la passe suivante. Aucun envoi.
+  const signaux = new Set();
+  let reflexion = null;
+
+  function signaler(type) {
+    if (allume(db, INTERRUPTEUR_AGENT_PROACTIF)) signaux.add(type);
+  }
+
+  // Une passe de la boucle proactive (appelée chaque minute par index.js). Éteinte, rien n'est chargé ni appelé.
+  async function reflechir() {
+    try {
+      if (!allume(db, INTERRUPTEUR_AGENT_PROACTIF)) {
+        signaux.clear();
+        return null;
+      }
+
+      if (!reflexion) {
+        const module = await import('./noyau/reflexion.js');
+
+        reflexion ??= module.createReflexion({ db, fetchImpl, key, clock });
+      }
+
+      const evenements = [...signaux];
+
+      signaux.clear();
+
+      return await reflexion.passer({ evenements });
+    } catch (error) {
+      console.warn(`⚠️ Agent proactif indisponible (${error.name}).`);
+      return null;
+    }
   }
 
   // ==========================================================
@@ -2730,6 +2855,9 @@ export function createAgentRuntime({
 
       const trace = tracer.start(privateIdentity ? 'private' : 'group', 'voice');
 
+      // Une rafale en attente passe avant le vocal, pour garder l'ordre.
+      viderRafale(queueKey);
+
       return enqueue(
         queueKey,
         () => tracer.run(trace, () => processVoice(
@@ -2898,10 +3026,14 @@ export function createAgentRuntime({
 
       sendAttempted = true;
 
+      if (outcome.action === 'declared') signaler('declaration');
+
       if (outcome.removes) {
         const removal = await reactions.remove({ covers: outcome.removes });
 
         console.log(`↩️ Retrait du ✅ : ${removal.status}.`);
+
+        if (removal.status === 'done') noterCoche(identity, message.key.id, outcome.removes, true);
       }
 
       let text = outcome.text;
@@ -2923,6 +3055,8 @@ export function createAgentRuntime({
           });
 
           console.log(`✅ Réaction ✅ : ${result.status}.`);
+
+          if (cochePosee(result)) noterCoche(identity, message.key.id, outcome.covers);
 
           if (result.status === 'sent') {
             trace?.replied('reaction');
@@ -2984,6 +3118,8 @@ export function createAgentRuntime({
       entree.recevoir(cle, '');
 
       const trace = tracer.start(identity.isGroup ? 'group' : 'private', 'reaction');
+
+      viderRafale(identity.memoryKey);
 
       return enqueue(
         identity.memoryKey,
@@ -3077,6 +3213,18 @@ export function createAgentRuntime({
           `${outcome.reason ? ` (${outcome.reason})` : ''}.`
         );
 
+        const dejaNote = ['already_done', 'already_declared'].includes(outcome.reason);
+
+        noterGeste(identity, {
+          prefixe: 'btn:',
+          messageId: message.key.id,
+          auteur: identity.member.member_id,
+          text: `Appui sur le bouton « fait » pour ${SUBJECT_LABELS[tap.id.slice(DONE_PREFIX.length)] ?? 'une tâche'}, ` +
+            `${outcome.action === 'declared' ? 'noté' : dejaNote ? 'déjà noté' : 'rien de noté'}.`
+        });
+
+        if (outcome.action === 'declared') signaler('declaration');
+
         if (outcome.action === 'declared') {
           // Même confirmation qu'une réaction : ✅ sur le message à boutons,
           // sinon une courte phrase si le ✅ est éteint.
@@ -3092,6 +3240,8 @@ export function createAgentRuntime({
             });
 
             console.log(`✅ Réaction ✅ : ${result.status}.`);
+
+            if (cochePosee(result)) noterCoche(identity, message.key.id, outcome.covers);
 
             if (result.status === 'sent') {
               trace?.replied('reaction');
@@ -3156,6 +3306,8 @@ export function createAgentRuntime({
 
       const trace = tracer.start('private', 'reaction');
 
+      viderRafale(identity.memoryKey);
+
       return enqueue(
         identity.memoryKey,
         () => tracer.run(trace, () => processButton(message, tap, identity))
@@ -3171,6 +3323,8 @@ export function createAgentRuntime({
     handleMessage,
     handleReaction,
     handleVoice,
-    reconnexion
+    reconnexion,
+    reflechir,
+    viderRafales
   });
 }

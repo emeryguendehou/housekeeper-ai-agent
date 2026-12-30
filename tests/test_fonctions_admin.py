@@ -23,9 +23,13 @@ import audit_log  # noqa: E402
 import fonctions  # noqa: E402
 import obligations_prepare  # noqa: E402
 
+# Fonctions de l'agent proactif : présentes ou non dans la liste.
+FONCTIONS_NEUVES = ("contexte_complet", "comptes_justes", "demandes", "agent_proactif", "rafales")
+
 CONFIG = fonctions.load_config()
 NAMES = [entry["nom"] for entry in CONFIG]
 OLD_NAMES = sorted({old for entry in CONFIG for old in entry["anciens"]})
+ANCIENS_NEUFS = [old for entry in CONFIG if entry["nom"] in FONCTIONS_NEUVES for old in entry["anciens"]]
 VARIABLES = {
     name: value for entry in CONFIG for name, value in entry["variables"].items()
 }
@@ -117,8 +121,9 @@ class ConfigTest(unittest.TestCase):
         # E02 story 2.6 : regroupement (messages.regroupement) s'ajoute ; story 2.7 : aspirateur_jour_meme
         # (messages.aspirateur_jour_meme).
         # E04 T5 : vacances (absences.holiday) s'ajoute.
-        self.assertEqual(len(NAMES), 33)
-        self.assertEqual(len(OLD_NAMES), 53)
+        # Les fonctions de l'agent proactif s'ajoutent à ces 33 à mesure qu'elles entrent dans la liste.
+        self.assertEqual(len([name for name in NAMES if name not in FONCTIONS_NEUVES]), 33)
+        self.assertEqual(len(OLD_NAMES), 53 + len(ANCIENS_NEUFS))
 
     def test_aucun_mode_d_installation_n_est_une_fonction(self):
         forbidden = (
@@ -163,19 +168,19 @@ class MigrateTest(Base):
 
         applied = self.run_admin("migrate", "--apply")
 
-        self.assertEqual(applied["lignes_ajoutees"], 33)
-        self.assertEqual(self.query("SELECT COUNT(*) FROM sw_fonctions WHERE allumee = 1"), [(33,)])
-        self.assertEqual(len(self.audit_lines()), 33)
+        self.assertEqual(applied["lignes_ajoutees"], len(NAMES))
+        self.assertEqual(self.query("SELECT COUNT(*) FROM sw_fonctions WHERE allumee = 1"), [(len(NAMES),)])
+        self.assertEqual(len(self.audit_lines()), len(NAMES))
 
         again = self.run_admin("migrate", "--apply")
 
         self.assertTrue(again["nothing_to_do"])
-        self.assertEqual(len(self.audit_lines()), 33)
+        self.assertEqual(len(self.audit_lines()), len(NAMES))
 
         verified = self.run_admin("verifier")
 
-        self.assertEqual(verified["anciens_noms"], 53)
-        self.assertEqual(verified["identiques"], 53)
+        self.assertEqual(verified["anciens_noms"], 53 + len(ANCIENS_NEUFS))
+        self.assertEqual(verified["identiques"], 53 + len(ANCIENS_NEUFS))
 
     def test_un_ancien_interrupteur_eteint_eteint_sa_fonction(self):
         make_db(self.db, off=("reactions.context",))
@@ -291,7 +296,8 @@ class SetAndStatusTest(Base):
         self.assertEqual(sorted(status["fonctions"]), sorted(NAMES))
         self.assertEqual(status["fonctions"]["bilans"], "éteinte")
         self.assertEqual(status["fonctions"]["volets"], "allumée")
-        self.assertEqual((status["allumees"], status["eteintes"]), (32, 1))
+        # Toutes allumées par la migration d'une base dont tous les anciens interrupteurs le sont, sauf « bilans ».
+        self.assertEqual((status["allumees"], status["eteintes"]), (len(NAMES) - 1, 1))
 
     def test_fonction_inconnue_refusee(self):
         self.assertIn(

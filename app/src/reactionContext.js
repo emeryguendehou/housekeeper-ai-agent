@@ -82,8 +82,9 @@ export function linkBotMessage(db, { sentId, chatJid, messageId, suffix = '', no
 }
 
 // Message du bot désigné par targetId DANS cette conversation : { text, ms } ou
-// null (inconnu, autre conversation, message d'un colocataire).
-function botMessage(db, { targetId, memberId, isGroup }) {
+// null (inconnu, autre conversation, message d'un colocataire). Sert aussi au message
+// cité (noyau/fil.js).
+export function botMessage(db, { targetId, memberId, isGroup }) {
   // Un message regroupé (E02 story 2.6) a plusieurs lignes qui partagent le message_id : le texte est celui du message
   // entier, composé comme à l'envoi (sans la salutation). Un message seul n'a qu'une ligne.
   const lignes = lignesDuMessage(db, targetId, ['sent', 'ambiguous', 'reserved']);

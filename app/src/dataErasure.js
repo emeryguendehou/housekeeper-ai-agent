@@ -14,6 +14,9 @@
 //   chaque absence dans le suivi (identifiant de la conversation, empreinte des dates, jour du retour) devient une
 //   valeur neutre et unique « efface-<numéro> » ;
 // - efface la date « jusqu'à quand » de ses recherches de remplaçant (E04, remplacementsEffacement.js) ;
+// - couvre les tables de l'agent proactif (schema/agent.sql, absentes d'une base plus ancienne) : textes et dates de
+//   ses demandes, de ses réveils et des décisions à son sujet ; un rappel ou un message au groupe pas encore parti est
+//   annulé, une pause en cours reste (elle ne porte aucun texte), les lignes restent ;
 // - ne touche jamais aux tâches, tours, déclarations, journaux d'audit, aux
 //   échanges du groupe ni aux données d'un autre ;
 // - interrupteur data.erase (fermé par défaut) ; hk_erasure_log garde la date
@@ -21,6 +24,7 @@
 
 import { ABSENCE_TOOL_NAMES } from './absencesOutils.js';
 import { foldText } from './groupGate.js';
+import { DEMANDE_TOOL_NAMES, cleDeLivraison } from './noyau/demandes.js';
 import { loadSwitches } from './obligations.js';
 import { effacerRemplacementsDuMembre } from './remplacementsEffacement.js';
 import { absencesAEffacer, effacerAbsencesDuMembre } from './tours/absences.js';
@@ -114,6 +118,84 @@ function present(db, name) {
   ).get(name));
 }
 
+// Texte mis à la place d'un message préparé (ob_delivery refuse un corps vide).
+const CORPS_EFFACE = 'effacé';
+
+// Demandes, réveils et décisions de CETTE personne (ag_*, schema/agent.sql). Les lignes restent, sans texte ni date
+// privée ; la clé d'une demande porte l'identifiant de la conversation, elle devient « efface-<numéro> ». Une pause en
+// cours garde ses dates, sinon les rappels reprendraient. Un message au groupe déjà parti n'est pas touché. Retourne
+// le nombre de lignes changées. Sans les tables : 0.
+function effacerAgentDuMembre(db, { memberId, keys, stamp }) {
+  let total = 0;
+
+  if (present(db, 'ag_demandes')) {
+    const demandes = db.prepare(`
+      SELECT id, type, member_id, etat FROM ag_demandes WHERE member_id = ? AND cle != 'efface-' || id
+    `).all(memberId);
+
+    for (const demande of demandes) {
+      const pauseEnCours = demande.type === 'pause' && demande.etat === 'ouverte';
+      const aAnnuler = !pauseEnCours && demande.etat === 'ouverte';
+
+      if ((demande.type === 'rappel' || demande.type === 'groupe') && present(db, 'ob_delivery')) {
+        const cle = cleDeLivraison(demande);
+        const ecartee = db.prepare(`
+          UPDATE ob_delivery SET status = 'skipped', status_reason = 'demande_close', updated_at = ?
+          WHERE delivery_key = ? AND status = 'planned'
+        `).run(stamp, cle).changes;
+
+        if (ecartee && present(db, 'ob_delivery_log')) {
+          db.prepare(`
+            INSERT INTO ob_delivery_log (delivery_key, event, reason, happened_at)
+            VALUES (?, 'skipped', 'demande_close', ?)
+          `).run(cle, stamp);
+        }
+
+        db.prepare(`
+          UPDATE ob_delivery SET body = ? WHERE delivery_key = ? AND (audience = 'member' OR status = 'skipped')
+        `).run(CORPS_EFFACE, cle);
+      }
+
+      db.prepare(`
+        UPDATE ag_demandes SET texte = NULL, cle = 'efface-' || id,
+          le = CASE WHEN ? THEN le ELSE NULL END,
+          heure = CASE WHEN ? THEN heure ELSE NULL END,
+          jusqua = CASE WHEN ? THEN jusqua ELSE NULL END,
+          etat = CASE WHEN ? THEN 'annulée' ELSE etat END,
+          motif_fin = CASE WHEN ? THEN 'efface' ELSE motif_fin END,
+          clos_le = CASE WHEN ? THEN ? ELSE clos_le END
+        WHERE id = ?
+      `).run(...[pauseEnCours, pauseEnCours, pauseEnCours, aAnnuler, aAnnuler, aAnnuler].map(Number), stamp, demande.id);
+      total += 1;
+    }
+  }
+
+  if (present(db, 'ag_reveils')) {
+    total += Number(db.prepare(`
+      UPDATE ag_reveils SET pourquoi = NULL, etat = CASE WHEN etat = 'prévu' THEN 'annulé' ELSE etat END
+      WHERE member_id = ? AND (pourquoi IS NOT NULL OR etat = 'prévu')
+    `).run(memberId).changes);
+  }
+
+  if (present(db, 'ag_decisions')) {
+    total += Number(db.prepare(`
+      UPDATE ag_decisions SET texte = NULL, raison = NULL, sujets_json = '[]', faits_json = '[]'
+      WHERE member_id = ? AND (texte IS NOT NULL OR raison IS NOT NULL OR sujets_json != '[]' OR faits_json != '[]')
+    `).run(memberId).changes);
+  }
+
+  // Les résultats gardés de ses outils de demandes portent le texte des rappels.
+  if (present(db, 'hk_tool_actions') && keys.length) {
+    db.prepare(`
+      UPDATE hk_tool_actions SET result_json = '{}'
+      WHERE tool_name IN (${DEMANDE_TOOL_NAMES.map(() => '?').join(', ')})
+        AND owner_jid IN (${keys.map(() => '?').join(', ')}) AND result_json != '{}'
+    `).run(...DEMANDE_TOOL_NAMES, ...keys);
+  }
+
+  return total;
+}
+
 // Effacement en base, en une transaction. chatKeys : clés de SA conversation
 // privée (son numéro et son @lid vérifié), jamais une clé de groupe.
 function eraseRows(db, { memberId, chatKeys, now }) {
@@ -162,6 +244,9 @@ function eraseRows(db, { memberId, chatKeys, now }) {
     // Recherches de remplaçant (E04) : la date « jusqu'à quand » et toute clé qui garde l'identifiant de la conversation.
     const remplacements = effacerRemplacementsDuMembre(db, { membreId: memberId });
 
+    // Agent proactif : demandes, réveils, décisions.
+    const demandes = effacerAgentDuMembre(db, { memberId, keys, stamp: now.toISOString() });
+
     db.prepare('DELETE FROM hk_erase_request WHERE member_id = ?').run(memberId);
 
     db.prepare(`
@@ -173,6 +258,8 @@ function eraseRows(db, { memberId, chatKeys, now }) {
     if (absences) counts.absences = absences;
 
     if (remplacements) counts.remplacements = remplacements;
+
+    if (demandes) counts.demandes = demandes;
 
     db.exec('COMMIT');
   } catch (error) {

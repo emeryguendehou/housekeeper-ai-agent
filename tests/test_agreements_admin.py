@@ -10,7 +10,8 @@ unittest uniquement. Depuis la racine du dépôt :
     python3 -B -m unittest discover -s tests -p 'test_agreements_admin.py' -v
 
 Toutes les écritures se font sur des bases temporaires ; la vraie base n'est
-lue qu'en lecture seule (sqlite3 backup()). Numéros fictifs. Aucun envoi.
+lue qu'en lecture seule. La simulation part d'une copie de la sauvegarde faite
+juste avant la bascule des tours. Numéros fictifs. Aucun envoi.
 """
 
 import hashlib
@@ -46,6 +47,9 @@ import agreements_admin as agr  # noqa: E402
 import make_agreements_fixtures as maker  # noqa: E402
 import obligation_rules as rules  # noqa: E402
 import obligation_texts as texts  # noqa: E402
+from test_cleaning_rotation import (  # noqa: E402
+    BEFORE_SWITCHOVER_DB, NO_BEFORE_SWITCHOVER, snapshot_before_switchover, switch_off,
+)
 
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 
@@ -740,31 +744,21 @@ class RealCopyTests(unittest.TestCase):
         if not REAL_DB.exists():
             self.skipTest("base réelle absente")
 
+        if not BEFORE_SWITCHOVER_DB.is_file():
+            self.skipTest(NO_BEFORE_SWITCHOVER)
+
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
-        self.copy = self.dir / "copy.sqlite"
-        src = sqlite3.connect(REAL_DB.as_uri() + "?mode=ro", uri=True)
-        dst = sqlite3.connect(self.copy)
-
-        try:
-            src.backup(dst)
-        finally:
-            dst.close()
-            src.close()
+        # Copie de la base d'avant la bascule des tours : revert écrit des tours
+        # dans l'ancien système, refusé après la bascule.
+        self.copy = snapshot_before_switchover(self.dir)
 
         # La copie seule est remise « tout éteint » pour que le test ne dépende
-        # pas de l'état réel des interrupteurs.
-        forced = sqlite3.connect(self.copy)
-
-        try:
-            forced.execute(
-                "UPDATE ob_switches SET enabled = 0 WHERE name LIKE 'agreements%' "
-                "OR name LIKE 'initiative%' "
-                "OR name IN ('cleaning.replacement', 'cleaning.contest')"
-            )
-            forced.commit()
-        finally:
-            forced.close()
+        # pas de l'état des interrupteurs au moment de la sauvegarde.
+        switch_off(
+            self.copy,
+            agr.SWITCHES + ("initiative", "initiative.overdue_task", "initiative.mop_blocked"),
+        )
 
         self.guard_before = guarded_content(REAL_DB)
 

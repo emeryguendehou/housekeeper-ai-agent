@@ -1,0 +1,403 @@
+// Boucle à blanc (fonction agent_proactif) : décisions journalisées, aucun envoi, pré-filtres, garde-fous,
+// indisponibilités, idempotence, confidentialité.
+
+import { afterEach, beforeEach, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { INTERRUPTEUR_AGENT, PLAFOND_APPELS_JOUR, analyserDecision } from '../src/noyau/reflexion.js';
+import { agent, dernierTexte, preparer, prive } from './agentBoucleHelpers.js';
+
+const JOUR = '2026-12-29';
+const TEMOIN = 'ZEBRE-PRIVE-BRUNO';
+const a = (heure, jour = JOUR) => new Date(`${jour}T${heure}:00+01:00`);
+
+let env;
+
+beforeEach(async () => {
+  env = await preparer({
+    catalogue: ['agent_proactif', 'rafales', 'demandes'], allumees: ['agent_proactif', 'demandes']
+  });
+});
+
+afterEach(async () => {
+  await env.fermer();
+});
+
+function mode(cible, etat = 'a_blanc') {
+  env.run(`INSERT INTO ag_pilotage (cible, etat, mis_a_jour) VALUES (?, ?, 'x')
+    ON CONFLICT(foyer_id, cible) DO UPDATE SET etat = excluded.etat`, cible, etat);
+}
+
+let numero = 0;
+
+// Ligne ob_delivery prévue (ou déjà partie).
+function livraison({
+  membre = 1, kind = 'turn_nudge', obligation = 'dishwasher', corps = 'Le lave-vaisselle est à vider.', jour = JOUR,
+  statut = 'planned', heure = '10:00', envoyee = null
+} = {}) {
+  numero += 1;
+  const cle = `ob:essai:${numero}`;
+
+  env.run(`INSERT INTO ob_delivery (delivery_key, obligation, kind, audience, member_id, delivery_day, not_before,
+    state_ref, body, created_by, status, message_id, created_at, updated_at, sent_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 's', ?, 'scheduler', ?, ?, 'x', 'x', ?)`,
+  cle, obligation, kind, membre === null ? 'group' : 'member', membre, jour, heure, corps, statut,
+  statut === 'sent' ? `MSG${numero}` : null, envoyee);
+
+  return cle;
+}
+
+function regles(objet, valideLe = '2099-01-01T00:00:00.000Z') {
+  env.run(`INSERT INTO rg_snapshots (foyer_id, empreinte, regles_json, valide_le, fichiers_json)
+    VALUES (1, 'essai', ?, ?, '{}')`, JSON.stringify(objet), valideLe);
+}
+
+const decisions = () => env.lignes('SELECT * FROM ag_decisions ORDER BY id');
+const taire = { decision: 'se_taire', raison: 'Rien de neuf.' };
+
+// Décision « envoyer » qui cite le fait du premier message prévu.
+const envoyer = (texte, extra = {}) => (requete) => {
+  const ligne = dernierTexte(requete).split('\n').find((l) => /^F\d+ Prévu aujourd'hui/.test(l));
+  const [, fait] = /^(F\d+) /.exec(ligne);
+  const [, sujet] = /\[sujet ([^,]+),/.exec(ligne);
+
+  return { decision: { decision: 'envoyer', raison: 'Utile.', sujets: [sujet], faits: [fait], texte, ...extra } };
+};
+
+function machine(script = [], options = {}) {
+  return agent(env, script, { horloge: { t: a('09:50') }, ...options });
+}
+
+describe('boucle à blanc', () => {
+  test('nom de l\'interrupteur partagé avec le runtime', () => {
+    assert.equal(INTERRUPTEUR_AGENT, 'agent.proactive');
+  });
+
+  test('éteinte, sans pilotage ou « actif » : aucun appel, aucune écriture', async () => {
+    livraison();
+    const eteinte = machine();
+
+    env.run("UPDATE sw_fonctions SET allumee = 0 WHERE nom = 'agent_proactif'");
+    mode('m1');
+    assert.equal(await eteinte.runtime.reflechir(), null);
+
+    env.run("UPDATE sw_fonctions SET allumee = 1 WHERE nom = 'agent_proactif'");
+    env.run('DELETE FROM ag_pilotage');
+    await eteinte.runtime.reflechir();
+    mode('m1', 'actif');
+    mode('groupe', 'eteint');
+    await eteinte.runtime.reflechir();
+
+    assert.deepEqual(eteinte.calls.urls, []);
+    assert.deepEqual(decisions(), []);
+  });
+
+  test('à blanc : un appel, une décision journalisée, rien ne part, rien ne change ; deuxième passe sans effet',
+    async () => {
+      const cle = livraison();
+
+      mode('m1');
+      const { runtime, calls } = machine([envoyer('Le lave-vaisselle est à vider.')]);
+
+      await runtime.reflechir();
+      await runtime.reflechir();
+
+      assert.equal(calls.generate.length, 1);
+      assert.deepEqual(calls.sent, []);
+      const [d, ...reste] = decisions();
+
+      assert.deepEqual(reste, []);
+      assert.equal(d.declencheur, 'creneau_matin');
+      assert.equal(d.decision, 'envoyer');
+      assert.equal(d.refus, null);
+      assert.equal(d.modele, 'gemini-4-hydrogen');
+      assert.equal(d.jetons_entree, 1000);
+      assert.equal(d.jetons_sortie, 100);
+      assert.equal(d.repli, 0);
+      assert.deepEqual(JSON.parse(d.sujets_json), [cle]);
+      assert.match(JSON.parse(d.faits_json)[0].texte, /lave-vaisselle/);
+      assert.equal(env.lignes('SELECT status FROM ob_delivery')[0].status, 'planned');
+
+      const [requete] = calls.generate;
+
+      assert.equal(requete.tools, undefined);
+      assert.equal(requete.generationConfig.responseMimeType, 'application/json');
+      assert.match(requete.systemInstruction.parts[0].text, /à Alex, en privé/);
+      assert.ok(!requete.systemInstruction.parts[0].text.includes('PERSONNALITÉ'));
+      assert.match(dernierTexte(requete), /La personne concernée est Alex/);
+      assert.match(dernierTexte(requete), /Cible 4, plafond 6/);
+      assert.match(dernierTexte(requete), /Il est 9 h 50 à Paris\./);
+    });
+
+  test('confidentialité : un appel par personne, un pour le groupe, jamais le privé d\'un autre', async () => {
+    env.run(`INSERT INTO hk_conversation_log (scope, conversation_member_id, author_member_id, msg_ref, text, norm_text,
+      created_at) VALUES ('private', 2, 2, 'r1', ?, 'x', '2026-12-28T10:00:00.000Z')`, `${TEMOIN} parle`);
+    livraison({ corps: 'Le lave-vaisselle est à vider pour Alex.' });
+    livraison({ membre: 2, corps: `Rappel ${TEMOIN} pour le lave-vaisselle.` });
+    livraison({ membre: null, kind: 'weekly_planning', obligation: 'shutters', corps: 'Planning des volets inventé.' });
+    mode('m1');
+    mode('m2');
+    mode('groupe');
+    const { runtime, calls } = machine([{ decision: taire }, { decision: taire }, { decision: taire }]);
+
+    await runtime.reflechir();
+
+    assert.equal(calls.generate.length, 3);
+    const [alex, bruno, groupe] = calls.generate.map((r) => JSON.stringify(r));
+
+    assert.ok(!alex.includes(TEMOIN));
+    assert.ok(bruno.includes(TEMOIN));
+    assert.ok(!groupe.includes(TEMOIN));
+    assert.ok(!groupe.includes('pour Alex'));
+    assert.ok(!/Retard de cette personne|Préférences de cette personne|Budget/.test(dernierTexte(calls.generate[2])));
+    assert.match(calls.generate[2].systemInstruction.parts[0].text, /au groupe du foyer[^]*jamais un retard/);
+    assert.deepEqual(decisions().map((d) => d.member_id), [1, 2, null]);
+    // Un premier avis et un planning ne peuvent pas être tus.
+    assert.deepEqual(decisions().map((d) => d.refus), ['sujet_obligatoire', 'sujet_obligatoire', 'sujet_obligatoire']);
+  });
+
+  test('pré-filtres : fête, pause, budget épuisé, rien à dire : aucun appel', async () => {
+    mode('m1');
+    const { runtime, calls, horloge } = machine([{ decision: taire }]);
+
+    // Rien à dire : le créneau reste ouvert.
+    await runtime.reflechir();
+    assert.deepEqual(decisions(), []);
+
+    // Budget épuisé et un simple rappel répété.
+    for (let i = 0; i < 6; i += 1) livraison({ statut: 'sent', jour: '2026-12-27', envoyee: '2026-12-27T10:00:00Z' });
+    livraison({ kind: 'turn_relance' });
+    await runtime.reflechir();
+    assert.deepEqual(decisions().map((d) => [d.raison, d.modele]), [['filtre:budget_atteint', null]]);
+
+    // Pause.
+    env.run(`INSERT INTO ag_demandes (cle, type, member_id, le, jusqua, cree_le)
+      VALUES ('p', 'pause', 1, ?, '2027-01-02', 'x')`, JOUR);
+    horloge.t = a('17:50');
+    await runtime.reflechir();
+    assert.equal(decisions().at(-1).raison, 'filtre:pause');
+
+    // Jour de fête (le 31 décembre est dans la liste de silence des règles du foyer).
+    env.run('DELETE FROM ag_demandes');
+    livraison({ jour: '2026-12-31' });
+    horloge.t = a('09:50', '2026-12-31');
+    await runtime.reflechir();
+    assert.equal(decisions().at(-1).raison, 'filtre:jour_de_fete');
+
+    assert.equal(calls.generate.length, 0);
+  });
+
+  test('rien à dire à 9 h 50 puis un message préparé : vu dans le même créneau ; hors des heures, rien', async () => {
+    mode('m1');
+    const { runtime, calls, horloge } = machine([{ decision: taire }]);
+
+    horloge.t = a('09:00');
+    livraison();
+    await runtime.reflechir();
+    assert.equal(calls.generate.length, 0);
+    env.run('DELETE FROM ob_delivery');
+
+    horloge.t = a('09:50');
+    await runtime.reflechir();
+    horloge.t = a('10:05');
+    livraison();
+    await runtime.reflechir();
+    assert.equal(calls.generate.length, 1);
+
+    horloge.t = a('21:30');
+    await runtime.reflechir();
+    assert.equal(calls.generate.length, 1);
+  });
+
+  test('réponses inutilisables ou absentes : repli journalisé, rien ne casse', async () => {
+    livraison();
+    mode('m1');
+    const { runtime, calls, horloge } = machine([
+      { text: 'pas du json' },
+      { decision: { decision: 'envoyer', raison: 'sans texte' } },
+      { status: 503 }, { status: 503 },
+      { status: 400 }
+    ]);
+
+    for (const [heure, jour] of [['09:50', JOUR], ['17:50', JOUR], ['09:50', '2026-12-30'], ['17:50', '2026-12-30']]) {
+      horloge.t = a(heure, jour);
+      env.run('UPDATE ob_delivery SET delivery_day = ?', jour);
+      await runtime.reflechir();
+    }
+
+    assert.deepEqual(decisions().map((d) => [d.decision, d.raison, d.repli]), [
+      [null, 'json_invalide', 1], [null, 'format_invalide', 1], [null, 'panne_503', 1], [null, 'panne_400', 1]
+    ]);
+    assert.deepEqual(calls.sent, []);
+
+    // La conversation marche toujours.
+    await runtime.handleMessage(prive('IN1', 'salut'), 'salut');
+    assert.equal(calls.sent.length, 1);
+  });
+
+  test('garde-fous : deux-points, prénom hors faits, date inventée, sujet obligatoire tu', async () => {
+    livraison();
+    mode('m1');
+    const { runtime, horloge } = machine([
+      envoyer('Rappel : lave-vaisselle.'),
+      envoyer('Chris a vidé le lave-vaisselle.'),
+      envoyer('Le lave-vaisselle est à vider le 14 mars.'),
+      { decision: taire }
+    ]);
+
+    for (const [heure, jour] of [['09:50', JOUR], ['17:50', JOUR], ['09:50', '2026-12-30'], ['17:50', '2026-12-30']]) {
+      horloge.t = a(heure, jour);
+      env.run('UPDATE ob_delivery SET delivery_day = ?', jour);
+      await runtime.reflechir();
+    }
+
+    const refus = decisions().map((d) => d.refus);
+
+    assert.match(refus[0], /deux_points/);
+    assert.match(refus[1], /prenom_hors_faits/);
+    assert.match(refus[2], /date_hors_faits/);
+    assert.equal(refus[3], 'sujet_obligatoire');
+  });
+
+  test('un message parti pendant l\'appel : la décision est refusée', async () => {
+    const cle = livraison();
+
+    mode('m1');
+    const { runtime } = machine([(requete) => ({
+      ...envoyer('Le lave-vaisselle est à vider.')(requete),
+      avant: () => env.run("UPDATE ob_delivery SET status = 'skipped' WHERE delivery_key = ?", cle)
+    })]);
+
+    await runtime.reflechir();
+    assert.match(decisions()[0].refus, /sujet_deja_traite/);
+  });
+
+  test('réveil programmé par le modèle, puis honoré une seule fois ; réveil passé refusé', async () => {
+    livraison();
+    mode('m1');
+    const { runtime, calls, horloge } = machine([
+      envoyer('Le lave-vaisselle est à vider.', { reveil: { le: `${JOUR} 14:00`, pourquoi: 'Vérifier.' } }),
+      { decision: { ...taire, reveil: { le: '2026-12-01 10:00', pourquoi: 'Trop tard.' } } }
+    ]);
+
+    await runtime.reflechir();
+    assert.equal(env.lignes('SELECT etat, le FROM ag_reveils')[0].le, `${JOUR} 14:00`);
+
+    horloge.t = a('12:00');
+    env.run('DELETE FROM ob_delivery');
+    await runtime.reflechir();
+    assert.equal(calls.generate.length, 1);
+
+    horloge.t = a('14:00');
+    await runtime.reflechir();
+    await runtime.reflechir();
+    assert.equal(calls.generate.length, 2);
+    assert.match(dernierTexte(calls.generate[1]), /Réveils que tu avais programmés\nF\d+ Réveil prévu le mardi 29/);
+    assert.equal(decisions()[1].declencheur, 'reveil');
+    assert.equal(decisions()[1].refus, 'reveil_invalide');
+    assert.deepEqual(env.lignes('SELECT etat FROM ag_reveils'), [{ etat: 'fait' }]);
+  });
+
+  test('événement : une déclaration réveille la boucle, une fois par heure au plus', async () => {
+    mode('m2');
+    livraison({ membre: 2 });
+    const { runtime, calls, horloge } = machine([
+      { calls: [{ name: 'declare_my_cleaning_task_done', args: { task_code: 'kitchen' } }] },
+      { text: 'NO_REPLY' },
+      { decision: taire },
+      { calls: [{ name: 'declare_my_cleaning_task_done', args: { task_code: 'toilets' } }] },
+      { text: 'NO_REPLY' },
+      { decision: taire }
+    ]);
+
+    horloge.t = a('13:00');
+    await runtime.reflechir();
+    assert.equal(calls.generate.length, 0);
+
+    await runtime.handleMessage(prive('IN1', "j'ai fait la cuisine"), "j'ai fait la cuisine");
+    await runtime.reflechir();
+    assert.equal(decisions()[0].declencheur, 'evenement_declaration');
+
+    await runtime.handleMessage(prive('IN2', "j'ai fait les toilettes"), "j'ai fait les toilettes");
+    await runtime.reflechir();
+    assert.equal(decisions().length, 1);
+
+    // L'heure suivante, l'événement encore en attente passe.
+    horloge.t = a('14:00');
+    await runtime.reflechir();
+    assert.equal(decisions().length, 2);
+  });
+
+  test('deux passes en même temps : un seul appel ; plafond d\'appels du jour', async () => {
+    livraison();
+    mode('m1');
+    const { runtime, calls, horloge } = machine([{ decision: taire }]);
+
+    await Promise.all([runtime.reflechir(), runtime.reflechir()]);
+    assert.equal(calls.generate.length, 1);
+
+    for (let i = 0; i < PLAFOND_APPELS_JOUR; i += 1) {
+      env.run(`INSERT INTO ag_decisions (cle, declencheur, modele, cree_le) VALUES (?, 'reveil', 'm', ?)`,
+        `plein:${i}`, a('10:00').toISOString());
+    }
+
+    horloge.t = a('17:50');
+    await runtime.reflechir();
+    assert.equal(calls.generate.length, 1);
+    assert.equal(decisions().at(-1).raison, 'filtre:plafond_appels');
+  });
+
+  test('personnalité facultative des règles du foyer', async () => {
+    livraison();
+    mode('m1');
+    const { runtime, calls } = machine([{ decision: taire }]);
+
+    // Dossier des règles absent : les règles du dépôt ne sont pas réenregistrées par-dessus celles de l'essai.
+    const dossier = process.env.HOUSEKEEPER_REGLES_DIR;
+
+    process.env.HOUSEKEEPER_REGLES_DIR = '/nexiste-pas';
+    // Même forme que les autres règles du foyer, une valeur datée.
+    regles({ messages: { personnalite: [
+      { valeur: 'Phrase de personnalité inventée.', depuis: '2026-01-01', pourquoi: 'essai' }
+    ] } }, '2099-06-01T00:00:00.000Z');
+    await runtime.reflechir();
+    assert.match(calls.generate[0].systemInstruction.parts[0].text,
+      /PERSONNALITÉ VOULUE PAR LE FOYER\nPhrase de personnalité inventée\.$/);
+    process.env.HOUSEKEEPER_REGLES_DIR = dossier;
+  });
+
+  test('28 jours simulés : au plus deux réflexions par destinataire et par jour, zéro envoi, moteur intact',
+    async () => {
+      for (const cible of ['m1', 'm2', 'm3', 'groupe']) mode(cible);
+      const { runtime, calls, horloge } = machine(Array.from({ length: 300 }, () => ({ decision: taire })));
+      const avant = JSON.stringify(env.lignes('SELECT * FROM tm_tasks ORDER BY id'));
+
+      for (let i = 0; i < 28; i += 1) {
+        const jour = new Date(Date.UTC(2026, 11, 29 + i)).toISOString().slice(0, 10);
+
+        for (const membre of [1, 2, 3, null]) livraison({ membre, jour, kind: 'turn_relance' });
+
+        for (const heure of ['09:50', '09:51', '10:30', '17:50', '17:51', '20:00']) {
+          horloge.t = a(heure, jour);
+          await runtime.reflechir();
+        }
+      }
+
+      // Les jours de fête des règles du foyer (31 décembre et 1er janvier) sont filtrés sans appel.
+      const fetes = decisions().filter((d) => d.raison === 'filtre:jour_de_fete');
+
+      assert.equal(fetes.length, 2 * 4 * 2);
+      assert.equal(calls.generate.length, 28 * 4 * 2 - fetes.length);
+      assert.equal(decisions().length, 28 * 4 * 2);
+      assert.deepEqual(calls.sent, []);
+      assert.equal(env.lignes("SELECT COUNT(*) AS n FROM ob_delivery WHERE status != 'planned'")[0].n, 0);
+      assert.equal(JSON.stringify(env.lignes('SELECT * FROM tm_tasks ORDER BY id')), avant);
+    });
+
+  test('lecture de la décision : clôtures de code et champs nuls acceptés, champs inconnus refusés', () => {
+    assert.equal(analyserDecision('```json\n{"decision":"se_taire","raison":"r","texte":null}\n```').decision.decision,
+      'se_taire');
+    assert.equal(analyserDecision('{"decision":"se_taire","raison":"r","outil":"x"}').erreur, 'format_invalide');
+    assert.equal(analyserDecision('[1]').erreur, 'format_invalide');
+  });
+});

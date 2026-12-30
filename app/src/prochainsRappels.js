@@ -21,6 +21,9 @@
 //    faire (une livraison envoyée ou écartée n'est plus « à venir »).
 // Un jour de silence des fêtes, aucun rappel d'obligation (comme à la préparation de 9 h 45).
 //
+// Pause demandée par la personne (fonction « demandes », éteinte par défaut) : un rappel des jours en pause n'est pas
+// annoncé, le transport l'écartera.
+//
 // Ne compte pas ce qu'on ne peut pas savoir à l'avance : une tâche déclarée d'ici là (le texte dit « s'il te reste
 // une tâche »), le plafond de quatre rappels, une absence déclarée plus tard. Fermé en cas de doute : une erreur de
 // lecture d'une source retire cette source, jamais la réponse.
@@ -32,6 +35,7 @@ import { reminderCadence, listCycles, reminderDays } from './completionFlow.js';
 import { longDay } from './doneAnnounce.js';
 import { interrupteurs } from './fonctions.js';
 import { estSilencieux, finDeMarge, lireSilence } from './joursSilence.js';
+import { pauseDe } from './noyau/demandes.js';
 import { aspirateurJourMemeAllume, declarationDepuis, heuresDeRelance, relancesActives } from './aspirateurJourMeme.js';
 import { regroupementAllume } from './regroupement.js';
 import { choixDesVolets } from './reglesMessages.js';
@@ -265,7 +269,7 @@ function rappelsDesTextiles(db, config, membre, aujourdhui, fin, silence) {
 //  - rappel final : le jour de l'échéance, seulement si un rappel est parti depuis le jour du tour.
 // Un rappel d'un jour à venir est compté comme parti (le moteur le prépare chaque jour) ; aujourd'hui, une livraison
 // écartée ou expirée n'est pas comptée comme partie, comme dans l'historique du moteur (statut sent seulement).
-function rappelsDeLAspirateur(db, config, membre, aujourdhui, fin, silence) {
+function rappelsDeLAspirateur(db, config, membre, aujourdhui, fin, silence, enPause) {
   if (!basculeActive(db)) return [];
 
   const cadence = config?.obligations?.vacuum_regular?.cadence;
@@ -286,7 +290,8 @@ function rappelsDeLAspirateur(db, config, membre, aujourdhui, fin, silence) {
   let parti = envoyes.some((jour) => jour >= ouvert.jour && jour < aujourdhui);
 
   for (let jour = ouvert.jour > aujourdhui ? ouvert.jour : aujourdhui; jour <= echeance && jour <= fin; jour = shiftDay(jour, 1)) {
-    if (estSilencieux(silence, jour)) continue;
+    // Un jour en pause, rien ne part : le premier rappel reste à venir pour le jour suivant.
+    if (estSilencieux(silence, jour) || enPause(jour)) continue;
 
     const cle = `ob:vacuum_regular:nudge:${jour}:m${membre.id}`;
     // E02 story 2.7 : trois messages le jour du tour, rien le lendemain (fonction allumée et règle des heures présente).
@@ -473,6 +478,7 @@ export function lireProchainsRappels(db, { memberName, now = new Date(), configF
 
   // E02 story 2.7 : fonction aspirateur_jour_meme allumée (lue une fois).
   const jourMeme = protege(() => [aspirateurJourMemeAllume(db)])[0] === true;
+  const enPause = (jour) => protege(() => [pauseDe(db, membre.id, jour) !== null])[0] === true;
 
   const calcules = [
     ...protege(() => rappelsDuMenage(db, membre, aujourdhui, fin, silence)),
@@ -481,7 +487,7 @@ export function lireProchainsRappels(db, { memberName, now = new Date(), configF
     ...(config && interrupteursDuMoment['laundry.reminders'] === true && config.obligations.laundry
       ? protege(() => rappelsDesTextiles(db, config, membre, aujourdhui, fin, silence)) : []),
     ...(maitre && interrupteursDuMoment['vacuum_regular.reminders'] === true
-      ? protege(() => rappelsDeLAspirateur(db, config, membre, aujourdhui, fin, silence)) : []),
+      ? protege(() => rappelsDeLAspirateur(db, config, membre, aujourdhui, fin, silence, enPause)) : []),
     ...(jourMeme && maitre && interrupteursDuMoment['vacuum_regular.reminders'] === true && basculeActive(db)
       ? protege(() => rappelsDesPartiels(db, membre, aujourdhui, fin)) : [])
   ];
@@ -502,6 +508,8 @@ export function lireProchainsRappels(db, { memberName, now = new Date(), configF
   if (protege(() => [regroupementAllume(db)])[0] === true) {
     retenus = retenus.filter((rappel) => rappel.sujet !== 'volets' || choixDesVolets(db, rappel.jour) !== 'planning');
   }
+
+  retenus = retenus.filter((rappel) => !enPause(rappel.jour));
 
   const rappels = fusionnerLesHeures(retenus
     .map(({ jour, heure, heures, sujet, etape }) => ({

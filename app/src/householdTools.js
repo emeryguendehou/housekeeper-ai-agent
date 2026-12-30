@@ -16,6 +16,7 @@ import {
   CLEANING_CODES,
   CYCLE_CHOICES,
   attestDone,
+  comptesJustes,
   declareDone,
   effectiveDeadline,
   firstCycleOfMonth,
@@ -43,10 +44,12 @@ import {
 } from './obligationFlow.js';
 
 import {
+  calendarHolder,
   enabledTurnObligations,
   handbookSwitchOn,
   isGrandMenageWeek,
   loadObligationConfig,
+  loadOverrides,
   loadSwitches,
   retardCounts,
   statesNow
@@ -56,6 +59,7 @@ import { gardeDesambiguation } from './desambiguation.js';
 import { UPCOMING_TOOL, prochainsRappelsAllumes, prochainsRappelsTool, upcomingToolDeclaration } from './prochainsRappels.js';
 import { absencesActives } from './absencesFonction.js';
 import { ABSENCE_TOOL_NAMES, absenceTool, absenceToolDeclarations, dureeMaxDesRegles } from './absencesOutils.js';
+import { DEMANDE_TOOL_NAMES, demandeTool, demandeToolDeclarations, demandesAllumees } from './noyau/demandes.js';
 import {
   REMPLACEMENT_TOOL_NAMES, remplacantsFeatures, remplacementTool, remplacementToolDeclarations,
   remplacementsPourLaPersonne
@@ -325,6 +329,16 @@ export const OBLIGATION_TOOL_NAMES = Object.freeze([
   'get_handbook_text'
 ]);
 
+// Fonction « contexte_complet », éteinte par défaut : même
+// interrupteur que app/src/noyau/fil.js (ancien nom context.full).
+function contexteComplet(db) {
+  try {
+    return loadSwitches(db)['context.full'] === true;
+  } catch {
+    return false;
+  }
+}
+
 // Fonctionnalités actives pour ce message : { turns: [{name, label}],
 // handbook: [{id, resume}] | null }. Tout est fermé en cas de doute
 // (tables absentes, fichier illisible).
@@ -361,7 +375,13 @@ export function obligationFeatures(db) {
   // déclarations (même interrupteur). Avant, l'objet des fonctions reste inchangé.
   if (write.declare.length && basculeActive(db)) write.bascule = true;
 
+  // Comptes justes : la clé n'existe que fonction allumée, l'objet reste inchangé sinon.
+  if (write.declare.length && comptesJustes(db)) write.comptesJustes = true;
+
   if (anyWriteFeature(write)) features.write = write;
+
+  // Fonction contexte_complet : planning des volets sur 7 jours.
+  if (features.turns.length && contexteComplet(db)) features.contexteComplet = true;
 
   if (write.reactions) features.reactions = true;
 
@@ -371,6 +391,9 @@ export function obligationFeatures(db) {
     features.absences = true;
     features.absencesDureeMax = dureeMaxDesRegles(db, parisDay(new Date()));
   }
+
+  // Pause, rappel demandé, message au groupe (fonction demandes). La clé n'existe que fonction allumée.
+  if (demandesAllumees(db)) features.demandes = true;
 
   // E03 B : « mes prochains rappels ». La clé n'existe que si la fonction prochains_rappels est allumée : sinon
   // l'objet reste inchangé.
@@ -417,7 +440,11 @@ function writeToolDeclarations(write) {
         'Renseigne day (AAAA-MM-JJ) seulement si ce n’était pas aujourd’hui. ' +
         'Pour les volets, un seul fait compte par jour. ' +
         'Deux déclarations de la même personne à moins de deux heures comptent pour une seule. ' +
-        'Appelle l’outil une fois par obligation terminée.',
+        'Appelle l’outil une fois par obligation terminée.' +
+        (write.comptesJustes === true
+          ? ' Si plusieurs membres l’ont faite, appelle l’outil une fois par membre, auteur du message compris. ' +
+            'Écris performed_by_name comme dans le message, sans corriger son orthographe.'
+          : ''),
       parameters: {
         type: 'OBJECT',
         properties: {
@@ -530,7 +557,10 @@ export function obligationToolDeclarations(features) {
         'donne le prochain titulaire et le dernier passage. Le retard n\'est donné que ' +
         'pour la personne qui écrit, en privé. Obligations consultables ' +
         features.turns.map((t) => `${t.name} (${t.label})`).join(', ') + '. ' +
-        'Sans paramètre, toutes sont renvoyées. Cet outil ne modifie rien.',
+        'Sans paramètre, toutes sont renvoyées. Cet outil ne modifie rien.' +
+        (features.contexteComplet === true
+          ? ' Pour les volets, donne aussi le planning des 7 prochains jours.'
+          : ''),
       parameters: {
         type: 'OBJECT',
         properties: {
@@ -616,6 +646,9 @@ export function obligationToolDeclarations(features) {
       }
     }
   }
+
+  // Demandes d'un membre (privé seulement : aucun de ces noms n'est dans la liste blanche du groupe).
+  if (features?.demandes === true) declarations.push(...demandeToolDeclarations());
 
   // F7a, F7b, C3 : échanges entre colocataires (seulement si agreements et au moins
   // un sous-interrupteur sont allumés).
@@ -1365,6 +1398,24 @@ function textilesView(db, config, today, saturday) {
   };
 }
 
+function shuttersPlanning(db, config, name, today, requester) {
+  const overrides = loadOverrides(db);
+
+  return Array.from({ length: 7 }, (_, rang) => {
+    const date = new Date(`${today}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + rang);
+    const jour = date.toISOString().slice(0, 10);
+    const tour = calendarHolder(config, name, jour, overrides);
+
+    return {
+      jour: frenchDate(jour),
+      titulaire: tour.holder,
+      pour_le_demandeur: requester !== null && tour.holder === requester,
+      ...(tour.replaced ? { prevu_par_la_rotation: tour.scheduled } : {})
+    };
+  });
+}
+
 function householdTurns(db, args, context, now = new Date()) {
   if (
     !plainObject(args) ||
@@ -1406,6 +1457,10 @@ function householdTurns(db, args, context, now = new Date()) {
     ? { membre: passage.membre, jour: frenchDate(passage.jour) }
     : null);
 
+  // Qui ouvre les volets aujourd'hui et les six jours suivants, remplacements et
+  // échanges compris (même calcul que le rappel de la veille). Fonction éteinte, rien n'est ajouté.
+  const planning = contexteComplet(db);
+
   const obligations = wanted.map((name) => {
     const state = states[name];
     const base = { obligation: name, nom: state.label };
@@ -1418,7 +1473,8 @@ function householdTurns(db, args, context, now = new Date()) {
         pour_le_demandeur: requester !== null && state.holder === requester,
         remplace: state.replaced,
         ...(state.replaced ? { prevu_par_la_rotation: state.scheduled } : {}),
-        dernier_passage: last(state.dernier_passage)
+        dernier_passage: last(state.dernier_passage),
+        ...(planning ? { planning_des_7_jours: shuttersPlanning(db, config, name, today, requester) } : {})
       };
     }
 
@@ -1539,11 +1595,24 @@ function optionalString(value) {
   return value === undefined || (typeof value === 'string' && value.length <= 80);
 }
 
+// Comptes justes : les autres actions d'un message dont l'échec empêche aussi le ✅.
+const PARTIES_DU_MESSAGE = new Set([
+  'declare_cleaning_done_for_other', 'signal_turn_needed', 'cancel_done_declaration'
+]);
+
 // Mémorise, pour le runtime, ce que ce tour d'outils a réellement produit :
 // déclarations réussies (→ ✅), refus ou erreurs (→ pas de ✅) et
 // annulations réussies (→ retrait du ✅). Rien n'est envoyé d'ici.
-function noteOutcome(context, name, result) {
+function noteOutcome(db, context, name, result) {
   if (!context || !plainObject(result)) return;
+
+  if (PARTIES_DU_MESSAGE.has(name) && !isRealWrite(result) && comptesJustes(db)) {
+    context.doneFailures = (context.doneFailures || 0) + 1;
+    context.recuNecessaire = true;
+
+    // La question sur un prénom approchant entre dans le reçu (les accords la portent dans « error »).
+    if (result.refusal === 'name_to_confirm') noterRecu(context, `prenom:${name}`, result.message ?? result.error);
+  }
 
   if (DONE_TOOLS.has(name)) {
     if (result.done === true) {
@@ -1566,6 +1635,47 @@ function noteOutcome(context, name, result) {
       if (!context.cancelCovers.includes(cover)) context.cancelCovers.push(cover);
     }
   }
+}
+
+// Comptes justes : le reçu nomme chaque auteur. Le code l'écrit dans le résultat de l'outil (champ
+// message) et dans context.recu, pour que le runtime puisse l'envoyer tel quel ;
+// context.recuNecessaire dit qu'un ✅ seul ne suffit pas (autre auteur, plusieurs, ou un échec).
+function noterRecu(context, cle, texte) {
+  context.recus = { ...context.recus, [cle]: texte };
+  context.recu = Object.values(context.recus).join(' ');
+}
+
+function avecRecu(db, result, context, sujet) {
+  if (!plainObject(result) || !comptesJustes(db)) return result;
+
+  if (result.done !== true) {
+    context.recuNecessaire = true;
+    if (result.refusal === 'name_to_confirm') noterRecu(context, `prenom:${sujet}`, result.message);
+
+    return result;
+  }
+
+  const auteur = result.fait_par ?? result.responsable ?? context.memberName;
+  const connus = context.auteursNotes?.[sujet] ?? { noms: [], nouveau: false };
+  const noms = connus.noms.includes(auteur) ? connus.noms : [...connus.noms, auteur];
+  const nouveau = connus.nouveau || result.deja_enregistre !== true;
+
+  context.auteursNotes = { ...context.auteursNotes, [sujet]: { noms, nouveau } };
+
+  const debut = `${nouveau ? "C'est noté" : "C'est déjà noté"} pour ${SUBJECT_LABELS[sujet]}`;
+  const liste = noms.length > 1 ? `${noms.slice(0, -1).join(', ')} et ${noms.at(-1)}` : noms[0];
+  const texte = noms.length > 1
+    ? `${debut}, un passage chacun pour ${liste}.`
+    : `${debut}, fait par ${liste}.`;
+
+  noterRecu(context, sujet, texte);
+
+  // Sa seule déclaration pour soi : le ✅ suffit, comme avant.
+  if (noms.length === 1 && auteur === context.memberName) return result;
+
+  context.recuNecessaire = true;
+
+  return { ...result, message: texte };
 }
 
 // Ce que voit Gemini : sans les champs internes (préfixe « _ »).
@@ -1621,7 +1731,7 @@ function declareTurnTool(db, name, args, context) {
 
   if (ambigu) return ambigu;
 
-  return executeWrite(db, name, args, context, () => declareTurnDone(db, {
+  return avecRecu(db, executeWrite(db, name, args, context, () => declareTurnDone(db, {
     memberName: context.memberName,
     obligation: args.obligation,
     performedByName: args.performed_by_name,
@@ -1629,8 +1739,10 @@ function declareTurnTool(db, name, args, context) {
     messageKey: context.messageKey,
     now: toolNow(context),
     source: context.isGroup ? 'group' : 'private',
-    partiel: args.partiel === true
-  }));
+    partiel: args.partiel === true,
+    message: context.userText ?? null,
+    autresCles: context.clesRafale?.slice(1)
+  })), context, args.obligation);
 }
 
 function signalTurnTool(db, name, args, context) {
@@ -1852,7 +1964,9 @@ function agreementTool(db, name, args, context) {
     messageKey: context.messageKey,
     now: toolNow(context),
     config,
-    features
+    features,
+    // Texte de la personne : sert au prénom approchant et au cycle par défaut (comptes_justes).
+    message: context.userText ?? null
   };
 
   if (CLAIM_TOOL_NAMES.includes(name)) {
@@ -1903,10 +2017,38 @@ function agreementTool(db, name, args, context) {
 // EXÉCUTION DES OUTILS
 // ============================================================
 
-export function executeHouseholdTool(db, name, args, context) {
-  const result = runHouseholdTool(db, name, args, context);
+// Rafale (context.clesRafale, les clés des messages lus ensemble, le porteur d'abord) : les outils notent une chose
+// par message. Les appels différents d'un même outil prennent chacun la clé d'un message réel du lot, pour ne rien
+// perdre. declare_turn_done choisit sa clé lui-même (declareTurnDone). Sans rafale : null, rien ne change.
+function cleDeRafale(context, name, args) {
+  const cles = context?.clesRafale;
 
-  noteOutcome(context, name, result);
+  if (!Array.isArray(cles) || cles.length < 2 || name === 'declare_turn_done') return null;
+
+  context.appelsRafale ??= {};
+
+  const vus = (context.appelsRafale[name] ??= []);
+  const appel = JSON.stringify(args ?? {});
+
+  if (!vus.includes(appel)) vus.push(appel);
+
+  return cles[Math.min(vus.indexOf(appel), cles.length - 1)];
+}
+
+export function executeHouseholdTool(db, name, args, context) {
+  const cle = cleDeRafale(context, name, args);
+  const porteur = context?.messageKey;
+  let result;
+
+  if (cle) context.messageKey = cle;
+
+  try {
+    result = runHouseholdTool(db, name, args, context);
+  } finally {
+    if (cle) context.messageKey = porteur;
+  }
+
+  noteOutcome(db, context, name, result);
 
   return publicResult(result);
 }
@@ -2063,13 +2205,14 @@ function runHouseholdTool(
 
       if (ambigu) return ambigu;
 
-      return executeWrite(db, name, args, context, () => declareDone(db, {
+      return avecRecu(db, executeWrite(db, name, args, context, () => declareDone(db, {
         memberName: context.memberName,
         taskCode: args.task_code,
         cycle: args.cycle,
         now: toolNow(context),
-        partiel: args.partiel === true
-      }));
+        partiel: args.partiel === true,
+        message: context.userText ?? null
+      })), context, args.task_code);
     }
 
     if (name === 'attest_cleaning_task_done') {
@@ -2101,15 +2244,16 @@ function runHouseholdTool(
 
       if (ambigu) return ambigu;
 
-      return executeWrite(db, name, args, context, () => attestDone(db, {
+      return avecRecu(db, executeWrite(db, name, args, context, () => attestDone(db, {
         witnessName: context.memberName,
         responsibleName: args.responsible_name.trim(),
         taskCode: args.task_code,
         cycle: args.cycle,
         messageKey: context.messageKey,
         now: toolNow(context),
-        partiel: args.partiel === true
-      }));
+        partiel: args.partiel === true,
+        message: context.userText ?? null
+      })), context, args.task_code);
     }
 
     if (name === 'cancel_my_reminder_preference') {
@@ -2179,6 +2323,10 @@ function runHouseholdTool(
 
     if (ABSENCE_TOOL_NAMES.includes(name)) {
       return absenceTool(db, name, args, context, { executeWrite, toolNow, parisTimestamp, parisDay });
+    }
+
+    if (DEMANDE_TOOL_NAMES.includes(name)) {
+      return demandeTool(db, name, args, context, { executeWrite, toolNow });
     }
 
     if (name === UPCOMING_TOOL) {

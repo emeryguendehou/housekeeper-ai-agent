@@ -106,13 +106,27 @@ export function repliAnciensNoms(dbFile) {
   }
 }
 
+// Fonctions de l'agent proactif : éteintes par défaut dans les essais, comme en production. « allumees » les allume.
+export const FONCTIONS_NEUVES = Object.freeze([
+  'contexte_complet', 'comptes_justes', 'demandes', 'agent_proactif', 'rafales'
+]);
+
+// Les trois que les aides de la boucle proactive gèrent par « eteintes » : un essai qui en nomme une là les gère
+// toutes les trois, comme avant.
+const PILOTEES_PAR_ETEINTES = Object.freeze(['demandes', 'agent_proactif', 'rafales']);
+
 // Base migrée : une ligne par fonction de config/fonctions.json, allumée sauf
 // celles de « eteintes ». Le journal d'audit est créé au besoin (les
 // déclencheurs de sw_fonctions y écrivent). La fonction « regroupement » (E02 story 2.6) reste éteinte, sauf
 // demande (« regroupement: true ») : allumée, elle regrouperait les messages de tous les autres essais. De même la
 // fonction « aspirateur_jour_meme » (story 2.7, « aspirateurJourMeme: true »).
-export function semerFonctions(dbFile, { eteintes = [], regroupement = false, aspirateurJourMeme = false } = {}) {
+export function semerFonctions(dbFile, {
+  eteintes = [], allumees = [], regroupement = false, aspirateurJourMeme = false
+} = {}) {
   const db = new DatabaseSync(dbFile);
+  const gerees = eteintes.some((nom) => PILOTEES_PAR_ETEINTES.includes(nom));
+  const neuveEteinte = (nom) => FONCTIONS_NEUVES.includes(nom) && !allumees.includes(nom) &&
+    !(gerees && PILOTEES_PAR_ETEINTES.includes(nom));
 
   try {
     db.exec('PRAGMA busy_timeout = 5000');
@@ -127,7 +141,7 @@ export function semerFonctions(dbFile, { eteintes = [], regroupement = false, as
       db.prepare(`INSERT INTO sw_fonctions (nom, allumee, cle_operation, mis_a_jour)
         VALUES (?, ?, 'essai', 'x')
         ON CONFLICT(nom) DO UPDATE SET allumee = excluded.allumee`)
-        .run(nom, eteintes.includes(nom) || (nom === 'regroupement' && !regroupement) ||
+        .run(nom, eteintes.includes(nom) || neuveEteinte(nom) || (nom === 'regroupement' && !regroupement) ||
           (nom === 'aspirateur_jour_meme' && !aspirateurJourMeme) ? 0 : 1);
     }
   } finally {

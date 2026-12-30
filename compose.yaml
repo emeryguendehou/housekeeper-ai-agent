@@ -4,6 +4,8 @@ services:
     build: ./app
     container_name: housekeeper-ai-agent
     restart: unless-stopped
+    # À l'arrêt, le temps de finir les messages en cours (ARRET_ATTENTE_MS, 35 s) avant que Docker ne coupe.
+    stop_grace_period: 45s
 
     # Rotation des journaux Docker (50 Mo au plus par service).
     logging:

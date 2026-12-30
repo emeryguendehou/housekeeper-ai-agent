@@ -22,7 +22,7 @@ import { executeHouseholdTool, obligationFeatures } from '../src/householdTools.
 import { SendRateError } from '../src/sendLimiter.js';
 import { createWaSortie, TransportIndisponibleError, DELAI_MS } from '../src/waSortie.js';
 import { createWhatsAppSession } from '../src/whatsappSession.js';
-import { OB_SCHEMA, addOperation, semerFonctions } from './obligationsHelpers.js';
+import { FONCTIONS_NEUVES, OB_SCHEMA, addOperation, semerFonctions } from './obligationsHelpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
@@ -581,10 +581,14 @@ describe('E01 : agent durable et interrupteurs par fonction', () => {
     const list = chargerFonctions();
 
     // E02 stories 2.6 et 2.7 : « regroupement » et « aspirateur_jour_meme » restent éteintes tant qu'on ne les allume
-    // pas ; E04 T5 ajoute « vacances », ici allumée comme les autres par makeRuntime (33 fonctions, 4 éteintes).
-    assert.match(text, /Fonctions, 29 allumées, 4 éteintes\./);
+    // pas ; la liste ajoute « vacances », ici allumée comme les autres par makeRuntime. Les fonctions de l'agent
+    // proactif, une fois dans la liste, sont éteintes elles aussi.
+    const attendues = ['volets', 'bilans', 'regroupement', 'aspirateur_jour_meme', ...FONCTIONS_NEUVES];
+    const eteintes = list.filter(({ nom }) => attendues.includes(nom)).length;
+
+    assert.ok(text.includes(`Fonctions, ${list.length - eteintes} allumées, ${eteintes} éteintes.`));
     for (const { nom, libelle } of list) {
-      const position = ['volets', 'bilans', 'regroupement', 'aspirateur_jour_meme'].includes(nom) ? 'éteinte' : 'allumée';
+      const position = attendues.includes(nom) ? 'éteinte' : 'allumée';
       assert.ok(text.includes(`Fonction ${libelle}, ${position}.`), nom);
     }
     assert.ok(!text.includes(':'));

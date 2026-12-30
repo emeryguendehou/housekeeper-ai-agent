@@ -58,11 +58,14 @@ import {
 import {
   CANCEL_TOO_LATE_TEXT,
   CLEANING_CODES,
+  comptesJustes,
   CYCLE_CHOICES,
+  locateTask,
   MOP_BEFORE_VACUUM_TEXT,
   MOP_DEPENDS_TEXT,
-  locateTask,
   parisTimestamp,
+  questionPrenom,
+  resoudrePrenom,
   sourceRef,
   withinCancelWindow
 } from './completionFlow.js';
@@ -1535,13 +1538,26 @@ export function declareDoneForOther(db, ctx, args) {
 
   if (replay) return replay;
 
-  const { other, refusal } = otherMember(db, ctx, args.member.trim());
+  let saisi = args.member.trim();
+
+  // Comptes justes : un prénom approchant donne une question, jamais une demande d'accord.
+  if (comptesJustes(db)) {
+    const resolu = resoudrePrenom(db, saisi, { message: ctx.message ?? null, auteur: ctx.memberName });
+
+    if (resolu.aConfirmer) {
+      return refuse('name_to_confirm', questionPrenom(resolu.aConfirmer), { proposition: resolu.aConfirmer });
+    }
+
+    if (!resolu.inconnu) saisi = resolu.nom;
+  }
+
+  const { other, refusal } = otherMember(db, ctx, saisi);
 
   if (refusal) return refusal;
 
   const { today } = stamp(ctx);
   const found = locateTask(db, {
-    responsible: other.name, taskCode: args.task_code, choice: args.cycle, today
+    responsible: other.name, taskCode: args.task_code, choice: args.cycle, today, message: ctx.message ?? null
   });
 
   if (found.refusal) {

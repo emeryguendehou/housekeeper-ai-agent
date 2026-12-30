@@ -387,7 +387,9 @@ function soldeTourOuvert(db, { tour, performerId, etat, tache, stamp, lieA = nul
 // Retourne { evenementId (identifiant tel que le lisent les vues), tourId, doublon, detteId }.
 export function marquerFaitQuotidien(db, {
   obligation, jour, performer, declarant, holderBefore = null, source = 'private', cle, stamp,
-  partiel = false, revendique = null
+  partiel = false, revendique = null,
+  // Comptes justes : clé du premier passage déclaré par le même message (auteur de plus).
+  coAuteurDe = null
 }) {
   verifierAuteur(declarant ?? performer, revendique);
 
@@ -407,11 +409,15 @@ export function marquerFaitQuotidien(db, {
   let tour = tourOuvertPourDeclaration(db, tache, jour, performerId);
   let detteId = null;
 
+  // Un auteur de plus a participé au même passage : il ne solde que son propre tour, jamais celui
+  // d'un autre (aucune dette née d'une déclaration à plusieurs).
+  if (coAuteurDe && tour && Number(tour.titulaire_id) !== performerId) tour = null;
+
   if (tour) {
     // Remplacement au quotidien : quelqu'un d'autre fait un tour prévu pour un autre.
     detteId = soldeTourOuvert(db, { tour, performerId, etat, tache, stamp });
   } else {
-    const titulaireId = holderBefore ? identifiantMembre(db, holderBefore) : performerId;
+    const titulaireId = holderBefore && !coAuteurDe ? identifiantMembre(db, holderBefore) : performerId;
     const resultat = db.prepare(`
       INSERT INTO tr_tours
         (cle, foyer_id, tache, genre, cycle_id, jour, titulaire_id, auteur_id, etat, origine)
@@ -434,7 +440,59 @@ export function marquerFaitQuotidien(db, {
     cle
   });
 
+  if (coAuteurDe) effacerLaDetteDuParticipant(db, { cleBase: coAuteurDe, participantId: performerId, stamp });
+
   return { evenementId: evenement.id + DECALAGE_OB, tourId: Number(tour.id), doublon: false, detteId };
+}
+
+// Le tour soldé par le premier auteur du message, s'il était à cet autre auteur : { tour, fait }.
+function tourDuParticipant(db, cleBase, participantId) {
+  const fait = evenementParCle(db, cleBase);
+
+  if (!fait || Number(fait.acteur_id) === participantId || evenementParCle(db, `annule:${cleBase}`)) return null;
+
+  const tour = tourParId(db, fait.tour_id);
+
+  return tour && Number(tour.titulaire_id) === participantId ? { tour, fait } : null;
+}
+
+// Le titulaire du tour a lui aussi participé : personne ne l'a remplacé, la dette tombe. La dette
+// d'un remplaçant trouvé par la recherche qui avait fait son tour est rétablie.
+function effacerLaDetteDuParticipant(db, { cleBase, participantId, stamp }) {
+  const trouve = tourDuParticipant(db, cleBase, participantId);
+
+  if (!trouve) return;
+
+  annulerDetteDuTour(db, Number(trouve.tour.id), stamp);
+
+  const confie = remplacementActifDuTour(db, trouve.tour.id);
+
+  if (confie && confie.vers === participantId && confie.de !== null) {
+    retablirLaDetteDuRemplacement(db, { tour: trouve.tour, confie, stamp });
+  }
+}
+
+// Le passage du titulaire, ajouté à celui d'un autre, est annulé : l'autre a de nouveau fait le
+// tour seul, la dette annulée à ce moment-là est recréée.
+function rendreLaDetteDuParticipant(db, { cle, participantId, stamp }) {
+  const coAuteur = /^(done:.+):m\d+$/.exec(cle);
+
+  if (!coAuteur) return;
+
+  const trouve = tourDuParticipant(db, coAuteur[1], participantId);
+
+  if (!trouve || Number(trouve.tour.auteur_id) !== Number(trouve.fait.acteur_id)) return;
+
+  const annulee = db.prepare(`
+    SELECT 1 FROM tr_dettes WHERE foyer_id = ? AND tour_origine_id = ? AND remplace_id = ? AND remplacant_id = ?
+  `).get(FOYER, trouve.tour.id, participantId, trouve.fait.acteur_id);
+
+  if (!annulee) return;
+
+  creerDette(db, {
+    tache: trouve.tour.tache, remplaceId: participantId, remplacantId: Number(trouve.fait.acteur_id),
+    tourOrigineId: Number(trouve.tour.id), le: stamp
+  });
 }
 
 // La dette d'un remplacement encore actif avait été annulée parce que le remplacé avait fait son tour lui-même : ce
@@ -482,6 +540,7 @@ export function annulerFaitQuotidien(db, { evenementVue, memberName, role, stamp
   if (confie && confie.de !== null && etatApres === ETAT.PREVU) retablirLaDetteDuRemplacement(db, { tour, confie, stamp });
 
   annulerLesAvancesApresReouverture(db, tourParId(db, tour.id), stamp);
+  rendreLaDetteDuParticipant(db, { cle: fait.cle, participantId: Number(fait.acteur_id), stamp });
 
   return { tourId: Number(tour.id), cle: fait.cle };
 }

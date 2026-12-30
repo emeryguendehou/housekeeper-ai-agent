@@ -18,6 +18,12 @@
 //   une seule fois ;
 // - idempotence : clé d'événement « done:<obligation>:<source_ref> » ;
 //   un même message rejoué ne compte jamais deux fois ;
+// - rafale (fonction rafales) : une déclaration de plus prend la clé d'un autre
+//   message du lot, pour ne rien perdre ;
+// - fonction comptes_justes (éteinte par défaut) : un même message peut nommer
+//   plusieurs auteurs, un passage chacun. Le premier garde la clé ci-dessus, les
+//   suivants « done:<obligation>:<source_ref>:m<identifiant du membre> ». Un
+//   prénom approchant donne une question, jamais une écriture ;
 // - annulation : le déclarant, le témoin ou la personne concernée, jusqu'au
 //   lendemain 23:59 (proposition à valider).
 //
@@ -28,7 +34,10 @@
 import {
   CANCELLED_TEXT,
   CANCEL_TOO_LATE_TEXT,
+  comptesJustes,
   parisTimestamp,
+  questionPrenom,
+  resoudrePrenom,
   sourceRef,
   withinCancelWindow
 } from './completionFlow.js';
@@ -206,7 +215,8 @@ function insertEvent(db, event) {
       source: event.source,
       cle: event.event_key,
       stamp: event.created_at,
-      partiel: event.partiel === true
+      partiel: event.partiel === true,
+      coAuteurDe: event.co_auteur_de ?? null
     }).evenementId;
   }
 
@@ -249,7 +259,11 @@ function noMember(config, db, memberName) {
 
 export function declareTurnDone(db, {
   memberName, obligation, performedByName, day, messageKey,
-  now = new Date(), config = loadObligationConfig(), source = 'private', partiel = false
+  now = new Date(), config = loadObligationConfig(), source = 'private', partiel = false,
+  // Texte de la personne : sert seulement à repérer un prénom approchant (comptes_justes).
+  message = null,
+  // Rafale : les clés des autres messages lus avec celui-ci. Vide pour un message seul.
+  autresCles = []
 }) {
   if (!obligationTablesPresent(db)) return refusal('tables_unavailable');
 
@@ -262,10 +276,29 @@ export function declareTurnDone(db, {
   // L'auteur vient de l'identité authentifiée, jamais de Gemini.
   if (noMember(config, db, memberName)) return refusal('not_member');
 
+  const justes = comptesJustes(db);
   let performer = memberName;
 
   if (performedByName !== undefined && performedByName !== null && String(performedByName).trim()) {
-    const resolved = activeMemberName(db, performedByName);
+    let resolved;
+
+    if (justes) {
+      const resolu = resoudrePrenom(db, performedByName, {
+        message, auteur: memberName, autorises: config.order
+      });
+
+      if (resolu.aConfirmer) {
+        return refusal('name_to_confirm', {
+          obligation, proposition: resolu.aConfirmer, message: questionPrenom(resolu.aConfirmer)
+        });
+      }
+
+      if (resolu.inconnu) return refusal('unknown_member', { membres_du_foyer: resolu.membres });
+
+      resolved = resolu.nom;
+    } else {
+      resolved = activeMemberName(db, performedByName);
+    }
 
     if (!resolved || !config.order.includes(resolved)) return refusal('unknown_member');
 
@@ -285,22 +318,50 @@ export function declareTurnDone(db, {
     eventDay = day;
   }
 
-  const ref = sourceRef(messageKey);
-  const eventKey = `done:${obligation}:${ref}`;
+  let ref = sourceRef(messageKey);
+  let eventKey = `done:${obligation}:${ref}`;
+  let coAuteurDe = null;
   const base = {
     obligation,
     nom: spec.label,
     temoignage: performer !== memberName
   };
-  const existing = db.prepare('SELECT * FROM ob_events WHERE event_key = ?').get(eventKey);
+  const byKey = db.prepare('SELECT * FROM ob_events WHERE event_key = ?');
+  const cleDe = (cle) => `done:${obligation}:${sourceRef(cle)}`;
+  // Comptes justes : la clé d'un auteur de plus nommé par le même message.
+  const suffixe = justes
+    ? `:m${db.prepare('SELECT id FROM members WHERE name = ?').get(performer).id}`
+    : null;
+  const autres = Array.isArray(autresCles) ? autresCles : [];
 
   // Même message rejoué : jamais compté deux fois.
-  if (existing) {
-    if (existing.performed_by === performer && existing.day === eventDay) {
-      return recorded(db, config, today, base, existing, memberName, true);
-    }
+  for (const cle of [messageKey, ...autres]) {
+    for (const candidate of justes ? [cleDe(cle), `${cleDe(cle)}${suffixe}`] : [cleDe(cle)]) {
+      const deja = byKey.get(candidate);
 
-    return refusal('one_per_message', { obligation });
+      if (deja && deja.performed_by === performer && deja.day === eventDay) {
+        return recorded(db, config, today, base, deja, memberName, true);
+      }
+    }
+  }
+
+  const existing = byKey.get(eventKey);
+
+  if (existing) {
+    const autreAuteur = justes && existing.performed_by !== performer &&
+      !byKey.get(`${eventKey}${suffixe}`);
+    // Rafale : une clé par message réel, pour que rien ne se perde d'avoir été regroupé.
+    const libre = autres.find((cle) => !byKey.get(cleDe(cle)));
+
+    if (autreAuteur && (!libre || existing.day === eventDay)) {
+      coAuteurDe = eventKey;
+      eventKey = `${eventKey}${suffixe}`;
+    } else if (libre) {
+      ref = sourceRef(libre);
+      eventKey = cleDe(libre);
+    } else {
+      return refusal('one_per_message', { obligation });
+    }
   }
 
   const events = loadEvents(db);
@@ -363,7 +424,8 @@ export function declareTurnDone(db, {
     source,
     source_ref: ref,
     created_at: stamp,
-    partiel
+    partiel,
+    co_auteur_de: coAuteurDe
   });
 
   const after = statesNow(db, config, today)[obligation];
@@ -514,17 +576,30 @@ export function cancelObligationDeclaration(db, {
 
   const today = parisDay(now);
   const role = target.declared_by === memberName ? 'declarant' : 'performer';
+  let targets = [target];
 
-  if (basculeActive(db)) {
-    annulerFaitQuotidien(db, {
-      evenementVue: target.id, memberName, role, stamp: parisTimestamp(now), source: target.source
-    });
-  } else {
-    db.prepare(`
-      INSERT INTO ob_event_voids
-        (event_id, voided_by, role, source_ref, operation_key, voided_at)
-      VALUES (?, ?, ?, ?, NULL, ?)
-    `).run(target.id, memberName, role, sourceRef(messageKey), parisTimestamp(now));
+  // Comptes justes : le déclarant qui annule retire tous les passages de son message, du dernier
+  // au premier. Un auteur qui n'est pas le déclarant ne retire que le sien.
+  if (!eventKey && role === 'declarant' && comptesJustes(db)) {
+    const message = messageKeyOf(target.event_key);
+
+    targets = mine
+      .filter((e) => e.declared_by === memberName && messageKeyOf(e.event_key) === message)
+      .reverse();
+  }
+
+  for (const event of targets) {
+    if (basculeActive(db)) {
+      annulerFaitQuotidien(db, {
+        evenementVue: event.id, memberName, role, stamp: parisTimestamp(now), source: event.source
+      });
+    } else {
+      db.prepare(`
+        INSERT INTO ob_event_voids
+          (event_id, voided_by, role, source_ref, operation_key, voided_at)
+        VALUES (?, ?, ?, ?, NULL, ?)
+      `).run(event.id, memberName, role, sourceRef(messageKey), parisTimestamp(now));
+    }
   }
 
   const after = statesNow(db, config, today)[obligation];
@@ -536,7 +611,13 @@ export function cancelObligationDeclaration(db, {
     jour: target.day,
     fait_par: target.performed_by,
     message: CANCELLED_TEXT,
+    ...(targets.length > 1 ? { auteurs: targets.map((e) => e.performed_by).reverse() } : {}),
     ...turnView(after),
-    _removes: [obligationCover(target.event_key)]
+    _removes: targets.map((e) => obligationCover(e.event_key))
   };
+}
+
+// Clé commune aux passages d'un même message : sans le « :m<identifiant> » d'un auteur de plus.
+export function messageKeyOf(eventKey) {
+  return String(eventKey).replace(/:m\d+$/, '');
 }

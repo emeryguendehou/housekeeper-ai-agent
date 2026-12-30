@@ -7,13 +7,16 @@ unittest uniquement (Python 3.10+). Depuis la racine du dépôt :
 
 Toutes les écritures se font sur des bases temporaires
 (tempfile). La vraie base n'est lue qu'en lecture seule, par
-sqlite3 backup() vers un répertoire temporaire.
+sqlite3 backup() vers un répertoire temporaire. Les essais de
+l'ancien système des tours partent d'une copie de la sauvegarde
+faite juste avant la bascule des tours.
 Aucun envoi WhatsApp.
 """
 
 import hashlib
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -35,6 +38,7 @@ if str(ENGINE) not in sys.path:
     sys.path.insert(0, str(ENGINE))
 
 import cleaning_rules as rules  # noqa: E402
+import fonctions  # noqa: E402
 import notification_manager  # noqa: E402
 import scheduler  # noqa: E402
 import task_manager  # noqa: E402
@@ -144,6 +148,59 @@ def snapshot_real_db(directory):
         src.close()
 
     return dest
+
+
+# Sauvegarde faite juste avant la bascule des tours. Après la
+# bascule, les anciennes commandes qui écrivent les tours refusent : ce qui les
+# essaie part de cet état figé. La sauvegarde n'est jamais ouverte par sqlite
+# (même une lecture peut réécrire son -shm) : ses fichiers sont copiés et seule
+# la copie est ouverte.
+BEFORE_SWITCHOVER_DB = (
+    ROOT / "backups" / "avant-bascule" / "housekeeper.sqlite"
+)
+NO_BEFORE_SWITCHOVER = "sauvegarde d'avant la bascule des tours absente"
+
+
+def snapshot_before_switchover(directory):
+    dest = Path(directory) / "snapshot.sqlite"
+
+    for suffix in ("", "-wal"):
+        source = Path(str(BEFORE_SWITCHOVER_DB) + suffix)
+
+        if source.is_file():
+            shutil.copyfile(source, str(dest) + suffix)
+
+    return dest
+
+
+def switch_off(copy, old_names):
+    """
+    Éteint, dans une COPIE, les interrupteurs désignés par leurs anciens noms :
+    ob_switches et les fonctions de sw_fonctions qui les portent.
+    """
+
+    names = list(old_names)
+    functions = [
+        entry["nom"] for entry in fonctions.load_config()
+        if set(entry["anciens"]) & set(names)
+    ]
+    conn = sqlite3.connect(copy)
+
+    try:
+        conn.execute(
+            f"UPDATE ob_switches SET enabled = 0 WHERE name IN ({','.join('?' * len(names))})",
+            names,
+        )
+
+        if fonctions.has_table(conn):
+            conn.execute(
+                f"UPDATE sw_fonctions SET allumee = 0 WHERE nom IN ({','.join('?' * len(functions))})",
+                functions,
+            )
+
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def run(script, db, *args):
@@ -1065,25 +1122,27 @@ def guarded_content(path):
 
 
 @unittest.skipUnless(REAL_DB.is_file(), "instantané indisponible")
+@unittest.skipUnless(BEFORE_SWITCHOVER_DB.is_file(), NO_BEFORE_SWITCHOVER)
 class T12EndToEndSnapshot(Base):
-    """Une seule copie backup() de la vraie base, faite au début ; toutes les
-    commandes du test reçoivent cette copie.
+    """Une seule copie de la base d'avant la bascule des tours, faite au début ;
+    toutes les commandes du test reçoivent cette copie.
 
     La production écrit dans la vraie base pendant le test (messages,
     livraisons, journal) : comparer les octets de la vraie base à la fin donnait
     des échecs sans rapport avec le test. Ce que le test garantit reste vérifié :
     la copie est un fichier à part (jamais la vraie base) et le contenu des
     tables que ses commandes peuvent écrire est le même dans la vraie base à la
-    fin qu'au moment de la copie (même correction que T07RealSnapshot de
+    fin qu'au début (même correction que T07RealSnapshot de
     test_cleaning_variants.py).
     """
 
     def setUp(self):
         super().setUp()
-        self.db = snapshot_real_db(self.tmp.name)
+        self.db = snapshot_before_switchover(self.tmp.name)
         self.assertFalse(os.path.samefile(self.db, REAL_DB))
         self.assertEqual(Path(self.db).resolve().parent, Path(self.tmp.name).resolve())
-        self.guard_before = guarded_content(self.db)
+        self.forget_cycles_from("2026-12-13")
+        self.guard_before = guarded_content(REAL_DB)
 
     def tearDown(self):
         self.assertEqual(
@@ -1091,6 +1150,37 @@ class T12EndToEndSnapshot(Base):
             "Les tables de répartition de la vraie base ont changé pendant le test",
         )
         super().tearDown()
+
+    def forget_cycles_from(self, sunday):
+        """
+        Dans la copie seulement : retire les tâches des cycles à partir de ce
+        dimanche, avec leurs rappels et leur historique. Le test génère lui-même
+        le cycle du 13/12 et prépare les rappels du 14/12.
+        """
+
+        tasks = (
+            "SELECT id FROM tm_tasks WHERE id LIKE 'cleaning:%' "
+            f"AND substr(id, 10, 10) >= '{date.fromisoformat(sunday)}'"
+        )
+        conn = open_db(self.db)
+
+        try:
+            conn.execute(
+                "DELETE FROM nm_outbox WHERE action_key IN (SELECT action_key "
+                f"FROM sch_daily_actions WHERE task_id IN ({tasks}))"
+            )
+
+            for table in (
+                "hk_completion_reversals", "hk_task_attestations",
+                "hk_task_reassignments", "hk_task_replacements",
+                "tg_assignment_audit", "tm_events", "sch_daily_actions",
+            ):
+                conn.execute(f"DELETE FROM {table} WHERE task_id IN ({tasks})")
+
+            conn.execute(f"DELETE FROM tm_tasks WHERE id IN ({tasks})")
+            conn.commit()
+        finally:
+            conn.close()
 
     def test_switchover_on_snapshot(self):
         self.migrate()

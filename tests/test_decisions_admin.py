@@ -40,11 +40,13 @@ CASES = json.loads(
 )
 SCHEMA_SQL = (ROOT / "tests" / "fixtures" / "decisions_schema.sql").read_text(encoding="utf-8")
 
-if str(ENGINE) not in sys.path:
-    sys.path.insert(0, str(ENGINE))
+for path in (ENGINE, ROOT / "tests"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
 
 import decisions_admin as dec  # noqa: E402
 import obligation_rules as rules  # noqa: E402
+from test_cleaning_rotation import switch_off  # noqa: E402
 
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 
@@ -712,21 +714,26 @@ class RealCopyTests(unittest.TestCase):
             dst.close()
             src.close()
 
-        # En production decisions.notes et decisions.rules sont allumés : la
-        # copie est remise à l'état « éteint » pour que le test ne dépende pas
-        # de l'état réel des interrupteurs (la copie seule est modifiée).
+        # Si decisions.notes et decisions.rules sont allumés et que des
+        # décisions existent : la copie est remise à l'état « éteint, aucune
+        # décision » pour que le test ne dépende pas de l'état du jour (la copie
+        # seule est modifiée).
+        switch_off(self.copy, ("decisions.notes", "decisions.rules"))
         forced = sqlite3.connect(self.copy)
 
         try:
-            forced.execute(
-                "UPDATE ob_switches SET enabled = 0 "
-                "WHERE name IN ('decisions.notes', 'decisions.rules')"
-            )
+            for table in ("hk_decision_log", "hk_decision_votes", "hk_decisions"):
+                if forced.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                    (table,),
+                ).fetchone():
+                    forced.execute(f"DELETE FROM {table}")
+
             forced.commit()
         finally:
             forced.close()
 
-        self.guard_before = guarded_content(self.copy)
+        self.guard_before = guarded_content(REAL_DB)
 
     def tearDown(self):
         self.tmp.cleanup()

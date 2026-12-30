@@ -51,6 +51,8 @@
  *   « refreshed / partial_done ». Aucune variante : rappel écarté
  *   (task_not_active), comme avant. Toutes les tâches faites : écarté ;
  * - arrêt d'urgence : hk_settings.delivery_paused (comms_admin pause) ;
+ * - pause demandée par une personne (noyau/demandes.js, fonction « demandes », éteinte par défaut) : ses messages
+ *   privés sont écartés (motif pause), jamais marqués envoyés ; la présentation part quand même ;
  * - journal sans texte ni numéro (clé, type, événement, raison) ;
  * - salutation et mentions ajoutées à l'envoi seulement (greeting.js) : le
  *   texte stocké, les clés et les empreintes ne changent pas ;
@@ -94,6 +96,7 @@ import { problemeVacances } from './vacancesEnvoi.js';
 import { AGREEMENT_KINDS, createObligationOutbox } from './obligationOutbox.js';
 import { preparerPartiels, preparerRelances } from './aspirateurJourMeme.js';
 import { evaluate as evaluatePolicy } from './reminderPolicy.js';
+import { MOTIF_PAUSE, retenuParPause } from './noyau/demandes.js';
 import {
   MOTIF_REGROUPE, TABLE_NM, TABLE_OB, attenteRegroupement, composerCorps, groupesDuJour, regroupable,
   regroupementAllume, repartitionRetenue, texteDuMessage
@@ -775,6 +778,9 @@ export function createProductionOutboxSender({
 
       if (vacances) return { skip: vacances };
     }
+
+    // Pause demandée par la personne (fonction « demandes ») : écarté, jamais marqué envoyé.
+    if (retenuParPause(db, row, today)) return { skip: MOTIF_PAUSE };
 
     // Housekeeper écrit en premier : le numéro importé par l'admin
     // (configured) suffit pour l'envoi ; revoked n'est jamais utilisé.

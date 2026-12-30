@@ -29,14 +29,19 @@ export function schemaFile() {
 }
 
 // Tables neuves de E01 (sw_fonctions, wa_entree, wa_sortie), sans effet si
-// elles existent déjà. Puis, s'il est à côté, schema/e04.sql (fo_absences_suivi, E04 T1) : un fichier
-// absent n'est pas une erreur (image ou dossier plus ancien).
+// elles existent déjà. Puis, s'ils sont à côté, schema/e04.sql (fo_absences_suivi) et
+// schema/agent.sql (tables ag_*, agent proactif) : un fichier absent n'est pas une erreur (image ou
+// dossier plus ancien).
 export function appliquerSchema(db, file = schemaFile()) {
   db.exec(readFileSync(file, 'utf8'));
 
-  const suite = join(dirname(file), 'e04.sql');
+  if (basename(file) !== 'e01.sql') return;
 
-  if (basename(file) === 'e01.sql' && existsSync(suite)) db.exec(readFileSync(suite, 'utf8'));
+  for (const nom of ['e04.sql', 'agent.sql']) {
+    const suite = join(dirname(file), nom);
+
+    if (existsSync(suite)) db.exec(readFileSync(suite, 'utf8'));
+  }
 }
 
 // Liste validée : [{ nom, libelle, anciens, variables }].

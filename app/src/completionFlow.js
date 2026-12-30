@@ -37,8 +37,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import { interrupteurs } from './fonctions.js';
+import { estAllumee, interrupteurs, tableFonctions } from './fonctions.js';
 import { dernierJourParlant, estSilencieux } from './joursSilence.js';
+import { extraire, simplifier } from './noyau/gardeFous.js';
 import { localDueDay } from './productionOutboxSender.js';
 import { basculeActive } from './tours/lecture.js';
 import { marquerFaitGrandMenage, rouvrirGrandMenage } from './tours/service.js';
@@ -438,6 +439,130 @@ export function monthlyAnnounce(monthly) {
 }
 
 // ============================================================
+// COMPTES JUSTES
+// ============================================================
+
+// Fonction « comptes_justes », éteinte par défaut : sans la table sw_fonctions, sans ligne ou au
+// moindre doute, tout reste comme avant.
+export function comptesJustes(db) {
+  try {
+    return tableFonctions(db) && estAllumee(db, 'comptes_justes');
+  } catch {
+    return false;
+  }
+}
+
+const sansAccents = (texte) => String(texte).trim().toLowerCase()
+  .normalize('NFD').replace(/\p{M}/gu, '');
+
+// Même prénom aux accents près, ou à une lettre près (ajoutée, retirée ou changée). En dessous de
+// trois lettres, seuls les accents comptent.
+function prenomProche(saisi, nom) {
+  const a = sansAccents(saisi);
+  const b = sansAccents(nom);
+
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 3 || Math.abs(a.length - b.length) > 1) return false;
+
+  let i = 0;
+
+  while (i < a.length && a[i] === b[i]) i += 1;
+
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
+
+// Prénom reçu d'un outil. Retourne { nom } (certain), { aConfirmer: [noms] } (approchant, rien ne
+// doit être écrit) ou { inconnu: true, membres }. Gemini peut corriger l'orthographe avant
+// d'appeler l'outil : si le message ne porte le prénom que sous une forme approchante, c'est aussi
+// à confirmer. auteur : son propre prénom n'est jamais à confirmer.
+export function resoudrePrenom(db, saisi, { message = null, auteur = null, autorises = null } = {}) {
+  const membres = db.prepare('SELECT name FROM members WHERE active = 1 ORDER BY id').all()
+    .map((ligne) => ligne.name)
+    .filter((nom) => !autorises || autorises.includes(nom));
+  const cherche = String(saisi).trim().toLowerCase();
+  const exact = membres.find((nom) => nom.toLowerCase() === cherche);
+
+  if (!exact) {
+    const proches = membres.filter((nom) => prenomProche(saisi, nom));
+
+    return proches.length ? { aConfirmer: proches } : { inconnu: true, membres };
+  }
+
+  if (exact === auteur || typeof message !== 'string') return { nom: exact };
+
+  const mots = message.split(/[^\p{L}\p{M}-]+/u).filter(Boolean).map((mot) => mot.toLowerCase());
+
+  if (mots.includes(exact.toLowerCase())) return { nom: exact };
+
+  const approche = mots.some(
+    (mot) => !membres.some((nom) => nom.toLowerCase() === mot) && prenomProche(mot, exact)
+  );
+
+  return approche ? { aConfirmer: [exact] } : { nom: exact };
+}
+
+// Question posée à la place d'une écriture (aucun deux-points).
+export function questionPrenom(noms) {
+  const de = (nom) => (/^[aeiouhéèêà]/i.test(nom) ? `d'${nom}` : `de ${nom}`);
+
+  return `Tu parles ${noms.map(de).join(' ou ')} ? Je n'ai rien noté pour ce prénom.`;
+}
+
+// Le message parle-t-il d'un grand ménage passé ? Au moindre indice, la question « en cours ou
+// précédent » est posée comme avant.
+const ANCIEN_CYCLE = new RegExp([
+  '\\bprecedent', '\\bancien', '\\bd avant\\b', '\\ben retard\\b', '\\brattrap',
+  '\\b(semaine|fois|menage|cycle|samedi|dimanche|week ?end|quinzaine) (derniere?|passee?)\\b',
+  '\\bderniere? (grand |fois|semaine|menage|cycle|quinzaine|week ?end)',
+  '\\bil y a (une|deux|trois|quatre|\\d+) semaines?\\b'
+].join('|'));
+
+export function evoqueAncienCycle(message, precedent = null) {
+  const texte = sansAccents(message).replace(/['’-]/g, ' ').replace(/\s+/g, ' ');
+
+  if (ANCIEN_CYCLE.test(texte)) return true;
+  if (!precedent) return false;
+
+  // Une date du cycle précédent (son dimanche, son échéance ou son samedi).
+  const jours = [...new Set([precedent.sunday, precedent.deadline, precedent.saturday]
+    .filter(Boolean).map((jour) => Number(jour.slice(8, 10))))];
+
+  return new RegExp(`\\b(du|au|le|samedi|dimanche) (${jours.join('|')})(er)?\\b`).test(texte);
+}
+
+const ILYA = Object.freeze({ un: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6 });
+
+// Jours que le message nomme, comparés au début du cycle en cours : « ancien » quand tous les jours
+// dits le précèdent, « ambigu » quand il y en a des deux côtés ou que le message parle aussi de la
+// suite, null sinon (aucun jour dit, ou tous dans le cycle en cours). Un jour de la semaine désigne
+// le dernier passé, aujourd'hui compris.
+export function jourDitAvant(message, aujourdhui, debut) {
+  if (!debut) return null;
+
+  const { relatifs, semaine } = extraire(message);
+  const texte = simplifier(message);
+  const jour = new Date(`${aujourdhui}T12:00:00Z`).getUTCDay();
+  const dits = [
+    ...relatifs.filter((ecart) => ecart <= 0),
+    ...semaine.map((rang) => -((jour - rang + 7) % 7))
+  ];
+
+  for (const [, nombre] of texte.matchAll(/\bil y a (\d+|un|deux|trois|quatre|cinq|six) jours?\b/g)) {
+    dits.push(-(ILYA[nombre] ?? Number(nombre)));
+  }
+
+  if (/\bla veille\b/.test(texte)) dits.push(-1);
+
+  const jours = dits.map((ecart) => addDays(aujourdhui, ecart));
+
+  if (!jours.some((dit) => dit < debut)) return null;
+
+  const suite = relatifs.some((ecart) => ecart > 0) || /\b(vais|va|ferai|fera|prochaine?)\b/.test(texte);
+
+  return suite || jours.some((dit) => dit >= debut) ? 'ambigu' : 'ancien';
+}
+
+// ============================================================
 // DÉCLARATION ET ATTESTATION
 // ============================================================
 
@@ -459,8 +584,9 @@ function cycleLabel(accepted, cycle) {
     : 'precedent';
 }
 
-// Tâche visée pour <responsable>, ou un refus explicite.
-export function locateTask(db, { responsible, taskCode, choice, today }) {
+// Tâche visée pour <responsable>, ou un refus explicite. message : texte de la personne, donné
+// seulement par une déclaration (fonction comptes_justes, choix du cycle par défaut).
+export function locateTask(db, { responsible, taskCode, choice, today, message = null }) {
   if (!CLEANING_CODES.includes(taskCode)) {
     return { refusal: 'unknown_task' };
   }
@@ -473,6 +599,21 @@ export function locateTask(db, { responsible, taskCode, choice, today }) {
   const cycles = pickCycle(accepted, choice);
 
   if (!cycles.length) return { refusal: 'no_cycle' };
+
+  // Comptes justes : un jour dit avant le début du cycle en cours désigne l'ancien.
+  const jourDit = typeof message === 'string' && comptesJustes(db)
+    ? jourDitAvant(message, today, accepted.current?.sunday)
+    : null;
+
+  // Le cycle en cours imposé contre le jour dit, la tâche étant ouverte sur les deux : la question.
+  if (jourDit && choice === 'en_cours') {
+    const ouverte = (cycle) => cycle?.tasks.some((t) => t.task_code === taskCode &&
+      t.assigned_to === responsible && ['pending', 'in_progress'].includes(t.status));
+
+    if (ouverte(accepted.current) && ouverte(accepted.previous)) {
+      return { refusal: 'cycle_choice_needed', cycles_possibles: ['en_cours', 'precedent'] };
+    }
+  }
 
   const own = [];
   const others = [];
@@ -496,7 +637,19 @@ export function locateTask(db, { responsible, taskCode, choice, today }) {
     return { refusal: 'no_task' };
   }
 
-  const open = own.filter((o) => ['pending', 'in_progress'].includes(o.task.status));
+  let open = own.filter((o) => ['pending', 'in_progress'].includes(o.task.status));
+
+  // Comptes justes : sans choix donné, une tâche dite faite vaut pour le cycle en cours, sans
+  // question, sauf si le message évoque l'ancien. Un jour dit avant le début du cycle en cours
+  // désigne l'ancien.
+  if (
+    open.length > 1 && (choice === undefined || choice === null) && typeof message === 'string' &&
+    comptesJustes(db) && !evoqueAncienCycle(message, accepted.previous) && jourDit !== 'ambigu'
+  ) {
+    const voulu = jourDit === 'ancien' ? 'precedent' : 'en_cours';
+
+    open = open.filter((o) => cycleLabel(accepted, o.cycle) === voulu);
+  }
 
   if (!open.length) {
     const done = own[0];
@@ -601,13 +754,15 @@ function success(accepted, target, generation, extra = {}) {
 }
 
 // À appeler dans une transaction (executeWrite).
-export function declareDone(db, { memberName, taskCode, cycle, now = new Date(), partiel = false }) {
+export function declareDone(db, {
+  memberName, taskCode, cycle, now = new Date(), partiel = false, message = null
+}) {
   if (!memberName || !activeMember(db, memberName)) {
     return { done: false, refusal: 'not_member' };
   }
 
   const today = parisDayOf(now);
-  const found = locateTask(db, { responsible: memberName, taskCode, choice: cycle, today });
+  const found = locateTask(db, { responsible: memberName, taskCode, choice: cycle, today, message });
 
   if (found.refusal) return { done: false, ...found };
 
@@ -618,7 +773,8 @@ export function declareDone(db, { memberName, taskCode, cycle, now = new Date(),
 }
 
 export function attestDone(db, {
-  witnessName, responsibleName, taskCode, cycle, messageKey, now = new Date(), partiel = false
+  witnessName, responsibleName, taskCode, cycle, messageKey, now = new Date(), partiel = false,
+  message = null
 }) {
   if (!witnessName || !activeMember(db, witnessName)) {
     return { done: false, refusal: 'not_member' };
@@ -628,10 +784,28 @@ export function attestDone(db, {
     return { done: false, refusal: 'attestation_unavailable' };
   }
 
-  const responsibleRow = responsibleName ? activeMember(db, responsibleName) : null;
+  const justes = comptesJustes(db);
+  let prenom = responsibleName;
+  let membres = null;
+
+  if (justes && responsibleName) {
+    const resolu = resoudrePrenom(db, responsibleName, { message, auteur: witnessName });
+
+    if (resolu.aConfirmer) {
+      return {
+        done: false, refusal: 'name_to_confirm', proposition: resolu.aConfirmer,
+        message: questionPrenom(resolu.aConfirmer)
+      };
+    }
+
+    prenom = resolu.nom ?? null;
+    membres = resolu.membres ?? null;
+  }
+
+  const responsibleRow = prenom ? activeMember(db, prenom) : null;
 
   if (!responsibleRow) {
-    return { done: false, refusal: 'unknown_responsible' };
+    return { done: false, refusal: 'unknown_responsible', ...(membres ? { membres_du_foyer: membres } : {}) };
   }
 
   responsibleName = responsibleRow.name;
@@ -641,7 +815,7 @@ export function attestDone(db, {
   }
 
   const today = parisDayOf(now);
-  const found = locateTask(db, { responsible: responsibleName, taskCode, choice: cycle, today });
+  const found = locateTask(db, { responsible: responsibleName, taskCode, choice: cycle, today, message });
 
   if (found.refusal) return { done: false, ...found };
 

@@ -30,7 +30,8 @@ from pathlib import Path
 
 from test_cleaning_rotation import (
     ADMIN, GENERATOR, ORCHESTRATOR, REAL_DB, Base, TARGET, MEMBERS,
-    fingerprint, open_db, snapshot_real_db,
+    BEFORE_SWITCHOVER_DB, NO_BEFORE_SWITCHOVER,
+    fingerprint, open_db, snapshot_before_switchover,
 )
 
 sys.dont_write_bytecode = True
@@ -982,24 +983,25 @@ def guarded_content(path):
 
 
 @unittest.skipUnless(REAL_DB.is_file(), "instantané indisponible")
+@unittest.skipUnless(BEFORE_SWITCHOVER_DB.is_file(), NO_BEFORE_SWITCHOVER)
 class T07RealSnapshot(Base):
-    """Une seule copie backup() de la vraie base, faite au début ; toutes les
-    commandes du test reçoivent cette copie.
+    """Une seule copie de la base d'avant la bascule des tours, faite au début ;
+    toutes les commandes du test reçoivent cette copie.
 
     La production écrit dans la vraie base pendant le test (messages,
     livraisons, journal) : comparer les octets de la vraie base à la fin donnait
     des échecs sans rapport avec le test. Ce que le test garantit reste vérifié :
     la copie est un fichier à part (jamais la vraie base) et le contenu des
     tables que ses commandes peuvent écrire est le même dans la vraie base à la
-    fin qu'au moment de la copie.
+    fin qu'au début.
     """
 
     def setUp(self):
         super().setUp()
-        self.db = snapshot_real_db(self.tmp.name)
+        self.db = snapshot_before_switchover(self.tmp.name)
         self.assertFalse(os.path.samefile(self.db, REAL_DB))
         self.assertEqual(Path(self.db).resolve().parent, Path(self.tmp.name).resolve())
-        self.guard_before = guarded_content(self.db)
+        self.guard_before = guarded_content(REAL_DB)
 
     def tearDown(self):
         self.assertEqual(

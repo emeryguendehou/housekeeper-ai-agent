@@ -25,7 +25,7 @@
 import { basculeActive } from './tours/lecture.js';
 import { nextGeneration } from './completionFlow.js';
 import { loadSwitches } from './obligations.js';
-import { REACTIONS_SWITCH } from './obligationFlow.js';
+import { REACTIONS_SWITCH, messageKeyOf } from './obligationFlow.js';
 
 export const REACTION_EMOJI = '✅';
 
@@ -100,6 +100,14 @@ function stillCovered(db, messageId) {
       AND json_extract(target_key_json, '$.id') = ?
   `).all(REACTION_EMOJI, messageId)
     .some((row) => JSON.parse(row.covers_json).some((cover) => coverActive(db, cover)));
+}
+
+// Comptes justes : un message à plusieurs auteurs (clés « …:m<identifiant> ») garde son ✅ tant que le passage
+// d'un autre auteur compte encore. Les autres messages n'ont pas deux clés communes : rien ne change pour eux.
+function autreAuteurCompte(db, covers, cover) {
+  const message = messageKeyOf(cover);
+
+  return covers.some((autre) => autre !== cover && messageKeyOf(autre) === message && coverActive(db, autre));
 }
 
 export function createReactionSender({
@@ -223,11 +231,13 @@ export function createReactionSender({
 
         for (const reaction of rows) {
           if (seen.has(reaction.reaction_key)) continue;
-          seen.add(reaction.reaction_key);
 
           const target = JSON.parse(reaction.target_key_json);
 
           if (target.fromMe === true && stillCovered(db, target.id)) continue;
+          if (autreAuteurCompte(db, JSON.parse(reaction.covers_json), cover)) continue;
+
+          seen.add(reaction.reaction_key);
 
           results.push(await deliver(
             `unreact:${reaction.reaction_key.slice('react:'.length)}`,

@@ -25,7 +25,7 @@ import { createSendLimiter } from './sendLimiter.js';
 import { createButtonTestRunner, createButtonTransport } from './doneButtons.js';
 import { createTestOutboxSender } from './testOutboxSender.js';
 import { createProductionOutboxSender } from './productionOutboxSender.js';
-import { createAgentRuntime } from './agentRuntime.js';
+import { ARRET_ATTENTE_MS, createAgentRuntime } from './agentRuntime.js';
 import { createLangfuseExporter } from './langfuse.js';
 import { createWhatsAppSession } from './whatsappSession.js';
 
@@ -521,6 +521,10 @@ function start() {
     }
   });
 
+  // Agent proactif, à blanc : une passe par minute. Fonction agent_proactif éteinte, la passe ne fait rien ; dans
+  // tous les cas elle n'envoie rien.
+  setInterval(() => { agent.reflechir(); }, 60 * 1000).unref();
+
   return session.demarrer();
 }
 
@@ -565,6 +569,16 @@ async function shutdown(signal) {
   console.log(`🛑 Arrêt (${signal}).`);
 
   try {
+    // Plus d'envoi programmé pendant l'arrêt.
+    productionSender?.stop();
+
+    // Messages en attente (rafales) et traitements en cours : finis avant de s'arrêter, le temps d'un appel Gemini
+    // (stop_grace_period de compose.yaml).
+    await Promise.race([
+      agent?.viderRafales(),
+      new Promise((resolve) => setTimeout(resolve, ARRET_ATTENTE_MS).unref())
+    ]);
+
     if (observationConfig.observationEnabled) {
       metrics.logSummary();
       await metrics.flush();

@@ -36,6 +36,9 @@
  *   personne et par jour ;
  * - une seule instance (bail ob_sender_lease) ;
  * - journal ob_delivery_log sans texte ni numéro ;
+ * - pause demandée par une personne (noyau/demandes.js, fonction « demandes », éteinte par défaut) : ses messages
+ *   privés sont écartés (motif pause), sauf accords et remplacements ; rappel demandé et message au groupe partent
+ *   en lignes « agent_message », revérifiées sur la demande ;
  * - salutation et mentions ajoutées à l'envoi (greeting.js), le texte stocké
  *   reste inchangé.
  *
@@ -93,6 +96,10 @@ import {
 } from './remplacementsConstantes.js';
 import { replacementMessageProblem } from './remplacements.js';
 import { regroupementAllume } from './regroupement.js';
+import {
+  KIND_MESSAGE_AGENT, MOTIF_PAUSE, OBLIGATION_AGENT, demandesAllumees, noterEnvoi, problemeMessageAgent,
+  reporterMessageGroupe, retenuParPause
+} from './noyau/demandes.js';
 import { MOTIF_CHOIX_DU_FOYER, choixDesVolets, voletsEcartes } from './reglesMessages.js';
 import {
   KIND_PARTIEL,
@@ -427,11 +434,16 @@ export function createObligationOutbox({
 
     return transaction(db, () => {
       const rows = db.prepare(`
-        SELECT delivery_key FROM ob_delivery
+        SELECT * FROM ob_delivery
         WHERE status = 'planned' AND delivery_day < ?
       `).all(today);
+      let expirees = 0;
 
       for (const row of rows) {
+        // Message au groupe demandé et pas parti (fonction demandes) : reporté, pas expiré.
+        if (reporterMessageGroupe(db, row, today, nowIso)) continue;
+
+        expirees += 1;
         db.prepare(`
           UPDATE ob_delivery
           SET status = 'expired', status_reason = 'day_passed', updated_at = ?
@@ -441,7 +453,7 @@ export function createObligationOutbox({
         addLog(db, row.delivery_key, 'expired', 'day_passed', nowIso);
       }
 
-      return rows.length;
+      return expirees;
     });
   }
 
@@ -563,6 +575,9 @@ export function createObligationOutbox({
       for (const kind of REPLACEMENT_KINDS) kinds.add(kind);
     }
 
+    // Rappels demandés et messages au groupe (noyau/demandes.js) : fonction « demandes » allumée.
+    if (demandesAllumees(db)) kinds.add(KIND_MESSAGE_AGENT);
+
     return { master: true, kinds, switches };
   }
 
@@ -581,13 +596,19 @@ export function createObligationOutbox({
 
     const extra = EXTRA_KINDS.includes(row.kind);
     const replacement = REPLACEMENT_KINDS.includes(row.kind);
+    // Rappel demandé et message au groupe : revérifiés sur la demande (noyau/demandes.js).
+    const agent = row.kind === KIND_MESSAGE_AGENT;
 
-    if (!extra && !replacement && !OBLIGATION_KINDS[row.kind]) return { skip: 'kind_not_supported' };
+    if (!agent && !extra && !replacement && !OBLIGATION_KINDS[row.kind]) return { skip: 'kind_not_supported' };
 
-    if (!(replacement ? REPLACEMENT_KIND_OBLIGATIONS : (extra ? EXTRA_KIND_OBLIGATIONS : KIND_OBLIGATIONS))[row.kind]
-      .includes(row.obligation)) {
+    if (agent
+      ? row.obligation !== OBLIGATION_AGENT
+      : !(replacement ? REPLACEMENT_KIND_OBLIGATIONS : (extra ? EXTRA_KIND_OBLIGATIONS : KIND_OBLIGATIONS))[row.kind]
+        .includes(row.obligation)) {
       return { skip: 'obligation_not_supported' };
     }
+
+    if (agent && (row.audience === 'group') !== (row.member_id === null)) return { skip: 'invalid_audience' };
 
     // Recherche d'un remplaçant : la question du groupe va dans le groupe, tout le reste est privé.
     if (replacement) {
@@ -633,7 +654,7 @@ export function createObligationOutbox({
       if (!active.switches[switchOfCase(name)]) return { wait: 'switch_off' };
     } else if (replacement) {
       if (active.switches[INTERRUPTEUR_REMPLACANTS] !== true) return { wait: 'switch_off' };
-    } else if (!extra && !active.switches[switchOf(row.obligation, row.kind)]) {
+    } else if (!agent && !extra && !active.switches[switchOf(row.obligation, row.kind)]) {
       return { wait: 'switch_off' };
     } else if (extra) {
       // Échanges : sous-interrupteur du type de la demande éteint.
@@ -684,6 +705,16 @@ export function createObligationOutbox({
       }
 
       expected = { stateRef: row.state_ref, holder: null, target: null };
+    } else if (agent) {
+      try {
+        const problem = problemeMessageAgent(db, row);
+
+        if (problem) return { skip: problem };
+      } catch {
+        return { skip: 'state_error' };
+      }
+
+      expected = { stateRef: row.state_ref, holder: null, target: null };
     } else if (extra) {
       try {
         if (row.kind === INITIATIVE_KIND) {
@@ -719,7 +750,7 @@ export function createObligationOutbox({
     }
 
     try {
-      if (extra || replacement || row.kind === KIND_PARTIEL) throw new SkipState();
+      if (extra || replacement || agent || row.kind === KIND_PARTIEL) throw new SkipState();
 
       const context = { overrides: loadOverrides(db), vacances: vacancesPourEnvoi(db, today) };
 
@@ -783,6 +814,10 @@ export function createObligationOutbox({
 
     if (vacances) return { skip: vacances };
 
+    // Pause demandée par la personne (fonction « demandes ») : écarté, jamais marqué envoyé. Accords et
+    // remplacements passent.
+    if (retenuParPause(db, row, today)) return { skip: MOTIF_PAUSE };
+
     if (
       (row.kind === 'calendar_reminder' || row.kind === KIND_TURN_NUDGE || row.kind === KIND_RELANCE) &&
       member.name !== expected.holder
@@ -823,7 +858,7 @@ export function createObligationOutbox({
     // les échanges (plusieurs demandes possibles) et les initiatives (plafond
     // propre ci-dessous).
     // Les relances et rappels de partiel (E02 story 2.7) sont des messages de plus du même tour : ils ne comptent pas ici.
-    const twin = extra || replacement || KINDS_JOUR_MEME.includes(row.kind) ? null : db.prepare(`
+    const twin = extra || replacement || agent || KINDS_JOUR_MEME.includes(row.kind) ? null : db.prepare(`
       SELECT 1 FROM ob_delivery
       WHERE obligation = ? AND member_id = ? AND delivery_day = ?
         AND delivery_key != ?
@@ -857,7 +892,8 @@ export function createObligationOutbox({
 
     // E04 T3 : hors du plafond des obligations, l'écart de dix minutes entre deux messages reste (recipientHold).
     // E02 story 2.7 : de même pour les relances et rappels de partiel (trois messages au plus par tour, comptés à part).
-    if (replacement || KINDS_JOUR_MEME.includes(row.kind)) return { jid: member.whatsapp_id };
+    // Un rappel demandé par la personne ne se perd pas non plus derrière le plafond (l'écart de dix minutes reste).
+    if (replacement || agent || KINDS_JOUR_MEME.includes(row.kind)) return { jid: member.whatsapp_id };
 
     // Échanges : plafond propre, hors du plafond des obligations (une demande
     // ne doit pas être perdue derrière un rappel).
@@ -883,7 +919,7 @@ export function createObligationOutbox({
       SELECT COUNT(DISTINCT COALESCE(message_id, delivery_key)) AS n FROM ob_delivery
       WHERE member_id = ? AND delivery_day = ? AND delivery_key != ?
         AND kind NOT IN ('agreement_request', 'agreement_result', 'replacement_request',
-          'replacement_group', 'replacement_result', 'replacement_closed', 'turn_relance', 'turn_partial')
+          'replacement_group', 'replacement_result', 'replacement_closed', 'turn_relance', 'turn_partial', 'agent_message')
         AND status IN ('sent', 'ambiguous', 'reserved')
         AND (? IS NULL OR message_id IS NULL OR message_id != ?)
     `).get(row.member_id, row.delivery_day, row.delivery_key, messageId, messageId).n;
@@ -1045,6 +1081,8 @@ export function createObligationOutbox({
       `).run(sentIso, sentIso, row.delivery_key);
 
       addLog(db, row.delivery_key, 'sent', null, sentIso);
+
+      if (row.kind === KIND_MESSAGE_AGENT) noterEnvoi(db, decision.row, sentIso);
     });
 
     log('envoyé (obligations)', row.audience === 'group'

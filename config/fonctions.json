@@ -214,6 +214,36 @@
       "libelle": "vacances et une seule personne restante",
       "anciens": ["absences.holiday"],
       "variables": {}
+    },
+    {
+      "nom": "contexte_complet",
+      "libelle": "état du foyer et fil joints à chaque échange",
+      "anciens": ["context.full"],
+      "variables": {}
+    },
+    {
+      "nom": "comptes_justes",
+      "libelle": "prénom mal compris, plusieurs auteurs, cycle par défaut",
+      "anciens": ["comptes.justes"],
+      "variables": {}
+    },
+    {
+      "nom": "demandes",
+      "libelle": "pause et demandes des membres",
+      "anciens": ["requests.keep"],
+      "variables": {}
+    },
+    {
+      "nom": "rafales",
+      "libelle": "une seule réponse à plusieurs messages rapprochés",
+      "anciens": ["messages.burst"],
+      "variables": {}
+    },
+    {
+      "nom": "agent_proactif",
+      "libelle": "l'agent réfléchit à quand écrire",
+      "anciens": ["agent.proactive"],
+      "variables": {}
     }
   ]
 }

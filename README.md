@@ -41,6 +41,26 @@ Les absences et remplacements, le grand ménage entre présents, les vacances, l
 
 Ces fonctions sont vérifiées par les suites de tests et par des déroulés sur une copie de la base, sans envoi. Elles n'ont pas encore été essayées en conditions réelles : allumez-les une à une, d'abord sur une copie. Plusieurs supposent que la bascule vers le nouveau moteur de tours soit faite. La marche à suivre est dans [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
+## Réflexion proactive, à blanc
+
+L'étape suivante : que l'agent décide lui-même quand écrire. Pour l'observer sans risque, une boucle tourne à blanc. Deux fois par jour, et après un événement comme une déclaration, l'agent lit l'état du foyer, demande à Gemini ce qu'il ferait (écrire, reporter ou se taire), passe la réponse aux garde-fous du code et la note dans un journal. **Rien n'est envoyé.** `app/tools/agentPilotage.js` choisit pour qui elle réfléchit et `scripts/hk_agent_a_blanc.py` met côte à côte ce qui est parti et ce que l'agent aurait fait. Elle tient dans l'offre gratuite de Gemini, avec un plafond d'appels par jour.
+
+D'autres fonctions l'accompagnent :
+
+| Interrupteur | Effet |
+|---|---|
+| `contexte_complet` | L'état du foyer, le fil de la conversation et le message cité sont joints à chaque échange |
+| `comptes_justes` | Question quand un prénom est approximatif, plusieurs auteurs dans un même message, cycle en cours par défaut |
+| `demandes` | Pause des messages jusqu'à une date, rappel demandé, message au groupe demandé par un membre |
+| `rafales` | Plusieurs messages rapprochés reçoivent une seule réponse, sans perdre de déclaration |
+| `agent_proactif` | La réflexion à blanc décrite ci-dessus |
+
+Toutes sont éteintes à l'installation, y compris après la migration des interrupteurs. Chacune s'allume seule avec, par exemple :
+
+```bash
+python3 engine/fonctions_admin.py set rafales on --apply
+```
+
 ## Mesures facultatives
 
 Le code sait envoyer à Langfuse ce qui part déjà vers l'IA, sans numéro ni identifiant, et mesurer le tri du groupe. Tout est éteint : sans clé, sans configuration et sans interrupteur, rien ne part. La configuration n'est pas encore fournie à l'installation. `scripts/essai_lot2.sh` montre sur une copie ce qui serait envoyé, sans réseau.
