@@ -151,6 +151,14 @@ function parlerDuRappel(row, texte) {
 // Texte composé des lignes, sans salutation : les textes stockés dans l'ordre des sujets, séparés par une ligne vide.
 // prenom : prénom du destinataire d'un message privé (retiré en tête de chaque partie) ; null au groupe.
 export function composerCorps(lignes, prenom = null) {
+  // Agent proactif : un message de l'agent partage son message_id avec les lignes qu'il couvre. Ce qui a été dit est
+  // le texte de l'agent, pas les textes fixes des lignes couvertes (qui ne sont pas partis tels quels).
+  const decision = lignes.find(({ row }) => row?.kind === 'agent_message' && /^ob:agent:decision:/.test(String(row.delivery_key)));
+
+  if (decision) {
+    return decision.row.audience === 'member' && prenom ? partiePrivee(decision.row.body, prenom) : decision.row.body;
+  }
+
   return trierLignes(lignes)
     .map(({ row }) => parlerDuRappel(row, row.audience === 'member' && prenom ? partiePrivee(row.body, prenom) : row.body))
     .join('\n\n');

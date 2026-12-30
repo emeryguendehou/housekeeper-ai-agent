@@ -81,7 +81,14 @@
  *   contrôles ; la passe tourne juste avant la boucle du grand ménage, hors jour de fête. Une ligne attend l'heure de
  *   sa voisine du même moment, sans écriture. Moins de deux lignes valides, texte de plus de 1500 caractères ou avec un
  *   deux-points : la voie normale reprend (un message par ligne). Envoi échoué : toutes les lignes ambiguous, jamais de
- *   renvoi. Fonction éteinte ou sans ligne : rien ne change.
+ *   renvoi. Fonction éteinte ou sans ligne : rien ne change ;
+ * - agent proactif (noyau/retenue.js et noyau/envoiAgent.js, fonction agent_proactif et cible « actif » dans
+ *   ag_pilotage) : pour une cible « actif » seulement, ses lignes attendent la décision de la boucle (retenue de 30
+ *   minutes au plus, motifs agent_*) ; une décision « envoyer » valide devient UN message (lignes ob:agent:decision:<id>,
+ *   type agent_message) dont les lignes couvertes finissent « sent » avec le même message_id, après que les garde-fous
+ *   ont été rejoués sous verrou ; une décision « se_taire » écarte (skipped, motif tu_par_agent) les seuls rappels
+ *   répétés et initiatives. Un refus, un délai dépassé ou un modèle en panne : les lignes partent avec leur texte fixe,
+ *   comme avant. Aucune cible « actif » (ou fonction éteinte, ou envoi pas « live ») : aucune différence avec avant.
  */
 
 import { basculeActive } from './tours/lecture.js';
@@ -96,7 +103,11 @@ import { problemeVacances } from './vacancesEnvoi.js';
 import { AGREEMENT_KINDS, createObligationOutbox } from './obligationOutbox.js';
 import { preparerPartiels, preparerRelances } from './aspirateurJourMeme.js';
 import { evaluate as evaluatePolicy } from './reminderPolicy.js';
-import { MOTIF_PAUSE, retenuParPause } from './noyau/demandes.js';
+import { KIND_MESSAGE_AGENT, MOTIF_PAUSE, noterEnvoi, retenuParPause } from './noyau/demandes.js';
+import {
+  LIMITE_CHOIX, MOTIF_AGENT, MOTIF_TU, OBLIGATION_AGENT, cibleDeLigne, ciblesActives, cleEnvoi, decisionsDuJour,
+  departDe, estObligatoire, ligneParCle, pilotageActif, retenueAgent
+} from './noyau/retenue.js';
 import {
   MOTIF_REGROUPE, TABLE_NM, TABLE_OB, attenteRegroupement, composerCorps, groupesDuJour, regroupable,
   regroupementAllume, repartitionRetenue, texteDuMessage
@@ -452,6 +463,8 @@ export function createProductionOutboxSender({
     ],
     // Regroupement : une ligne d'obligation attend le reste de son moment (aucune attente fonction éteinte).
     holdFor: (db, row, now) => waitForBundle(db, TABLE_OB, row, now),
+    // Agent proactif : une ligne d'une cible « actif » attend la décision de la boucle (aucune attente sinon).
+    agentHold: (db, row, now) => waitForAgent(db, TABLE_OB, row, now),
     helpers: {
       parisParts,
       inWindow,
@@ -941,6 +954,14 @@ export function createProductionOutboxSender({
     });
   }
 
+  // Agent proactif : une ligne d'une cible « actif » attend-elle la décision de la boucle ? Seulement en envoi
+  // réel, fonction allumée et cible « actif » ; sinon null et rien ne change. Lecture seule : { reason } ou null.
+  function waitForAgent(db, table, row, now) {
+    if (options.mode !== 'live') return null;
+
+    return retenueAgent(db, table, row, { now, pasAvant: departOf });
+  }
+
   function addObLog(db, key, event, reason, nowIso) {
     db.prepare(`
       INSERT INTO ob_delivery_log (delivery_key, event, reason, happened_at)
@@ -988,6 +1009,9 @@ export function createProductionOutboxSender({
         }
 
         if (courantes.length < 2) throw new SansEnvoi({ none: 'gone' });
+
+        // Une ligne d'une cible « actif » attend la décision de l'agent : le regroupement ne la prend pas.
+        if (courantes.some(({ table, row }) => waitForAgent(db, table, row, now))) throw new SansEnvoi({ none: 'agent' });
 
         if (courantes.some(({ table, row }) => !reached(table, row, now))) {
           throw new SansEnvoi({ none: 'early' });
@@ -1214,6 +1238,278 @@ export function createProductionOutboxSender({
     summary.regroupement = resume;
   }
 
+  // ============================================================
+  // AGENT PROACTIF (noyau/retenue.js et noyau/envoiAgent.js)
+  // ============================================================
+
+  // Une décision « envoyer » refusée à l'envoi (ou trop vieille) : notée sur ag_decisions (repli = 1, motifs précédés de
+  // « envoi. »), les lignes qu'elle couvrait partent avec leur texte fixe. Jamais d'erreur ; sans écriture possible, la
+  // décision sera refusée de nouveau au passage suivant, sans rien envoyer.
+  function noterRepli(db, decisionId, motifs) {
+    try {
+      transaction(db, () => {
+        db.prepare(`
+          UPDATE ag_decisions SET repli = 1, refus = ?
+          WHERE id = ? AND repli = 0 AND refus IS NULL
+        `).run(motifs.map((motif) => `envoi.${motif}`).join(','), decisionId);
+      });
+    } catch {
+      // Voir ci-dessus.
+    }
+  }
+
+  // Décision « se_taire » : écarte les lignes qu'elle nomme, si elles peuvent être tues (rappels répétés et initiatives).
+  // Une ligne obligatoire n'est jamais écartée. Retourne le nombre de lignes écartées.
+  function silenceAgent(db, cible, decision, today) {
+    let ecartees = 0;
+
+    for (const cle of decision.sujets) {
+      try {
+        ecartees += transaction(db, () => {
+          const nowIso = clock().toISOString();
+          const trouve = pilotageActif(db, cible.cible) ? ligneParCle(db, cle) : null;
+
+          if (!trouve) return 0;
+
+          const { table, row } = trouve;
+
+          if (row.status !== 'planned' || row.delivery_day !== today || cibleDeLigne(row) !== cible.cible ||
+            estObligatoire(table, row)) {
+            return 0;
+          }
+
+          const result = db.prepare(`
+            UPDATE ${table} SET status = 'skipped', status_reason = ?, updated_at = ?
+            WHERE delivery_key = ? AND status = 'planned'
+          `).run(MOTIF_TU, nowIso, cle);
+
+          if (result.changes !== 1) return 0;
+
+          addLineLog(db, table, cle, 'skipped', MOTIF_TU, nowIso);
+
+          return 1;
+        });
+      } catch {
+        // Reste planned : retenue jusqu'à la fin du jour, jamais envoyée.
+      }
+    }
+
+    return ecartees;
+  }
+
+  // Envoie en UN message la décision « envoyer » d'une cible « actif ». Même ordre que deliverBundle : tout est vérifié et
+  // réservé dans une seule transaction (les garde-fous de noyau/gardeFous.js rejoués sur des faits relus, puis chaque ligne
+  // couverte contrôlée par son propre transport et réservée avec le même message_id), l'envoi vient après, jamais de
+  // renvoi. Retourne none, held, refused, sent ou ambiguous.
+  async function deliverAgent(db, envoi, cible, decisionLue, today) {
+    const groupe = cible.memberId === null;
+    // Lus avant la réservation, pour les mentions ; jamais bloquant. Pas de lecture tant que l'heure de la décision n'est
+    // pas venue (ni quand elle est hors limite) : verifierEnvoi attend ou refuse avant d'avoir besoin des participants.
+    const departDecision = departDe(db, decisionLue, departOf);
+    const momentVenu = departDecision <= LIMITE_CHOIX && parisParts(clock()).time >= departDecision;
+    const participants = groupe && momentVenu ? await readParticipants(groupParticipants) : null;
+    const now = clock();
+    const nowIso = now.toISOString();
+    const messageId = newMessageId();
+    const cle = cleEnvoi(decisionLue.id);
+    const refuser = (motifs) => { throw new SansEnvoi({ refused: motifs }); };
+    let decision;
+
+    try {
+      decision = transaction(db, () => {
+        const verdict = envoi.verifierEnvoi(db, {
+          cible,
+          decisionId: decisionLue.id,
+          jour: today,
+          now,
+          pasAvant: departOf,
+          ecart: (ligne) => recipientHold(db, ligne, now),
+          groupJid: groupe ? groupJid : null,
+          participants,
+          groupeActif: options.groupEnabled
+        });
+
+        if (verdict.rien) throw new SansEnvoi({ none: verdict.rien });
+        if (verdict.attente) throw new SansEnvoi({ held: { reason: verdict.attente } });
+        if (verdict.refus) refuser(verdict.refus);
+
+        const reservees = [];
+
+        for (const { table, row } of verdict.lignes) {
+          const current = db.prepare(`SELECT * FROM ${table} WHERE delivery_key = ?`).get(row.delivery_key);
+
+          if (!current || current.status !== 'planned') refuser(['sujet_deja_traite']);
+
+          // Chaque ligne passe les contrôles de son transport, réservée au fur et à mesure (règles « un seul par jour »).
+          const result = table === TABLE_NM
+            ? check(db, current, today)
+            : obligations.checkRow(db, current, today, now, { messageId });
+
+          if (result.skip || result.wait) refuser([`ligne_${result.skip ?? result.wait}`]);
+          if (result.variant) refuser(['ligne_partielle']);
+          if (result.jid !== verdict.jid) refuser(['destinataire_different']);
+
+          const prise = db.prepare(`
+            UPDATE ${table}
+            SET status = 'reserved', message_id = ?, reserved_at = ?, updated_at = ?
+            WHERE delivery_key = ? AND status = 'planned'
+          `).run(messageId, nowIso, nowIso, current.delivery_key);
+
+          if (prise.changes !== 1) refuser(['sujet_deja_traite']);
+
+          addLineLog(db, table, current.delivery_key, 'reserved', MOTIF_AGENT, nowIso);
+          current.status = 'reserved';
+          current.message_id = messageId;
+          reservees.push({ table, row: current });
+        }
+
+        // Le message de l'agent lui-même : une ligne ob_delivery, réservée avec le même message_id.
+        db.prepare(`
+          INSERT INTO ob_delivery (delivery_key, obligation, kind, audience, member_id, delivery_day, not_before, state_ref,
+            body, preference_scope, priority, created_by, status, message_id, created_at, updated_at, reserved_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'agent', 'reserved', ?, ?, ?, ?)
+        `).run(cle, OBLIGATION_AGENT, KIND_MESSAGE_AGENT, verdict.audience, cible.memberId, today,
+          verdict.depart < WINDOW_END ? verdict.depart : '20:59', `decision|${decisionLue.id}`, verdict.decision.texte,
+          OBLIGATION_AGENT, messageId, nowIso, nowIso, nowIso);
+        addObLog(db, cle, 'reserved', MOTIF_AGENT, nowIso);
+
+        return {
+          jid: verdict.jid,
+          lignes: reservees,
+          // Boutons « fait » des lignes couvertes, comme pour un message regroupé.
+          content: withBundleDoneButtons(db, reservees, verdict.contenu, { now })
+        };
+      });
+    } catch (error) {
+      if (!(error instanceof SansEnvoi)) throw error;
+
+      decision = error.resultat;
+    }
+
+    const meta = { decision: decisionLue.id, lines: decision.lignes?.length ?? 0 };
+
+    if (decision.none) return 'none';
+
+    if (decision.held) {
+      noteDeferred({ delivery_key: cle, kind: KIND_MESSAGE_AGENT }, decision.held);
+      return 'held';
+    }
+
+    if (decision.refused) {
+      noterRepli(db, decisionLue.id, decision.refused);
+      log('message de l\'agent refusé, texte fixe à la place', { decision: decisionLue.id, reasons: decision.refused });
+      return 'refused';
+    }
+
+    try {
+      await sendMessage(decision.jid, decision.content, { messageId });
+    } catch (error) {
+      const reason = `send_error:${error?.name || 'Error'}`;
+
+      try {
+        transaction(db, () => {
+          const stamp = clock().toISOString();
+
+          for (const { table, row } of decision.lignes) {
+            db.prepare(`
+              UPDATE ${table} SET status = 'ambiguous', status_reason = ?, updated_at = ?
+              WHERE delivery_key = ? AND status = 'reserved'
+            `).run(reason, stamp, row.delivery_key);
+            addLineLog(db, table, row.delivery_key, 'ambiguous', reason, stamp);
+          }
+
+          db.prepare(`
+            UPDATE ob_delivery SET status = 'ambiguous', status_reason = ?, updated_at = ?
+            WHERE delivery_key = ? AND status = 'reserved'
+          `).run(reason, stamp, cle);
+          addObLog(db, cle, 'ambiguous', reason, stamp);
+        });
+      } catch {
+        // Restent reserved : passeront ambiguous au prochain démarrage.
+      }
+
+      log('message de l\'agent non confirmé, aucun renvoi', { ...meta, reason });
+      return 'ambiguous';
+    }
+
+    const sentIso = clock().toISOString();
+
+    transaction(db, () => {
+      for (const { table, row } of decision.lignes) {
+        db.prepare(`
+          UPDATE ${table} SET status = 'sent', sent_at = ?, updated_at = ?
+          WHERE delivery_key = ? AND status = 'reserved'
+        `).run(sentIso, sentIso, row.delivery_key);
+        addLineLog(db, table, row.delivery_key, 'sent', null, sentIso);
+
+        if (table === TABLE_NM && row.kind === 'introduction') {
+          db.prepare(`
+            UPDATE hk_member_identity SET intro_sent_at = ?, updated_at = ?
+            WHERE member_id = ? AND intro_sent_at IS NULL
+          `).run(sentIso, sentIso, row.member_id);
+        }
+
+        // Un rappel demandé ou un message au groupe demandé : la demande est faite.
+        if (table === TABLE_OB && row.kind === KIND_MESSAGE_AGENT) noterEnvoi(db, row, sentIso);
+      }
+
+      db.prepare(`
+        UPDATE ob_delivery SET status = 'sent', sent_at = ?, updated_at = ? WHERE delivery_key = ? AND status = 'reserved'
+      `).run(sentIso, sentIso, cle);
+      addObLog(db, cle, 'sent', null, sentIso);
+    });
+
+    log('envoyé (agent)', { ...meta, mentions: decision.content.mentions?.length ?? 0 });
+    return 'sent';
+  }
+
+  // Passe de l'agent : pour chaque cible « actif », ses décisions valides du jour, dans l'ordre. Seulement envoi réel et
+  // fonction allumée. Le résumé n'est ajouté que si quelque chose a eu lieu.
+  async function agentPass(db, today, summary) {
+    if (options.mode !== 'live') return;
+
+    const cibles = ciblesActives(db);
+
+    if (!cibles.length) return;
+
+    const now = clock();
+
+    // Les lignes d'obligations demandent leurs tables et leur bail (le même que celui de leur passe).
+    if (!obligations.ready(db) || !obligations.acquireLease(db, now)) return;
+
+    const envoi = await import('./noyau/envoiAgent.js');
+    const resume = { sent: 0, ambiguous: 0, held: 0, refused: 0, silenced: 0 };
+
+    for (const cible of cibles) {
+      if (cible.memberId === null ? !options.groupEnabled : !options.privateEnabled) continue;
+
+      for (const decision of decisionsDuJour(db, cible, today, cible.miseAJour)) {
+        if (!decision.utilisable || decision.enCours) continue;
+
+        if (!isConnected() || !inWindow(clock()) || paused(db)) return;
+
+        if (decision.decision === 'se_taire') {
+          resume.silenced += silenceAgent(db, cible, decision, today);
+          continue;
+        }
+
+        if (decision.decision !== 'envoyer' || decision.consommee) continue;
+
+        const result = await deliverAgent(db, envoi, cible, decision, today);
+
+        if (result === 'sent' || result === 'ambiguous') {
+          resume[result] += 1;
+          // 3 s entre deux envois (destinataires différents).
+          await sleep(spacingMs);
+        } else if (result === 'held' || result === 'refused') {
+          resume[result] += 1;
+        }
+      }
+    }
+
+    if (Object.values(resume).some((n) => n > 0)) summary.agent = resume;
+  }
+
   async function deliver(db, row, today) {
     // Lus avant la réservation, pour les mentions ; jamais bloquant.
     const participants = options.mode === 'live' && row.audience === 'group'
@@ -1238,6 +1534,11 @@ export function createProductionOutboxSender({
       // Jour de fête (E02 story 2.2) : le message spontané est écarté, jamais
       // rattrapé ; relu sous verrou, il passe avant l'écart entre messages.
       const fete = jourDeSilence(db, today);
+
+      // Agent proactif : la ligne d'une cible « actif » attend la décision de la boucle, relu sous verrou.
+      const attenteAgent = fete ? null : waitForAgent(db, TABLE_NM, current, now);
+
+      if (attenteAgent) return { held: attenteAgent };
 
       // Regroupement (E02 story 2.6) : la ligne attend le reste de son moment, relu sous verrou. Fonction éteinte : null.
       const attente = fete ? null : waitForBundle(db, TABLE_NM, current, now);
@@ -1479,6 +1780,17 @@ export function createProductionOutboxSender({
         return { ...summary, reason: 'disconnected' };
       }
 
+      // Agent proactif : les décisions valides des cibles « actif » deviennent des messages, avant tout le reste,
+      // jamais un jour de fête. Aucune cible « actif » : rien. Une erreur ici n'empêche rien (les lignes retenues partent
+      // avec leur texte fixe quand la retenue de 30 minutes finit).
+      if (!silence) {
+        try {
+          await agentPass(db, today, summary);
+        } catch (error) {
+          log('erreur locale (agent)', { error: error?.name || 'Error' });
+        }
+      }
+
       // Regroupement (E02 story 2.6) : tout ce qui est dû au même destinataire au même moment part en un message,
       // avant les envois un par un, jamais un jour de fête. Fonction éteinte : rien. Une erreur ici n'empêche rien.
       if (!silence) {
@@ -1498,6 +1810,15 @@ export function createProductionOutboxSender({
 
         // Simulation : ligne déjà simulée dans un message regroupé.
         if (bundledKeys.has(row.delivery_key)) continue;
+
+        // Agent proactif : la ligne attend la décision de la boucle, sans écriture.
+        const attenteAgent = silence ? null : waitForAgent(db, TABLE_NM, row, clock());
+
+        if (attenteAgent) {
+          noteDeferred(row, attenteAgent);
+          summary.held += 1;
+          continue;
+        }
 
         // Regroupement : la ligne attend le reste de son moment, sans écriture.
         const attente = silence ? null : waitForBundle(db, TABLE_NM, row, clock());

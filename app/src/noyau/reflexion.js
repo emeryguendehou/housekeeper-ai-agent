@@ -1,11 +1,12 @@
-// Boucle proactive de l'agent, À BLANC.
+// Boucle proactive de l'agent.
 //
 // Fonction « agent_proactif » (ancien nom d'interrupteur agent.proactive), éteinte par défaut. Éteinte, ce module
-// n'est même pas chargé. Allumée, il ne s'occupe que des destinataires mis en « a_blanc » dans ag_pilotage
+// n'est même pas chargé. Allumée, il s'occupe des destinataires mis en « a_blanc » ou « actif » dans ag_pilotage
 // (app/tools/agentPilotage.js) : il lit les faits, demande à Gemini ce qu'il ferait, passe la réponse aux
-// garde-fous et l'écrit dans ag_decisions. RIEN N'EST JAMAIS ENVOYÉ : ce module n'a aucun accès à
-// WhatsApp, n'écrit que dans ag_decisions et ag_reveils, et ne propose aucun outil au modèle. « actif » n'est pas
-// accepté : une ligne « actif » est ignorée comme « eteint ».
+// garde-fous et l'écrit dans ag_decisions. CE MODULE N'ENVOIE JAMAIS RIEN : il n'a aucun accès à WhatsApp, n'écrit
+// que dans ag_decisions et ag_reveils, et ne propose aucun outil au modèle. Le travail est le même pour « a_blanc »
+// et « actif » ; c'est le transport (productionOutboxSender.js, noyau/envoiAgent.js) qui, pour une cible « actif »
+// seulement, transforme une décision valide en message, après avoir rejoué les garde-fous sous verrou.
 //
 // Réveils : 9 h 50 et 17 h 50 (heure de Paris), réveils programmés par le modèle (ag_reveils), demandes échues,
 // événements signalés par la conversation (déclaration, accord). Avant tout appel, le code écarte : jour de fête,
@@ -17,7 +18,6 @@ import { lireEtatFoyer } from './etatFoyer.js';
 import Ajv from 'ajv';
 
 import { membreAbsent, parisDe } from '../aspirateurJourMeme.js';
-import { interrupteurs } from '../fonctions.js';
 import { obligationFeatures } from '../householdTools.js';
 import { jourDeSilence } from '../joursSilence.js';
 import { longDay } from '../obligationTexts.js';
@@ -29,15 +29,11 @@ import { demandesAllumees, pauseDe } from './demandes.js';
 import { couper, lireFil } from './fil.js';
 import { CIBLE_SEMAINE, FENETRE_DEBUT, FENETRE_FIN, PLAFOND_SEMAINE, verifierDecision } from './gardeFous.js';
 import { createChoixModeles, estRecuperable, generate, interpretResponse } from './gemini.js';
+import { CIBLE_GROUPE, CRENEAUX, INTERRUPTEUR_AGENT, agentAllume, estObligatoire } from './retenue.js';
 
+// Définis dans retenue.js (module léger lu aussi par les transports), exportés aussi d'ici.
+export { CIBLE_GROUPE, CRENEAUX, INTERRUPTEUR_AGENT, agentAllume, estObligatoire };
 export const FONCTION_AGENT = 'agent_proactif';
-export const INTERRUPTEUR_AGENT = 'agent.proactive';
-export const CIBLE_GROUPE = 'groupe';
-// Réveils fixes. fin : rattrapage après un redémarrage, au-delà le créneau est passé.
-export const CRENEAUX = Object.freeze([
-  Object.freeze({ nom: 'matin', heure: '09:50', fin: '11:00' }),
-  Object.freeze({ nom: 'soir', heure: '17:50', fin: '19:00' })
-]);
 // Plafonds : réflexions qui appellent Gemini par jour, et modèles essayés par réflexion.
 export const PLAFOND_APPELS_JOUR = 20;
 export const MODELES_PAR_REFLEXION = 2;
@@ -47,8 +43,6 @@ const FIL_REFLEXION_CHARS = 12000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HEURE = '^([01][0-9]|2[0-3]):[0-5][0-9]$';
 const MOMENT = '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T]([01][0-9]|2[0-3]):[0-5][0-9]$';
-// Seuls les rappels répétés et les initiatives peuvent être tus. turn_nudge : voir estObligatoire.
-const RAPPELS_REPETES = new Set(['cleaning_reminder', 'turn_relance', 'turn_partial', 'retard_alert', 'initiative']);
 
 export const SCHEMA_DECISION = Object.freeze({
   type: 'object',
@@ -114,15 +108,6 @@ ${REVEIL_JOURS_MAX} jours après.
 
 const REGLE_GROUPE = 'Dans le groupe, jamais un retard, une tâche manquée ni une information privée.\n';
 
-// Vrai seulement si la fonction est allumée en base et connue du catalogue. Fermé en cas de doute. Ne lève jamais.
-export function agentAllume(db) {
-  try {
-    return interrupteurs(db)[INTERRUPTEUR_AGENT] === true;
-  } catch {
-    return false;
-  }
-}
-
 function tablePresente(db, nom) {
   return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(nom));
 }
@@ -132,8 +117,8 @@ const heureDite = (hhmm) => `${Number(hhmm.slice(0, 2))} h${hhmm.slice(3) === '0
 const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 const plusTard = (a, b) => (a > b ? a : b);
 
-// Destinataires en « a_blanc ». Le groupe, et les membres actifs dont l'identité est connue.
-export function ciblesABlanc(db) {
+// Destinataires dans l'un des états donnés. Le groupe, et les membres actifs dont l'identité est connue.
+function ciblesEnEtat(db, etats) {
   const modes = new Map(db.prepare('SELECT cible, etat FROM ag_pilotage WHERE foyer_id = 1').all()
     .map((ligne) => [ligne.cible, ligne.etat]));
   const membres = db.prepare(`
@@ -143,21 +128,27 @@ export function ciblesABlanc(db) {
     ORDER BY m.id
   `).all();
   const cibles = membres
-    .filter((m) => modes.get(`m${m.id}`) === 'a_blanc')
-    .map((m) => ({ cible: `m${m.id}`, memberId: m.id, nom: m.name, ownerJid: m.whatsapp_id }));
+    .filter((m) => etats.includes(modes.get(`m${m.id}`)))
+    .map((m) => ({
+      cible: `m${m.id}`, memberId: m.id, nom: m.name, ownerJid: m.whatsapp_id, mode: modes.get(`m${m.id}`)
+    }));
 
-  if (modes.get(CIBLE_GROUPE) === 'a_blanc') {
-    cibles.push({ cible: CIBLE_GROUPE, memberId: null, nom: 'le groupe', ownerJid: null });
+  if (etats.includes(modes.get(CIBLE_GROUPE))) {
+    cibles.push({ cible: CIBLE_GROUPE, memberId: null, nom: 'le groupe', ownerJid: null, mode: modes.get(CIBLE_GROUPE) });
   }
 
   return cibles;
 }
 
-export function estObligatoire(table, ligne) {
-  if (RAPPELS_REPETES.has(ligne.kind)) return false;
-  if (ligne.kind === 'turn_nudge') return estPremierAvis(table, ligne);
+// Destinataires en « a_blanc » seulement.
+export function ciblesABlanc(db) {
+  return ciblesEnEtat(db, ['a_blanc']);
+}
 
-  return true;
+// Destinataires dont la boucle s'occupe : « a_blanc » et « actif ». Le travail de la boucle est le même, seul le
+// transport distingue les deux (il n'envoie que pour « actif »).
+export function ciblesProactives(db) {
+  return ciblesEnEtat(db, ['a_blanc', 'actif']);
 }
 
 // Messages prévus aujourd'hui pour ce destinataire : [{ table, row, cle, pasAvant, obligatoire }].
@@ -543,7 +534,11 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
 
         decision = d.decision;
         // ag_decisions n'a pas de colonne pour l'heure : elle est notée à la fin de la raison.
-        raison = d.heure ? `${d.raison} [heure ${d.heure}]` : d.raison;
+        // Une raison libre du modèle qui finit déjà par « [heure HH:MM] » n'a aucun effet : le suffixe est retiré avant
+        // d'ajouter celui de la décision (retenue.js lit l'heure à la fin de la raison).
+        const brute = String(d.raison).replace(/(?:\s*\[heure[^\]]*\])+\s*$/, '');
+
+        raison = d.heure ? `${brute} [heure ${d.heure}]` : brute;
         texte = d.texte ?? null;
         faits = contexte.faits.filter((f) => d.faits.includes(f.id));
         sujets = d.sujets;
@@ -598,7 +593,7 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
         return { ...bilan, motif: 'tables_absentes' };
       }
 
-      const cibles = ciblesABlanc(db);
+      const cibles = ciblesProactives(db);
       const nouveaux = [...evenements, ...(enAttente.has('*') ? [enAttente.get('*')] : [])];
 
       enAttente.delete('*');

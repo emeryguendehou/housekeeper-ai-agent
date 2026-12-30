@@ -1,4 +1,4 @@
-// app/tools/agentPilotage.js : aperçu par défaut, --apply pour écrire, « actif » refusé.
+// app/tools/agentPilotage.js : aperçu par défaut, --apply pour écrire, « actif » accepté avec avertissement.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,7 +37,27 @@ test('pilotage : aperçu sans écriture, application journalisée et idempotente
       { name: 'agent_pilotage:m1', before_value: 'a_blanc', after_value: 'eteint' }
     ]);
 
-    assert.throws(() => mode('Alex', 'actif', '--apply'), /actif/);
+    // « actif » est accepté, avec aperçu par défaut et un avertissement ; --apply écrit et journalise.
+    const apercu = mode('Alex', 'actif');
+
+    assert.equal(apercu.applique, false);
+    assert.equal(apercu.apres, 'actif');
+    assert.match(apercu.attention, /vrai message/);
+    assert.deepEqual(lignes(), [{ cible: 'groupe', etat: 'a_blanc' }, { cible: 'm1', etat: 'eteint' }]);
+    assert.equal(executer(['etat', ...db]).envoi_par_la_boucle, 'non');
+
+    assert.equal(mode('Alex', 'actif', '--apply').applique, true);
+    assert.deepEqual(lignes(), [{ cible: 'groupe', etat: 'a_blanc' }, { cible: 'm1', etat: 'actif' }]);
+    assert.deepEqual(executer(['etat', ...db]).destinataires_actifs, ['Alex']);
+    assert.match(executer(['etat', ...db]).envoi_par_la_boucle, /^oui/);
+    assert.equal(executer(['etat', ...db]).messages_de_l_agent_envoyes, 0);
+    assert.equal(journal().at(-1).after_value, 'actif');
+
+    // Retour arrière : un seul changement.
+    assert.equal(mode('Alex', 'eteint', '--apply').applique, true);
+    assert.equal(executer(['etat', ...db]).envoi_par_la_boucle, 'non');
+
+    assert.throws(() => mode('Alex', 'bavard', '--apply'), /actif/);
     assert.throws(() => mode('Inconnu', 'a_blanc'), /Destinataire inconnu/);
     assert.throws(() => executer(['etat']), /--db/);
     assert.throws(() => executer(['mode', '--etat', 'a_blanc', ...db]), /--cible/);

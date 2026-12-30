@@ -73,7 +73,7 @@ describe('boucle à blanc', () => {
     assert.equal(INTERRUPTEUR_AGENT, 'agent.proactive');
   });
 
-  test('éteinte, sans pilotage ou « actif » : aucun appel, aucune écriture', async () => {
+  test('éteinte, sans pilotage ou destinataire éteint : aucun appel, aucune écriture', async () => {
     livraison();
     const eteinte = machine();
 
@@ -84,7 +84,7 @@ describe('boucle à blanc', () => {
     env.run("UPDATE sw_fonctions SET allumee = 1 WHERE nom = 'agent_proactif'");
     env.run('DELETE FROM ag_pilotage');
     await eteinte.runtime.reflechir();
-    mode('m1', 'actif');
+    mode('m1', 'eteint');
     mode('groupe', 'eteint');
     await eteinte.runtime.reflechir();
 

@@ -327,7 +327,11 @@ export function createObligationOutbox({
   // E02 story 2.6 : une ligne qui attend le reste de son moment pour partir en un seul message (regroupement). Appelée
   // dans pass avant l'écart entre messages ; retourne null (la ligne peut partir) ou { reason } (elle reste planned, sans
   // écriture). Par défaut : jamais d'attente, comportement d'avant.
-  holdFor = () => null
+  holdFor = () => null,
+  // Agent proactif (noyau/retenue.js) : une ligne d'une cible « actif » attend la décision de la boucle, 30 minutes
+  // au plus. Appelée dans pass avant holdFor et sous verrou dans deliver ; null (la ligne peut partir) ou { reason }. Par
+  // défaut : jamais d'attente, comportement d'avant.
+  agentHold = () => null
 }) {
   const enabled = options.mode !== 'off';
   const simulated = new Set();
@@ -964,6 +968,10 @@ export function createObligationOutbox({
 
       if (parisParts(now).time < current.not_before) return { early: true };
 
+      const holdAgent = agentHold(db, current, now);
+
+      if (holdAgent) return { held: holdAgent };
+
       const hold = recipientHold(db, current, now);
 
       if (hold) return { held: hold };
@@ -1134,8 +1142,8 @@ export function createObligationOutbox({
         if (paused(db)) break;
       }
 
-      // Regroupement (E02 story 2.6) : la ligne attend le reste de son moment, sans écriture.
-      const hold = holdFor(db, row, clock()) ?? recipientHold(db, row, clock());
+      // Agent proactif, puis regroupement : la ligne attend, sans écriture.
+      const hold = agentHold(db, row, clock()) ?? holdFor(db, row, clock()) ?? recipientHold(db, row, clock());
 
       if (hold) {
         noteDeferred(row, hold);

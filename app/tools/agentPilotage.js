@@ -1,12 +1,14 @@
-// Pilotage de l'agent proactif : qui est en « a_blanc ».
+// Pilotage de l'agent proactif : qui est en « a_blanc » et qui est « actif ».
 //
 //   node tools/agentPilotage.js etat --db <base>
-//   node tools/agentPilotage.js mode --cible <prénom|groupe> --etat <eteint|a_blanc> --db <base> [--apply]
+//   node tools/agentPilotage.js mode --cible <prénom|groupe> --etat <eteint|a_blanc|actif> --db <base> [--apply]
 //
 // - etat : lecture seule. La fonction agent_proactif est-elle allumée, le mode de chaque destinataire, le nombre de
-//   décisions journalisées.
+//   décisions journalisées, le nombre de messages que l'agent a envoyés.
 // - mode : aperçu par défaut (rien n'est écrit) ; --apply écrit ag_pilotage, avec une ligne au journal d'audit.
-//   « actif » n'est pas accepté : la boucle n'envoie jamais rien.
+//   « eteint » : rien. « a_blanc » : la boucle décide et journalise, rien n'est envoyé. « actif » : la décision de la
+//   boucle devient un vrai message (si la fonction agent_proactif est allumée et l'envoi réel). Revenir à « eteint »
+//   suffit à tout arrêter : les lignes retenues repartent avec leur texte fixe au passage suivant.
 //
 // Sorties JSON, erreurs en français. Les prénoms remplacent tout identifiant. Rien n'est envoyé.
 
@@ -20,7 +22,7 @@ import { interrupteurs } from '../src/fonctions.js';
 class Usage extends Error {}
 
 const AVEC_VALEUR = { '--db': 'db', '--cible': 'cible', '--etat': 'etat' };
-const ETATS = ['eteint', 'a_blanc'];
+const ETATS = ['eteint', 'a_blanc', 'actif'];
 const INTERRUPTEUR = 'agent.proactive';
 
 export function lireArguments(argv) {
@@ -50,10 +52,7 @@ export function lireArguments(argv) {
     if (options.appliquer || options.cible || options.etat) throw new Usage('etat ne prend que --db.');
   } else {
     if (!options.cible) throw new Usage('Donne le destinataire avec --cible <prénom|groupe>.');
-    if (options.etat === 'actif') {
-      throw new Usage('« actif » n\'est pas accepté, la boucle n\'envoie rien. Choisis eteint ou a_blanc.');
-    }
-    if (!ETATS.includes(options.etat)) throw new Usage('Donne --etat eteint ou --etat a_blanc.');
+    if (!ETATS.includes(options.etat)) throw new Usage('Donne --etat eteint, --etat a_blanc ou --etat actif.');
   }
 
   return options;
@@ -93,7 +92,15 @@ function etat(db) {
     tables_presentes: tables,
     destinataires: destinataires(db).map((d) => ({ nom: d.nom, mode: modeDe(db, d.cible) })),
     decisions_journalisees: tables ? db.prepare('SELECT COUNT(*) AS n FROM ag_decisions').get().n : 0,
-    envois_par_la_boucle: 'aucun'
+    destinataires_actifs: destinataires(db).filter((d) => modeDe(db, d.cible) === 'actif').map((d) => d.nom),
+    // Seulement avec la fonction allumée ET un destinataire « actif » ET l'envoi réel du transport.
+    envoi_par_la_boucle: fonctionAllumee(db) && destinataires(db).some((d) => modeDe(db, d.cible) === 'actif')
+      ? 'oui, pour les destinataires actifs si l\'envoi du transport est réel (mode live)'
+      : 'non',
+    messages_de_l_agent_envoyes: tables && tablePresente(db, 'ob_delivery')
+      ? db.prepare("SELECT COUNT(*) AS n FROM ob_delivery WHERE delivery_key LIKE 'ob:agent:decision:%' AND status = 'sent'")
+        .get().n
+      : 0
   };
 }
 
@@ -110,7 +117,15 @@ function changer(db, options) {
 
   if (avant === options.etat) return { ...resultat, motif: 'inchangé' };
 
-  if (!options.appliquer) return { ...resultat, motif: 'aperçu, rien écrit (ajoute --apply)' };
+  const avertissement = options.etat === 'actif'
+    ? {
+        attention: 'Avec « actif », la décision de la boucle devient un vrai message pour ce destinataire, à condition que ' +
+          'la fonction agent_proactif soit allumée. Pour revenir : --etat eteint.',
+        fonction_agent_proactif: fonctionAllumee(db) ? 'allumée' : 'éteinte, rien ne partira'
+      }
+    : {};
+
+  if (!options.appliquer) return { ...resultat, ...avertissement, motif: 'aperçu, rien écrit (ajoute --apply)' };
 
   if (!tablePresente(db, 'ag_pilotage')) {
     throw new Usage(
@@ -141,7 +156,7 @@ function changer(db, options) {
     throw error;
   }
 
-  return { ...resultat, applique: true };
+  return { ...resultat, ...avertissement, applique: true };
 }
 
 export function executer(argv) {
