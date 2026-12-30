@@ -13,6 +13,7 @@
 // Faux Gemini, faux envoi WhatsApp, base temporaire, numéros fictifs. Aucun réseau.
 
 import { after, describe, test } from 'node:test';
+import { clesDeSujets } from '../src/noyau/reflexion.js';
 import assert from 'node:assert/strict';
 import { rmSync } from 'node:fs';
 
@@ -253,6 +254,65 @@ describe('A : retenue puis envoi', () => {
     assert.deepEqual(t.envoyes.map((e) => e.texte), [FIXE_TEXTILES]);
   });
 
+  test('un message qui ne nomme pas la tâche couverte est refusé, le texte fixe part', async () => {
+    const m = bruno();
+
+    await m.reflechir({ hhmm: '10:05', script: [envoyer('Voici ce qui est prévu pour le ménage.')] });
+    assert.equal(m.decisions()[0].refus, 'sujet_pas_dit');
+
+    const t = m.emetteur({ hhmm: '10:40' });
+
+    await t.emetteur.tick();
+    assert.deepEqual(t.envoyes.map((e) => e.texte).sort(), [FIXE_RETARD, FIXE_TEXTILES].sort());
+    assert.deepEqual(m.agentLignes(), []);
+  });
+
+  test('se_taire avec une heure à venir veut dire plus tard : la décision devient un report', async () => {
+    const m = bruno();
+
+    await m.reflechir({
+      hhmm: '10:05',
+      script: [() => ({ decision: { decision: 'se_taire', raison: 'Trop tôt.', heure: '12:00', sujets: [CLE_RETARD], faits: [] } })]
+    });
+    assert.equal(m.decisions()[0].decision, 'reporter');
+    await m.emetteur({ hhmm: '10:06' }).emetteur.tick();
+    assert.equal(m.statutsOb()[CLE_RETARD], 'planned');
+  });
+
+  test('un silence n\'est appliqué qu\'à l\'heure de la ligne, et une décision plus récente le remplace', async () => {
+    const m = monde({ pilotage: { m1: 'actif' } });
+    const jour = '2026-12-16';
+    const rappel = `prod:rappel:${jour}:m1`;
+
+    // Un mercredi : le rappel du grand ménage part à 18 h.
+    m.sql("UPDATE ag_pilotage SET mis_a_jour = '2026-12-10T08:00:00.000Z'");
+    m.planifierNm(rappel, 'cleaning_reminder', jour, { membre: 'Alex', body: 'Rappel du salon.' });
+    m.ecrireDecision({
+      cle: `creneau:${jour}:matin:m1`, membre: 1, decision: 'se_taire', sujets: [rappel], cree: heure(jour, '09:50').toISOString()
+    });
+    await m.emetteur({ jour, hhmm: '10:06' }).emetteur.tick();
+    assert.equal(m.statutsNm()[rappel], 'planned', 'avant 18 h, rien n\'est écarté');
+
+    m.ecrireDecision({
+      cle: `creneau:${jour}:soir:m1`, membre: 1, sujets: [rappel], texte: 'Pense au salon.', cree: heure(jour, '17:50').toISOString()
+    });
+
+    const t = m.emetteur({ jour, hhmm: '18:01' });
+
+    await t.emetteur.tick();
+    assert.deepEqual(t.envoyes.map((e) => e.texte), ['Bonjour Alex.\nPense au salon.'], JSON.stringify(m.decisions()));
+    assert.equal(m.statutsNm()[rappel], 'sent');
+  });
+
+  test('clés de sujet mal recopiées : retrouvées, les inconnues restent telles quelles', () => {
+    const prevus = [{ cle: 'prod:remind:2026-12-30:m2' }, { cle: 'ob:shutters:eve:2026-12-31:m2' }];
+
+    assert.deepEqual(clesDeSujets([
+      'sujet prod:remind:2026-12-30:m2', '[sujet ob:shutters:eve:2026-12-31:m2, obligatoire]',
+      'shutters:eve:2026-12-31:m2', 'inconnu:1'
+    ], prevus), ['prod:remind:2026-12-30:m2', 'ob:shutters:eve:2026-12-31:m2', 'inconnu:1']);
+  });
+
   test('présentation : une décision se_taire ne l\'écarte pas', async () => {
     const m = monde({ pilotage: { m3: 'actif' }, sansPresentation: ['Chris'] });
 
@@ -314,7 +374,7 @@ describe('A : retenue puis envoi', () => {
     await avant.emetteur.tick();
     assert.deepEqual(avant.envoyes, [], 'retenue du créneau du soir');
 
-    await m.reflechir({ jour, hhmm: '18:00', script: [envoyer('Le grand ménage et les volets t\'attendent.')] });
+    await m.reflechir({ jour, hhmm: '18:00', script: [envoyer('Tes espaces communs et les volets t\'attendent.')] });
     assert.equal(m.decisions()[0].refus, null, JSON.stringify(m.decisions()));
 
     const t = m.emetteur({ jour, hhmm: '18:01' });
@@ -322,7 +382,7 @@ describe('A : retenue puis envoi', () => {
     await t.emetteur.tick();
     assert.equal(t.envoyes.length, 1, JSON.stringify([t.journal, t.envoyes.map((e) => e.texte), m.statutsNm(), m.statutsOb()]));
     assert.equal(t.envoyes[0].jid, JID[3]);
-    assert.equal(t.envoyes[0].texte, 'Bonjour Chris.\nLe grand ménage et les volets t\'attendent.');
+    assert.equal(t.envoyes[0].texte, 'Bonjour Chris.\nTes espaces communs et les volets t\'attendent.');
     assert.ok(Object.values(m.statutsNm()).every((s) => s === 'sent'));
     assert.ok(Object.values(m.statutsOb()).every((s) => s === 'sent'));
 
@@ -628,10 +688,10 @@ describe('D : confidentialité et groupe', () => {
 
   test('chacun reçoit son message, avec son texte, à son numéro, et le modèle ne voit que ses propres lignes', async () => {
     const m = monde({ pilotage: { m1: 'actif', m2: 'actif' } });
-    const alex = m.planterRappelDemande(JOUR, 'ZEBRE-ALEX apporte le colis.', { membre: 1 });
+    const alex = m.planterRappelDemande(JOUR, 'ZEBRE-ALEX ouvre les volets.', { membre: 1 });
     const brunoLigne = m.planterRappelDemande(JOUR, 'ZEBRE-BRUNO sors les poubelles.', { membre: 2 });
     const { requetes } = await m.reflechir({
-      hhmm: '10:05', script: [envoyer('Pense au colis.'), envoyer('Pense aux poubelles.')]
+      hhmm: '10:05', script: [envoyer('Pense aux volets.'), envoyer('Pense aux poubelles.')]
     });
 
     assert.equal(requetes.length, 2);
@@ -644,7 +704,7 @@ describe('D : confidentialité et groupe', () => {
     await t.emetteur.tick();
     assert.deepEqual(
       Object.fromEntries(t.envoyes.map((e) => [e.jid, e.texte])),
-      { [JID[1]]: 'Bonjour Alex.\nPense au colis.', [JID[2]]: 'Bonjour Bruno.\nPense aux poubelles.' }
+      { [JID[1]]: 'Bonjour Alex.\nPense aux volets.', [JID[2]]: 'Bonjour Bruno.\nPense aux poubelles.' }
     );
     assert.equal(m.statutsOb()[alex.cle], 'sent');
     assert.equal(m.statutsOb()[brunoLigne.cle], 'sent');
@@ -937,8 +997,8 @@ describe('G : bornes des retenues et gardes à l\'envoi', () => {
 
     m.planifierNm(annonce, 'cleaning_announcement', JOUR, { body: 'Le grand ménage commence.' });
     m.planifierNm(repartition, 'cleaning_assignment', JOUR, { membre: 'Alex', body: 'Voici ta part du grand ménage.' });
-    await m.reflechir({ hhmm: '10:05', script: [envoyer('Voici ta part du grand ménage.', { cles: [repartition] })] });
-    assert.equal(m.decisions()[0].refus, null, JSON.stringify(m.decisions()));
+    // Décision écrite telle quelle : la boucle la refuserait (une répartition garde son texte fixe).
+    m.ecrireDecision({ cle: `creneau:${JOUR}:matin:m1`, membre: 1, sujets: [repartition], texte: 'Voici ta part du grand ménage.' });
 
     const cible = { cible: 'm1', memberId: 1, nom: 'Alex', ownerJid: JID[1] };
     const verifier = (groupeActif = true) => m.avecBase((db) => verifierEnvoi(db, {
@@ -949,12 +1009,9 @@ describe('G : bornes des retenues et gardes à l\'envoi', () => {
     assert.deepEqual(verifier(), { attente: 'annonce_du_groupe' }, 'annonce planifiée');
     m.sql("UPDATE nm_delivery SET status = 'reserved' WHERE delivery_key = ?", annonce);
     assert.deepEqual(verifier(), { attente: 'annonce_du_groupe' }, 'annonce réservée');
-    assert.equal(verifier(false).ok, true, 'sans envoi au groupe, rien n\'attend');
+    assert.deepEqual(verifier(false), { refus: ['texte_fixe_obligatoire'] }, 'sans envoi au groupe, rien n\'attend');
     m.sql("UPDATE nm_delivery SET status = 'sent' WHERE delivery_key = ?", annonce);
-
-    const prete = verifier();
-
-    assert.equal(prete.ok, true, JSON.stringify(prete));
+    assert.deepEqual(verifier(), { refus: ['texte_fixe_obligatoire'] }, 'une répartition n\'est jamais réécrite');
   });
 
   test('une ligne couverte réécrite après la décision refuse le message de l\'agent : le texte fixe à jour part', async () => {

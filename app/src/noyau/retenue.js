@@ -249,6 +249,11 @@ export function departDe(db, decision, pasAvant) {
 
 export const echeanceDe = (depart) => plusMinutes(depart, RETENUE_MINUTES);
 
+// Une décision plus récente qui envoie ou reporte la même ligne revient sur un « se_taire ».
+export function silenceRevu(decisions, silence, cle) {
+  return decisions.some((d) => d.id > silence.id && d.utilisable && d.decision !== 'se_taire' && d.sujets.includes(cle));
+}
+
 // La ligne attend-elle l'agent ? null (elle peut partir) ou { reason }. Lecture seule, ne lève jamais, fermé sur null :
 // en cas d'erreur la ligne part comme avant. table : 'nm_delivery' ou 'ob_delivery'. pasAvant(table, row) : HH:MM.
 export function retenueAgent(db, table, row, { now, pasAvant }) {
@@ -272,6 +277,7 @@ export function retenueAgent(db, table, row, { now, pasAvant }) {
 
     for (const d of decisions) {
       if (!d.sujets.includes(row.delivery_key) || !d.utilisable) continue;
+      if (d.decision === 'se_taire' && silenceRevu(decisions, d, row.delivery_key)) continue;
 
       if (d.decision === 'envoyer' && !d.consommee) {
         const depart = departDe(db, d, pasAvant);

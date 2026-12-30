@@ -33,7 +33,9 @@ export const MOTIFS = Object.freeze({
   FAIT_INCONNU: 'fait_inconnu',
   FAIT_PERIME: 'fait_perime',
   RETARD_GROUPE: 'retard_dans_le_groupe',
-  PRIVE_GROUPE: 'prive_dans_le_groupe'
+  PRIVE_GROUPE: 'prive_dans_le_groupe',
+  TEXTE_FIXE: 'texte_fixe_obligatoire',
+  SUJET_OUBLIE: 'sujet_pas_dit'
 });
 
 // ============================================================
@@ -259,6 +261,38 @@ export function problemeGroupe(texte, faitsCites = []) {
   if (parleDeRetard(texte) || faitsCites.some((fait) => fait.retard === true)) return MOTIFS.RETARD_GROUPE;
 
   return faitsCites.some((fait) => fait.prive === true) ? MOTIFS.PRIVE_GROUPE : null;
+}
+
+// ============================================================
+// COUVERTURE DES MESSAGES REMPLACÉS
+// ============================================================
+
+// Lignes dont le texte fixe est le seul acceptable (annonces, répartitions, accords, remplacements, présentation) : le
+// message de l'agent ne les remplace jamais, le texte fixe part à sa place.
+const TEXTE_FIXE_SEUL = /^(?:introduction|cleaning_announcement|cleaning_assignment|weekly_planning|agreement_|replacement_)/;
+
+// Les tâches du foyer telles qu'un message les nomme. Chaque tâche nommée par le texte fixe doit l'être aussi par le
+// texte de l'agent ; un texte fixe qui n'en nomme aucune connue n'est pas remplaçable (fermé en cas de doute).
+const TACHES_NOMMEES = [
+  /volet/, /poubelle/, /vaisselle/, /aspirateur/, /salle de bain/, /toilette/, /cuisine/, /salon|commun/, /serpill/,
+  /linge|lessive|torchon|serviette|drap|tapis|textile/, /frigo/
+];
+
+// lignes : [{ kind, body }] couvertes par la décision. Motif de refus, ou null.
+export function problemeCouverture(lignes, texte) {
+  const dit = simplifier(texte ?? '');
+
+  for (const ligne of lignes) {
+    if (TEXTE_FIXE_SEUL.test(ligne.kind ?? '')) return MOTIFS.TEXTE_FIXE;
+
+    const prevu = simplifier(ligne.body ?? '');
+    const taches = TACHES_NOMMEES.filter((tache) => tache.test(prevu));
+
+    if (!taches.length) return MOTIFS.TEXTE_FIXE;
+    if (taches.some((tache) => !tache.test(dit))) return MOTIFS.SUJET_OUBLIE;
+  }
+
+  return null;
 }
 
 // ============================================================

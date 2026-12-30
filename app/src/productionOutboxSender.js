@@ -105,7 +105,7 @@ import { preparerPartiels, preparerRelances } from './aspirateurJourMeme.js';
 import { evaluate as evaluatePolicy } from './reminderPolicy.js';
 import { KIND_MESSAGE_AGENT, MOTIF_PAUSE, noterEnvoi, retenuParPause } from './noyau/demandes.js';
 import {
-  LIMITE_CHOIX, MOTIF_AGENT, MOTIF_TU, OBLIGATION_AGENT, cibleDeLigne, ciblesActives, cleEnvoi, decisionsDuJour,
+  LIMITE_CHOIX, MOTIF_AGENT, MOTIF_TU, silenceRevu, OBLIGATION_AGENT, cibleDeLigne, ciblesActives, cleEnvoi, decisionsDuJour,
   departDe, estObligatoire, ligneParCle, pilotageActif, retenueAgent
 } from './noyau/retenue.js';
 import {
@@ -1260,10 +1260,12 @@ export function createProductionOutboxSender({
 
   // Décision « se_taire » : écarte les lignes qu'elle nomme, si elles peuvent être tues (rappels répétés et initiatives).
   // Une ligne obligatoire n'est jamais écartée. Retourne le nombre de lignes écartées.
-  function silenceAgent(db, cible, decision, today) {
+  function silenceAgent(db, cible, decision, today, decisions) {
     let ecartees = 0;
 
     for (const cle of decision.sujets) {
+      if (silenceRevu(decisions, decision, cle)) continue;
+
       try {
         ecartees += transaction(db, () => {
           const nowIso = clock().toISOString();
@@ -1277,6 +1279,9 @@ export function createProductionOutboxSender({
             estObligatoire(table, row)) {
             return 0;
           }
+
+          // Écartée à son heure de départ seulement : d'ici là une réflexion plus récente peut revenir sur le silence.
+          if (parisParts(clock()).time < departOf(table, row)) return 0;
 
           const result = db.prepare(`
             UPDATE ${table} SET status = 'skipped', status_reason = ?, updated_at = ?
@@ -1483,13 +1488,15 @@ export function createProductionOutboxSender({
     for (const cible of cibles) {
       if (cible.memberId === null ? !options.groupEnabled : !options.privateEnabled) continue;
 
-      for (const decision of decisionsDuJour(db, cible, today, cible.miseAJour)) {
+      const decisions = decisionsDuJour(db, cible, today, cible.miseAJour);
+
+      for (const decision of decisions) {
         if (!decision.utilisable || decision.enCours) continue;
 
         if (!isConnected() || !inWindow(clock()) || paused(db)) return;
 
         if (decision.decision === 'se_taire') {
-          resume.silenced += silenceAgent(db, cible, decision, today);
+          resume.silenced += silenceAgent(db, cible, decision, today, decisions);
           continue;
         }
 

@@ -9,11 +9,14 @@
 // - signaler : enregistre un signalement (« ce n'était pas à moi »), avec ou sans tour ; l'auteur
 //   est celui que l'administratrice nomme avec --par (un membre du foyer), jamais lu dans un message.
 // - Simulation par défaut : la transaction est annulée et le résultat imprimé ; --appliquer écrit.
-// - La base donnée est refusée si c'est la vraie (chemin ou identifiant de fichier).
+// - La vraie base est refusée sans --vraie-base. Avec --vraie-base --appliquer, une copie de la base est
+//   d'abord écrite à côté d'elle (« avant-correction-<instant>.sqlite »).
 //
 // Sorties JSON, erreurs en français. Rien n'est envoyé.
 
 import { createHash } from 'node:crypto';
+import { chmodSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -35,11 +38,13 @@ export function lireArguments(argv) {
 
   if (!['annuler', 'signaler'].includes(commande)) throw new Usage('Commande attendue : annuler ou signaler.');
 
-  const options = { commande, appliquer: false };
+  const options = { commande, appliquer: false, vraieBase: false };
 
   for (let i = 0; i < reste.length; i += 1) {
     if (reste[i] === '--appliquer') {
       options.appliquer = true;
+    } else if (reste[i] === '--vraie-base') {
+      options.vraieBase = true;
     } else if (reste[i] in AVEC_VALEUR) {
       i += 1;
 
@@ -96,8 +101,12 @@ function signaler(db, options, stamp) {
 
 export function executer(argv, maintenant = new Date()) {
   const options = lireArguments(argv);
-  const chemin = refuserVraieBase(options.db);
+  const chemin = options.vraieBase ? options.db : refuserVraieBase(options.db);
+
+  if (options.vraieBase && !existsSync(chemin)) throw new Error('Base introuvable.');
+
   const db = new DatabaseSync(chemin);
+  let sauvegarde = null;
 
   try {
     db.exec('PRAGMA busy_timeout = 5000');
@@ -110,6 +119,12 @@ export function executer(argv, maintenant = new Date()) {
 
     const stamp = horodatageParis(maintenant);
 
+    if (options.vraieBase && options.appliquer) {
+      sauvegarde = join(dirname(chemin), `avant-correction-${maintenant.toISOString().replace(/[:.]/g, '')}.sqlite`);
+      db.prepare('VACUUM INTO ?').run(sauvegarde);
+      chmodSync(sauvegarde, 0o600);
+    }
+
     db.exec('BEGIN IMMEDIATE');
 
     try {
@@ -117,7 +132,10 @@ export function executer(argv, maintenant = new Date()) {
 
       db.exec(options.appliquer ? 'COMMIT' : 'ROLLBACK');
 
-      return { commande: options.commande, simulation: !options.appliquer, ecrit: options.appliquer, ...resultat };
+      return {
+        commande: options.commande, simulation: !options.appliquer, ecrit: options.appliquer,
+        ...(sauvegarde ? { sauvegarde } : {}), ...resultat
+      };
     } catch (erreur) {
       try { db.exec('ROLLBACK'); } catch { /* déjà annulée */ }
       throw erreur;

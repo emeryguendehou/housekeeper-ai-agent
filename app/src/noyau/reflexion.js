@@ -27,7 +27,9 @@ import { jourSansTour, problemeVacances, vacancesPourEnvoi } from '../vacancesEn
 import { budgetPour, compterBudget, estPremierAvis } from './budget.js';
 import { demandesAllumees, pauseDe } from './demandes.js';
 import { couper, lireFil } from './fil.js';
-import { CIBLE_SEMAINE, FENETRE_DEBUT, FENETRE_FIN, PLAFOND_SEMAINE, verifierDecision } from './gardeFous.js';
+import {
+  CIBLE_SEMAINE, FENETRE_DEBUT, FENETRE_FIN, PLAFOND_SEMAINE, problemeCouverture, verifierDecision
+} from './gardeFous.js';
 import { createChoixModeles, estRecuperable, generate, interpretResponse } from './gemini.js';
 import { CIBLE_GROUPE, CRENEAUX, INTERRUPTEUR_AGENT, agentAllume, estObligatoire } from './retenue.js';
 
@@ -92,6 +94,7 @@ un rappel répété sur la même chose ne doit pas partir aujourd'hui, réponds 
 Un message prévu marqué obligatoire (premier avis d'un tour, répartition, annonce, accord, remplacement,
 présentation, demande faite par quelqu'un) ne peut pas être tu. Il est envoyé ou reporté dans la journée.
 Les rappels répétés et les initiatives peuvent être tus quand ils n'apportent rien.
+S'il est seulement trop tôt, réponds reporter avec l'heure prévue, jamais se_taire : un message tu ne part plus.
 Tant qu'un message obligatoire est prévu, se_taire est refusé. Pour le laisser partir tel quel, réponds reporter
 avec son heure prévue.
 
@@ -349,6 +352,20 @@ function idsDeFaits(cites, faitsConnus) {
   return [...new Set(ids)];
 }
 
+// Le modèle recopie parfois « sujet <clé> », la clé entre crochets avec sa mention, ou oublie le préfixe « ob: ». La clé
+// d'un message prévu est retrouvée ; une clé qui ne désigne rien reste telle quelle et les garde-fous la refusent.
+export function clesDeSujets(sujets, prevus) {
+  const cles = new Set(prevus.map((p) => p.cle));
+
+  return [...new Set(sujets.map((sujet) => {
+    const nu = String(sujet).replace(/^[\s[]*(?:sujet\s+)?/i, '').replace(/[\],\s].*$/, '');
+
+    if (cles.has(nu)) return nu;
+
+    return cles.has(`ob:${nu}`) ? `ob:${nu}` : sujet;
+  }))];
+}
+
 // { decision } ou { erreur }. Les champs nuls sont traités comme absents.
 export function analyserDecision(texte, faitsConnus = []) {
   let objet;
@@ -532,6 +549,9 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
       premierAvis: couverts.some((p) => estPremierAvis(p.table, p.row))
     });
     const obligatoires = prevus.filter((p) => p.obligatoire);
+    const couverture = decision.decision === 'envoyer' ? problemeCouverture(couverts.map((p) => p.row), decision.texte) : null;
+
+    if (couverture) refus.push(couverture);
 
     if (decision.decision === 'se_taire' && obligatoires.length) refus.push('sujet_obligatoire');
 
@@ -568,6 +588,9 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
       } else {
         const d = analyse.decision;
 
+        d.sujets = clesDeSujets(d.sujets, prevus);
+        // « se_taire » avec une heure à venir veut dire « plus tard » : les messages ne sont pas annulés.
+        if (d.decision === 'se_taire' && d.heure && d.heure > parisDe(clock()).heure) d.decision = 'reporter';
         decision = d.decision;
         // ag_decisions n'a pas de colonne pour l'heure : elle est notée à la fin de la raison.
         // Une raison libre du modèle qui finit déjà par « [heure HH:MM] » n'a aucun effet : le suffixe est retiré avant

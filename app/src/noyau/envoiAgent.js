@@ -29,7 +29,7 @@ import { compositionRefusee, repartitionRetenue } from '../regroupement.js';
 import { jourSansTour, problemeVacances, vacancesPourEnvoi } from '../vacancesEnvoi.js';
 import { budgetPour, estPremierAvis } from './budget.js';
 import { pauseDe } from './demandes.js';
-import { verifierDecision } from './gardeFous.js';
+import { problemeCouverture, verifierDecision } from './gardeFous.js';
 import { construireContexte, messagesPrevus } from './reflexion.js';
 import {
   LIMITE_CHOIX, cleEnvoi, decisionsDuJour, departDe, echeanceDe, estDecalable, ligneParCle, limiteDeLigne, pilotageActif
@@ -199,6 +199,9 @@ export function verifierEnvoi(db, {
     }
   );
 
+  const couverture = problemeCouverture(lignes.map(({ row }) => row), d.texte);
+
+  if (couverture) refus.push(couverture);
   if (refus.length) return { refus };
 
   // Salutation et mentions ajoutées à l'envoi, comme pour tout message spontané : le texte stocké ne les contient pas.
