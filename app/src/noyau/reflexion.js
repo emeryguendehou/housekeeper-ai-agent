@@ -36,7 +36,8 @@ export { CIBLE_GROUPE, CRENEAUX, INTERRUPTEUR_AGENT, agentAllume, estObligatoire
 export const FONCTION_AGENT = 'agent_proactif';
 // Plafonds : réflexions qui appellent Gemini par jour, et modèles essayés par réflexion.
 export const PLAFOND_APPELS_JOUR = 20;
-export const MODELES_PAR_REFLEXION = 2;
+// Trois : quand les deux premiers restent muets (25 s chacun), le troisième répond encore.
+export const MODELES_PAR_REFLEXION = 3;
 export const REVEILS_PAR_CIBLE = 3;
 export const REVEIL_JOURS_MAX = 14;
 const FIL_REFLEXION_CHARS = 12000;
@@ -87,6 +88,8 @@ se_taire, rien n'est à dire de ta part.
 Un message prévu marqué obligatoire (premier avis d'un tour, répartition, annonce, accord, remplacement,
 présentation, demande faite par quelqu'un) ne peut pas être tu. Il est envoyé ou reporté dans la journée.
 Les rappels répétés et les initiatives peuvent être tus quand ils n'apportent rien.
+Tant qu'un message obligatoire est prévu, se_taire est refusé. Pour le laisser partir tel quel, réponds reporter
+avec son heure prévue.
 
 FAITS DU SYSTÈME
 Le budget des messages privés spontanés d'une personne est de ${CIBLE_SEMAINE} sur sept jours, plafond ${PLAFOND_SEMAINE}.
@@ -637,6 +640,12 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
             // Rien à dire : le créneau n'est pas consommé, un message préparé plus tard sera encore vu.
             if (motif !== 'rien_a_dire') {
               reserver(declencheur.cle, cible, declencheur.nom, `filtre:${motif}`);
+              // Plafond de la semaine atteint et rien d'obligatoire : le code décide lui-même de taire les rappels
+              // répétés, sans appel au modèle. Sans cette décision, leur texte fixe partirait au-delà du plafond.
+              if (motif === 'budget_atteint' && prevus.length) {
+                db.prepare("UPDATE ag_decisions SET decision = 'se_taire', sujets_json = ? WHERE cle = ?")
+                  .run(JSON.stringify(prevus.map((p) => p.cle)), declencheur.cle);
+              }
               // Un jour de fête, le réveil attend le premier jour parlant.
               if (motif !== 'jour_de_fete') terminerReveils(reveils);
             }

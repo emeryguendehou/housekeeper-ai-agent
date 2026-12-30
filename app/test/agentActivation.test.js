@@ -471,6 +471,24 @@ describe('B : repli sur le texte fixe', () => {
     assert.ok(!t.envoyes.some((e) => e.texte.includes('t\'attend')));
   });
 
+  test('budget atteint avant la réflexion : le rappel répété est tu sans appel au modèle', async () => {
+    const m = bruno();
+
+    m.sql("UPDATE ob_delivery SET status = 'expired' WHERE delivery_key = ?", CLE_TEXTILES);
+    m.semerEnvois(2, ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']);
+
+    const { requetes } = await m.reflechir({ hhmm: '10:05', script: [] });
+
+    assert.equal(requetes.length, 0);
+    assert.equal(m.decisions()[0].decision, 'se_taire');
+
+    const t = m.emetteur({ hhmm: '10:06' });
+
+    await t.emetteur.tick();
+    assert.deepEqual(t.envoyes, []);
+    assert.equal(m.statutsOb()[CLE_RETARD], 'skipped:tu_par_agent');
+  });
+
   test('budget atteint : un premier avis de tour couvert part quand même par l\'agent', async () => {
     const m = bruno();
 

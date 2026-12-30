@@ -169,6 +169,13 @@ describe('boucle à blanc', () => {
     livraison({ kind: 'turn_relance' });
     await runtime.reflechir();
     assert.deepEqual(decisions().map((d) => [d.raison, d.modele]), [['filtre:budget_atteint', null]]);
+    // Le code tait lui-même le rappel répété : sans cela son texte fixe partirait au-delà du plafond.
+    const [plafond] = decisions();
+
+    assert.equal(plafond.decision, 'se_taire');
+    assert.equal(plafond.refus, null);
+    assert.equal(plafond.repli, 0);
+    assert.equal(JSON.parse(plafond.sujets_json).length, 1);
 
     // Pause.
     env.run(`INSERT INTO ag_demandes (cle, type, member_id, le, jusqua, cree_le)
@@ -233,6 +240,22 @@ describe('boucle à blanc', () => {
     // La conversation marche toujours.
     await runtime.handleMessage(prive('IN1', 'salut'), 'salut');
     assert.equal(calls.sent.length, 1);
+  });
+
+  test('deux modèles en panne : le troisième répond, la personne a sa décision', async () => {
+    livraison();
+    mode('m1');
+    const { runtime, calls } = machine(
+      [{ status: 503 }, { status: 503 }, envoyer('Le lave-vaisselle est à vider.')],
+      { modeles: ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'] }
+    );
+
+    await runtime.reflechir();
+
+    assert.equal(calls.generate.length, 3);
+    const [d] = decisions();
+
+    assert.deepEqual([d.decision, d.modele, d.repli], ['envoyer', 'gemini-3.5-flash-lite', 0]);
   });
 
   test('garde-fous : deux-points, prénom hors faits, date inventée, sujet obligatoire tu', async () => {

@@ -348,7 +348,8 @@ def blocs_agent(agent, tait=()):
             continue
         debut = f"{d['heure']}  {d['declencheur']}"
         if d["filtre"]:
-            yield f"{debut}  aucun appel, {FILTRES.get(d['filtre'], d['filtre'])}"
+            tus = ", rappels répétés tus" if d["decision"] == "se_taire" else ""
+            yield f"{debut}  aucun appel, {FILTRES.get(d['filtre'], d['filtre'])}{tus}"
             continue
         if d["decision"] is None:
             yield f"{debut}  pas de réponse utilisable, {d['raison']}"
