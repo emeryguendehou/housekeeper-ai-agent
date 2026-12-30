@@ -235,7 +235,7 @@ class E01Texts(unittest.TestCase):
         )
 
     def test_no_numeric_date_in_any_message_text(self):
-        """Décision d'Alex : toutes les dates des messages sont en toutes
+        """Toutes les dates des messages sont en toutes
         lettres, jamais en JJ/MM (fixtures de référence des messages)."""
         numeric = re.compile(r"\b\d{1,2}/\d{1,2}\b")
         seen = []

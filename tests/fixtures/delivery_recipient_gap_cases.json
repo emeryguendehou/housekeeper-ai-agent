@@ -1,5 +1,5 @@
 {
-  "comment": "Cas communs Python (notification_manager.recipient_gap_minutes, planned_send_times) et JS (productionOutboxSender.recipientGapOptions, plannedSendTimes). Ne jamais ajuster un résultat attendu pour faire passer un test : décision d'Alex du 10/12, au moins 10 minutes entre deux messages au même destinataire.",
+  "comment": "Cas communs Python (notification_manager.recipient_gap_minutes, planned_send_times) et JS (productionOutboxSender.recipientGapOptions, plannedSendTimes). Ne jamais ajuster un résultat attendu pour faire passer un test, au moins 10 minutes entre deux messages au même destinataire.",
   "env": [
     {"value": null, "minutes": 10, "invalid": false},
     {"value": "", "minutes": 10, "invalid": false},

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Housekeeper — écart de 10 minutes entre deux messages envoyés au MÊME
-destinataire (décision d'Alex du 10/12).
+destinataire.
 
 - Règle : au moins 10 minutes (réglable, 0 pour désactiver) entre deux
   messages d'une même conversation privée, ou du groupe pris comme un

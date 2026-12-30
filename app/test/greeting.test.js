@@ -1,5 +1,5 @@
 // Salutation et mentions des messages que le bot envoie de sa propre
-// initiative (décision d'Alex du 13/12). Prénoms réels, identifiants
+// initiative. Prénoms fictifs, identifiants
 // entièrement fictifs.
 
 import assert from 'node:assert/strict';

@@ -19,9 +19,9 @@ export const REPLACEMENT_KINDS = Object.freeze([KIND_DEMANDE, KIND_GROUPE, KIND_
 
 // Écart que le transport impose entre deux messages au même destinataire (RECIPIENT_GAP_MINUTES dans
 // productionOutboxSender.js, vérifié par un test). Un message écrit trop près de la fin de la fenêtre d'envoi ne peut
-// plus partir le jour même : il est reporté au lendemain à l'ouverture de la fenêtre (E04, correction du défaut 8).
+// plus partir le jour même : il est reporté au lendemain à l'ouverture de la fenêtre.
 export const ECART_TRANSPORT_MINUTES = 10;
 
 // Dernier jour où le tour peut encore être passé : à cette heure, une recherche restée sans réponse est conclue et
-// celui qui avait demandé est prévenu, ce qui lui laisse la fin de la soirée pour faire son tour (E04, défaut 2).
+// celui qui avait demandé est prévenu, ce qui lui laisse la fin de la soirée pour faire son tour.
 export const HEURE_PREVENIR_DERNIER_JOUR = '18:00';

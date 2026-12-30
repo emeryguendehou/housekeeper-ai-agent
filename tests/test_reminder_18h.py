@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Housekeeper — rappels du grand ménage à partir de 18:00 en semaine
-(décision d'Alex du 10/12).
+Housekeeper — rappels du grand ménage à partir de 18:00 en semaine.
 
 - Les RAPPELS partent à partir de 18:00 du lundi au vendredi, à partir de
   10:00 le samedi et le dimanche. Annonce, présentations et répartitions

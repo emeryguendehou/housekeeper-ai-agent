@@ -139,7 +139,7 @@ const enMinutes = (heure) => Number(heure.slice(0, 2)) * 60 + Number(heure.slice
 // Premier jour et heure où un message peut partir : tout de suite dans la fenêtre d'envoi, sinon à son ouverture, le
 // lendemain après sa fermeture ; jamais un jour de silence des fêtes. L'écart que le transport impose entre deux messages
 // au même destinataire compte : un message écrit trop près de la fermeture serait retenu puis expiré sans être envoyé, il
-// est donc reporté au lendemain à l'ouverture (E04, défaut 8).
+// est donc reporté au lendemain à l'ouverture.
 export function creneau(ctx) {
   let jour = ctx.jour;
   let notBefore;

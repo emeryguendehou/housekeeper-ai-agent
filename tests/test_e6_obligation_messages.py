@@ -59,7 +59,7 @@ CONFIG = rules.load_config()
 STAMP = "2026-12-10T12:00:00+01:00"
 
 # Sept jours, volets du 13 au 19/12 : Bruno, Chris, Alex, Bruno,
-# Chris, Alex, Bruno (décision d'Alex, rotation continue depuis le 30/11).
+# Chris, Alex, Bruno (rotation continue depuis le 30/11).
 HOLDERS_13_19 = ["Bruno", "Chris", "Alex", "Bruno", "Chris", "Alex", "Bruno"]
 
 

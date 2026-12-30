@@ -1,4 +1,4 @@
-// E04, corrections : un test par point corrigé. Points 1 à 9 de l'epic E04 :
+// Absences et remplacements, cas limites :
 //  1. un remplacement annulé (tour couvert, périmé, échangé) annule aussi sa dette et prévient le remplaçant ;
 //  2. tous refusent, même une fois la question posée au groupe : fin tout de suite ; sans réponse : le demandeur est
 //     prévenu le dernier jour accepté à 18 heures ;
@@ -92,10 +92,10 @@ function voletsDuLendemain(db) {
 }
 
 // ============================================================
-// Défaut 1 : un remplacement annulé annule sa dette et prévient le remplaçant
+// Un remplacement annulé annule sa dette et prévient le remplaçant
 // ============================================================
 
-test('défaut 1 : tour couvert par le grand ménage, la dette du remplacement tombe et le remplaçant est prévenu une seule fois', () => {
+test('tour couvert par le grand ménage, la dette du remplacement tombe et le remplaçant est prévenu une seule fois', () => {
   const db = monde();
 
   tourAspirateur(db, 'Alex', JOUR);
@@ -136,7 +136,7 @@ test('défaut 1 : tour couvert par le grand ménage, la dette du remplacement to
   assert.equal(empreinte(db), avant);
 });
 
-test('défaut 1 : la fonction unique est idempotente, rend le tour au demandeur si demandé, et un échange tait le message', () => {
+test('la fonction unique est idempotente, rend le tour au demandeur si demandé, et un échange tait le message', () => {
   const db = monde();
 
   tourAspirateur(db, 'Alex', JOUR);
@@ -162,7 +162,7 @@ test('défaut 1 : la fonction unique est idempotente, rend le tour au demandeur 
   assert.equal(messages(db).length, avant);
 });
 
-test('défaut 1 : contestation d un passage, la dette du remplacement actif reste, ou revient si le remplacé l avait soldée', () => {
+test('contestation d un passage, la dette du remplacement actif reste, ou revient si le remplacé l avait soldée', () => {
   const cas = (qui) => {
     const db = monde();
 
@@ -207,10 +207,10 @@ test('défaut 1 : contestation d un passage, la dette du remplacement actif rest
 });
 
 // ============================================================
-// Défaut 2 : tous refusent, ou aucune réponse
+// Tous refusent, ou aucune réponse
 // ============================================================
 
-test('défaut 2 : tous ont dit non, même dans l étape du groupe, la recherche se termine tout de suite', () => {
+test('tous ont dit non, même dans l étape du groupe, la recherche se termine tout de suite', () => {
   const base = { destinataires: ['Bruno', 'Chris'], jour: DIMANCHE, dernierJour: '2027-01-11', maintenant: 1_000_000, delaiMs: 3_600_000 };
   const groupeEtat = { etat: ETAT_DEMANDE.GROUPE, partieLe: 0 };
 
@@ -237,7 +237,7 @@ test('défaut 2 : tous ont dit non, même dans l étape du groupe, la recherche 
   ]);
 });
 
-test('défaut 2 : sans réponse, le demandeur est prévenu le dernier jour accepté à 18 heures, pas le lendemain', () => {
+test('sans réponse, le demandeur est prévenu le dernier jour accepté à 18 heures, pas le lendemain', () => {
   assert.equal(HEURE_PREVENIR_DERNIER_JOUR, '18:00');
 
   const base = { destinataires: ['Bruno', 'Chris'], dernierJour: '2027-01-11', delaiMs: 3_600_000, heureLimite: '18:00', demande: { etat: ETAT_DEMANDE.GROUPE, partieLe: 0 }, maintenant: 9_999_999_999 };
@@ -268,10 +268,10 @@ test('défaut 2 : sans réponse, le demandeur est prévenu le dernier jour accep
 });
 
 // ============================================================
-// Défaut 3 : un retard ne se dit pas, le groupe n'en entend pas parler
+// Un retard ne se dit pas, le groupe n'en entend pas parler
 // ============================================================
 
-test('défaut 3 : un tour dont le jour est passé dit aujourd hui ou d ici le dernier jour accepté, jamais le jour passé', () => {
+test('un tour dont le jour est passé dit aujourd hui ou d ici le dernier jour accepté, jamais le jour passé', () => {
   assert.equal(quand('2027-01-10', '2027-01-11', '2027-01-11'), 'aujourd\'hui, lundi 11 janvier');
   assert.equal(quand('2027-01-10', '2027-01-11', '2027-01-12'), 'd\'ici le mardi 12 janvier');
   assert.equal(quandCourt('2027-01-10', '2027-01-11', '2027-01-11'), 'aujourd\'hui');
@@ -302,7 +302,7 @@ test('défaut 3 : un tour dont le jour est passé dit aujourd hui ou d ici le de
 });
 
 // ============================================================
-// Défaut 4 : grand ménage à deux présents, un membre revenu sans tâche
+// Grand ménage à deux présents, un membre revenu sans tâche
 // ============================================================
 
 function mondeRevenu() {
@@ -329,7 +329,7 @@ function mondeRevenu() {
   return db;
 }
 
-test('défaut 4 : « vous êtes N » ne compte que ceux qui ont un tour, le revenu reçoit un texte sans « en plus »', () => {
+test('« vous êtes N » ne compte que ceux qui ont un tour, le revenu reçoit un texte sans « en plus »', () => {
   const db = mondeRevenu();
 
   passage(db, DIMANCHE, '10:00');
@@ -356,10 +356,10 @@ test('défaut 4 : « vous êtes N » ne compte que ceux qui ont un tour, le reve
 });
 
 // ============================================================
-// Défaut 5 : le remplaçant devient absent
+// Le remplaçant devient absent
 // ============================================================
 
-test('défaut 5 : le remplaçant déclare une absence, la dette est annulée, le tour revient à celui qui avait demandé et il est prévenu', () => {
+test('le remplaçant déclare une absence, la dette est annulée, le tour revient à celui qui avait demandé et il est prévenu', () => {
   const db = monde({ fonctions: ['declarations', 'remplacants', 'absences', 'volets'] });
   const { jour, demandeur, autres, veille } = voletsDuLendemain(db);
 
@@ -401,7 +401,7 @@ test('défaut 5 : le remplaçant déclare une absence, la dette est annulée, le
   assert.equal(titulaire(db, jour, 'volets'), demandeur);
 });
 
-test('défaut 5 : demandeur et remplaçant absents, c est le mécanisme des absences qui réattribue, pas le remplaçant', () => {
+test('demandeur et remplaçant absents, c est le mécanisme des absences qui réattribue, pas le remplaçant', () => {
   const db = monde({ fonctions: ['declarations', 'remplacants', 'absences', 'volets'] });
   const { jour, demandeur, autres, veille } = voletsDuLendemain(db);
 
@@ -423,7 +423,7 @@ test('défaut 5 : demandeur et remplaçant absents, c est le mécanisme des abse
   assert.deepEqual(corps(db, 'replacement_result', IDENTIFIANT[demandeur]).filter((texte) => /n'est plus disponible/.test(texte)), []);
 });
 
-test('défaut 5 : grand ménage, le remplaçant absent jusqu à l échéance, le tour revient à celui qui avait demandé', () => {
+test('grand ménage, le remplaçant absent jusqu à l échéance, le tour revient à celui qui avait demandé', () => {
   const db = monde({ fonctions: FONCTIONS_GM });
 
   demander(db, 'Alex', JOUR, '11:00', { task: 'bathroom' });
@@ -455,10 +455,10 @@ test('défaut 5 : grand ménage, le remplaçant absent jusqu à l échéance, le
 });
 
 // ============================================================
-// Défaut 6 : une recherche par tour, laquelle quand plusieurs attendent
+// Une recherche par tour, laquelle quand plusieurs attendent
 // ============================================================
 
-test('défaut 6 : une personne peut chercher pour deux tours à la fois, l agent demande laquelle quand la réponse est ambiguë', () => {
+test('une personne peut chercher pour deux tours à la fois, l agent demande laquelle quand la réponse est ambiguë', () => {
   const db = monde({ fonctions: FONCTIONS_GM });
 
   assert.equal(demander(db, 'Bruno', JOUR, '11:00', { task: 'kitchen' }).saved, true);
@@ -490,10 +490,10 @@ test('défaut 6 : une personne peut chercher pour deux tours à la fois, l agent
 });
 
 // ============================================================
-// Défaut 7 : « à un prochain grand ménage »
+// « à un prochain grand ménage »
 // ============================================================
 
-test('défaut 7 : la dette du grand ménage se reprend à un prochain grand ménage, jamais « au prochain »', () => {
+test('la dette du grand ménage se reprend à un prochain grand ménage, jamais « au prochain »', () => {
   const texte = texteDemandeurAccepte({ choisi: 'Bruno', tache: 'bathroom', jourDuTour: '2026-12-31', jourDuMessage: JOUR, origine: 'membre' });
 
   assert.equal(texte, 'Bruno fait la salle de bain à ta place. Tu la reprendras à un prochain grand ménage.');
@@ -502,10 +502,10 @@ test('défaut 7 : la dette du grand ménage se reprend à un prochain grand mén
 });
 
 // ============================================================
-// Défaut 8 : écart du transport et fin de fenêtre
+// Écart du transport et fin de fenêtre
 // ============================================================
 
-test('défaut 8 : un message écrit trop près de la fermeture part le lendemain à l ouverture', () => {
+test('un message écrit trop près de la fermeture part le lendemain à l ouverture', () => {
   // La constante du plan doit rester celle du transport.
   assert.equal(ECART_TRANSPORT_MINUTES, RECIPIENT_GAP_MINUTES);
 
@@ -524,10 +524,10 @@ test('défaut 8 : un message écrit trop près de la fermeture part le lendemain
 });
 
 // ============================================================
-// Défaut 9 : plus de « jusqu à quand » en base, plus d identifiant de conversation dans les clés
+// Plus de « jusqu à quand » en base, plus d identifiant de conversation dans les clés
 // ============================================================
 
-test('défaut 9 : la date jusqu à quand n est pas gardée et les clés ne portent plus l identifiant de la conversation', () => {
+test('la date jusqu à quand n est pas gardée et les clés ne portent plus l identifiant de la conversation', () => {
   const db = monde();
 
   tourAspirateur(db, 'Alex', DIMANCHE);
@@ -553,7 +553,7 @@ test('défaut 9 : la date jusqu à quand n est pas gardée et les clés ne porte
   assert.equal(demandes(db).length, 1);
 });
 
-test('défaut 9 : l effacement des données vide la date jusqu à quand et les clés anciennes qui gardent un identifiant', () => {
+test('l effacement des données vide la date jusqu à quand et les clés anciennes qui gardent un identifiant', () => {
   const db = monde();
 
   db.exec(`

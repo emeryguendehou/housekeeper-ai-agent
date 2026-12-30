@@ -1,5 +1,4 @@
-// P19 : boutons à toucher pour déclarer « c'est fait » (demande d'Alex du
-// 14/12/2026). Des boutons, pas des sondages.
+// Boutons à toucher pour déclarer « c'est fait ». Des boutons, pas des sondages.
 //
 // Voie utilisée : WhatsApp réserve les boutons à son API d'entreprise et
 // Baileys 7.0.2 ne sait pas les envoyer. Le message est donc construit ici

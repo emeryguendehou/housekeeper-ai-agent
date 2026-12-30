@@ -782,7 +782,7 @@ class SwitchTests(Base):
         )
 
     def test_textiles_n_exigent_plus_de_checklist(self):
-        # Décision d'Alex du 10/12 : un simple rappel du samedi, ni règle
+        # Un simple rappel du samedi, ni règle
         # ni checklist. L'interrupteur s'allume sans checklist désignée.
         self.assertIsNone(CONFIG["obligations"]["laundry"]["checklist_ref"])
         dry = self.j("switch", "--name", "laundry.reminders", "--on")
