@@ -227,7 +227,7 @@ test('rejeux : le même message, deux passages de suite, une réponse déjà don
   const bon = outil(db, 'ask_replacement', { task: 'kitchen' }, ctxAt('Bruno', JOUR, '11:10', { messageKey: 'rejeu:2' }));
 
   assert.equal(bon.saved, true);
-  // Une seule recherche à la fois par tour (E04, correction 6), pas par personne.
+  // Une seule recherche à la fois par tour, pas par personne.
   assert.equal(outil(db, 'ask_replacement', { task: 'kitchen' }, ctxAt('Bruno', JOUR, '11:11')).refusal, 'deja_en_cours');
   partir(db, JOUR, '11:12');
 
