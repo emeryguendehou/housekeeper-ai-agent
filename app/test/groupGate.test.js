@@ -53,7 +53,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = process.env.HK_FIXTURES_DIR || join(here, '..', '..', 'tests', 'fixtures');
 const CONFIG_DIR = process.env.HK_CONFIG_DIR || '/app/config';
 const PRODUCTION_SCHEMA = readFileSync(join(FIXTURES, 'production_schema.sql'), 'utf8');
-const CONFIG = loadGateConfig(join(CONFIG_DIR, 'group_gate.json'));
+const LIVREE = loadGateConfig(join(CONFIG_DIR, 'group_gate.json'));
+// Depuis E07 story 7.2 la configuration livrée demande le tri strict. Les essais du filtre d'avant retirent la clé.
+const { followup_scope: PORTEE_LIVREE, ...G4_AVANT } = LIVREE.g4;
+const CONFIG = { ...LIVREE, g4: G4_AVANT };
 
 // Numéros et identifiants fictifs.
 const ALEX = '33600000001@s.whatsapp.net';
@@ -1274,15 +1277,58 @@ describe('parcours de bout en bout dans le groupe', () => {
 // ============================================================
 
 describe('E03 lot 2 B2 : portée de la suite (g4.followup_scope)', () => {
-  test('la configuration livrée ne porte pas la clé : comportement d\'avant', () => {
-    assert.equal(CONFIG.g4.followup_scope, undefined);
-    assert.equal(followupScope(CONFIG), 'tout_retenu');
-    assert.equal(followupScope(null), 'tout_retenu');
-    assert.deepEqual(FOLLOWUP_SCOPES, ['tout_retenu', 'question_ou_citation']);
+  // E07 story 7.2 : le tri plus strict ne doit perdre aucune déclaration.
+  test('variante : une déclaration reste retenue sans question ni suite, dès qu\'un fait est ouvert', () => {
+    const declarations = [
+      'c\'est fait', 'fini', 'j\'ai terminé', 'j\'ai fait la cuisine', 'la poubelle est sortie',
+      'j\'ai vidé le lave-vaisselle', 'les volets c\'est ouvert', 'j\'ai passé l\'aspirateur', 'salon nettoyé'
+    ];
+
+    for (const fait of ['openNeed', 'openCleaningTask', 'openTurnToday']) {
+      for (const text of declarations) {
+        const decision = evaluateGate({
+          type: 'notify', fromMe: false, timestampSeconds: Date.parse(NOW) / 1000, startedAtMs: Date.parse(NOW),
+          duplicate: false, author: { ok: true, member: MEMBERS[1], via: 'phone' },
+          content: { kind: 'text', text, forwarded: false, mentioned: [], quotedId: null, quotedParticipant: null },
+          mentionsBot: false, repliesToBot: false, repliesToRetained: false, followup: false, asked: false,
+          facts: { [fait]: () => true }, counts: { author: 0, group: 0 }
+        }, withVariantScope(CONFIG));
+
+        assert.equal(decision.retained, true, `${text} (${fait})`);
+      }
+    }
   });
 
-  test('la clé est validée : deux valeurs permises, toute autre valeur retombe sur tout_retenu avec un avertissement', () => {
-    for (const value of ['tout_retenu', 'question_ou_citation', undefined]) {
+  test('la configuration livrée demande le tri strict qui garde « annule » ; sans la clé, comportement d\'avant', () => {
+    assert.equal(PORTEE_LIVREE, 'question_ou_citation_et_annule');
+    assert.equal(followupScope(LIVREE), 'question_ou_citation');
+    assert.equal(followupScope(CONFIG), 'tout_retenu');
+    assert.equal(followupScope(null), 'tout_retenu');
+    assert.equal(followupScope({ g4: {} }), 'tout_retenu');
+    assert.deepEqual(FOLLOWUP_SCOPES, ['tout_retenu', 'question_ou_citation', 'question_ou_citation_et_annule']);
+  });
+
+  test('variante : « annule » juste après un message retenu (donc après un ✅) reste retenu', () => {
+    const annuler = (text, followup = true) => evaluateGate({
+      type: 'notify', fromMe: false, timestampSeconds: Date.parse(NOW) / 1000, startedAtMs: Date.parse(NOW),
+      duplicate: false, author: { ok: true, member: MEMBERS[1], via: 'phone' },
+      content: { kind: 'text', text, forwarded: false, mentioned: [], quotedId: null, quotedParticipant: null },
+      mentionsBot: false, repliesToBot: false, repliesToRetained: false, followup, asked: false,
+      facts: { openNeed: () => false, openCleaningTask: () => false, openTurnToday: () => false },
+      counts: { author: 0, group: 0 }
+    }, withVariantScope(CONFIG)).reason;
+
+    for (const text of ['annule', 'Annule', 'annulé', 'annule stp', 'non annuler', 'annulation']) {
+      assert.equal(annuler(text), 'd_followup', text);
+      assert.equal(annuler(text, false), 'g4_no_match', `${text} sans message retenu avant`);
+    }
+
+    assert.equal(annuler('ok merci'), 'g4_no_match');
+    assert.equal(annuler('annulaire'), 'g4_no_match');
+  });
+
+  test('la clé est validée : trois valeurs permises, toute autre valeur retombe sur tout_retenu avec un avertissement', () => {
+    for (const value of ['tout_retenu', 'question_ou_citation', 'question_ou_citation_et_annule', undefined]) {
       const config = structuredClone(CONFIG);
 
       if (value !== undefined) config.g4.followup_scope = value;

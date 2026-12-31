@@ -34,6 +34,10 @@
     "duree_minutes": 30,
     "fenetre_heures": 24
   },
+  "sauvegarde": {
+    "retard_heures": 36,
+    "rattrapage_minutes": 30
+  },
   "regles": {
     "prefixe_cle": "regles:invalide:",
     "delai_minutes": 15,

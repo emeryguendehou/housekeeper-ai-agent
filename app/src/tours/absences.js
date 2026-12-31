@@ -17,12 +17,21 @@
 //  - un tour réattribué dont l'absence a été annulée ou raccourcie revient à son titulaire d'avant, sauf si son
 //    rappel est déjà parti à la personne qui l'a repris : il lui reste (rendreApresAbsence).
 // Les tours de l'aspirateur sont recalculés par l'entretien (annulerLesPrevusPerimes), pas ici.
+//
+// Habitudes (E11) : un jour habituel d'indisponibilité compte ici comme un jour d'absence, sans en être une (la
+// réattribution porte l'identifiant négatif de l'habitude). En rotation au jour, le titulaire d'origine doit alors
+// ce tour à celui qui le prend, sinon l'écart grandirait chaque semaine ; les textiles ne créent aucune dette. Un
+// remplaçant qui a dit oui garde son tour même un jour habituel.
 
-import { prochainTitulaire } from './comptes.js';
+import { absencesPourCalcul, habitudesPourCalcul } from '../absencesFonction.js';
+import { comptes, prochainTitulaire } from './comptes.js';
+import { annulerDetteDuTour, creerDette } from './dettes.js';
+import { lireMembres, lireTours } from './donnees.js';
 import { ETAT, GENRE, ORIGINE } from './etats.js';
+import { tachesDuCycle } from './grandMenage.js';
 import { ajouterJours, ecartJours, estJour } from './jours.js';
 import { FOYER } from './lecture.js';
-import { absentLe, presentsDuCycle } from './presences.js';
+import { absentLe, indisponibilitesHabituelles, presentsDuCycle } from './presences.js';
 import {
   annulerRemplacementDuTour, identifiantMembre, nomMembre, rappelPartiPourTour, reattribuerPourAbsence,
   reattributionsActivesDuTour, remplacementActifDuTour, rendreApresAbsence
@@ -188,14 +197,42 @@ export const DATE_EFFACEE = '0001-01-01';
 const SOURCE_EFFACEE = 'effacée';
 export const PREFIXE_CLE_EFFACEE = 'efface-';
 
+function tableExiste(db, nom) {
+  return db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(nom) !== undefined;
+}
+
+// Membres « mis de côté » (accord.js). Sans la table : personne.
+function misDeCote(db) {
+  if (!tableExiste(db, 'fo_membres')) return new Set();
+
+  return new Set(db.prepare("SELECT member_id FROM fo_membres WHERE foyer_id = ? AND etat = 'mis de côté'")
+    .all(FOYER).map((ligne) => Number(ligne.member_id)));
+}
+
+// L'absence sans fin ouverte par « Mettez-moi de côté » (source « accord »), ou null.
+function absenceDeCote(db, membreId) {
+  if (!suiviExiste(db)) return null;
+
+  return db.prepare(`
+    SELECT a.id FROM fo_absences a JOIN fo_absences_suivi s ON s.absence_id = a.id
+    WHERE a.foyer_id = ? AND a.member_id = ? AND a.source = 'accord' AND a.fin IS NULL AND s.annulee_le IS NULL
+    ORDER BY a.id DESC LIMIT 1
+  `).get(FOYER, membreId)?.id ?? null;
+}
+
+// Celle qu'un effacement garde : tant que la personne est mise de côté, la retirer lui rendrait ses tours.
+function absenceGardee(db, membreId) {
+  return misDeCote(db).has(Number(membreId)) ? absenceDeCote(db, membreId) : null;
+}
+
 export function absencesAEffacer(db, membreId) {
   const table = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'fo_absences'").get();
 
   if (!table) return 0;
 
   return Number(db.prepare(`
-    SELECT COUNT(*) AS n FROM fo_absences WHERE foyer_id = ? AND member_id = ? AND source != ?
-  `).get(FOYER, membreId, SOURCE_EFFACEE).n);
+    SELECT COUNT(*) AS n FROM fo_absences WHERE foyer_id = ? AND member_id = ? AND source != ? AND id != ?
+  `).get(FOYER, membreId, SOURCE_EFFACEE, absenceGardee(db, membreId) ?? 0).n);
 }
 
 export function effacerAbsencesDuMembre(db, { membreId, stamp }) {
@@ -203,9 +240,16 @@ export function effacerAbsencesDuMembre(db, { membreId, stamp }) {
 
   if (!table) return 0;
 
+  const gardee = absenceGardee(db, membreId);
   const lignes = db.prepare(`
-    SELECT id FROM fo_absences WHERE foyer_id = ? AND member_id = ? AND source != ?
-  `).all(FOYER, membreId, SOURCE_EFFACEE);
+    SELECT id FROM fo_absences WHERE foyer_id = ? AND member_id = ? AND source != ? AND id != ?
+  `).all(FOYER, membreId, SOURCE_EFFACEE, gardee ?? 0);
+
+  // L'absence gardée ne porte plus de clé de conversation.
+  if (gardee !== null) {
+    db.prepare('UPDATE fo_absences_suivi SET cle = ? || absence_id WHERE absence_id = ? AND cle != ? || absence_id')
+      .run(PREFIXE_CLE_EFFACEE, gardee, PREFIXE_CLE_EFFACEE);
+  }
 
   for (const { id } of lignes) {
     db.prepare('UPDATE fo_absences SET debut = ?, fin = ?, source = ? WHERE id = ?')
@@ -231,6 +275,103 @@ export function effacerAbsencesDuMembre(db, { membreId, stamp }) {
 }
 
 // ============================================================
+// GRAND MÉNAGE D'UNE PERSONNE MISE DE CÔTÉ
+// ============================================================
+
+// Tours du grand ménage encore ouverts dont le cycle n'est pas passé, avec les dates du cycle.
+function toursFigesOuverts(db, aujourdhui) {
+  if (!tableExiste(db, 'tr_tours') || !tableExiste(db, 'tr_cycles')) return [];
+
+  return db.prepare(`
+    SELECT t.*, c.dimanche, c.echeance FROM tr_tours t JOIN tr_cycles c ON c.id = t.cycle_id
+    WHERE t.foyer_id = ? AND t.genre = ? AND t.etat IN (?, ?) AND c.echeance >= ? ORDER BY c.dimanche, t.id
+  `).all(FOYER, GENRE.GRAND_MENAGE, ETAT.PREVU, ETAT.RAPPELE, aujourdhui);
+}
+
+// Décision B du 31/12 : les tâches non faites des cycles déjà figés d'une personne mise de côté sont redistribuées
+// tout de suite. Elles vont à une personne présente, d'abord sans tâche de cette taille dans le cycle, puis la moins
+// chargée, puis sans cette tâche au cycle d'avant, puis celle qui l'a le moins faite. Sans personne présente, le tour
+// reste tel quel et sera repris au passage suivant. L'événement est une réattribution d'absence : au retour, le tour
+// revient (rendreLeGrandMenageApresRetour). Rejouer ne change rien. regles : null, les tailles sont ignorées.
+export function redistribuerLeGrandMenageMisDeCote(db, { regles, stamp, aujourdhui }) {
+  const resultat = { reattribues: 0, restes: [] };
+  const cote = misDeCote(db);
+  const concernes = cote.size
+    ? toursFigesOuverts(db, aujourdhui).filter((tour) => cote.has(Number(tour.titulaire_id)))
+    : [];
+
+  if (!concernes.length) return resultat;
+
+  const membres = lireMembres(db).membres;
+  const disponibles = membres.filter((nom) => !cote.has(identifiantMembre(db, nom)));
+  const absences = absencesPourCalcul(db);
+
+  for (const ligne of concernes) {
+    const confie = remplacementActifDuTour(db, ligne.id);
+
+    // La personne remplaçait quelqu'un : le tour revient à qui l'avait demandé.
+    if (confie && confie.vers === Number(ligne.titulaire_id)) {
+      const annule = annulerRemplacementDuTour(db, {
+        tourId: ligne.id, stamp, raison: 'remplacant_absent', rendre: true
+      });
+
+      if (annule.rendu && !cote.has(Number(annule.de))) {
+        resultat.reattribues += 1;
+        continue;
+      }
+    }
+
+    const tailles = regles ? tachesDuCycle(regles, ligne.echeance) : null;
+    const memeTaille = tailles
+      ? [tailles.grosses, tailles.petites].find((liste) => liste.includes(ligne.tache)) ?? []
+      : [];
+    const duCycle = db.prepare("SELECT tache, titulaire_id FROM tr_tours WHERE cycle_id = ? AND etat != 'annulé'")
+      .all(ligne.cycle_id);
+    const precedent = db.prepare(`
+      SELECT COALESCE(t.auteur_id, t.titulaire_id) AS qui FROM tr_tours t JOIN tr_cycles c ON c.id = t.cycle_id
+      WHERE t.foyer_id = ? AND t.tache = ? AND c.dimanche < ? AND t.etat != 'annulé' ORDER BY c.dimanche DESC LIMIT 1
+    `).get(FOYER, ligne.tache, ligne.dimanche)?.qui;
+    const faits = comptes({
+      tours: lireTours(db), membres, taches: [ligne.tache], genre: GENRE.GRAND_MENAGE
+    })[ligne.tache];
+    const tachesDe = (nom) => duCycle.filter((t) => Number(t.titulaire_id) === identifiantMembre(db, nom));
+    const enDouble = (nom) => tachesDe(nom).filter((t) => memeTaille.includes(t.tache)).length;
+    const debut = aujourdhui > ligne.dimanche ? aujourdhui : ligne.dimanche;
+    const [choisi] = presentsDuCycle(disponibles, absences, { dimanche: debut, echeance: ligne.echeance }, 'semaine_entiere')
+      .slice()
+      .sort((a, b) => (
+        enDouble(a) - enDouble(b) || tachesDe(a).length - tachesDe(b).length
+        || Number(identifiantMembre(db, a) === precedent) - Number(identifiantMembre(db, b) === precedent)
+        || faits[a] - faits[b] || membres.indexOf(a) - membres.indexOf(b)
+      ));
+    const fait = choisi && reattribuerPourAbsence(db, {
+      tourId: ligne.id, versId: identifiantMembre(db, choisi),
+      absenceId: absenceDeCote(db, Number(ligne.titulaire_id)) ?? 0, stamp
+    });
+
+    if (fait?.fait) resultat.reattribues += 1;
+    else resultat.restes.push({ tache: ligne.tache, jour: ligne.jour });
+  }
+
+  return resultat;
+}
+
+// La personne n'est plus mise de côté : ses tâches redistribuées et pas encore faites lui reviennent, sauf celles dont
+// le rappel est déjà parti à qui les a reprises (même règle que pour une absence annulée). Retourne le nombre rendu.
+export function rendreLeGrandMenageApresRetour(db, { membreId, stamp, aujourdhui }) {
+  let rendus = 0;
+
+  for (const tour of toursFigesOuverts(db, aujourdhui)) {
+    const siennes = reattributionsActivesDuTour(db, tour.id)
+      .some((evenement) => Number(JSON.parse(evenement.motif).de) === Number(membreId));
+
+    if (siennes && rendreApresAbsence(db, { tourId: tour.id, stamp })) rendus += 1;
+  }
+
+  return rendus;
+}
+
+// ============================================================
 // REMISE EN ORDRE DES TOURS OUVERTS
 // ============================================================
 
@@ -246,6 +387,9 @@ export function remettreLesToursEnOrdre(db, { regles, membres, absences, semaine
     WHERE foyer_id = ? AND genre = ? AND origine != ? AND etat IN (?, ?)
     ORDER BY jour, id
   `).all(FOYER, GENRE.QUOTIDIEN, ORIGINE.DECLARATION, ETAT.PREVU, ETAT.RAPPELE);
+  // Planning appris éteint ou sans habitude : la liste est vide et rien ne change.
+  const habituelles = indisponibilitesHabituelles(habitudesPourCalcul(db), ouverts[0]?.jour, ouverts.at(-1)?.jour);
+  const indisponibles = habituelles.length ? [...absences, ...habituelles] : absences;
 
   for (const ligne of ouverts) {
     const mode = valeurAu(regles.tours_quotidien[ligne.tache]?.mode, ligne.jour);
@@ -254,9 +398,9 @@ export function remettreLesToursEnOrdre(db, { regles, membres, absences, semaine
 
     // 1. Une réattribution dont l'absence ne couvre plus ce jour (annulée, raccourcie) est rendue.
     for (const evenement of reattributionsActivesDuTour(db, ligne.id)) {
-      const absence = absences.find((candidate) => candidate.id === Number(JSON.parse(evenement.motif).absence));
+      const cause = Number(JSON.parse(evenement.motif).absence);
 
-      if (!absence || !couvre(absence, ligne.jour)) {
+      if (!indisponibles.some((candidate) => candidate.id === cause && couvre(candidate, ligne.jour))) {
         if (rendreApresAbsence(db, { tourId: ligne.id, stamp: maintenant })) resultat.rendus += 1;
         break;
       }
@@ -265,8 +409,10 @@ export function remettreLesToursEnOrdre(db, { regles, membres, absences, semaine
     // 2. Le titulaire du moment est absent ce jour-là : le tour passe à un présent.
     let tour = db.prepare('SELECT * FROM tr_tours WHERE id = ?').get(ligne.id);
     let titulaire = nomMembre(db, tour.titulaire_id);
+    // Quand habitudes et absences ne laissent personne ce jour-là, les habitudes cèdent.
+    const contre = membres.some((membre) => !absentLe(indisponibles, membre, ligne.jour)) ? indisponibles : absences;
 
-    if (titulaire === null || !absentLe(absences, titulaire, tour.jour)) continue;
+    if (titulaire === null || !absentLe(contre, titulaire, tour.jour)) continue;
 
     // E04 : le titulaire est un remplaçant trouvé par la recherche et il est absent : son remplacement et sa dette sont
     // annulés, le tour revient à celui qui avait demandé (qui en est prévenu et peut demander une nouvelle recherche).
@@ -275,6 +421,8 @@ export function remettreLesToursEnOrdre(db, { regles, membres, absences, semaine
     const confie = remplacementActifDuTour(db, tour.id);
 
     if (confie) {
+      if (!absentLe(absences, titulaire, tour.jour)) continue;
+
       if (Number(tour.titulaire_id) !== confie.vers) {
         resultat.ignores.push({ tache: tour.tache, jour: tour.jour, membre: titulaire, remplacement: true });
         continue;
@@ -291,7 +439,7 @@ export function remettreLesToursEnOrdre(db, { regles, membres, absences, semaine
       tour = db.prepare('SELECT * FROM tr_tours WHERE id = ?').get(ligne.id);
       titulaire = nomMembre(db, tour.titulaire_id);
 
-      if (titulaire === null || !absentLe(absences, titulaire, tour.jour)) continue;
+      if (titulaire === null || !absentLe(contre, titulaire, tour.jour)) continue;
     }
 
     if (rappelPartiPourTour(db, tour)) {
@@ -300,12 +448,13 @@ export function remettreLesToursEnOrdre(db, { regles, membres, absences, semaine
     }
 
     const prevu = prochainTitulaire({
-      regles, tache: tour.tache, jour: tour.jour, membres, absences, cycles: semaines, le: tour.jour
+      regles, tache: tour.tache, jour: tour.jour, membres, absences: contre, cycles: semaines, le: tour.jour
     });
 
-    if (!prevu.titulaire || prevu.titulaire === titulaire || absentLe(absences, prevu.titulaire, tour.jour)) continue;
+    if (!prevu.titulaire || prevu.titulaire === titulaire || absentLe(contre, prevu.titulaire, tour.jour)) continue;
 
-    const absence = absences.find((candidate) => candidate.membre === titulaire && couvre(candidate, tour.jour));
+    // Les absences sont avant les habitudes dans la liste : une vraie absence est citée de préférence.
+    const absence = contre.find((candidate) => candidate.membre === titulaire && couvre(candidate, tour.jour));
     const fait = reattribuerPourAbsence(db, {
       tourId: tour.id, versId: identifiantMembre(db, prevu.titulaire), absenceId: absence.id, stamp: maintenant
     });
@@ -317,9 +466,41 @@ export function remettreLesToursEnOrdre(db, { regles, membres, absences, semaine
     }
   }
 
+  if (habituelles.length) accorderLesDettesDHabitude(db, { ouverts, regles, absences, habituelles, maintenant });
+
   rendreLesToursDuGrandMenageDesRemplacantsAbsents(db, { absences, maintenant, resultat });
 
   return resultat;
+}
+
+// Habitudes (E11), rotation au jour : un tour passé à un autre parce que ce jour est un jour habituel du titulaire
+// d'origine crée sa dette (une seule par tour) ; s'il est vraiment absent, aucune dette.
+function accorderLesDettesDHabitude(db, { ouverts, regles, absences, habituelles, maintenant }) {
+  for (const ligne of ouverts) {
+    if (valeurAu(regles.tours_quotidien[ligne.tache]?.mode, ligne.jour) !== 'rotation_jour') continue;
+
+    const tour = db.prepare('SELECT * FROM tr_tours WHERE id = ?').get(ligne.id);
+    const reattribution = [ETAT.PREVU, ETAT.RAPPELE].includes(tour.etat)
+      ? reattributionsActivesDuTour(db, tour.id).at(-1)
+      : null;
+
+    if (!reattribution) continue;
+
+    const de = Number(JSON.parse(reattribution.motif).de);
+    const nom = nomMembre(db, de);
+
+    if (de === Number(tour.titulaire_id) || absentLe(absences, nom, tour.jour)) {
+      annulerDetteDuTour(db, Number(tour.id), maintenant);
+      continue;
+    }
+
+    if (!absentLe(habituelles, nom, tour.jour)) continue;
+
+    creerDette(db, {
+      tache: tour.tache, remplaceId: de, remplacantId: Number(tour.titulaire_id), tourOrigineId: Number(tour.id),
+      le: maintenant
+    });
+  }
 }
 
 // Grand ménage (E04 T4) : un tour confié à un remplaçant par la recherche dont le remplaçant est absent chaque jour

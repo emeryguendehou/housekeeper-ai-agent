@@ -69,7 +69,9 @@
     ],
     "completion_verbs_note": "Mots entiers, sans tenir compte de la casse, accents respectés (« passé » n'est pas « passe »). Ne compte que s'il existe un signal ouvert ou une tâche du grand ménage ouverte (règle c2).",
     "need_open_hours": 12,
-    "followup_minutes": 10
+    "followup_minutes": 10,
+    "followup_scope": "question_ou_citation_et_annule",
+    "followup_scope_note": "E07 story 7.2, option 2 (31/12). La suite ne vaut qu'après une question de l'agent ou en réponse à un message retenu ; « annule » reste retenu juste après un message retenu. Prend effet au démarrage d'une image qui connaît cette valeur. Retour arrière, retirer les deux clés followup_scope et relancer l'agent."
   },
   "g5": {
     "per_author_per_hour": 20,

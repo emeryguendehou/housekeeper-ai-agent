@@ -102,6 +102,9 @@ const yesNo = (value) => (value === true ? 'oui' : value === false ? 'non' : 'in
 
 // Libellé d'un contrôle que l'on ne connaît pas : lettres, chiffres et tirets bas seulement.
 function unknownLabel(key) {
+  // Contrôle présent seulement quand la sauvegarde est allumée, donc hors de CONTROLS.
+  if (key === 'sauvegarde') return 'Sauvegarde';
+
   return /^[a-z0-9_]{1,40}$/.test(key)
     ? `Contrôle ${key.replaceAll('_', ' ')}`
     : 'Contrôle inconnu';

@@ -11,6 +11,8 @@
 //  - aucun instantané valide : état sans_regles, aucun calcul, alerte à la même clé.
 // Aucun texte d'alerte ne contient de deux-points ; les dates sont en toutes lettres.
 
+import { lectureAvecAncres } from '../foyer.js';
+import { lectureAvecAdoptees } from '../reglesAdoptees.js';
 import { lireRegles } from './regles.js';
 import { jourParis } from './jours.js';
 
@@ -114,9 +116,12 @@ export function texteAlerte({ nom, jour, erreurs, avecInstantane }) {
 // sortie : le transport durable (sortie.envoyer) ; adminChat et adminNom : à qui écrire.
 export async function mettreAJourInstantane({
   db, baseFile, foyerFile, schemaFile, prenoms = [], maintenant = new Date(),
-  sortie = null, adminChat = null, adminNom = null
+  sortie = null, adminChat = null, adminNom = null, env = process.env
 }) {
-  const lecture = lireRegles({ baseFile, foyerFile, schemaFile, prenoms });
+  // Les règles des fichiers, puis les règles adoptées par le foyer (E05 5.4) et les ancres datées (E06).
+  const lecture = lectureAvecAncres(db, lectureAvecAdoptees(
+    db, lireRegles({ baseFile, foyerFile, schemaFile, prenoms }), { schemaFile, env }
+  ));
   const jour = jourParis(maintenant);
 
   if (lecture.ok) {

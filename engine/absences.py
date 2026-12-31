@@ -262,7 +262,7 @@ def lire_membres(db):
         rows = db.execute(
             """
             SELECT m.name FROM fo_membres f JOIN members m ON m.id = f.member_id
-            WHERE f.foyer_id = ? AND f.etat = 'accepté' ORDER BY f.ordre
+            WHERE f.foyer_id = ? AND f.etat IN ('accord demandé', 'accepté', 'refusé', 'mis de côté') ORDER BY f.ordre
             """,
             (FOYER,),
         ).fetchall()

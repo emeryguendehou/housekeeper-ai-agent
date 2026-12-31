@@ -21,6 +21,14 @@ La table hk_conversation_log est créée par `obligations_admin.py migrate`
                         portée et date de chaque ligne supprimée, jamais le
                         texte). Irréversible par conception : `revert` la
                         refuse.
+                        Fonction effacement_complet (éteinte par défaut) : la
+                        même échéance vaut aussi pour les numéros des entrées
+                        techniques privées, la raison des préférences, les
+                        messages privés préparés et les textes de l'agent
+                        proactif (tables ag_*). Les lignes restent, sans
+                        numéro ni texte ; le journal cf_effacements dit combien.
+                        --apply exige alors aussi --sauvegarde <copie de la
+                        base>, vérifiée avant toute écriture.
   auto-purge            la même purge, lancée chaque jour par le scheduler
                         (P10). Ne fait rien tant que l'interrupteur data.purge
                         est éteint ou que rien ne dépasse 365 jours. Aperçu
@@ -39,7 +47,9 @@ Exemples :
 
 import argparse
 import hashlib
+import json
 import re
+import sqlite3
 import sys
 import unicodedata
 
@@ -75,6 +85,8 @@ MAX_STORED_CHARS = 4000
 IMPORT_PREFIX = "imp:"
 SWITCHES = ("memory.week", "memory.search")
 PURGE_SWITCH = "data.purge"
+COMPLETE_SWITCH = "data.complete"
+ERASED = "effacé"
 
 
 # ============================================================
@@ -356,6 +368,153 @@ def command_import(args):
 
 
 # ============================================================
+# PURGE COMPLÈTE (E07 story 7.5, fonction effacement_complet)
+# ============================================================
+#
+# Même périmètre que l'effacement d'un membre (app/src/dataErasure.js), pour ce
+# qui dépasse 12 mois : aucune ligne supprimée, seulement le numéro, la raison
+# ou le texte. Les entrées de groupe gardent leur clé (elle ne porte aucun
+# numéro de personne).
+
+PRIVATE_CHAT = "chat != 'effacé' AND chat NOT LIKE '%@g.us'"
+FINAL_STATUS = "status IN ('sent', 'skipped', 'expired', 'ambiguous')"
+OLD = "julianday({}) < julianday(?)"
+
+# table : (colonne d'identification, colonne de date, condition)
+COMPLETE_ROWS = {
+    "hk_tool_actions": ("action_key", "created_at", "owner_jid != 'effacé'"),
+    "wa_entree": ("message_id", "recu_le",
+                  PRIVATE_CHAT + " AND etat IN ('traité', 'écarté')"),
+    "agent_processed": ("message_key", "created_at",
+                        "(message_key LIKE '%@s.whatsapp.net:%' "
+                        "OR message_key LIKE '%@lid:%')"),
+    "wa_sortie": ("cle", "cree_le",
+                  PRIVATE_CHAT + " AND etat IN ('envoyé', 'expiré', 'ambigu')"),
+    "hk_reminder_preferences": ("id", "created_at", "reason IS NOT NULL"),
+    "ob_delivery": ("delivery_key", "created_at",
+                    f"audience = 'member' AND {FINAL_STATUS} AND body != 'effacé'"),
+    "nm_delivery": ("delivery_key", "created_at",
+                    f"audience = 'member' AND {FINAL_STATUS} AND body != 'effacé'"),
+    "ag_demandes": ("id", "cree_le", "etat != 'ouverte' AND cle != 'efface-' || id"),
+    "ag_reveils": ("id", "cree_le", "etat != 'prévu' AND pourquoi IS NOT NULL"),
+    "ag_decisions": ("id", "cree_le",
+                     "(texte IS NOT NULL OR raison IS NOT NULL "
+                     "OR sujets_json != '[]' OR faits_json != '[]')"),
+}
+
+
+def mark(value):
+    return "efface:" + hashlib.sha256(str(value).encode("utf-8")).hexdigest()[:32]
+
+
+def complete_on(db):
+    return bool(fonctions.load_switches(db).get(COMPLETE_SWITCH, False))
+
+
+def complete_rows(db, cutoff):
+    """{table: [(identifiant, date)]} de ce que la purge complète changerait."""
+
+    found = {}
+
+    for table, (key, stamp, condition) in COMPLETE_ROWS.items():
+        if not table_exists(db, table):
+            continue
+
+        rows = db.execute(
+            f"SELECT {key}, {stamp} FROM {table} "
+            f"WHERE {condition} AND {OLD.format(stamp)} ORDER BY 1",
+            (cutoff,),
+        ).fetchall()
+
+        if rows:
+            found[table] = [(row[0], row[1]) for row in rows]
+
+    return found
+
+
+def complete_apply(db, found):
+    """Applique, dans la transaction en cours. Retourne les lignes du journal :
+    jamais un numéro ni un texte, un identifiant neutre et la date."""
+
+    changes = []
+
+    for table, rows in found.items():
+        key = COMPLETE_ROWS[table][0]
+
+        for value, stamp in rows:
+            where = f"WHERE {key} = ?"
+            shown = value
+
+            if table == "hk_tool_actions":
+                db.execute(f"UPDATE {table} SET owner_jid = ?, result_json = '{{}}' {where}", (ERASED, value))
+            elif table == "wa_entree":
+                shown = mark(value)
+                db.execute(f"UPDATE {table} SET message_id = ?, chat = ? {where}", (shown, ERASED, value))
+            elif table == "agent_processed":
+                shown = mark(value)
+                db.execute(f"UPDATE {table} SET message_key = ? {where}", (shown, value))
+            elif table == "wa_sortie":
+                shown = mark(value)
+                db.execute(f"UPDATE {table} SET cle = ?, chat = ?, contenu_json = NULL {where}",
+                           (shown, ERASED, value))
+            elif table == "hk_reminder_preferences":
+                db.execute(f"UPDATE {table} SET reason = NULL {where}", (value,))
+            elif table in ("ob_delivery", "nm_delivery"):
+                db.execute(f"UPDATE {table} SET body = ? {where}", (ERASED, value))
+
+                if table == "nm_delivery" and table_exists(db, "nm_delivery_variant"):
+                    db.execute("UPDATE nm_delivery_variant SET body = ? WHERE delivery_key = ?",
+                               (ERASED, value))
+            elif table == "ag_demandes":
+                db.execute(f"UPDATE {table} SET texte = NULL, cle = 'efface-' || id {where}", (value,))
+            elif table == "ag_reveils":
+                db.execute(f"UPDATE {table} SET pourquoi = NULL {where}", (value,))
+            else:
+                db.execute(
+                    f"UPDATE {table} SET texte = NULL, raison = NULL, sujets_json = '[]', "
+                    f"faits_json = '[]' {where}", (value,))
+
+            changes.append((table, str(shown), {"date": stamp}, {"purge": "effacé"}))
+
+    return changes
+
+
+def verify_backup(path, original, expected):
+    """Sauvegarde vérifiée : une autre base, saine, qui contient chaque ligne
+    qui va être supprimée ou changée. expected : {table: (colonne, [valeurs])}."""
+
+    if not path:
+        raise Refusal("--apply exige --sauvegarde <copie de la base>.")
+
+    backup = Path(path).expanduser()
+
+    if not backup.is_file():
+        raise Refusal("Sauvegarde introuvable.")
+
+    if backup.samefile(original):
+        raise Refusal("La sauvegarde est la base elle-même, il en faut une copie.")
+
+    try:
+        copy = sqlite3.connect(f"{backup.resolve().as_uri()}?mode=ro", uri=True)
+
+        try:
+            if copy.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                raise Refusal("Sauvegarde abîmée.")
+
+            for table, (column, values) in expected.items():
+                query = f"SELECT 1 FROM {table} WHERE {column} = ?"
+
+                if any(copy.execute(query, (value,)).fetchone() is None for value in values):
+                    raise Refusal("La sauvegarde ne contient pas tout ce qui serait "
+                                  "purgé : refais-la puis relance l'aperçu.")
+        finally:
+            copy.close()
+
+    except sqlite3.Error as error:
+        raise Refusal("Sauvegarde illisible.") from error
+
+
+# ============================================================
 # PURGE-CONVERSATIONS (12 mois)
 # ============================================================
 
@@ -397,6 +556,8 @@ def command_purge(args):
                 )
             ]
 
+        complete = complete_on(db)
+        found = complete_rows(db, cutoff) if complete else {}
         preview = {
             "avant": before.isoformat(),
             "hk_conversation_log": {
@@ -404,15 +565,38 @@ def command_purge(args):
                 "groupe": sum(1 for r in rows if r["scope"] == "group"),
             },
             "agent_turns": len(turns),
-            "nothing_to_do": not rows and not turns,
+            "nothing_to_do": not rows and not turns and not found,
             "_rows": rows,
             "_turns": turns,
+            "_complete": complete,
+            "_found": found,
         }
+        state = {"ids": [r["id"] for r in rows], "turn_ids": [t["id"] for t in turns]}
 
-        return {"ids": [r["id"] for r in rows], "turn_ids": [t["id"] for t in turns]}, preview
+        if complete:
+            preview["purge_complete"] = {table: len(found[table]) for table in found}
+            # Le jeton couvre aussi ces lignes, sans que leur clé sorte d'ici.
+            state["complete"] = {table: [mark(k) for k, _ in found[table]] for table in found}
+
+        return state, preview
 
     def mutate(db, preview, now, op_key):
         changes = []
+        complete = preview["_complete"]
+
+        # La purge automatique (scheduler) n'a pas de sauvegarde à présenter.
+        if complete and not getattr(args, "auto", False):
+            expected = {
+                TABLE: ("id", [row["id"] for row in preview["_rows"]]),
+                "agent_turns": ("id", [turn["id"] for turn in preview["_turns"]]),
+            }
+            expected.update({
+                table: (COMPLETE_ROWS[table][0], [k for k, _ in rows])
+                for table, rows in preview["_found"].items()
+            })
+            verify_backup(args.sauvegarde, args.db.expanduser().resolve(),
+                          {t: v for t, v in expected.items() if v[1]})
+
         # Les lignes purgées sont remplacées par des zéros dans le fichier.
         db.execute("PRAGMA secure_delete=ON")
 
@@ -435,6 +619,19 @@ def command_purge(args):
             db.execute("DELETE FROM agent_turns WHERE id = ? AND created_at < ?",
                        (turn["id"], cutoff))
             changes.append(("agent_turns", str(turn["id"]), turn, None))
+
+        if complete:
+            changes.extend(complete_apply(db, preview["_found"]))
+
+            if table_exists(db, "cf_effacements"):
+                counts = {table: len(rows) for table, rows in preview["_found"].items()}
+                counts[TABLE] = len(preview["_rows"])
+                counts["agent_turns"] = len(preview["_turns"])
+                db.execute(
+                    "INSERT INTO cf_effacements (cle, member_id, demande_par, origine, raison, le, "
+                    "comptes_json) VALUES (?, NULL, NULL, 'purge', ?, ?, ?)",
+                    (f"purge:{op_key}", args.reason.strip(), now, json.dumps(counts, sort_keys=True)),
+                )
 
         return changes
 
@@ -466,7 +663,7 @@ def command_auto(args):
     # Toujours la date réelle moins 365 jours : aucune date n'est reçue ici.
     step = argparse.Namespace(
         db=args.db, today=args.today, before=None, apply=False,
-        confirm=None, reason=None, operation_key=None,
+        confirm=None, reason=None, operation_key=None, sauvegarde=None, auto=True,
     )
     preview = command_purge(step)
 
@@ -514,6 +711,10 @@ def build_parser():
              "jamais plus récent)",
     )
     add_write_options(purge)
+    purge.add_argument(
+        "--sauvegarde", default=None,
+        help="copie de la base, exigée par --apply quand effacement_complet est allumée",
+    )
 
     auto = commands.add_parser("auto-purge")
     auto.add_argument("--apply", action="store_true")

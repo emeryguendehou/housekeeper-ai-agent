@@ -16,8 +16,12 @@
 //
 // Une tâche ouverte dont l'échéance est passée n'est nommée qu'en privé, à la personne qui en est chargée.
 //
+// Fonction tri_sortie : un message d'un membre au groupe que le filtre n'a pas retenu n'entre pas dans le fil, ni au
+// groupe ni dans le fil privé de son auteur (triDuGroupe, conversationMemory.js).
+//
 // Aucune écriture, aucun envoi, aucun journal console.
 
+import { membresRefuses } from '../accord.js';
 import { normalizeJid } from '../groupGate.js';
 import { botMessage } from '../reactionContext.js';
 import {
@@ -26,7 +30,8 @@ import {
   MEMORY_TABLE,
   frenchStamp,
   messageRef,
-  scrubForMemory
+  scrubForMemory,
+  triDuGroupe
 } from '../conversationMemory.js';
 import { listCycles } from '../completionFlow.js';
 import { SUBJECT_LABELS } from '../declarationState.js';
@@ -207,8 +212,11 @@ function entreesMemoire(db, { isGroup, memberId, fromMs, nowMs, excludeRef }) {
     new Date(nowMs).toISOString(),
     excludeRef ?? ''
   );
+  const tri = triDuGroupe(db);
 
-  return rows.map((row) => {
+  const refuses = membresRefuses(db);
+
+  return (tri ? rows.filter(tri) : rows).filter((row) => !refuses.has(row.author_member_id)).map((row) => {
     const ref = String(row.msg_ref ?? '');
     let genre = row.author_member_id === null ? 'réponse' : 'reçu';
 

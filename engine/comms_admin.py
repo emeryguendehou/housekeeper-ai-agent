@@ -60,6 +60,8 @@ from admin_ops import (  # noqa: E402
     today_paris,
 )
 from reminder_policy import load_private_jids  # noqa: E402
+from obligation_texts import of_name  # noqa: E402
+import foyer  # noqa: E402
 
 
 ROOT = ENGINE_DIR.parent
@@ -802,23 +804,24 @@ def command_identity_status(args):
             ),
             "unmatched_count": sum(1 for j in env_jids if j not in by_jid),
         }
+        operateur = foyer.administratrice(db, OPERATOR_NAME)
         alex_jid = next(
             (
                 m["whatsapp_id"] for m in members
-                if m["name"] == OPERATOR_NAME and m["whatsapp_id"]
+                if m["name"] == operateur and m["whatsapp_id"]
             ),
             None,
         )
 
         # Vrai seulement si la variable contient exactement le numéro
-        # importé pour Alex ; None si ce numéro n'est pas encore importé.
+        # importé pour la personne qui administre ; None si ce numéro n'est pas encore importé.
         env_info["corresponds_to_alex"] = (
             None if alex_jid is None else env_jids == [alex_jid]
         )
 
         if alex_jid is None:
             env_info["note"] = (
-                "Numéro d'Alex non importé : comparaison possible "
+                f"Numéro {of_name(operateur)} non importé : comparaison possible "
                 "avec le fichier d'identités (file_check)."
             )
 
@@ -841,7 +844,7 @@ def command_identity_status(args):
                 file_check["members"] = {
                     name: mask(jid) for name, jid in sorted(wanted.items())
                 }
-                alex_jid = wanted.get(OPERATOR_NAME)
+                alex_jid = wanted.get(operateur)
                 file_check["env_matches_alex_in_file"] = (
                     None if alex_jid is None
                     else (len(env_jids) == 1 and env_jids[0] == alex_jid)

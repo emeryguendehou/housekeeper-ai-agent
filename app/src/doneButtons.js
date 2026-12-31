@@ -22,10 +22,17 @@ import { join } from 'node:path';
 import { buttonChoices } from './reactionDone.js';
 import { loadSwitches } from './obligations.js';
 import { fonctionEteinte } from './fonctions.js';
+import { nomAdministratrice } from './foyer.js';
 
 export const BUTTONS_DONE_SWITCH = 'buttons.done';
 export const DONE_PREFIX = 'hk:done:';
 export const TEST_PREFIX = 'hk:test:';
+// E10 story 10.1 : réponses « Oui » et « J'ai oublié » à la question de vérification.
+export const VERIF_PREFIX = 'hk:verif:';
+// E07 story 7.3 : « J'accepte », « Je refuse », « Mettez-moi de côté ».
+export const ACCORD_PREFIX = 'hk:accord:';
+// E06 6.4 et 6.5 : réponses de l'administratrice sur la date de début, une arrivée ou un départ (mouvementsMembres.js).
+export const FOYER_PREFIX = 'hk:foyer:';
 export const MAX_BUTTONS = 10;
 
 export const BUTTON_LABELS = Object.freeze({
@@ -217,7 +224,7 @@ export function extractButtonTap(message) {
     return null;
   }
 
-  if (typeof id !== 'string' || !(id.startsWith(DONE_PREFIX) || id.startsWith(TEST_PREFIX))) {
+  if (typeof id !== 'string' || ![DONE_PREFIX, TEST_PREFIX, VERIF_PREFIX, ACCORD_PREFIX, FOYER_PREFIX].some((debut) => id.startsWith(debut))) {
     return null;
   }
 
@@ -242,6 +249,8 @@ export const TEST_RESULT = 'button_test.result.json';
 export const TEST_MAX_AGE_MS = 2 * 60 * 1000;
 export const TEST_TEXT = 'Bonjour Alex.\n' +
   'Essai des boutons de Housekeeper. Touche un des deux boutons, rien ne sera déclaré.';
+// E06 6.2 : l'essai va à l'administratrice du foyer ; sans ligne fo_foyer, TEST_MEMBER et TEST_TEXT à l'identique.
+export const texteEssai = (nom) => TEST_TEXT.replace(TEST_MEMBER, () => nom);
 export const TEST_BUTTONS = Object.freeze([
   Object.freeze({ id: `${TEST_PREFIX}un`, label: 'Essai bouton un' }),
   Object.freeze({ id: `${TEST_PREFIX}deux`, label: 'Essai bouton deux' })
@@ -282,14 +291,15 @@ export function createButtonTestRunner({
     }
 
     try {
+      const nom = nomAdministratrice(db, TEST_MEMBER);
       const rows = db.prepare(`
         SELECT m.whatsapp_id FROM members AS m
         JOIN hk_member_identity AS i ON i.member_id = m.id
         WHERE m.name = ? AND m.active = 1 AND i.status = 'verified'
-      `).all(TEST_MEMBER);
+      `).all(nom);
 
       return rows.length === 1 && PHONE_JID.test(rows[0].whatsapp_id || '')
-        ? rows[0].whatsapp_id
+        ? { jid: rows[0].whatsapp_id, nom }
         : null;
     } finally {
       db.close();
@@ -331,15 +341,15 @@ export function createButtonTestRunner({
         return 'refused_stale';
       }
 
-      const jid = await memberJid();
+      const cible = await memberJid();
 
-      if (!jid) {
+      if (!cible) {
         report('refused_identity');
         return 'refused_identity';
       }
 
       try {
-        await send(jid, { text: TEST_TEXT, doneButtons: [...TEST_BUTTONS] });
+        await send(cible.jid, { text: texteEssai(cible.nom), doneButtons: [...TEST_BUTTONS] });
       } catch (error) {
         report('error', { error: error?.name || 'Error' });
         return 'error';

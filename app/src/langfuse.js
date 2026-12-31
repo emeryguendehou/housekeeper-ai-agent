@@ -141,15 +141,19 @@ export function masquer(texte) {
     .replace(/\+?\d{9,}/g, '[numéro]');
 }
 
-// Texte d'un tour : en groupe, le bloc de la mémoire des 7 derniers jours et la ligne qui nomme l'auteur sont
-// retirés. Retourne le texte nettoyé et tronqué à max caractères.
+// En-têtes du bloc d'historique d'un groupe : mémoire des 7 jours (conversationMemory.js) et fil unifié
+// (noyau/fil.js).
+const HISTORIQUES_GROUPE = ['Messages du groupe des ', 'Fil du groupe sur les '];
+
+// Texte d'un tour : en groupe, le bloc d'historique et la ligne qui nomme l'auteur sont retirés (INV-1, Q2 et Q6).
+// Retourne le texte nettoyé et tronqué à max caractères.
 export function nettoyerTexte(texte, { groupe = false, max = DEFAUTS.max_chars } = {}) {
   let valeur = String(texte);
 
   if (groupe) {
     valeur = valeur
       .split('\n\n')
-      .filter((bloc) => !bloc.startsWith('Messages du groupe des '))
+      .filter((bloc) => !HISTORIQUES_GROUPE.some((entete) => bloc.startsWith(entete)))
       .join('\n\n')
       .split('\n')
       .filter((ligne) => !ligne.startsWith('L\'auteur identifié par l\'application est '))

@@ -244,6 +244,102 @@
       "libelle": "l'agent réfléchit à quand écrire",
       "anciens": ["agent.proactive"],
       "variables": {}
+    },
+    {
+      "nom": "tri_sortie",
+      "libelle": "messages écartés gardés hors de l’IA",
+      "anciens": ["privacy.group_filter"],
+      "variables": {}
+    },
+    {
+      "nom": "mesures_tri",
+      "libelle": "mesures du tri du groupe",
+      "anciens": ["gate.measure"],
+      "variables": {}
+    },
+    {
+      "nom": "accord",
+      "libelle": "accord par boutons",
+      "anciens": ["consent.buttons"],
+      "variables": {}
+    },
+    {
+      "nom": "garde_consignes",
+      "libelle": "protection des consignes",
+      "anciens": ["prompt.guard"],
+      "variables": {}
+    },
+    {
+      "nom": "effacement_complet",
+      "libelle": "effacement et purge complets",
+      "anciens": ["data.complete"],
+      "variables": {}
+    },
+    {
+      "nom": "briques",
+      "libelle": "briques connectées",
+      "anciens": ["bricks.gate"],
+      "variables": {}
+    },
+    {
+      "nom": "verification",
+      "libelle": "question après une tâche faite",
+      "anciens": ["done.check"],
+      "variables": {}
+    },
+    {
+      "nom": "regles_visibles",
+      "libelle": "règles visibles avec leur raison",
+      "anciens": ["rules.show"],
+      "variables": {}
+    },
+    {
+      "nom": "regles_source_unique",
+      "libelle": "règles écrites une seule fois",
+      "anciens": ["rules.single_source"],
+      "variables": {}
+    },
+    {
+      "nom": "regles_adoptees",
+      "libelle": "règles adoptées appliquées",
+      "anciens": ["rules.adopted"],
+      "variables": {}
+    },
+    {
+      "nom": "accueil_foyer",
+      "libelle": "accueil d’un nouveau foyer",
+      "anciens": ["household.welcome"],
+      "variables": {}
+    },
+    {
+      "nom": "arrivees_departs",
+      "libelle": "arrivées et départs",
+      "anciens": ["household.members"],
+      "variables": {}
+    },
+    {
+      "nom": "planning_appris",
+      "libelle": "planning appris",
+      "anciens": ["planning.learned"],
+      "variables": {}
+    },
+    {
+      "nom": "remplacants_autre_date",
+      "libelle": "autre date quand personne ne peut",
+      "anciens": ["replacement.other_day"],
+      "variables": {}
+    },
+    {
+      "nom": "etat_direct",
+      "libelle": "état envoyé sans l’IA",
+      "anciens": ["report.direct"],
+      "variables": {}
+    },
+    {
+      "nom": "planning_questions",
+      "libelle": "questions sur le planning",
+      "anciens": ["planning.questions"],
+      "variables": {}
     }
   ]
 }

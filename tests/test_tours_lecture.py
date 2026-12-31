@@ -240,7 +240,6 @@ class SansBasculeTests(Base):
     def test_chaque_connexion_de_lecteur_est_inchangee(self):
         import admin_ops
         import notification_manager as nm
-        import scheduler
         import task_generator
         import task_manager
 
@@ -250,7 +249,6 @@ class SansBasculeTests(Base):
             admin_ops.connect_write(self.path),
             nm.connect_read_only(self.path),
             nm.connect(self.path),
-            scheduler.connect(self.path),
             task_generator.connect(self.path),
             task_manager.connect(self.path),
         ]
@@ -261,13 +259,6 @@ class SansBasculeTests(Base):
             db.close()
 
         self.assertEqual(empreinte(self.path), avant)
-
-    def test_scheduler_garde_les_cles_etrangeres(self):
-        import scheduler
-
-        db = scheduler.connect(self.path)
-        self.assertEqual(db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
-        db.close()
 
     def test_aucun_refus_sans_bascule(self):
         db = sqlite3.connect(self.path)
@@ -523,7 +514,6 @@ class LecteursTests(Base):
     def test_chaque_connexion_est_rebranchee(self):
         import admin_ops
         import notification_manager as nm
-        import scheduler
         import task_generator
         import task_manager
 
@@ -533,7 +523,6 @@ class LecteursTests(Base):
             "admin_ops.connect_write": admin_ops.connect_write(self.path),
             "notification_manager.connect_read_only": nm.connect_read_only(self.path),
             "notification_manager.connect": nm.connect(self.path),
-            "scheduler.connect": scheduler.connect(self.path),
             "task_generator.connect": task_generator.connect(self.path),
             "task_manager.connect": task_manager.connect(self.path),
         }
@@ -550,7 +539,6 @@ class LecteursTests(Base):
 
         db = sqlite3.connect(self.path)
         db.execute("CREATE TABLE nm_outbox (id INTEGER PRIMARY KEY)")
-        db.execute("CREATE TABLE sch_daily_actions (action_key TEXT PRIMARY KEY)")
         db.commit()
         db.close()
 
@@ -567,44 +555,6 @@ class LecteursTests(Base):
                 db.execute("INSERT INTO members (id, name) VALUES (9, 'Test')")
 
             db.close()
-
-    def test_scheduler_ecrit_ses_actions_sans_cle_etrangere(self):
-        import scheduler
-
-        db = scheduler.connect(self.path)
-        self.assertEqual(db.execute("PRAGMA foreign_keys").fetchone()[0], 0)
-        scheduler.prepare(db)
-
-        # Dimanche 27/12 : une annonce collective ; lundi 28/12 : six rappels individuels
-        # (tâches du cycle 27/12, absentes de l'ancienne table tm_tasks).
-        dimanche = scheduler.reconcile(db, date(2026, 12, 27), "every2", True)
-        self.assertEqual(dimanche["created"], 1)
-        lundi = scheduler.reconcile(db, date(2026, 12, 28), "every2", True)
-        self.assertEqual(lundi["created"], 6)
-
-        file = scheduler.queue(db, date(2026, 12, 28))
-        self.assertEqual(
-            sorted(a["task_id"] for a in file),
-            sorted(f"cleaning:2026-12-27:{t}" for t in
-                   ("bathroom", "common", "kitchen", "mop", "toilets", "vacuum_deep")),
-        )
-        self.assertEqual(sorted({a["assigned_to"] for a in file}), ["Alex", "Bruno", "Chris"])
-        db.close()
-
-    def test_sans_cle_etrangere_desactivee_l_ecriture_echouerait(self):
-        # Preuve que la désactivation est nécessaire : l'ancienne table n'a pas le tour.
-        db = sqlite3.connect(self.path)
-        db.execute("PRAGMA foreign_keys=ON")
-        tl.rebrancher(db)
-        import scheduler
-        scheduler.prepare(db)
-
-        with self.assertRaises(sqlite3.IntegrityError):
-            db.execute(
-                "INSERT INTO sch_daily_actions (action_key, task_id, action_kind, action_day, target_day, "
-                "created_at, updated_at) VALUES ('k', 'cleaning:2026-12-27:mop', 'cleaning_reminder', "
-                "'2026-12-28', '2027-01-02', 'a', 'a')"
-            )
 
     def test_cleaning_outcomes_et_echeance_avancee(self):
         import cleaning_outcomes
@@ -821,7 +771,7 @@ class RefusTests(Base):
 
 class OrchestrateurTests(Base):
 
-    def test_apres_bascule_ni_gel_ni_generation_et_scheduler_actif(self):
+    def test_apres_bascule_ni_gel_ni_generation_ni_ancienne_chaine(self):
         orchestrator = ENGINE / "orchestrator.py"
         resultat = lancer(orchestrator, self.path, "run-once", "--on", "2026-12-27")
         self.assertEqual(resultat.returncode, 0, resultat.stderr[-500:])
@@ -831,27 +781,28 @@ class OrchestrateurTests(Base):
         self.assertEqual(bilan["variants_freeze"]["status"], "skipped")
         self.assertEqual(bilan["generator"]["status"], "skipped")
         self.assertIn("Bascule des tours faite", resultat.stderr)
-        # Le scheduler lit le nouveau moteur : une annonce collective ce dimanche.
-        self.assertEqual(bilan["scheduler"]["created"], 1)
-        self.assertTrue(bilan["scheduler"]["dry_run"])
+        # L'ancienne chaîne de rappels n'est plus lancée (E02 story 2.9).
+        self.assertNotIn("scheduler", bilan)
         self.assertEqual(bilan["messages_sent"], 0)
-        # Simulation : aucune ligne n'a changé, hors la création idempotente de sch_daily_actions.
+        # Simulation : aucune ligne n'a changé et la table de l'ancienne chaîne n'est plus créée.
         db = sqlite3.connect(self.path)
-        self.assertEqual(db.execute("SELECT COUNT(*) FROM sch_daily_actions").fetchone()[0], 0)
+        self.assertEqual(db.execute(
+            "SELECT COUNT(*) FROM sqlite_master WHERE name = 'sch_daily_actions'").fetchone()[0], 0)
         self.assertEqual(db.execute("SELECT COUNT(*) FROM tr_tours").fetchone()[0], 18)
         self.assertEqual(db.execute("SELECT COUNT(*) FROM main.tm_tasks").fetchone()[0], 1)
         db.close()
 
-    def test_apply_apres_bascule_ecrit_seulement_les_actions(self):
+    def test_apply_apres_bascule_n_ecrit_rien(self):
         orchestrator = ENGINE / "orchestrator.py"
         resultat = lancer(orchestrator, self.path, "run-once", "--on", "2026-12-28", "--apply")
         self.assertEqual(resultat.returncode, 0, resultat.stderr[-500:])
         bilan = json.loads(resultat.stdout)
         self.assertEqual(bilan["generator"]["status"], "skipped")
-        self.assertEqual(bilan["scheduler"]["created"], 6)
+        self.assertNotIn("scheduler", bilan)
 
         db = sqlite3.connect(self.path)
-        self.assertEqual(db.execute("SELECT COUNT(*) FROM sch_daily_actions").fetchone()[0], 6)
+        self.assertEqual(db.execute(
+            "SELECT COUNT(*) FROM sqlite_master WHERE name = 'sch_daily_actions'").fetchone()[0], 0)
         self.assertEqual(db.execute("SELECT COUNT(*) FROM main.tm_tasks").fetchone()[0], 1)
         self.assertEqual(db.execute("SELECT COUNT(*) FROM tr_tours").fetchone()[0], 18)
         self.assertEqual(db.execute("SELECT COUNT(*) FROM tr_evenements").fetchone()[0], 14)

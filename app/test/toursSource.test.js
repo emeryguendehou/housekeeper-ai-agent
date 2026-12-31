@@ -16,7 +16,7 @@ const FICHIERS = [
 // Story 1.3 : modules d'écriture de la bascule. Ils écrivent dans les tables neuves du journal et
 // des dettes (service.js, dettes.js) ; l'import et le retour arrière (importBascule.js) écrivent
 // aussi, et seulement là, les anciennes tables du retour, gardés par leurs propres épreuves
-// (toursBascule.test.js). service.js nomme les tâches de la règle compte_aussi (double compte).
+// (toursBascule.test.js).
 const ECRITURES_BASCULE = {
   'service.js': ['tr_evenements', 'tr_dettes'],
   'dettes.js': ['tr_dettes'],
@@ -28,7 +28,10 @@ const ECRITURES_BASCULE = {
   'importBascule.js': null
 };
 const nomDe = (fichier) => fichier.split('/').pop();
-const TACHES_REGLE_BASCULE = ['service.js'];
+// R3 (E01-REQ-21) : aucun module des tours ne nomme une tâche du grand ménage. Les tours du quotidien ne sont nommés
+// que là où une clé en a besoin : la table des anciens noms (lecture.js), les clés des messages (service.js), les
+// requêtes sur les volets et l'aspirateur (lecture.js, service.js), l'import de la bascule et l'essai à blanc.
+const NOMMENT_LE_QUOTIDIEN = ['lecture.js', 'service.js', 'importBascule.js', 'toursABlanc.js'];
 
 // Commentaires retirés : seuls les littéraux du code comptent.
 function code(fichier) {
@@ -53,8 +56,10 @@ test('aucune date de règle ni aucun rythme écrit en dur dans le code des tours
 
     assert.doesNotMatch(source, /2026-12-13|2026-11-29|2026-11-30|2026-12-12/, fichier);
     assert.doesNotMatch(source, /\b14\b/, fichier);
-    if (!TACHES_REGLE_BASCULE.includes(nomDe(fichier))) {
-      assert.doesNotMatch(source, /['"`](?:bathroom|kitchen|common|toilets|vacuum_deep|mop)['"`]/, fichier);
+    assert.doesNotMatch(source, /['"`](?:bathroom|kitchen|common|toilets|vacuum_deep|mop)['"`]/, fichier);
+
+    if (!NOMMENT_LE_QUOTIDIEN.includes(nomDe(fichier))) {
+      assert.doesNotMatch(source, /['"`](?:aspirateur|volets|textiles|poubelles|lave_vaisselle)['"`]/, fichier);
     }
   }
 });

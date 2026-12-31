@@ -109,11 +109,19 @@ export const DIRECT_REASONS = Object.freeze(['a_mention', 'b_reply_bot']);
 //  - absente ou tout_retenu : comportement d'avant (tout message retenu ouvre une suite de followup_minutes) ;
 //  - question_ou_citation : la suite ne vaut qu'après une question de l'agent à cet auteur, ou pour une réponse à un
 //    message retenu ; dans cette variante seulement, la règle c2 compte aussi un tour du jour de l'auteur.
-// Éteinte tant que la clé n'est pas posée dans config/group_gate.json (à valider avant de l'allumer).
-export const FOLLOWUP_SCOPES = Object.freeze(['tout_retenu', 'question_ou_citation']);
+// Éteinte tant que la clé n'est pas posée dans config/group_gate.json.
+// E07 story 7.2, option 2 (décision du 31/12) : la variante retient aussi « annule » écrit dans les minutes qui suivent
+// un message retenu de la même personne, donc juste après un ✅. La valeur question_ou_citation_et_annule la demande ;
+// une image d'avant ne la connaît pas et garde son comportement, jamais le tri strict sans cette règle.
+export const FOLLOWUP_SCOPES = Object.freeze([
+  'tout_retenu', 'question_ou_citation', 'question_ou_citation_et_annule'
+]);
+const ANNULATION = /(^|[^a-z])annul(e|es|er|ez|ee|ees|ation)?($|[^a-z])/;
 
 export function followupScope(config) {
-  return config?.g4?.followup_scope === 'question_ou_citation' ? 'question_ou_citation' : 'tout_retenu';
+  return String(config?.g4?.followup_scope).startsWith('question_ou_citation') &&
+    FOLLOWUP_SCOPES.includes(config.g4.followup_scope)
+    ? 'question_ou_citation' : 'tout_retenu';
 }
 
 // Copie de la configuration avec la variante, pour mesurer ce qu'elle aurait décidé (mesures_tri).
@@ -562,7 +570,8 @@ export function evaluateGate(input, config) {
   ) {
     reason = 'c2_completion';
   } else if (
-    (variant ? input.asked === true : input.followup === true) || input.repliesToRetained === true
+    (variant ? input.asked === true : input.followup === true) || input.repliesToRetained === true ||
+    (variant && input.followup === true && ANNULATION.test(foldText(text)))
   ) {
     reason = 'd_followup';
   }

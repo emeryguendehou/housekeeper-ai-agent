@@ -26,6 +26,7 @@
 import { GREETING_EVERYONE, privateText } from './greeting.js';
 import { interrupteurs } from './fonctions.js';
 import { introRequired } from './memberIntro.js';
+import { nomAdministratrice } from './foyer.js';
 
 export const FONCTION_REGROUPEMENT = 'regroupement';
 export const INTERRUPTEUR_REGROUPEMENT = 'messages.regroupement';
@@ -259,7 +260,7 @@ function membresSansPresentation(db, jour) {
       SELECT i.member_id, m.name, i.intro_sent_at FROM hk_member_identity AS i
       LEFT JOIN members AS m ON m.id = i.member_id
     `).all()) {
-      if (typeof name === 'string' ? introRequired({ name, intro_sent_at: envoyee }) : !envoyee) sans.add(id);
+      if (typeof name === 'string' ? introRequired({ name, intro_sent_at: envoyee }, { administratrice: nomAdministratrice(db) }) : !envoyee) sans.add(id);
     }
 
     if (tablePresente(db, TABLE_NM)) {

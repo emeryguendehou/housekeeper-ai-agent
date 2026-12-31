@@ -1,4 +1,5 @@
 
+import { tachesParTaille } from './reglesFoyer.js';
 import { basculeActive } from './tours/lecture.js';
 import { signalerPasMonTour } from './tours/signalement.js';
 import { createHash } from 'node:crypto';
@@ -65,6 +66,9 @@ import {
   remplacementsPourLaPersonne
 } from './remplacementsOutils.js';
 import {
+  PLANNING_TOOL_NAMES, planningFeatures, planningPourLaPersonne, planningTool, planningToolDeclarations
+} from './planningOutils.js';
+import {
   loadHandbook,
   topicList,
   topicResult
@@ -106,6 +110,8 @@ import {
   validateRecordArgs
 } from './decisions.js';
 import { REPORT_TOOL, systemReportTool } from './systemReport.js';
+import { DECLARATION_REGLES, OUTIL_REGLES, outilRegles, reglesDisponibles } from './reglesOutils.js';
+import { REFUS_ANNULATION, demandeAnnulation, questionOuverte } from './verification.js';
 
 // ============================================================
 // OUTILS MÉTIER HOUSEKEEPER — V1
@@ -152,6 +158,12 @@ export function cleaningLabel(code, due = null) {
 
 export const HEAVY_TASKS = Object.freeze(['bathroom', 'kitchen', 'common']);
 export const LIGHT_TASKS = Object.freeze(['toilets', 'vacuum_deep', 'mop']);
+
+// Grosses et petites tâches : celles des règles du foyer (fonction regles_source_unique), sinon les deux listes
+// ci-dessus.
+function listesParTaille(db, jour) {
+  return tachesParTaille(jour, db) ?? { grosses: HEAVY_TASKS, petites: LIGHT_TASKS };
+}
 
 const TASKS = {
   shutters: 'Ouvrir les volets.',
@@ -385,6 +397,10 @@ export function obligationFeatures(db) {
 
   if (write.reactions) features.reactions = true;
 
+  // E05 story 5.1 : règles visibles. La clé n'existe que si la fonction « regles_visibles » est allumée et qu'un
+  // instantané des règles est lisible : sinon l'objet reste inchangé.
+  if (reglesDisponibles(db)) features.regles = true;
+
   // E04 T1 : absences. La clé n'existe que si la bascule est active et la fonction « absences » allumée, de sorte
   // que l'objet reste inchangé sinon.
   if (absencesActives(db)) {
@@ -404,6 +420,11 @@ export function obligationFeatures(db) {
   const remplacants = remplacantsFeatures(db, parisDay(new Date()));
 
   if (remplacants) features.remplacants = remplacants;
+
+  // E11 : jours habituels. La clé n'existe que si le planning appris s'applique.
+  const planning = planningFeatures(db);
+
+  if (planning) features.planning = planning;
 
   // F6 : mémoire des décisions. La clé n'existe que si decisions.notes est
   // allumé (et les tables présentes) : tout éteint, l'objet est inchangé.
@@ -658,7 +679,12 @@ export function obligationToolDeclarations(features) {
   if (features?.prochainsRappels === true) declarations.push(upcomingToolDeclaration());
 
   // E04 T3 : recherche d'un remplaçant (seulement si features.remplacants).
-  if (features?.remplacants) declarations.push(...remplacementToolDeclarations(features.remplacants.taches, features.remplacants.grandMenage ?? null));
+  if (features?.remplacants) declarations.push(...remplacementToolDeclarations(features.remplacants.taches, features.remplacants.grandMenage ?? null, features.remplacants.autreDate === true));
+
+  // E11 : jours habituels (seulement si features.planning).
+  if (features?.planning) declarations.push(...planningToolDeclarations(features.planning.questions));
+
+  if (features?.regles === true) declarations.push(DECLARATION_REGLES);
 
   return declarations;
 }
@@ -949,7 +975,8 @@ function requesterOverdue(db, context, today, shownSunday) {
   const late = [];
 
   if (previous && previous.sunday !== shownSunday) {
-    const order = [...HEAVY_TASKS, ...LIGHT_TASKS];
+    const tailles = listesParTaille(db, previous.sunday);
+    const order = [...tailles.grosses, ...tailles.petites];
     const own = previous.tasks
       .filter((t) => t.assigned_to === requester)
       .sort((a, b) => order.indexOf(a.task_code) - order.indexOf(b.task_code));
@@ -1052,7 +1079,8 @@ function cleaningTasks(db, context, now = new Date()) {
     };
   }
 
-  const order = [...HEAVY_TASKS, ...LIGHT_TASKS];
+  const tailles = listesParTaille(db, cycle.sunday);
+  const order = [...tailles.grosses, ...tailles.petites];
 
   const tasks = [...cycle.tasks].sort(
     (a, b) => order.indexOf(a.task_code) - order.indexOf(b.task_code)
@@ -1104,9 +1132,9 @@ function cleaningTasks(db, context, now = new Date()) {
         cleaningLabel(row.task_code, cycle.due) ||
         TASKS[row.task_code] ||
         'Tâche non décrite.',
-      categorie: HEAVY_TASKS.includes(row.task_code)
+      categorie: tailles.grosses.includes(row.task_code)
         ? 'grosse tâche'
-        : LIGHT_TASKS.includes(row.task_code)
+        : tailles.petites.includes(row.task_code)
           ? 'petite tâche'
           : 'autre',
       responsable: row.assigned_to ?? 'Non attribuée',
@@ -1518,12 +1546,14 @@ function householdTurns(db, args, context, now = new Date()) {
   // E04 T3 : recherches de remplaçant qui concernent la personne. La clé n'existe que si la fonction est allumée
   // et s'il y en a une ; sinon la réponse reste celle d'avant.
   const remplacements = remplacementsPourLaPersonne(db, context);
+  const planningNote = planningPourLaPersonne(db, context);
 
   return {
     jour: frenchDate(today),
     demandeur: requester,
     obligations,
     ...(remplacements ? { recherches_de_remplacant: remplacements } : {}),
+    ...(planningNote ? { jours_habituels: planningNote } : {}),
     regle:
       'Lecture seule. Ne donne jamais le retard d’une autre personne et n’invente aucun tour.'
   };
@@ -1818,6 +1848,15 @@ function cancelDeclarationTool(db, name, args, context) {
     };
   }
 
+  // E10 story 10.1 : tant qu'une question de vérification attend sa réponse, « non » ou « oublié » n'annule pas la
+  // tâche de la question.
+  if (
+    typeof context.userText === 'string' && !demandeAnnulation(context.userText) &&
+    questionOuverte(db, context.memberId, toolNow(context), args.subject)
+  ) {
+    return { cancelled: false, refusal: 'verification_open', message: REFUS_ANNULATION };
+  }
+
   // Sans le nom de la tâche dans le message, seule la dernière déclaration
   // peut être annulée.
   if (typeof context.userText === 'string' && !mentionsSubject(context.userText, args.subject)) {
@@ -2083,6 +2122,9 @@ function runHouseholdTool(
       return cleaningTasks(db, context);
     }
 
+    // E05 story 5.1 : règles du foyer, en privé seulement, fonction revérifiée à l'exécution.
+    if (name === OUTIL_REGLES) return outilRegles(db, args, context);
+
     if (name === 'get_task_counts') {
       if (!emptyArgs(args)) {
         return { error: 'Paramètres invalides.' };
@@ -2205,14 +2247,22 @@ function runHouseholdTool(
 
       if (ambigu) return ambigu;
 
-      return avecRecu(db, executeWrite(db, name, args, context, () => declareDone(db, {
+      const declare = executeWrite(db, name, args, context, () => declareDone(db, {
         memberName: context.memberName,
         taskCode: args.task_code,
         cycle: args.cycle,
         now: toolNow(context),
         partiel: args.partiel === true,
         message: context.userText ?? null
-      })), context, args.task_code);
+      }));
+
+      // E10 story 10.1 : une déclaration pour soi, entière et neuve, peut donner une question de vérification.
+      if (declare?.done === true && !declare.deja_enregistre && args.partiel !== true &&
+          Array.isArray(context.aVerifier)) {
+        context.aVerifier.push(...(declare._covers ?? []));
+      }
+
+      return avecRecu(db, declare, context, args.task_code);
     }
 
     if (name === 'attest_cleaning_task_done') {
@@ -2331,6 +2381,10 @@ function runHouseholdTool(
 
     if (name === UPCOMING_TOOL) {
       return prochainsRappelsTool(db, args, context);
+    }
+
+    if (PLANNING_TOOL_NAMES.includes(name)) {
+      return planningTool(db, name, args, context, { executeWrite, toolNow, parisTimestamp, parisDay });
     }
 
     if (REMPLACEMENT_TOOL_NAMES.includes(name)) {

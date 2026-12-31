@@ -28,12 +28,14 @@ import { createProductionOutboxSender } from './productionOutboxSender.js';
 import { ARRET_ATTENTE_MS, createAgentRuntime } from './agentRuntime.js';
 import { createLangfuseExporter } from './langfuse.js';
 import { createWhatsAppSession } from './whatsappSession.js';
+import { createFoyer } from './foyerAgent.js';
 
 // ============================================================
 // CONFIGURATION
 // ============================================================
 
 const AUTH_PATH = '/app/data/whatsapp-session';
+const DB_FILE = '/app/data/housekeeper.sqlite';
 
 const ALLOWED_GROUP_ID = process.env.WHATSAPP_GROUP_ID;
 
@@ -105,7 +107,10 @@ const observer = createObserver({
   classifier,
   metrics,
   journal,
-  startedAt: Date.now()
+  startedAt: Date.now(),
+  // E07 story 7.3 : l'observation ne lit rien d'une personne qui a refusé l'accord.
+  ignorer: (message) => agent?.auteurRefuse(message) === true,
+  citationRefusee: (message) => agent?.citationRefusee(message) === true
 });
 
 // ============================================================
@@ -117,6 +122,8 @@ let agent;
 let testSender;
 let productionSender;
 let buttonTest;
+// E06 : accueil d'un foyer neuf, arrivées et départs (fonctions éteintes par défaut).
+let foyer;
 
 // P9 : un seul plafond de rythme pour tous les envois. La connexion est choisie
 // au moment de l'envoi : la session la recrée après une coupure.
@@ -299,6 +306,8 @@ async function creerSocket() {
   });
 
   socket.ev.on('creds.update', saveCreds);
+  // E06 6.5 : arrivée ou départ dans le groupe.
+  socket.ev.on('group-participants.update', (evenement) => foyer?.groupeChange(evenement));
 
   return { socket, send };
 }
@@ -354,6 +363,9 @@ function onMessages(event) {
 
     try {
       const text = extractText(message.message);
+
+      // E06 : la réponse de l'administratrice à une question du foyer (bouton ou « oui c'est … ») s'arrête là.
+      if (foyer?.intercepter(message, text)) continue;
 
       if (!text) {
         // Vocal : ignoré (comme toujours) sauf si la fonction vocaux est
@@ -438,6 +450,7 @@ function onOpen() {
   // la connexion à chaque passage.
   productionSender.start();
   buttonTest.start();
+  foyer.passage({ groupe: true });
 
   // Réponses en attente et traitements interrompus par la coupure.
   agent.reconnexion().catch((error) => {
@@ -494,6 +507,22 @@ function start() {
     isConnected: canSendScheduled
   });
 
+  // E06 : sa propre connexion à la base et sa file wa_sortie ; le même plafond de rythme que les autres envois.
+  foyer = createFoyer({
+    dbFile: DB_FILE,
+    sendMessage: controlledSendMessage,
+    isConnected: canSendScheduled,
+    readParticipants: readGroupParticipants,
+    groupId: ALLOWED_GROUP_ID,
+    botJids: () => {
+      const user = session.socket()?.user;
+
+      return [user?.id, user?.lid];
+    }
+  });
+
+  setInterval(() => { foyer.passage(); }, 60 * 1000).unref();
+
   // Créé une seule fois : ses minuteries et ses files survivent aux coupures.
   agent = createAgentRuntime({
     fetchImpl: approvedGeminiFetch,
@@ -524,6 +553,9 @@ function start() {
   // Agent proactif, à blanc : une passe par minute. Fonction agent_proactif éteinte, la passe ne fait rien ; dans
   // tous les cas elle n'envoie rien.
   setInterval(() => { agent.reflechir(); }, 60 * 1000).unref();
+
+  // Demandes d'accord déposées par app/tools/accordAdmin.js : sans fichier, ou fonction accord éteinte, rien ne part.
+  setInterval(() => { agent.traiterDemandesAccord(); }, 30 * 1000).unref();
 
   return session.demarrer();
 }

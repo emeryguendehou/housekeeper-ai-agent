@@ -34,6 +34,7 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
+import cleaning_rules
 from cleaning_rules import (  # noqa: E402
     HEAVY_TASKS,
     LIGHT_TASKS,
@@ -183,6 +184,26 @@ def entry(task_code):
         raise ValueError(f"Tâche de grand ménage inconnue : {task_code}")
 
 
+_LISTES_DU_CODE = (HEAVY_TASKS, LIGHT_TASKS, cleaning_rules.TEXTILES_SINCE)
+
+
+def utiliser_listes(listes):
+    """(grosses, petites, textiles depuis) des règles du foyer, ou None pour
+    revenir à celles du code (cleaning_rules). Sert à l'ordre et à la
+    formulation des messages."""
+
+    global HEAVY_TASKS, LIGHT_TASKS
+
+    grosses, petites, textiles = listes or _LISTES_DU_CODE
+
+    # Une tâche sans libellé ici reste hors des listes du code : listes ignorées.
+    if set(grosses) | set(petites) != set(_LISTES_DU_CODE[0]) | set(_LISTES_DU_CODE[1]):
+        grosses, petites, textiles = _LISTES_DU_CODE
+
+    HEAVY_TASKS, LIGHT_TASKS = tuple(grosses), tuple(petites)
+    cleaning_rules.TEXTILES_SINCE = textiles or _LISTES_DU_CODE[2]
+
+
 def category(task_code):
     if task_code in HEAVY_TASKS:
         return "heavy"
@@ -230,11 +251,19 @@ def join_tasks(task_codes, due=None):
     return ", ".join(head) + glue + parts[-1]
 
 
-def intro_text(name):
+def intro_text(name, administratrice=INTRO_EXCLUDED_MEMBERS[0]):
     if not name or not name.strip():
         raise ValueError("Prénom obligatoire.")
 
-    return INTRO_TEXT.format(prenom=name.strip())
+    # « créé par Alex » n'est vrai que pour ce foyer : ailleurs, la personne
+    # qui administre est nommée. Jumelle de introText (app/src/memberIntro.js).
+    modele = INTRO_TEXT
+
+    if administratrice != INTRO_EXCLUDED_MEMBERS[0]:
+        nom = administratrice.replace("{", "{{").replace("}", "}}")
+        modele = modele.replace("créé par Alex.", f"administré par {nom}.")
+
+    return modele.format(prenom=name.strip())
 
 
 def monthly_sections(task_code, handbook=None):

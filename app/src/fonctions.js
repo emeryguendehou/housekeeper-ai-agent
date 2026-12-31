@@ -28,16 +28,21 @@ export function schemaFile() {
     fileURLToPath(new URL('../schema/e01.sql', import.meta.url));
 }
 
+// Fichiers de tables neuves appliqués après schema/e01.sql, dans cet ordre. Même liste que
+// engine/fonctions_admin.py (SCHEMAS_SUITE).
+export const SCHEMAS_SUITE = Object.freeze([
+  'e04.sql', 'agent.sql', 'confidentialite.sql', 'briques.sql', 'verification.sql', 'e06.sql', 'e11.sql'
+]);
+
 // Tables neuves de E01 (sw_fonctions, wa_entree, wa_sortie), sans effet si
-// elles existent déjà. Puis, s'ils sont à côté, schema/e04.sql (fo_absences_suivi) et
-// schema/agent.sql (tables ag_*, agent proactif) : un fichier absent n'est pas une erreur (image ou
-// dossier plus ancien).
+// elles existent déjà. Puis, s'ils sont à côté, les fichiers de SCHEMAS_SUITE : un fichier absent
+// n'est pas une erreur (image ou dossier plus ancien).
 export function appliquerSchema(db, file = schemaFile()) {
   db.exec(readFileSync(file, 'utf8'));
 
   if (basename(file) !== 'e01.sql') return;
 
-  for (const nom of ['e04.sql', 'agent.sql']) {
+  for (const nom of SCHEMAS_SUITE) {
     const suite = join(dirname(file), nom);
 
     if (existsSync(suite)) db.exec(readFileSync(suite, 'utf8'));

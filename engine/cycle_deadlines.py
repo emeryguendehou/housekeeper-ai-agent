@@ -1,8 +1,8 @@
 """
 Housekeeper — échéance effective d'un cycle du grand ménage.
 
-tm_tasks.due_at reste le SAMEDI du cycle (ancre du cycle pour le
-scheduler, le générateur et les empreintes). Une échéance avancée pour
+tm_tasks.due_at reste le SAMEDI du cycle (ancre du cycle pour la
+préparation, le générateur et les empreintes). Une échéance avancée pour
 les fêtes est une exception explicite, saisie par l'administrateur
 (cleaning_admin.py set-deadline, journalisée et réversible) dans
 tg_cycle_overrides. Rien n'est calculé à partir d'un calendrier.
@@ -33,7 +33,8 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
-from scheduler import cleaning_reminder_day, local_day, week_sunday  # noqa: E402
+import regles_foyer  # noqa: E402
+from jours_menage import cleaning_reminder_day, local_day, week_sunday  # noqa: E402
 
 TABLE = "tg_cycle_overrides"
 REMINDER_CADENCE = "every2"
@@ -106,8 +107,20 @@ def effective_deadline(db, sunday, saturday):
     return deadline, kind == "holiday"
 
 
-def reminder_days(sunday, deadline, cadence=REMINDER_CADENCE, silence=None):
-    """Jours de rappel du cycle. silence : jours de silence des fêtes
+def jours_de_rappel(db, day, cadence):
+    """Jours de la semaine des rappels écrits dans les règles du foyer
+    (fonction regles_source_unique), ou None : ceux de la cadence du code."""
+
+    return regles_foyer.jours_de_rappel(db, day, cadence == AVANCEMENT_CADENCE)
+
+
+def plafond_rappels(db, day):
+    return regles_foyer.plafond_rappels(db, day, REMINDER_CAP)
+
+
+def reminder_days(sunday, deadline, cadence=REMINDER_CADENCE, silence=None, jours=None):
+    """Jours de rappel du cycle. jours : jours de la semaine (0 = lundi) des
+    règles du foyer, voir jours_de_rappel. silence : jours de silence des fêtes
     (jours_silence.py, ensemble de date) : un rappel prévu un jour de silence
     passe au dernier jour parlant avant lui (après le dimanche), sans doublon ;
     sans jour parlant, il tombe. Sans silence (valeur par défaut), rien ne
@@ -117,7 +130,9 @@ def reminder_days(sunday, deadline, cadence=REMINDER_CADENCE, silence=None):
     day = sunday + timedelta(days=1)
 
     while day <= deadline:
-        if cadence == AVANCEMENT_CADENCE:
+        if jours is not None:
+            hit = day.weekday() in jours
+        elif cadence == AVANCEMENT_CADENCE:
             hit = day.weekday() in AVANCEMENT_DAYS
         else:
             hit = cleaning_reminder_day(day, cadence)
@@ -244,7 +259,7 @@ def reminder_skip_reason(db, member, member_id, sunday, day):
     try:
         key = f"prod:remind:{day.isoformat()}:m{member_id}"
 
-        if reminders_counted(db, member_id, sunday, key) >= REMINDER_CAP:
+        if reminders_counted(db, member_id, sunday, key) >= plafond_rappels(db, day):
             return SKIP_CAP
     except Exception:  # noqa: BLE001 - table absente : pas de plafond
         return None

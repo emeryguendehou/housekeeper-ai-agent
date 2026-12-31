@@ -27,6 +27,7 @@
 
 import { createHash } from 'node:crypto';
 
+import { membresRefuses } from './accord.js';
 import { foldText } from './groupGate.js';
 import { loadSwitches } from './obligations.js';
 import { composerCorps, prenomDe, trierLignes } from './regroupement.js';
@@ -35,6 +36,8 @@ import { scrubMentions } from './observation/journal.js';
 export const MEMORY_TABLE = 'hk_conversation_log';
 export const WEEK_SWITCH = 'memory.week';
 export const SEARCH_SWITCH = 'memory.search';
+// Fonction tri_sortie (E07 story 7.1), éteinte par défaut.
+export const TRI_SORTIE_SWITCH = 'privacy.group_filter';
 
 export const CONTEXT_DAYS = 7;
 // Plafond du contexte : environ 10 000 jetons.
@@ -73,12 +76,11 @@ export function normalizeForSearch(text) {
   return foldText(text);
 }
 
+const empreinte = (valeur) => createHash('sha256').update(valeur).digest('hex').slice(0, 32);
+
 // Référence d'idempotence : jamais le JID ni l'identifiant en clair.
 export function messageRef(kind, chatJid, messageId) {
-  return createHash('sha256')
-    .update(`${kind}:${chatJid}:${messageId}`)
-    .digest('hex')
-    .slice(0, 32);
+  return empreinte(`${kind}:${chatJid}:${messageId}`);
 }
 
 // ============================================================
@@ -171,6 +173,46 @@ export function recordMessage(db, {
   } catch {
     return false;
   }
+}
+
+// ============================================================
+// CE QUI PEUT RESSORTIR DU GROUPE (E07 story 7.1, INV-1)
+// ============================================================
+
+// Gestes adressés à l'agent : ✅, boutons et réactions.
+const GESTE_REF = /^(?:ok|btn|rea):/;
+
+// Le journal garde tout message du groupe qui passe G0 à G3, retenu par le filtre ou non. Fonction tri_sortie
+// allumée, une ligne écrite par un membre au groupe ne ressort que si le filtre l'a retenue : son message a alors une
+// entrée durable (wa_entree, ou agent_processed avant E01) de clé « groupe:identifiant », dont l'empreinte est son
+// msg_ref. Sans correspondance, la ligne reste sur ce PC. Les messages de l'agent, les ✅, les boutons, les réactions
+// et les conversations privées restent.
+//
+// Retourne null (fonction éteinte, rien n'est trié) ou le prédicat (ligne) => booléen. Fermé en cas de doute :
+// interrupteur illisible, on trie ; table illisible, elle n'autorise rien.
+export function triDuGroupe(db) {
+  try {
+    if (loadSwitches(db)[TRI_SORTIE_SWITCH] !== true) return null;
+  } catch {
+    // On trie.
+  }
+
+  const retenus = new Set();
+
+  for (const sql of [
+    'SELECT message_id AS cle FROM wa_entree',
+    'SELECT message_key AS cle FROM agent_processed'
+  ]) {
+    try {
+      // Même empreinte que messageRef('in', chat, id), la clé valant « chat:id ».
+      for (const { cle } of db.prepare(sql).all()) retenus.add(empreinte(`in:${cle}`));
+    } catch {
+      // Table absente ou illisible.
+    }
+  }
+
+  return ({ scope, author_member_id: auteur, msg_ref: ref }) =>
+    scope !== 'group' || auteur === null || GESTE_REF.test(ref ?? '') || retenus.has(ref);
 }
 
 // ============================================================
@@ -306,15 +348,18 @@ function logEntries(db, { include, memberId, fromMs, beforeMs, excludeRef = null
 
   if (!clauses.length) return [];
 
+  const tri = include === 'private' ? null : triDuGroupe(db);
+  // E07 : les anciens messages d'une personne qui refuse ne sortent plus.
+  const refuses = membresRefuses(db);
   const rows = db.prepare(`
-    SELECT l.id, l.scope, l.created_at, l.text, l.norm_text, m.name AS author
+    SELECT l.id, l.scope, l.msg_ref, l.author_member_id, l.created_at, l.text, l.norm_text, m.name AS author
     FROM ${MEMORY_TABLE} AS l
     LEFT JOIN members AS m ON m.id = l.author_member_id
     WHERE (${clauses.join(' OR ')})
       AND l.created_at >= ? AND l.created_at < ?
       AND (l.msg_ref IS NULL OR l.msg_ref != ?)
     ORDER BY l.created_at DESC, l.id DESC
-    ${limit ? `LIMIT ${Number(limit)}` : ''}
+    ${limit && !tri && !refuses.size ? `LIMIT ${Number(limit)}` : ''}
   `).all(
     ...params,
     new Date(fromMs).toISOString(),
@@ -322,7 +367,12 @@ function logEntries(db, { include, memberId, fromMs, beforeMs, excludeRef = null
     excludeRef ?? ''
   );
 
-  return rows.map((row) => ({
+  // Trié : la limite vaut pour les lignes qui restent.
+  const visibles = (tri ? rows.filter(tri) : rows)
+    .filter((row) => !refuses.has(row.author_member_id))
+    .slice(0, limit ?? undefined);
+
+  return visibles.map((row) => ({
     ts: Date.parse(row.created_at),
     order: 1,
     tie: String(row.id).padStart(12, '0'),

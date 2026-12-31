@@ -70,6 +70,7 @@ import {
   withinCancelWindow
 } from './completionFlow.js';
 import { noteDoneAnnounce } from './doneAnnounce.js';
+import { nomAdministratrice } from './foyer.js';
 import { foldText } from './groupGate.js';
 import {
   calendarHolder,
@@ -517,10 +518,10 @@ const tooLate = (admin) => `C’est trop tard pour demain, demande à ${admin}.`
 const tooLateCycle = (admin) => `C’est trop tard pour ce grand ménage, demande à ${admin}.`;
 
 // Refus d'un échange de tâches (codes de cleaningAgreements.checkSwap).
-function swapRefusalText(code, config) {
+function swapRefusalText(code, admin) {
   return {
     no_cycle: TEXT.noCycle,
-    too_late: tooLateCycle(config.admin_member),
+    too_late: tooLateCycle(admin),
     size_mismatch: TEXT.sizeMismatch,
     not_your_task: TEXT.notYourTask,
     not_their_task: TEXT.notTheirTask,
@@ -1416,7 +1417,7 @@ function proposeCleaningSwap(db, ctx, parsed) {
   const limits = cleaningLimits(ctx);
   const checked = checkSwap(db, { items, ...limits });
 
-  if (checked.refusal) return refuse(checked.refusal, swapRefusalText(checked.refusal, config));
+  if (checked.refusal) return refuse(checked.refusal, swapRefusalText(checked.refusal, nomAdministratrice(db, config.admin_member)));
 
   const limit = parisInstant(checked.cycle.deadline, config.cleaning_limit_time).getTime();
   const expires = new Date(Math.min(now.getTime() + config.expiry_hours * HOUR_MS, limit)).toISOString();
@@ -1428,7 +1429,7 @@ function proposeCleaningSwap(db, ctx, parsed) {
   }
 
   const required = requiredApprovers(
-    config.approval, ctx.memberId, [other.id], activeMembers(db), config.admin_member
+    config.approval, ctx.memberId, [other.id], activeMembers(db), nomAdministratrice(db, config.admin_member)
   );
 
   if (required === null) return refuse('approvers_unavailable', TEXT.approversUnavailable);
@@ -1694,7 +1695,7 @@ export function proposeExchange(db, ctx, parsed) {
   const firstDay = moves.map((move) => move.day).sort()[0];
   const expires = expiryFor(now, firstDay, config);
 
-  if (!expires) return refuse('too_late', tooLate(config.admin_member));
+  if (!expires) return refuse('too_late', tooLate(nomAdministratrice(db, config.admin_member)));
 
   const targets = moves.map((move) => `${SHUTTERS}:${move.day}`);
   const pending = pendingRows(db, now);
@@ -1707,7 +1708,9 @@ export function proposeExchange(db, ctx, parsed) {
     return refuse('too_many', TEXT.tooMany);
   }
 
-  const required = requiredApprovers(config.approval, ctx.memberId, [other.id], members, config.admin_member);
+  const required = requiredApprovers(
+    config.approval, ctx.memberId, [other.id], members, nomAdministratrice(db, config.admin_member)
+  );
 
   if (required === null) return refuse('approvers_unavailable', TEXT.approversUnavailable);
 
@@ -2026,7 +2029,7 @@ function cancelCleaningSwap(db, ctx, row) {
 
   if (checked.refusal) {
     return refuse(checked.refusal, checked.refusal === 'too_late'
-      ? tooLateCycle(config.admin_member)
+      ? tooLateCycle(nomAdministratrice(db, config.admin_member))
       : TEXT.swapRevertBlocked);
   }
 

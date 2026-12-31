@@ -18,6 +18,8 @@
 import { ETAT, GENRE, ORIGINE } from './etats.js';
 import { annulerDetteDuTour, creerDette } from './dettes.js';
 import { CODE_QUOTIDIEN, DECALAGE_OB, FOYER } from './lecture.js';
+import { compteAussi, tachesDeTaille } from '../reglesFoyer.js';
+import { lireSilence, prochainJourParlant } from '../joursSilence.js';
 
 export { DECALAGE_OB };
 
@@ -162,8 +164,9 @@ export function marquerFaitGrandMenage(db, {
 
   // Double compte (règle compte_aussi) : l'aspirateur du grand ménage compte aussi pour le
   // tour d'aspirateur d'entretien, par un second tour fait, lié au premier.
-  const lie = tour.tache === 'vacuum_deep'
-    ? marquerAspirateurLie(db, { tour, auteurId, cle, stamp, source, partiel })
+  const cible = compteAussi(db, tour.tache, String(stamp).slice(0, 10));
+  const lie = cible
+    ? marquerTourLie(db, { tour, cible, auteurId, cle, stamp, source, partiel })
     : null;
 
   return { tourId: Number(tour.id), evenementId: evenement.id, doublon: false, detteId: dette, lieTourId: lie };
@@ -178,25 +181,25 @@ export function marquerFaitGrandMenage(db, {
 //    l'a fait par un second tour fait, lié au tour du grand ménage ;
 //  - aucun tour ouvert (ou un raté d'un autre, déjà compté) : le second tour fait lié, seul.
 // Le jour déclaré est gardé dans le motif du fait, comme au quotidien.
-function marquerAspirateurLie(db, { tour, auteurId, cle, stamp, source, partiel }) {
+function marquerTourLie(db, { tour, cible, auteurId, cle, stamp, source, partiel }) {
   const jour = String(stamp).slice(0, 10);
-  const cleLien = `${cle}:aspirateur`;
+  const cleLien = `${cle}:${cible}`;
 
   if (evenementParCle(db, cleLien)) return null;
 
   const etat = partiel ? ETAT.PARTIEL : ETAT.FAIT;
-  const ouvert = tourOuvertPourDeclaration(db, 'aspirateur', jour, auteurId);
+  const ouvert = tourOuvertPourDeclaration(db, cible, jour, auteurId);
   let tourLieId;
 
   if (ouvert && Number(ouvert.titulaire_id) === auteurId) {
-    soldeTourOuvert(db, { tour: ouvert, performerId: auteurId, etat, tache: 'aspirateur', stamp, lieA: tour.id });
+    soldeTourOuvert(db, { tour: ouvert, performerId: auteurId, etat, tache: cible, stamp, lieA: tour.id });
     tourLieId = Number(ouvert.id);
   } else {
     tourLieId = Number(db.prepare(`
       INSERT INTO tr_tours
         (cle, foyer_id, tache, genre, cycle_id, jour, titulaire_id, auteur_id, etat, lie_a_tour_id, origine)
-      VALUES (?, ?, 'aspirateur', ?, NULL, ?, ?, ?, ?, ?, ?)
-    `).run(`q:${cleLien}`, FOYER, GENRE.QUOTIDIEN, jour, auteurId, auteurId, etat, tour.id, ORIGINE.DECLARATION)
+      VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)
+    `).run(`q:${cleLien}`, FOYER, cible, GENRE.QUOTIDIEN, jour, auteurId, auteurId, etat, tour.id, ORIGINE.DECLARATION)
       .lastInsertRowid);
 
     if (ouvert && (ouvert.etat === ETAT.PREVU || ouvert.etat === ETAT.RAPPELE)) {
@@ -365,7 +368,21 @@ function soldeTourOuvert(db, { tour, performerId, etat, tache, stamp, lieA = nul
   db.prepare('UPDATE tr_tours SET etat = ?, auteur_id = ?, lie_a_tour_id = COALESCE(?, lie_a_tour_id) WHERE id = ?')
     .run(etat, performerId, lieA, tour.id);
 
-  if (Number(tour.titulaire_id) === performerId) return null;
+  if (Number(tour.titulaire_id) === performerId) {
+    retablirLaDetteDHabitude(db, { tour, stamp });
+
+    return null;
+  }
+
+  // E11 : le titulaire d'origine d'un jour habituel fait finalement son tour, ou quelqu'un d'autre le fait : la dette
+  // d'habitude tombe.
+  const origine = detteDHabitudeDuTour(db, tour.id);
+
+  if (origine) {
+    annulerDetteDuTour(db, Number(tour.id), stamp);
+
+    if (performerId === origine.de) return null;
+  }
 
   // E04 T3 : un tour confié à un remplaçant (recherche acceptée) a déjà sa dette. Fait par un autre que lui, la dette
   // d'acceptation tombe (elle est annulée, jamais supprimée) ; si c'est celui qui avait demandé, il a fait son propre
@@ -380,6 +397,36 @@ function soldeTourOuvert(db, { tour, performerId, etat, tache, stamp, lieA = nul
 
   return creerDette(db, {
     tache, remplaceId: Number(tour.titulaire_id), remplacantId: performerId, tourOrigineId: tour.id, le: stamp
+  });
+}
+
+// E11 : sur un tour réattribué, la dette du titulaire d'origine envers le titulaire du moment vient d'un jour habituel
+// d'indisponibilité (les absences n'en créent jamais). Retourne { de, vers } (identifiants) ou null. Une dette
+// annulée compte aussi : elle peut être à rétablir.
+function detteDHabitudeDuTour(db, tourId) {
+  const reattribution = reattributionsActivesDuTour(db, tourId).at(-1);
+
+  if (!reattribution) return null;
+
+  const motif = JSON.parse(reattribution.motif);
+  const de = Number(motif.de);
+  const vers = Number(motif.vers);
+  const existe = db.prepare(`
+    SELECT 1 FROM tr_dettes WHERE foyer_id = ? AND tour_origine_id = ? AND remplace_id = ? AND remplacant_id = ?
+  `).get(FOYER, tourId, de, vers);
+
+  return existe ? { de, vers } : null;
+}
+
+// Le tour d'un jour habituel avait été compté raté (dette annulée), son titulaire le déclare fait ensuite : la dette
+// est rétablie (creerDette n'en crée pas une deuxième).
+function retablirLaDetteDHabitude(db, { tour, stamp }) {
+  const origine = detteDHabitudeDuTour(db, tour.id);
+
+  if (!origine || origine.vers !== Number(tour.titulaire_id)) return;
+
+  creerDette(db, {
+    tache: tour.tache, remplaceId: origine.de, remplacantId: origine.vers, tourOrigineId: Number(tour.id), le: stamp
   });
 }
 
@@ -600,8 +647,7 @@ export function echangerGrandMenage(db, { accordId, items, taille = null, stamp,
     const [premier] = items;
     const a = identifiantMembre(db, premier.from);
     const b = identifiantMembre(db, premier.to);
-    const grosses = ['bathroom', 'kitchen', 'common'];
-    const codes = taille === 'heavy' ? grosses : ['toilets', 'vacuum_deep', 'mop'];
+    const codes = tachesDeTaille(db, taille === 'heavy' ? 'grosse' : 'petite', String(stamp).slice(0, 10));
     const tours = db.prepare(`
       SELECT * FROM tr_tours WHERE cycle_id = ? AND genre = ? AND tache IN (${codes.map(() => '?').join(',')})
     `).all(suivant.id, GENRE.GRAND_MENAGE, ...codes);
@@ -803,6 +849,9 @@ function retirerReattributionsAbsence(db, { tourId, stamp }) {
     premiere ??= { absence: Number(motif.absence), de: Number(motif.de), cle: evenement.cle };
   }
 
+  // E11 : la dette d'un jour habituel tombe avec la réattribution (recréée par la remise en ordre si elle tient encore).
+  if (premiere) annulerDetteDuTour(db, Number(tourId), stamp);
+
   return premiere;
 }
 
@@ -855,6 +904,8 @@ export function rendreApresAbsence(db, { tourId, stamp }) {
       tourId, action: 'annulé', le: stamp, source: 'moteur', motif: 'revert', cle: `annule:${evenement.cle}`
     });
 
+    if (!revoque.doublon) annulerDetteDuTour(db, Number(tourId), stamp);
+
     if (!revoque.doublon && Number(tour.titulaire_id) === Number(motif.vers)) {
       db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(Number(motif.de), tourId);
       rendu = true;
@@ -869,11 +920,11 @@ export function rendreApresAbsence(db, { tourId, stamp }) {
 // ============================================================
 
 // Le remplacement actif d'un tour : événement « échangé » de clé rp:... non révoqué. Retourne { demande, de, vers }
-// (identifiants) ou null.
+// (identifiants) ou null. Un tour passé à une autre date porte aussi jourAvant, son jour d'origine.
 export function remplacementActifDuTour(db, tourId) {
   const evenement = db.prepare(`
     SELECT e.* FROM tr_evenements e
-    WHERE e.tour_id = ? AND e.action = 'échangé' AND e.cle LIKE 'rp:%'
+    WHERE e.tour_id = ? AND e.action = 'échangé' AND e.cle LIKE 'rp:%' AND e.cle NOT LIKE 'rp:retour:%'
       AND NOT EXISTS (SELECT 1 FROM tr_evenements r WHERE r.cle = 'annule:' || e.cle)
     ORDER BY e.id DESC LIMIT 1
   `).get(tourId);
@@ -885,11 +936,23 @@ export function remplacementActifDuTour(db, tourId) {
 
     // de : null pour un tour créé par un volontaire (répartition du grand ménage), rien à rendre.
     return {
-      demande: Number(motif.remplacement), de: motif.de === null ? null : Number(motif.de), vers: Number(motif.vers)
+      demande: Number(motif.remplacement), de: motif.de === null ? null : Number(motif.de), vers: Number(motif.vers),
+      // jourAvant : où le tour retourne ; repere : le jour d'où part sa période (différent pour un tour déjà rendu).
+      ...(motif.jour_avant ? { jourAvant: motif.jour_rendu ?? motif.jour_avant, repere: motif.jour_avant } : {})
     };
   } catch {
     return null;
   }
+}
+
+// Le jour d'origine d'un tour rendu à la personne après ce jour (événement « rp:retour: »), ou null.
+function repereDuTourRendu(db, tourId) {
+  const evenement = db.prepare(`
+    SELECT motif FROM tr_evenements WHERE tour_id = ? AND action = 'échangé' AND cle LIKE 'rp:retour:%'
+    ORDER BY id DESC LIMIT 1
+  `).get(tourId);
+
+  return evenement ? JSON.parse(evenement.motif).jour_avant : null;
 }
 
 // Ce tour ne peut pas recevoir un remplaçant : il a déjà été confié (remplaçant déjà trouvé) ou, en volets, il porte
@@ -905,7 +968,7 @@ export function tourDejaConfie(db, tour) {
 // Le tour ouvert passe à `versId` parce qu'un remplaçant a accepté. Événement « échangé » de clé rp:<demande>:<tour>
 // (rejouer ne fait rien). Les réattributions d'absence actives du tour sont révoquées d'abord (journal « annule: »,
 // jamais supprimé) : un seul changement de titulaire reste actif. Retourne { fait, raison, de }.
-export function reattribuerPourRemplacement(db, { demandeId, tourId, versId, stamp }) {
+export function reattribuerPourRemplacement(db, { demandeId, tourId, versId, stamp, jour = null }) {
   const tour = tourParId(db, tourId);
 
   if (!tour || ![ETAT.PREVU, ETAT.RAPPELE].includes(tour.etat)) return { fait: false, raison: 'tour_ferme', de: null };
@@ -920,10 +983,19 @@ export function reattribuerPourRemplacement(db, { demandeId, tourId, versId, sta
   if (tourDejaConfie(db, tour)) return { fait: false, raison: 'deja_confie', de: deId };
 
   retirerReattributionsAbsence(db, { tourId: Number(tour.id), stamp });
-  db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(versId, tour.id);
+  // « À une autre date » (UJ-4 étape 5) : le tour change aussi de jour, le jour d'origine est gardé dans l'événement.
+  const deplace = jour !== null && jour !== tour.jour;
+  // Un tour déjà rendu garde son jour d'origine dans le nouvel événement, sinon sa période serait perdue.
+  const repere = repereDuTourRendu(db, tour.id);
+  const trace = repere === null
+    ? (deplace ? { jour_avant: tour.jour, jour } : {})
+    : { jour_avant: repere, jour_rendu: tour.jour, ...(deplace ? { jour } : {}) };
+
+  db.prepare('UPDATE tr_tours SET titulaire_id = ?, jour = ? WHERE id = ?').run(versId, deplace ? jour : tour.jour, tour.id);
   ajouterEvenement(db, {
     tourId: tour.id, cycleId: tour.cycle_id, action: 'échangé', acteurId: null, le: stamp, source: 'moteur',
-    motif: JSON.stringify({ remplacement: demandeId, de: deId, vers: versId }), cle
+    motif: JSON.stringify({ remplacement: demandeId, de: deId, vers: versId, ...trace }),
+    cle
   });
 
   return { fait: true, raison: null, de: deId };
@@ -978,7 +1050,24 @@ export function annulerRemplacementDuTour(db, { tourId, stamp, raison, rendre = 
 
   // Un tour créé par un volontaire (de : null) n'a personne à qui revenir : il reste à son titulaire.
   if (rendre && actif.de !== null && [ETAT.PREVU, ETAT.RAPPELE].includes(tour.etat) && Number(tour.titulaire_id) === actif.vers) {
-    db.prepare('UPDATE tr_tours SET titulaire_id = ? WHERE id = ?').run(actif.de, tourId);
+    // Le remplaçant n'est plus là et le jour d'avant est passé : le tour revient aujourd'hui (premier jour parlant), et
+    // sa période part toujours du jour d'origine (événement « rp:retour: », relu comme jourAvant par donnees.js).
+    const aujourdhui = String(stamp).slice(0, 10);
+    const passe = raison === 'remplacant_absent' && actif.jourAvant !== undefined && actif.jourAvant < aujourdhui;
+    const jour = passe
+      ? prochainJourParlant(lireSilence(db, aujourdhui), aujourdhui)
+      : (actif.jourAvant ?? tour.jour);
+
+    db.prepare('UPDATE tr_tours SET titulaire_id = ?, jour = ? WHERE id = ?').run(actif.de, jour, tourId);
+
+    if (passe) {
+      ajouterEvenement(db, {
+        tourId, cycleId: tour.cycle_id, action: 'échangé', le: stamp, source: 'moteur',
+        motif: JSON.stringify({ retour: actif.demande, jour_avant: actif.repere, jour }),
+        cle: `rp:retour:${actif.demande}:${tour.cle}`
+      });
+    }
+
     rendu = true;
   }
 
@@ -1045,8 +1134,11 @@ export function marquerRate(db, { tourId, stamp }) {
   });
 
   // E04 T3 : le remplaçant n'a pas fait le tour qu'il avait accepté, la dette qui lui avait été créée tombe
-  // (annulée, jamais supprimée). Sans remplacement de ce genre sur le tour, rien ne change.
-  if (remplacementActifDuTour(db, tourId)) annulerDetteDuTour(db, Number(tourId), stamp);
+  // (annulée, jamais supprimée). Sans remplacement de ce genre sur le tour, rien ne change. De même pour la dette d'un
+  // jour habituel (E11) ; un tour seulement réattribué pour une absence n'a aucune dette.
+  if (remplacementActifDuTour(db, tourId) || reattributionsActivesDuTour(db, tourId).length) {
+    annulerDetteDuTour(db, Number(tourId), stamp);
+  }
 
   return true;
 }

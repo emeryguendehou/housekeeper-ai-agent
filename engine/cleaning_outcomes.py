@@ -40,7 +40,7 @@ ENGINE_DIR = Path(__file__).resolve().parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
-from scheduler import local_day  # noqa: E402
+from jours_menage import local_day  # noqa: E402
 
 OUTCOME_ON_TIME = "faite_a_temps"
 OUTCOME_LATE_DONE = "faite_en_retard"

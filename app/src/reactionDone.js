@@ -28,7 +28,7 @@ import { readFileSync } from 'node:fs';
 
 import {
   CANCELLED_TEXT,
-  CANCEL_TOO_LATE_TEXT,
+  texteAnnulationTropTard,
   MOP_BEFORE_VACUUM_TEXT,
   acceptedCycles,
   declareDone,
@@ -591,7 +591,7 @@ function cancel(db, input, context, cover) {
     const match = cycleChoices(accepted)
       .find(([, cycle]) => cycle.tasks.some((t) => t.id === cleaning[1]));
 
-    if (!match) return { cancelled: false, message: CANCEL_TOO_LATE_TEXT };
+    if (!match) return { cancelled: false, message: texteAnnulationTropTard(db) };
 
     return reopenTask(db, {
       memberName: member.name, taskCode: task.task_code, cycle: match[0], messageKey, now

@@ -64,6 +64,7 @@ if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
 import fonctions  # noqa: E402
+import foyer  # noqa: E402
 import tours_lecture  # noqa: E402
 from admin_ops import (  # noqa: E402
     Journal,
@@ -466,13 +467,18 @@ def load_config(path=None):
     return validate_config(raw)
 
 
-def config_or_default(path=None):
+def config_or_default(path=None, db=None):
     """(configuration, lisible). Illisible ou invalide : valeurs du code."""
 
     try:
-        return load_config(path), True
+        config, lisible = load_config(path), True
     except AgreementsConfigError:
-        return dict(DEFAULTS), False
+        config, lisible = dict(DEFAULTS), False
+
+    # La personne qui administre, écrite en base (fo_foyer), l'emporte.
+    config["admin_member"] = foyer.administratrice(db, config["admin_member"])
+
+    return config, lisible
 
 
 # ============================================================
@@ -763,7 +769,7 @@ def command_status(args):
 
         check_schema(db, True)
 
-        config, readable = config_or_default(args.config)
+        config, readable = config_or_default(args.config, db)
         now = now_of(args)
         now_text = iso_utc(now)
         names = member_names(db)
@@ -1394,7 +1400,7 @@ def command_undo(args):
             expires = row["expires_at"]
 
             if before["status"] == "pending":
-                config, _ok = config_or_default(args.config)
+                config, _ok = config_or_default(args.config, db)
                 expires = iso_utc(now + timedelta(hours=config["expiry_hours"]))
 
             result = db.execute(

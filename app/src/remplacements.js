@@ -28,12 +28,13 @@
 
 import { absencesPourCalcul } from './absencesFonction.js';
 import {
-  ECART_TRANSPORT_MINUTES, FONCTION_REMPLACANTS, FONCTION_REMPLACANTS_GM, HEURE_PREVENIR_DERNIER_JOUR,
+  ECART_TRANSPORT_MINUTES, FONCTION_REMPLACANTS, FONCTION_REMPLACANTS_GM, HEURE_PREVENIR_DERNIER_JOUR, PREFIXE_AUTRE_DATE,
   INTERRUPTEUR_REMPLACANTS, INTERRUPTEUR_REMPLACANTS_GM, KIND_DEMANDE, KIND_FIN, KIND_GROUPE, KIND_RESULTAT,
   OBLIGATION_REMPLACEMENT, REPLACEMENT_KINDS
 } from './remplacementsConstantes.js';
 import {
-  parametresDesRegles, remplacantsActifs, remplacantsAllumes, remplacantsGrandMenageActifs, remplacantsGrandMenageAllumes,
+  parametresDesRegles, remplacantsActifs, remplacantsAllumes, remplacantsAutreDate, remplacantsGrandMenageActifs,
+  remplacantsGrandMenageAllumes,
   restantesDesRegles, tableExiste
 } from './remplacementsActifs.js';
 import { rafraichirMessagesDesTours } from './absencesMessages.js';
@@ -42,7 +43,7 @@ import { loadObligationConfig } from './obligations.js';
 import {
   GRAND_MENAGE, TACHES, deNom, estTacheGrandMenage, listeDeNoms, texteChoisi, texteDemande, texteDemandeurAccepte,
   texteDemandeurPersonne, texteFinGroupe, texteGroupe, texteIgnorer, texteMerci, texteRemplacantIndisponible,
-  texteRemplacementTombe, texteRestante, TEXTES_OUTIL
+  texteRemplacementTombe, texteRestante, texteDateHorsBornes, texteDemandeAutreDate, texteDemandeurAutreDate, TEXTES_OUTIL
 } from './remplacementsTextes.js';
 import { comptes } from './tours/comptes.js';
 import { lireMembres, lireTours } from './tours/donnees.js';
@@ -69,6 +70,28 @@ export {
 
 const PARTIS = Object.freeze(['sent', 'ambiguous', 'reserved']);
 const TERMINES_SANS_ENVOI = Object.freeze(['skipped', 'expired']);
+// Fins d'une recherche « personne n'a pu » : la suivante, sur le même tour, demande une autre date.
+const MOTIFS_PERSONNE = Object.freeze(['delai', 'tous_refus', 'tour_en_retard', 'sans_autre_date']);
+
+const estAutreDate = (demande) => String(demande.cle).startsWith(PREFIXE_AUTRE_DATE);
+
+// Dernière date proposable pour un tour « à une autre date » : un rythme de la tâche après aujourd'hui.
+function dateLimite(ctx, tache) {
+  const rythme = valeurAu(ctx.regles?.tours_quotidien?.[tache]?.rythme, ctx.jour);
+
+  return ajouterJours(ctx.jour, Number.isInteger(rythme) && rythme > 0 ? rythme : 1);
+}
+
+// Vrai si la recherche de ce tour se fait « à une autre date » (UJ-4 étape 5) : fonction allumée, tâche qui laisse une
+// marge (l'aspirateur), et une recherche précédente de la même personne sur ce tour où personne n'a pu.
+function aUneAutreDate(db, ctx, { demandeurId, tache, tour }) {
+  if (!ctx.autreDate || !Number.isInteger(valeurAu(ctx.regles?.tours_quotidien?.[tache]?.marge, tour.jour))) return false;
+
+  return db.prepare(`
+    SELECT 1 FROM rp_demandes WHERE tour_id = ? AND demandeur_id = ? AND origine = ? AND etat = ?
+      AND motif_fin IN (${MOTIFS_PERSONNE.map(() => '?').join(', ')})
+  `).get(tour.id, demandeurId, ORIGINE_DEMANDE.MEMBRE, ETAT_DEMANDE.CLOS, ...MOTIFS_PERSONNE) !== undefined;
+}
 const DEBUT_FENETRE = '10:00';
 const FIN_FENETRE = '21:00';
 
@@ -126,6 +149,7 @@ export function contexteDe(db, { regles, stamp, obligationsFile = undefined }) {
     // E04 T4 : la recherche s'applique aussi au grand ménage, et ce qu'on fait d'une tâche sans titulaire.
     grandMenage: remplacantsGrandMenageAllumes(db),
     restantes: restantesDesRegles(regles, jour),
+    autreDate: remplacantsAutreDate(db),
     modeAbsence: valeurAu(regles?.absences?.grand_menage, jour)
   };
 }
@@ -350,7 +374,8 @@ function conclure(db, ctx, demande, motif) {
       cle: cleMessage('result', demande.id, `m${demande.demandeur_id}`), kind: KIND_RESULTAT,
       memberId: Number(demande.demandeur_id), ...envoi, stateRef: refEtat(demande.id, etatApres),
       body: texteDemandeurPersonne({
-        tache: demande.tache, jourDuMessage: envoi.jour, jourDuTour: tour.jour, demain: demain <= dernier ? demain : null
+        tache: demande.tache, jourDuMessage: envoi.jour, jourDuTour: tour.jour, demain: demain <= dernier ? demain : null,
+        autreDate: estAutreDate(demande)
       })
     });
   }
@@ -389,8 +414,12 @@ function accepter(db, ctx, demande, tour, ouiIds) {
     oui: ouiNoms, comptes: comptesDuTour(db, ctx, demande, tour), ordre: ctx.membres
   });
   const choisiId = identifiantMembre(db, choisiNom);
+  // « À une autre date » : le tour passe au jour donné par la personne choisie.
+  const jourChoisi = estAutreDate(demande)
+    ? db.prepare('SELECT jour FROM rp_dates WHERE demande_id = ? AND membre_id = ?').get(demande.id, choisiId)?.jour ?? null
+    : null;
   const fait = reattribuerPourRemplacement(db, {
-    demandeId: demande.id, tourId: tour.id, versId: choisiId, stamp: ctx.stamp
+    demandeId: demande.id, tourId: tour.id, versId: choisiId, stamp: ctx.stamp, jour: jourChoisi
   });
 
   if (!fait.fait && fait.raison !== 'deja_fait') return annuler(db, ctx, demande, 'tour_change');
@@ -420,12 +449,14 @@ function accepter(db, ctx, demande, tour, ouiIds) {
     cle: cleMessage(type, demande.id, `m${id}`), kind, memberId: id, ...envoi, stateRef, body
   });
 
-  message(choisiId, 'result', KIND_RESULTAT, texteChoisi({ ...base, demandeur }));
+  message(choisiId, 'result', KIND_RESULTAT, texteChoisi({
+    ...base, ...(jourChoisi ? { jourDuTour: jourChoisi, limite: null } : {}), demandeur
+  }));
 
   if (demande.demandeur_id !== null) {
-    message(Number(demande.demandeur_id), 'result', KIND_RESULTAT, texteDemandeurAccepte({
-      ...base, choisi: choisiNom, origine: demande.origine
-    }));
+    message(Number(demande.demandeur_id), 'result', KIND_RESULTAT, jourChoisi
+      ? texteDemandeurAutreDate({ choisi: choisiNom, tache: demande.tache, jourChoisi, jourDuMessage: envoi.jour })
+      : texteDemandeurAccepte({ ...base, choisi: choisiNom, origine: demande.origine }));
   }
 
   for (const id of idsDe(demande)) {
@@ -561,7 +592,13 @@ export function avancerDemande(db, ctx, demandeId) {
   });
 
   if (etape.action === 'accepter') return accepter(db, ctx, demande, tour, etape.oui);
-  if (etape.action === 'groupe') return passerAuGroupe(db, ctx, demande, tour, etape.candidats, dernier);
+  // « À une autre date » : la question reste en privé.
+  if (etape.action === 'groupe') {
+    return estAutreDate(demande)
+      ? conclure(db, ctx, demande, 'sans_autre_date')
+      : passerAuGroupe(db, ctx, demande, tour, etape.candidats, dernier);
+  }
+
   if (etape.action === 'personne') return conclure(db, ctx, demande, etape.motif);
 
   return { action: 'attendre' };
@@ -949,12 +986,13 @@ function origineGrandMenage(ctx, demandeur, tour) {
 export function ouvrirDemande(db, ctx, {
   demandeurId, tache, jour = null, cle, origine = null
 }) {
-  const deja = db.prepare('SELECT * FROM rp_demandes WHERE cle = ?').get(cle);
+  const cleAutre = cle.replace(/^rp:/, PREFIXE_AUTRE_DATE);
+  const deja = db.prepare('SELECT * FROM rp_demandes WHERE cle IN (?, ?)').get(cle, cleAutre);
 
   if (deja) {
     return {
       id: Number(deja.id), doublon: true, etat: deja.etat, noms: idsDe(deja).map((id) => nomMembre(db, id)),
-      tropTard: deja.motif_fin === 'trop_tard'
+      tropTard: deja.motif_fin === 'trop_tard', ...(estAutreDate(deja) ? { autreDate: true } : {})
     };
   }
 
@@ -979,9 +1017,14 @@ export function ouvrirDemande(db, ctx, {
 
   const demandeur = nomMembre(db, demandeurId);
   const jourDeReference = tour.jour > ctx.jour ? tour.jour : ctx.jour;
+  const autreDate = !grandMenage && aUneAutreDate(db, ctx, { demandeurId, tache, tour });
+  // « À une autre date » : tous ceux qui sont là au moins un jour d'ici la dernière date proposable.
   const noms = grandMenage
     ? destinatairesGrandMenage(ctx, tour, demandeur)
-    : destinataires({ membres: ctx.membres, absences: ctx.presences, demandeur, jour: jourDeReference });
+    : autreDate
+      ? presentsDuCycle(ctx.membres, ctx.presences, { dimanche: ctx.jour, echeance: dateLimite(ctx, tache) }, 'semaine_entiere')
+        .filter((nom) => nom !== demandeur)
+      : destinataires({ membres: ctx.membres, absences: ctx.presences, demandeur, jour: jourDeReference });
   const origineFinale = origine ?? (grandMenage ? origineGrandMenage(ctx, demandeur, tour) : ORIGINE_DEMANDE.MEMBRE);
 
   if (!noms.length) throw new RefusRemplacement('personne_present', TEXTES_OUTIL.personnePresent);
@@ -1001,7 +1044,8 @@ export function ouvrirDemande(db, ctx, {
   `).run(
     // Le jour « jusqu'à quand » dit par la personne n'est pas gardé (colonne jusqua toujours vide) : une date
     // d'indisponibilité personnelle n'a aucune raison de rester en base.
-    FOYER, cle, tour.id, grandMenage ? tour.cycle_id : null, tache, demandeurId, origineFinale, null, JSON.stringify(ids),
+    FOYER, autreDate ? cleAutre : cle, tour.id, grandMenage ? tour.cycle_id : null, tache, demandeurId, origineFinale, null,
+    JSON.stringify(ids),
     tropTard ? ETAT_DEMANDE.REPORTE : ETAT_DEMANDE.OUVERT, ctx.stamp,
     tropTard ? ctx.stamp : null, tropTard ? 'trop_tard' : null
   );
@@ -1012,12 +1056,17 @@ export function ouvrirDemande(db, ctx, {
       enfiler(db, ctx, {
         cle: cleMessage('request', id, `m${memberId}`), kind: KIND_DEMANDE, memberId, ...envoi,
         stateRef: refEtat(id, 'ouvert'),
-        body: texteDemande({ demandeur, tache, jourDuTour: tour.jour, jourDuMessage: envoi.jour, limite: dernier })
+        body: autreDate
+          ? texteDemandeAutreDate({ demandeur, tache })
+          : texteDemande({ demandeur, tache, jourDuTour: tour.jour, jourDuMessage: envoi.jour, limite: dernier })
       });
     });
   }
 
-  return { id, doublon: false, etat: tropTard ? ETAT_DEMANDE.REPORTE : ETAT_DEMANDE.OUVERT, noms, tropTard };
+  return {
+    id, doublon: false, etat: tropTard ? ETAT_DEMANDE.REPORTE : ETAT_DEMANDE.OUVERT, noms, tropTard,
+    ...(autreDate ? { autreDate: true } : {})
+  };
 }
 
 // Plusieurs recherches attendent la même personne : l'agent lui demande laquelle. Quand les recherches viennent de la même
@@ -1037,7 +1086,7 @@ function plusieursDemandes(db, demandes, textes) {
 
 // Enregistre la réponse d'un destinataire puis fait avancer la demande tout de suite (tous ont répondu, ou un « oui »
 // dans le groupe). demandeId : null si la personne n'en désigne pas (il faut alors une seule demande qui l'attend).
-export function repondre(db, ctx, { membreId, reponse, demandeId = null, canal, cle }) {
+export function repondre(db, ctx, { membreId, reponse, demandeId = null, canal, cle, jour = null }) {
   const deja = db.prepare('SELECT demande_id FROM rp_reponses WHERE cle = ?').get(cle);
 
   if (deja) return { demandeId: Number(deja.demande_id), doublon: true };
@@ -1075,6 +1124,24 @@ export function repondre(db, ctx, { membreId, reponse, demandeId = null, canal, 
   }
 
   if (reponsesDe(db, demande.id)[membreId]) throw new RefusRemplacement('deja_repondu', TEXTES_OUTIL.dejaRepondu);
+
+  // « À une autre date » : un « oui » porte une date, entre aujourd'hui et un rythme plus tard, où la personne est là.
+  if (estAutreDate(demande) && reponse === REPONSE.OUI) {
+    const limite = dateLimite(ctx, demande.tache);
+
+    if (!jour) throw new RefusRemplacement('date_requise', TEXTES_OUTIL.dateRequise);
+
+    if (jour < ctx.jour || jour > limite) {
+      throw new RefusRemplacement('date_hors_bornes', texteDateHorsBornes({ jusqua: limite, aujourdhui: ctx.jour }));
+    }
+
+    if (absentLe(ctx.presences, nomMembre(db, membreId), jour)) {
+      throw new RefusRemplacement('absent_ce_jour', TEXTES_OUTIL.absentCeJour);
+    }
+
+    db.prepare('INSERT OR IGNORE INTO rp_dates (demande_id, membre_id, jour, cree_le) VALUES (?, ?, ?, ?)')
+      .run(demande.id, membreId, jour, ctx.stamp);
+  }
 
   db.prepare('INSERT INTO rp_reponses (demande_id, membre_id, reponse, canal, le, cle) VALUES (?, ?, ?, ?, ?, ?)')
     .run(demande.id, membreId, reponse, canal, ctx.stamp, cle);
@@ -1182,6 +1249,7 @@ export function demandesDuMembre(db, membreId) {
       demandeur: nomMembre(db, demande.demandeur_id),
       etat: demande.etat,
       a_toi: Number(demande.demandeur_id) === membreId,
+      ...(estAutreDate(demande) ? { a_une_autre_date: true } : {}),
       reponse_attendue: Number(demande.demandeur_id) !== membreId && !reponsesDe(db, demande.id)[membreId]
     }));
 }
@@ -1208,7 +1276,8 @@ export function retourRemplacements(db, { stamp }) {
 
   const confies = db.prepare(`
     SELECT DISTINCT e.tour_id FROM tr_evenements e
-    WHERE e.action = 'échangé' AND e.cle LIKE 'rp:%' AND NOT EXISTS (SELECT 1 FROM tr_evenements r WHERE r.cle = 'annule:' || e.cle)
+    WHERE e.action = 'échangé' AND e.cle LIKE 'rp:%' AND e.cle NOT LIKE 'rp:retour:%'
+      AND NOT EXISTS (SELECT 1 FROM tr_evenements r WHERE r.cle = 'annule:' || e.cle)
   `).all();
 
   for (const { tour_id: tourId } of confies) {

@@ -25,3 +25,8 @@ export const ECART_TRANSPORT_MINUTES = 10;
 // Dernier jour où le tour peut encore être passé : à cette heure, une recherche restée sans réponse est conclue et
 // celui qui avait demandé est prévenu, ce qui lui laisse la fin de la soirée pour faire son tour.
 export const HEURE_PREVENIR_DERNIER_JOUR = '18:00';
+
+// UJ-4 étape 5 : quand personne n'a pu et que la personne ne peut toujours pas, demander à tous s'ils peuvent à une autre
+// date. La demande porte une clé qui commence par PREFIXE_AUTRE_DATE ; la date de chaque « oui » est dans rp_dates.
+export const FONCTION_AUTRE_DATE = 'remplacants_autre_date';
+export const PREFIXE_AUTRE_DATE = 'rpd:';

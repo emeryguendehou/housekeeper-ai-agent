@@ -28,8 +28,10 @@ import { SUBJECT_LABELS } from '../declarationState.js';
 import { estAllumee, interrupteurs, tableFonctions } from '../fonctions.js';
 import { jourDeSilence } from '../joursSilence.js';
 import { introRequired } from '../memberIntro.js';
+import { nomAdministratrice } from '../foyer.js';
 import { longDay } from '../obligationTexts.js';
-import { ECART_MINUTES, FENETRE_DEBUT, FENETRE_FIN, MOTIFS, problemeGroupe, problemeTexte } from './gardeFous.js';
+import { ECART_MINUTES, MOTIFS, problemeGroupe, problemeTexte } from './gardeFous.js';
+import { fenetreDuJour } from '../reglesFoyer.js';
 
 export const FONCTION_DEMANDES = 'demandes';
 export const MOTIF_PAUSE = 'pause';
@@ -123,7 +125,7 @@ function membreJoignable(db, memberId) {
 
   return Boolean(
     membre && membre.active === 1 && STATUTS_JOIGNABLES.includes(membre.status) &&
-    membre.private_delivery_enabled === 1 && !introRequired(membre)
+    membre.private_delivery_enabled === 1 && !introRequired(membre, { administratrice: nomAdministratrice(db) })
   );
 }
 
@@ -298,11 +300,14 @@ export function programmerRappel(db, { memberId, le, heure = null, texte, cle, n
 
   if (le < maintenant.jour) return refus('date_passee', 'La date du rappel est passée.');
 
-  if (heure !== null && (!HEURE.test(heure) || heure < FENETRE_DEBUT || heure >= FENETRE_FIN)) {
-    return refus('heure_invalide', 'Les rappels partent entre 10 h et 21 h.');
+  const fenetre = fenetreDuJour(le, db);
+
+  if (heure !== null && (!HEURE.test(heure) || heure < fenetre.debut || heure >= fenetre.fin)) {
+    return refus('heure_invalide',
+      `Les rappels partent entre ${heureEnLettres(fenetre.debut)} et ${heureEnLettres(fenetre.fin)}.`);
   }
 
-  const choisie = heure ?? FENETRE_DEBUT;
+  const choisie = heure ?? fenetre.debut;
 
   if (le === maintenant.jour && choisie <= maintenant.heure) {
     return refus('heure_passee', 'Cette heure est passée aujourd’hui, il faut une heure plus tard ou un autre jour.');
@@ -356,7 +361,7 @@ export function programmerRappel(db, { memberId, le, heure = null, texte, cle, n
 const minutesDe = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 const hhmmDe = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 // Le transport passe une fois par minute : au-delà, le message ne partirait plus avant la fin de la fenêtre.
-const DERNIER_DEPART = minutesDe(FENETRE_FIN) - 3;
+const dernierDepart = (fenetre) => minutesDe(fenetre.fin) - 3;
 
 // Le premier jour après celui-ci qui n'est pas un jour de fête.
 function prochainJourParlant(db, jour) {
@@ -407,15 +412,17 @@ function minuteLibreAuGroupe(db, jour, depart) {
 
 // { le, heure } du départ réel d'un message au groupe demandé maintenant.
 function departAuGroupe(db, maintenant) {
-  const ouverture = minutesDe(FENETRE_DEBUT);
+  const fenetre = fenetreDuJour(maintenant.jour, db);
   const minute = minutesDe(maintenant.heure);
-  const libre = minuteLibreAuGroupe(db, maintenant.jour, Math.max(minute, ouverture));
+  const libre = minuteLibreAuGroupe(db, maintenant.jour, Math.max(minute, minutesDe(fenetre.debut)));
+  const dernier = dernierDepart(fenetre);
 
-  if (minute <= DERNIER_DEPART && libre <= DERNIER_DEPART) return { le: maintenant.jour, heure: hhmmDe(libre) };
+  if (minute <= dernier && libre <= dernier) return { le: maintenant.jour, heure: hhmmDe(libre) };
 
   const le = prochainJourParlant(db, maintenant.jour);
+  const ensuite = fenetreDuJour(le, db);
 
-  return { le, heure: hhmmDe(Math.min(minuteLibreAuGroupe(db, le, ouverture), DERNIER_DEPART)) };
+  return { le, heure: hhmmDe(Math.min(minuteLibreAuGroupe(db, le, minutesDe(ensuite.debut)), dernierDepart(ensuite))) };
 }
 
 // Le texte du message, à partir des champs seulement. Aucun deux-points.
@@ -533,8 +540,9 @@ export function reporterMessageGroupe(db, row, jour, stamp) {
   db.prepare(`
     UPDATE ob_delivery SET delivery_day = ?, not_before = ?, updated_at = ?
     WHERE delivery_key = ? AND status = 'planned'
-  `).run(cible, FENETRE_DEBUT, stamp, row.delivery_key);
-  db.prepare('UPDATE ag_demandes SET le = ?, heure = ? WHERE id = ?').run(cible, FENETRE_DEBUT, demande.id);
+  `).run(cible, fenetreDuJour(cible, db).debut, stamp, row.delivery_key);
+  db.prepare('UPDATE ag_demandes SET le = ?, heure = ? WHERE id = ?')
+    .run(cible, fenetreDuJour(cible, db).debut, demande.id);
   journalEnvoi(db, row.delivery_key, 'planned', MOTIF_REPORT, stamp);
 
   return true;

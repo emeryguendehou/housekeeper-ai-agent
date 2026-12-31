@@ -2,6 +2,58 @@
 
 Testé sous WSL Ubuntu avec Docker. Comptez une clé API Gemini et un numéro WhatsApp dédié à l'agent.
 
+## Installation guidée
+
+Une commande pose les questions et prépare le foyer, de deux à six personnes. Les étapes détaillées qui suivent restent valables pour tout régler à la main.
+
+**Avant de commencer.** La connexion à WhatsApp passe par Baileys, une bibliothèque non officielle. WhatsApp peut
+bloquer le numéro utilisé. Prenez un numéro dédié à l'agent : avec un numéro personnel, un blocage couperait le
+WhatsApp de son titulaire.
+
+### La commande
+
+```bash
+python3 scripts/installer_foyer.py
+```
+
+La commande pose les questions suivantes, puis demande confirmation avant d'écrire quoi que ce soit.
+
+| Question | À savoir |
+|---|---|
+| Nombre de personnes, prénoms, numéros | numéros avec l'indicatif du pays (33... pour la France) |
+| Qui administre l'agent | une des personnes citées |
+| Le numéro de l'agent est-il dédié | sinon le risque de blocage est à confirmer |
+| Premier dimanche de grand ménage | un grand ménage va du dimanche au samedi, tous les 14 jours |
+| Jours fixes pour les poubelles et le lave-vaisselle | noté seulement, pas encore pris en compte |
+| Données d'une personne qui part | effacées ou gardées |
+
+Elle écrit ensuite les fichiers du foyer (`config/`, `.env`), crée la base `data/housekeeper.sqlite`, construit
+l'image de l'agent et fait partir la base sur le moteur de tours. Aucun fichier de code n'est modifié. Les fichiers
+remplacés sont gardés dans `data/avant-installation/`.
+
+- Elle refuse de rien faire si une base existe déjà.
+- Si une étape échoue, les fichiers sont remis en place et la base incomplète est mise de côté dans
+  `data/installation-echouee/`. On peut relancer.
+- `--a-blanc` pose les questions et n'écrit rien.
+- `--reponses fichier.json` rejoue une installation sans questions.
+- `--sans-docker` s'arrête avant le départ sur le moteur de tours et affiche la commande à lancer.
+
+À deux ou trois, chacun a une grosse et une petite tâche à chaque grand ménage. À quatre, deux personnes en ont deux
+et deux en ont une, à tour de rôle. À cinq ou six, la plupart en ont une seule. À sept, les six tâches ne suffisent
+plus, l'installation refuse.
+
+### La clé et WhatsApp
+
+Écrivez la clé Gemini dans `secrets/gemini_api_key`, puis `chmod 600 secrets/gemini_api_key`. Elle ne va ni dans
+Git, ni dans `.env`, ni dans l'image.
+
+```bash
+docker compose run --rm ai-agent node src/listGroups.js
+```
+
+Scannez le QR code avec le téléphone du numéro de l'agent, puis recopiez l'identifiant du groupe du foyer (`…@g.us`)
+dans `WHATSAPP_GROUP_ID` du fichier `.env`. Cette commande ne se lance qu'agent arrêté et n'envoie aucun message.
+
 ## 1. Préparer le foyer
 
 ```bash

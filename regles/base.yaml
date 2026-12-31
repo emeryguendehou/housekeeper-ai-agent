@@ -130,6 +130,10 @@ tours_quotidien:
       valeur: 1
       depuis: 2026-12-10
       pourquoi: Le passage peut se faire jusqu'au lendemain du jour prévu, après quoi le tour est compté manqué.
+    partiel_compte:
+      valeur: true
+      depuis: 2026-12-31
+      pourquoi: Un passage partiel compte pour un tour, le reste est seulement rappelé. Un foyer peut choisir false pour ne pas le compter.
   poubelles:
     mode:
       valeur: compte
@@ -175,6 +179,13 @@ fetes:
     depuis: 2027-01-03
     pourquoi: Les 24, 25 et 31 décembre 2026 sont des jours de fête. À effet du 3 janvier 2027 pour que l'échéance déjà figée du cycle du 27 décembre reste le 31 décembre.
 
+# Fêtes répétées chaque année (mois et jour), en plus des dates écrites dans fetes. Elles ne comptent
+# qu'avec la fonction regles_source_unique.
+fetes_annuelles:
+  valeur: ["12-24", "12-25", "12-31", "01-01"]
+  depuis: 2027-01-03
+  pourquoi: Les 24, 25 et 31 décembre et le 1er janvier sont des jours de fête chaque année.
+
 absences:
   duree_max:
     valeur: 31
@@ -206,3 +217,57 @@ remplacement:
     valeur: volontaires
     depuis: 2026-12-27
     pourquoi: Quand un grand ménage n'a que deux présents, une grosse et une petite tâche restent sans personne. Le dimanche du cycle, à partir de 10 h, l'agent demande aux présents s'ils veulent la prendre en plus de leurs tâches, une recherche par tâche. Un oui crée le tour au nom du volontaire ; personne, la tâche est sautée pour ce cycle. L'autre valeur possible est sautees, la tâche est sautée sans rien demander.
+
+planning:
+  question_intervalle:
+    valeur: 30
+    depuis: 2026-12-30
+    pourquoi: Quand l'agent demande à quelqu'un ses jours habituels d'indisponibilité, il ne lui pose pas plus d'une question tous les 30 jours.
+  empechements_seuil:
+    valeur: 3
+    depuis: 2026-12-30
+    pourquoi: Après trois empêchements le même jour de la semaine, l'agent propose de ne plus donner de tour ce jour-là à la personne ; rien n'est noté sans son oui.
+  empechements_fenetre:
+    valeur: 42
+    depuis: 2026-12-30
+    pourquoi: Les empêchements comptés sont ceux des six dernières semaines.
+
+# Jours, heures, plafond et délais des messages (E02 story 2.9). Lus avec la fonction
+# regles_source_unique ; éteinte, l'agent garde les mêmes valeurs écrites dans son code.
+messages:
+  rappels_jours:
+    valeur: [lundi, mercredi, vendredi, samedi]
+    depuis: 2026-12-31
+    pourquoi: Les rappels du grand ménage partent ces jours-là jusqu'à l'échéance, et le jour de l'échéance.
+  rappels_avancement_jours:
+    valeur: [mercredi, vendredi]
+    depuis: 2026-12-31
+    pourquoi: Avec les rappels selon l'avancement, les rappels partent ces jours-là et le jour de l'échéance.
+  rappels_plafond:
+    valeur: 4
+    depuis: 2026-12-31
+    pourquoi: Quatre rappels au plus par personne et par cycle.
+  envoi_debut:
+    valeur: "10:00"
+    depuis: 2026-12-31
+    pourquoi: Aucun message spontané avant 10 h.
+  envoi_fin:
+    valeur: "21:00"
+    depuis: 2026-12-31
+    pourquoi: Aucun message spontané à partir de 21 h.
+  rappel_heure_semaine:
+    valeur: "18:00"
+    depuis: 2026-12-31
+    pourquoi: En semaine les rappels partent à partir de 18 h, les membres sont en cours.
+  rappel_heure_week_end:
+    valeur: "10:00"
+    depuis: 2026-12-31
+    pourquoi: Le week-end les rappels partent à partir de 10 h.
+  annonce_attente_minutes:
+    valeur: 30
+    depuis: 2026-12-31
+    pourquoi: L'annonce au groupe des tâches faites attend 30 minutes après la dernière déclaration.
+  annonce_attente_max_minutes:
+    valeur: 60
+    depuis: 2026-12-31
+    pourquoi: L'annonce au groupe part au plus 60 minutes après la première déclaration.

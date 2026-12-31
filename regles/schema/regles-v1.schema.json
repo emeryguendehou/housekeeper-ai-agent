@@ -829,6 +829,9 @@
         },
         "comptes_depuis": {
           "$ref": "#/definitions/regle_jour"
+        },
+        "partiel_compte": {
+          "$ref": "#/definitions/regle_ouiNon"
         }
       },
       "required": [
@@ -923,6 +926,21 @@
             }
           }
         },
+        "planning": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "question_intervalle": {
+              "$ref": "#/definitions/regle_entierPositif"
+            },
+            "empechements_seuil": {
+              "$ref": "#/definitions/regle_entierPositif"
+            },
+            "empechements_fenetre": {
+              "$ref": "#/definitions/regle_entierPositif"
+            }
+          }
+        },
         "remplacement": {
           "type": "object",
           "additionalProperties": false,
@@ -956,8 +974,38 @@
             },
             "aspirateur_rappels_partiel": {
               "$ref": "#/definitions/regle_rappelsPartiel"
+            },
+            "rappels_jours": {
+              "$ref": "#/definitions/regle_joursSemaine"
+            },
+            "rappels_avancement_jours": {
+              "$ref": "#/definitions/regle_joursSemaine"
+            },
+            "rappels_plafond": {
+              "$ref": "#/definitions/regle_entierPositif"
+            },
+            "envoi_debut": {
+              "$ref": "#/definitions/regle_heure"
+            },
+            "envoi_fin": {
+              "$ref": "#/definitions/regle_heure"
+            },
+            "rappel_heure_semaine": {
+              "$ref": "#/definitions/regle_heure"
+            },
+            "rappel_heure_week_end": {
+              "$ref": "#/definitions/regle_heure"
+            },
+            "annonce_attente_minutes": {
+              "$ref": "#/definitions/regle_minutesAnnonce"
+            },
+            "annonce_attente_max_minutes": {
+              "$ref": "#/definitions/regle_minutesAnnonce"
             }
           }
+        },
+        "fetes_annuelles": {
+          "$ref": "#/definitions/regle_joursAnnuels"
         }
       },
       "required": [
@@ -1011,6 +1059,9 @@
         },
         "comptes_depuis": {
           "$ref": "#/definitions/regleFoyer_jour"
+        },
+        "partiel_compte": {
+          "$ref": "#/definitions/regleFoyer_ouiNon"
         }
       }
     },
@@ -1090,6 +1141,21 @@
             }
           }
         },
+        "planning": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "question_intervalle": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            },
+            "empechements_seuil": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            },
+            "empechements_fenetre": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            }
+          }
+        },
         "remplacement": {
           "type": "object",
           "additionalProperties": false,
@@ -1123,8 +1189,38 @@
             },
             "aspirateur_rappels_partiel": {
               "$ref": "#/definitions/regleFoyer_rappelsPartiel"
+            },
+            "rappels_jours": {
+              "$ref": "#/definitions/regleFoyer_joursSemaine"
+            },
+            "rappels_avancement_jours": {
+              "$ref": "#/definitions/regleFoyer_joursSemaine"
+            },
+            "rappels_plafond": {
+              "$ref": "#/definitions/regleFoyer_entierPositif"
+            },
+            "envoi_debut": {
+              "$ref": "#/definitions/regleFoyer_heure"
+            },
+            "envoi_fin": {
+              "$ref": "#/definitions/regleFoyer_heure"
+            },
+            "rappel_heure_semaine": {
+              "$ref": "#/definitions/regleFoyer_heure"
+            },
+            "rappel_heure_week_end": {
+              "$ref": "#/definitions/regleFoyer_heure"
+            },
+            "annonce_attente_minutes": {
+              "$ref": "#/definitions/regleFoyer_minutesAnnonce"
+            },
+            "annonce_attente_max_minutes": {
+              "$ref": "#/definitions/regleFoyer_minutesAnnonce"
             }
           }
+        },
+        "fetes_annuelles": {
+          "$ref": "#/definitions/regleFoyer_joursAnnuels"
         }
       },
       "required": [
@@ -1243,6 +1339,298 @@
           "minItems": 1,
           "items": {
             "$ref": "#/definitions/entree_modeVacancesCycle"
+          }
+        }
+      ]
+    },
+    "entree_joursSemaine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "lundi",
+              "mardi",
+              "mercredi",
+              "jeudi",
+              "vendredi",
+              "samedi",
+              "dimanche"
+            ]
+          }
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_joursSemaine": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_joursSemaine"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_joursSemaine"
+          }
+        }
+      ]
+    },
+    "regleFoyer_joursSemaine": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_joursSemaine"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_joursSemaine"
+          }
+        }
+      ]
+    },
+    "entree_heure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_heure": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_heure"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_heure"
+          }
+        }
+      ]
+    },
+    "regleFoyer_heure": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_heure"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_heure"
+          }
+        }
+      ]
+    },
+    "entree_minutesAnnonce": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_minutesAnnonce": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_minutesAnnonce"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_minutesAnnonce"
+          }
+        }
+      ]
+    },
+    "regleFoyer_minutesAnnonce": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_minutesAnnonce"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_minutesAnnonce"
+          }
+        }
+      ]
+    },
+    "entree_ouiNon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "boolean"
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_ouiNon": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_ouiNon"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_ouiNon"
+          }
+        }
+      ]
+    },
+    "regleFoyer_ouiNon": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_ouiNon"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_ouiNon"
+          }
+        }
+      ]
+    },
+    "entree_joursAnnuels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valeur",
+        "depuis",
+        "pourquoi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/idRegle"
+        },
+        "valeur": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+          }
+        },
+        "depuis": {
+          "$ref": "#/definitions/jour"
+        },
+        "pourquoi": {
+          "$ref": "#/definitions/pourquoi"
+        }
+      }
+    },
+    "regle_joursAnnuels": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_joursAnnuels"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_joursAnnuels"
+          }
+        }
+      ]
+    },
+    "regleFoyer_joursAnnuels": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/entree_joursAnnuels"
+        },
+        {
+          "$ref": "#/definitions/retrait"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/entree_joursAnnuels"
           }
         }
       ]

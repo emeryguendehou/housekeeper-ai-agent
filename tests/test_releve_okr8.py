@@ -167,6 +167,23 @@ class ContenuTest(ReleveBase):
         self.assertEqual(comptes["regles"], {"total": 7, "verifiables": 0, "pourcentage": 0})
         self.assertEqual(comptes["ensemble"], {"total": 9, "verifiables": 2, "pourcentage": 22})
 
+    def test_regles_visibles_allumee_toutes_les_regles_par_une_question(self):
+        fonctions = dict(FONCTIONS)
+        fonctions["fonctions"] = FONCTIONS["fonctions"] + [
+            {"nom": "regles_visibles", "libelle": "règles visibles avec leur raison", "anciens": ["rules.show"]}
+        ]
+        self.fonctions.write_text(json.dumps(fonctions), encoding="utf-8")
+        db = sqlite3.connect(self.base)
+        db.execute(
+            "INSERT INTO sw_fonctions (nom, allumee, cle_operation, mis_a_jour) VALUES ('regles_visibles', 1, 'k', 'x')"
+        )
+        db.commit()
+        db.close()
+
+        donnees = self.json()
+        self.assertEqual({r["outil"] for r in donnees["regles"]}, {"get_household_rules"})
+        self.assertEqual(donnees["comptes"]["regles"], {"total": 7, "verifiables": 7, "pourcentage": 100})
+
     def test_regle_dont_un_outil_rend_la_valeur_est_comptee(self):
         avant = dict(releve.PAR_QUESTION_VALEUR)
         self.addCleanup(lambda: (releve.PAR_QUESTION_VALEUR.clear(), releve.PAR_QUESTION_VALEUR.update(avant)))

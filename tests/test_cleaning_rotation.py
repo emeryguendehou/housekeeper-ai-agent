@@ -37,17 +37,19 @@ REAL_DB = ROOT / "data" / "housekeeper.sqlite"
 if str(ENGINE) not in sys.path:
     sys.path.insert(0, str(ENGINE))
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import ancienne_chaine  # noqa: E402
 import cleaning_rules as rules  # noqa: E402
 import fonctions  # noqa: E402
 import notification_manager  # noqa: E402
-import scheduler  # noqa: E402
 import task_manager  # noqa: E402
 
 
 ADMIN = ENGINE / "cleaning_admin.py"
 GENERATOR = ENGINE / "task_generator.py"
 ORCHESTRATOR = ENGINE / "orchestrator.py"
-SCHEDULER = ENGINE / "scheduler.py"
 NOTIFIER = ENGINE / "notification_manager.py"
 
 MEMBERS = ("Alex", "Bruno", "Chris")
@@ -100,7 +102,7 @@ def new_db(directory):
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     task_manager.init(conn)
-    scheduler.prepare(conn)
+    ancienne_chaine.creer_table(conn)
     notification_manager.prepare(conn)
     conn.commit()
     conn.close()
@@ -130,8 +132,10 @@ def seed_phantom(path, codes=None):
                 f"generated:cleaning:2026-12-06:{code}",
             )
 
-        scheduler.reconcile(conn, date(2026, 12, 6), "every2", True)
-        scheduler.reconcile(conn, date(2026, 12, 7), "every2", True)
+        ancienne_chaine.semer_cycle(
+            conn, date(2026, 12, 6),
+            [f"cleaning:2026-12-06:{code}" for code in codes or rules.CLEANING_TASKS],
+        )
     finally:
         conn.close()
 
@@ -328,7 +332,8 @@ class T01Classification(unittest.TestCase):
         self.assertEqual(rules.HEAVY_TASKS, ("bathroom", "kitchen", "common"))
         self.assertEqual(rules.LIGHT_TASKS, ("toilets", "vacuum_deep", "mop"))
         self.assertEqual(task_manager.CLEANING_TASKS, frozenset(rules.CLEANING_TASKS))
-        self.assertEqual(scheduler.CLEANING, frozenset(rules.CLEANING_TASKS))
+        self.assertEqual(
+            frozenset(rules.HEAVY_TASKS) | frozenset(rules.LIGHT_TASKS), frozenset(rules.CLEANING_TASKS))
 
     @unittest.skipUnless(REAL_DB.is_file(), "instantané indisponible")
     def test_classification_matches_snapshot_tasks_size(self):
@@ -1224,33 +1229,19 @@ class T12EndToEndSnapshot(Base):
         self.assertEqual(len(phantom), 6)
         self.assertEqual({p["status"] for p in phantom}, {"cancelled"})
 
-        # Scheduler réel (écriture sur la copie) : aucun rappel du 06/12.
-        sched = self.ok(SCHEDULER, "run-once", "--on", "2026-12-09")
-        self.assertEqual(sched["created"], 0)
-        self.assertEqual(
-            self.rows("SELECT * FROM sch_daily_actions WHERE action_day='2026-12-09'"),
-            [],
-        )
-
-        # Génération réelle sur la copie puis préparation du 14/12.
+        # Génération réelle sur la copie : le cycle du 13/12 suit la répartition attendue,
+        # et l'ancienne chaîne de rappels n'écrit plus rien (E02 story 2.9).
+        avant = self.rows("SELECT COUNT(*) AS n FROM sch_daily_actions")
         self.ok(ORCHESTRATOR, "run-once", "--on", "2026-12-13", "--apply")
         self.ok(ORCHESTRATOR, "run-once", "--on", "2026-12-14", "--apply")
-        prepared = self.ok(NOTIFIER, "prepare", "--on", "2026-12-14", "--apply")
-        self.assertEqual(prepared["possible"], 6)
+        self.assertEqual(self.rows("SELECT COUNT(*) AS n FROM sch_daily_actions"), avant)
 
-        outbox = self.rows(
-            "SELECT o.body, t.task_code, t.assigned_to FROM nm_outbox o "
-            "JOIN sch_daily_actions a ON a.action_key = o.action_key "
-            "JOIN tm_tasks t ON t.id = a.task_id "
-            "WHERE o.action_day = '2026-12-14'"
-        )
-        expected = rules.parse_allocation(TARGET)
-        self.assertEqual(len(outbox), 6)
-        for row in outbox:
-            self.assertEqual(row["assigned_to"], expected[row["task_code"]])
-            self.assertIn(f"[Test privé pour {expected[row['task_code']]}]", row["body"])
-            self.assertIn(notification_manager.TASK_NAMES[row["task_code"]], row["body"])
-            self.assertIn("2026-12-19", row["body"])
+        tasks = self.rows(
+            "SELECT task_code, assigned_to, substr(due_at, 1, 10) AS due FROM tm_tasks "
+            "WHERE id LIKE 'cleaning:2026-12-13:%' AND status != 'cancelled'")
+        self.assertEqual({t["task_code"]: t["assigned_to"] for t in tasks},
+                         rules.parse_allocation(TARGET))
+        self.assertEqual({t["due"] for t in tasks}, {"2026-12-19"})
 
 
 if __name__ == "__main__":

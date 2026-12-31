@@ -924,18 +924,30 @@ class T08CleaningUnchanged(ObBase):
             # la fonction rappels_avancement, rappel sauté après une déclaration,
             # plafond de 4 ; sans effet fonction éteinte (aperçus identiques),
             # empreinte mise à jour.
+            # Ancienne chaîne rangée et règles des messages sorties (E02 story
+            # 2.9, 31/12) : commande prepare retirée, fonctions de dates dans
+            # jours_menage, règles du foyer lues fonction regles_source_unique
+            # allumée ; messages identiques sur 18 jours simulés.
+            # Personne qui administre lue dans fo_foyer (E06 6.2, 31/12) : sans
+            # ligne, messages identiques.
             "notification_manager.py":
-                "e17ab57bbc10a9e95d07c166ac5831a3e2d329277042e4ca4f5b1a806d9ee01f",
+                "d656f65bf070f088503eaf4d1f0fdbf5c228ff440b6da98c0f5a355a1137de55",
             # Textiles dans la salle de bain (13/12) puis commentaire de clôture
             # (14/12) : empreinte mise à jour.
+            # Listes du grand ménage lues dans les règles (E05 story 5.2, 31/12),
+            # sans effet fonction regles_source_unique éteinte.
+            # Présentation au nom de la personne qui administre (E06 6.2, 31/12) :
+            # texte inchangé pour Alex.
             "notification_texts.py":
-                "d1db4f760bbb7afa71788df2e00a14582cde0b4582d71497e2b939697a1a416a",
+                "8ed3ba0cc295be83790187a894ada0b61139e2705fcef9ffb3eaa40072983645",
             # Variantes du grand ménage (10/12) : étape de gel automatique
             # ajoutée à orchestrator.py, empreinte mise à jour.
             # Bascule des tours (E01 story 1.3, 23/12) : après la bascule, ni gel
             # ni génération, empreinte mise à jour.
+            # Étape de l'ancienne chaîne retirée (E02 story 2.9) et grille des
+            # règles du foyer (E05 story 5.2), 31/12.
             "orchestrator.py":
-                "2dca738bcc7bbb117adbf19734371ee454faefec9a91fb179534a24447dd1133",
+                "eaa1685fdab73883f02066ce62116391928a6c075af904b52207bc2e9a817350",
         }
 
         for name, digest in expected.items():

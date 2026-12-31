@@ -9,7 +9,9 @@
 //
 // Chaque bloc a un plafond de taille, l'ensemble aussi. Un bloc illisible est retiré, jamais l'ensemble.
 
-// En premier : ordre d'import. agreements.js ne se charge pas seul, le transport le charge dans le bon ordre.
+// En premier : agreements.js ne se charge pas seul (imports circulaires déjà présents), le transport le charge dans le
+// bon ordre.
+import { planningPourLaPersonne } from '../planningOutils.js';
 import { parisDay } from '../productionOutboxSender.js';
 import { anyAgreementFeature, buildAgreementsContext, readAgreementsConfig } from '../agreements.js';
 import { absencesActives } from '../absencesFonction.js';
@@ -267,6 +269,15 @@ function blocRemplacements(db, ctx) {
 
     lignes.push(`Recherche d'un remplaçant n°${demande.request_id} pour ` +
       `${SUBJECT_LABELS[demande.tache] ?? demande.tache}, ${qui}${attente}.`);
+  }
+
+  const planning = planningPourLaPersonne(db, {
+    memberName: ctx.memberName, memberId: ctx.memberId, isGroup: false, now: ctx.now
+  });
+
+  if (planning?.jours_sans_tour) lignes.push(`Cette personne n'a pas de tour du quotidien ${planning.jours_sans_tour}.`);
+  if (planning?.question_en_attente) {
+    lignes.push(`Une question lui a été posée sur ses jours habituels (${planning.question_en_attente}), sa réponse est attendue.`);
   }
 
   return lignes.length ? { titre: 'Absences et remplacements', lignes, max: 700 } : null;

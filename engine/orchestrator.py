@@ -9,8 +9,12 @@ Coordonne :
   24/01/2027), étape isolée : une erreur est journalisée (sortie
   d'erreur, résultat JSON, journal tg_admin_ops) et ne bloque jamais la
   suite ;
-- task_generator.py : création des tâches du grand ménage ;
-- scheduler.py : préparation des annonces et rappels.
+- task_generator.py : création des tâches du grand ménage.
+
+L'ancienne chaîne de rappels (scheduler.py) n'est plus lancée depuis le
+31/12/2026 (E02 story 2.9) : elle est rangée dans ancien-code/engine/.
+L'orchestrateur reste : le démon attend sa réussite avant de préparer, et la
+surveillance lit « Journée … traitée ».
 
 Aucun appel à WhatsApp, Gemini ou Laya.
 Aucune attribution automatique des responsables.
@@ -44,6 +48,7 @@ from cleaning_rules import (
 )
 from cleaning_variants import VARIANTS_START
 
+import regles_foyer  # noqa: E402
 import tours_lecture
 
 
@@ -54,26 +59,28 @@ DEFAULT_DB = ROOT / "data" / "housekeeper.sqlite"
 
 ADMIN = ENGINE / "cleaning_admin.py"
 GENERATOR = ENGINE / "task_generator.py"
-SCHEDULER = ENGINE / "scheduler.py"
 
 TZ = ZoneInfo("Europe/Paris")
 
 
-def is_cleaning_sunday(day):
-    """Vérifie si une date est un dimanche de grand ménage."""
+def is_cleaning_sunday(day, grille=None):
+    """Vérifie si une date est un dimanche de grand ménage. grille : (ancre,
+    rythme) des règles du foyer ; sans elle, ceux du code."""
 
-    if day < CLEANING_ANCHOR:
+    ancre, rythme = grille or (CLEANING_ANCHOR, CLEANING_INTERVAL_DAYS)
+
+    if day < ancre:
         return False
 
     if day.weekday() != 6:
         return False
 
-    elapsed = (day - CLEANING_ANCHOR).days
+    elapsed = (day - ancre).days
 
-    return elapsed % CLEANING_INTERVAL_DAYS == 0
+    return elapsed % rythme == 0
 
 
-def current_cleaning_week(day):
+def current_cleaning_week(day, grille=None):
     """
     Détermine si la date appartient à une semaine
     de grand ménage : dimanche -> samedi.
@@ -85,7 +92,7 @@ def current_cleaning_week(day):
 
     sunday = day - timedelta(days=days_since_sunday)
 
-    if is_cleaning_sunday(sunday):
+    if is_cleaning_sunday(sunday, grille):
         return sunday
 
     return None
@@ -99,7 +106,7 @@ def verify_environment(db_path):
             f"Base SQLite introuvable : {db_path}"
         )
 
-    for path in (GENERATOR, SCHEDULER):
+    for path in (GENERATOR,):
         if not path.is_file():
             raise FileNotFoundError(
                 f"Composant manquant : {path}"
@@ -160,25 +167,6 @@ def generator_command(db_path, sunday, apply):
 
     if apply:
         command.append("--apply")
-
-    return command
-
-
-def scheduler_command(db_path, day, apply):
-    """Construit la commande du scheduler."""
-
-    command = [
-        sys.executable,
-        str(SCHEDULER),
-        "--db",
-        str(db_path),
-        "run-once",
-        "--on",
-        day.isoformat(),
-    ]
-
-    if not apply:
-        command.append("--dry-run")
 
     return command
 
@@ -257,18 +245,20 @@ def run_once(db_path, day, apply):
     1. Détermine la semaine de ménage.
     2. Fige les répartitions à variantes à moins de 14 jours (isolé).
     3. Génère les tâches si nécessaire.
-    4. Exécute le scheduler.
-    5. Affiche le bilan JSON.
+    4. Affiche le bilan JSON.
     """
 
     verify_environment(db_path)
 
-    sunday = current_cleaning_week(day)
-
     # Après la bascule des tours, le nouveau moteur fige et crée les tours :
-    # ni gel des variantes ni génération ici. Journalisé, sans erreur ; le
-    # scheduler (annonces et rappels) continue de lire les tours par les vues.
+    # ni gel des variantes ni génération ici. Journalisé, sans erreur.
     bascule = tours_lecture.bascule_faite_pour(db_path)
+
+    # La grille des règles du foyer (fonction regles_source_unique) ne sert
+    # qu'après la bascule : avant elle, le générateur garde celle du code.
+    sunday = current_cleaning_week(
+        day, regles_foyer.ancre_et_rythme(db_path, day) if bascule else None,
+    )
 
     if bascule:
         print(
@@ -303,14 +293,6 @@ def run_once(db_path, day, apply):
             )
         )
 
-    scheduler_result = execute_component(
-        scheduler_command(
-            db_path,
-            day,
-            apply,
-        )
-    )
-
     result = {
         "day": day.isoformat(),
         "cleaning_week": sunday is not None,
@@ -324,7 +306,6 @@ def run_once(db_path, day, apply):
         ),
         "variants_freeze": variants_result,
         "generator": generator_result,
-        "scheduler": scheduler_result,
         "whatsapp_enabled": False,
         "gemini_enabled": False,
         "messages_sent": 0,
@@ -345,7 +326,7 @@ def main():
     parser = argparse.ArgumentParser(
         description=(
             "Housekeeper — orchestration locale "
-            "du générateur et du scheduler"
+            "du générateur"
         )
     )
 
@@ -378,7 +359,7 @@ def main():
         action="store_true",
         help=(
             "Créer réellement les tâches et "
-            "les actions dans SQLite"
+            "les écritures dans SQLite"
         ),
     )
 

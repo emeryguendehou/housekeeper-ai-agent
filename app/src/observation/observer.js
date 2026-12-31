@@ -25,7 +25,13 @@
 import { extractQuoted, extractReaction, extractText, messageTimestampSeconds } from './extract.js';
 import { hasChoreKeyword } from './keywords.js';
 
-export function createObserver({ groupId, config, classifier, metrics, journal = null, startedAt = Date.now() }) {
+// ignorer(message) : vrai quand l'auteur a refusé l'accord (E07 story 7.3) ; rien n'est alors lu, classé ni
+// journalisé. citationRefusee(message) : vrai quand le message cité vient d'une telle personne ; la citation n'est
+// pas journalisée.
+export function createObserver({
+  groupId, config, classifier, metrics, journal = null, startedAt = Date.now(),
+  ignorer = () => false, citationRefusee = () => false
+}) {
   if (typeof groupId !== 'string' || groupId === '') throw new Error('groupId requis');
   const historyLimitSeconds = Math.floor(startedAt / 1000) - config.historyGraceSeconds;
   let queue = Promise.resolve();
@@ -54,13 +60,14 @@ export function createObserver({ groupId, config, classifier, metrics, journal =
     if (!journal) return;
     try {
       const { isReply, quotedText, quotedId } = extractQuoted(message.message);
+      const tu = quotedText !== null && quotedText !== undefined && citationRefusee(message);
       await journal.record({
         author: message.key?.participant ?? message.participant ?? null,
         messageId: message.key?.id,
         timestampSeconds: messageTimestampSeconds(message),
         text,
         isReply,
-        quotedText,
+        quotedText: tu ? null : quotedText,
         quotedId,
         keyword: hasChoreKeyword(text),
         outcome
@@ -143,6 +150,9 @@ export function createObserver({ groupId, config, classifier, metrics, journal =
     }
 
     if (!config.observationEnabled) return Promise.resolve('ignored:observation_disabled');
+
+    // Aucun compteur non plus, rien n'est tiré de ce message.
+    if (ignorer(message)) return Promise.resolve('skipped:consent');
 
     // Message déjà reçu (relivraison) : ni reclassé, ni recompté, ni réenregistré.
     if (alreadySeen(message)) {

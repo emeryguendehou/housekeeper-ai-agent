@@ -38,6 +38,7 @@ import {
 } from './groupGate.js';
 import { MESURES_TRI_SWITCH } from './trace.js';
 import { resolveGroupAuthor } from './groupIdentity.js';
+import { lectureRefusee } from './accord.js';
 import { readVoiceNote } from './voice.js';
 import { messageTimestampSeconds } from './observation/extract.js';
 import {
@@ -318,10 +319,14 @@ export function createGroupFlow({
       const nowMs = clock().getTime();
       const open = liveState();
       const statsMode = open.live ? 'live' : 'shadow';
+      const author = resolveGroupAuthor(key, loadMembers(db));
+
+      // E07 story 7.3 (INV-2) : rien n'est lu, compté ni gardé d'une personne qui a refusé.
+      if (author.ok && lectureRefusee(db, author.member.member_id)) return null;
+
       // Vocaux : le texte transcrit (options.voiceText) passe par le même
       // filtre que le texte ; sans lui, un vocal reste « not_text ».
       const content = readGroupMessage(message, { voiceText: options.voiceText });
-      const author = resolveGroupAuthor(key, loadMembers(db));
       const authorKey = author.ok ? `m${author.member.member_id}` : null;
       const bots = botJidSet(botJids);
 
@@ -479,6 +484,9 @@ export function createGroupFlow({
       const author = resolveGroupAuthor(key, loadMembers(db));
 
       if (!author.ok) return no('author');
+
+      // E07 story 7.3 : le vocal d'une personne qui a refusé n'est pas téléchargé.
+      if (lectureRefusee(db, author.member.member_id)) return no('consent');
 
       const bots = botJidSet(botJids);
 

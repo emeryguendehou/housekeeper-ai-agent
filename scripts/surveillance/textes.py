@@ -45,6 +45,11 @@ PHRASES = {
     "regles": {
         "invalide": "les règles du foyer sont invalides et l'alerte prévue n'est pas partie",
     },
+    "sauvegarde": {
+        "absente": "la sauvegarde automatique de Housekeeper est en retard",
+        "copie": "la copie de la sauvegarde sur le second emplacement ne se fait plus",
+        "illisible": "le réglage de la sauvegarde est illisible",
+    },
 }
 
 CONSEQUENCES = {
@@ -53,10 +58,12 @@ CONSEQUENCES = {
     "scheduler": "Les tâches et les messages du jour risquent de ne pas être préparés.",
     "ia": "L'agent ne peut plus répondre aux messages qui demandent Gemini.",
     "regles": "Les règles du foyer en vigueur sont celles du dernier instantané valide.",
+    "sauvegarde": "Une panne ferait perdre tout ce qui a changé depuis la dernière sauvegarde.",
 }
 
 CONSEILS = {
     "whatsapp": "La marche à suivre est dans docs/INSTALLATION.md.",
+    "sauvegarde": "La marche à suivre est dans docs/EXPLOITATION.md, rubrique Sauvegarde.",
 }
 CONSEIL_PAR_DEFAUT = (
     "L'état détaillé se lit avec la commande etat du programme de surveillance."
@@ -68,6 +75,7 @@ RETABLIS = {
     "scheduler": "le scheduler est de nouveau à jour",
     "ia": "Gemini répond de nouveau",
     "regles": "l'alerte sur les règles du foyer est partie",
+    "sauvegarde": "la sauvegarde de Housekeeper se fait de nouveau",
 }
 
 SUJETS = {
@@ -76,6 +84,7 @@ SUJETS = {
     "scheduler": "scheduler en retard",
     "ia": "Gemini sans réponse",
     "regles": "règles du foyer invalides",
+    "sauvegarde": "sauvegarde en retard",
 }
 
 NE_RIEN_REDEMARRER = "Rien n'a été redémarré automatiquement."
@@ -201,6 +210,18 @@ def interruption(du, au, simulation=False):
     return _verifier("Housekeeper, surveillance interrompue", corps)
 
 
+def relais_silence(dernier):
+    """Deuxième machine (E12, story 12.4) : la principale se tait."""
+    corps = _assembler(
+        f"la machine principale de Housekeeper ne donne plus signe de vie depuis {moment_long(dernier)}.",
+        " Avant de reprendre sur cette machine, vérifie que l'ancienne est bien éteinte. "
+        "La marche à suivre est dans docs/EXPLOITATION.md, rubrique Deuxième machine. "
+        "Rien n'a été démarré automatiquement.",
+        False,
+    )
+    return _verifier("Housekeeper, machine principale silencieuse", corps)
+
+
 def essai(simulation=False):
     corps = f"{SALUTATION}, ceci est un essai de la surveillance de Housekeeper. " \
             "Si tu lis ce message, ce canal fonctionne."
@@ -227,4 +248,5 @@ def tous_les_textes(moment):
         textes.append(interruption(moment, moment + timedelta(days=2), simulation))
 
     textes.append(essai())
+    textes.append(relais_silence(moment))
     return textes

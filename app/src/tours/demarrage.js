@@ -14,6 +14,8 @@ import { join } from 'node:path';
 import { absencesGrandMenageActives } from '../absencesFonction.js';
 import { jourEnLettres } from '../absencesOutils.js';
 import { parisTimestamp } from '../completionFlow.js';
+import { poserLesQuestions } from '../planningQuestions.js';
+import { brancherSourceUnique } from '../reglesFoyer.js';
 import { avancerRemplacements } from '../remplacements.js';
 import { prenomsDesMembres } from './donnees.js';
 import { entretenir } from './entretien.js';
@@ -52,7 +54,8 @@ export async function lireEtMettreAJour({ db, sortie, clock, env, adminNom }) {
       maintenant: clock(),
       sortie,
       adminChat: adminNom ? chatAdministratrice(db, adminNom) : null,
-      adminNom
+      adminNom,
+      env
     });
   } catch (erreur) {
     console.warn(`⚠️ Lecture des règles des tours impossible (${erreur.name}).`);
@@ -114,6 +117,18 @@ export function avancerLesRemplacements({ db, regles, clock }) {
   }
 }
 
+// Planning appris (E11 story 11.3) : après l'entretien, l'agent peut demander à quelqu'un ses jours habituels
+// d'indisponibilité. Fonction « planning_questions » éteinte, ou sans règles lues : n'écrit rien. Ne lève jamais.
+export function poserLesQuestionsDePlanning({ db, regles, clock }) {
+  try {
+    return regles ? poserLesQuestions(db, { regles, stamp: parisTimestamp(clock()) }) : null;
+  } catch (erreur) {
+    console.warn(`⚠️ Question de planning impossible (${erreur.name}).`);
+
+    return null;
+  }
+}
+
 // Motifs dits à l'administratrice quand un grand ménage ne peut pas être réparti (E04 T2). Aucun deux-points.
 const MOTIFS_ALERTE_GEL = {
   'trop peu de membres présents': 'il y a trop peu de membres présents',
@@ -165,6 +180,9 @@ export function demarrerRegles({
   db, sortie, clock = () => new Date(), env = process.env, adminNom = null,
   intervalle = INTERVALLE_MS
 }) {
+  // Règles écrites une seule fois (E05 story 5.2) : les lecteurs sans base lisent celle de l'agent.
+  brancherSourceUnique(db);
+
   let derniere = null;
   let arrete = false;
   let minuterie = null;
@@ -181,6 +199,7 @@ export function demarrerRegles({
     const resume = entretenirTours({ db, regles: derniere.regles ?? null, clock });
 
     avancerLesRemplacements({ db, regles: derniere.regles ?? null, clock });
+    poserLesQuestionsDePlanning({ db, regles: derniere.regles ?? null, clock });
 
     await envoyerAlertesGel({
       db, sortie, adminNom, resume, jour: parisTimestamp(clock()).slice(0, 10)

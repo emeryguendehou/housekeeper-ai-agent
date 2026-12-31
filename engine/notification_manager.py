@@ -2,15 +2,16 @@
 #!/usr/bin/env python3
 """Housekeeper — preparation locale de notifications WhatsApp (aucun envoi).
 
-Source : sch_daily_actions + tm_tasks.
+Source : tm_tasks.
 
 prepare-production (phase 4) : livraisons de production dans nm_delivery
 (clés prod:), envoyées ensuite par app/src/productionOutboxSender.js.
 preview-messages et delivery-status : vérifications en lecture seule.
-L'ancienne commande prepare (nm_outbox) est inchangée.
+L'ancienne commande prepare, qui lisait sch_daily_actions, est rangée dans
+ancien-code/engine/ (E02 story 2.9).
 
 Aucune lecture des conversations WhatsApp.
-L'ancienne file nm_outbox (commandes prepare, test-private, test-group et
+L'ancienne file nm_outbox (commandes init, test-private, test-group et
 queue) est un chemin de test, jamais en production.
 """
 
@@ -33,20 +34,6 @@ DEFAULT_DB = (
 )
 
 TZ = ZoneInfo("Europe/Paris")
-
-TASK_NAMES = {
-    "bathroom": "Salle de bain",
-    "kitchen": "Cuisine",
-    "common": "Salon, entrée, communs et balcon",
-    "toilets": "Toilettes",
-    "vacuum_deep": "Aspirateur du grand ménage",
-    "mop": "Serpillière",
-    "shutters": "Ouverture des volets",
-    "laundry": "Lessive des textiles communs",
-    "vacuum_regular": "Aspirateur complet",
-    "bins": "Poubelles",
-    "dishwasher": "Vidage du lave-vaisselle",
-}
 
 ACTIVE = ("pending", "in_progress")
 
@@ -72,7 +59,7 @@ def connect(path):
 
 
 def prepare(db):
-    required = ("tm_tasks", "sch_daily_actions")
+    required = ("tm_tasks",)
 
     for name in required:
         found = db.execute(
@@ -115,223 +102,6 @@ def clock():
     return datetime.now(TZ).isoformat(
         timespec="seconds"
     )
-
-
-# ============================================================
-# ACTIONS DU SCHEDULER
-# ============================================================
-
-def pending_actions(db, day):
-    return db.execute(
-        """
-        SELECT
-            a.*,
-            t.task_code,
-            t.assigned_to,
-            t.status AS task_status
-        FROM sch_daily_actions AS a
-        LEFT JOIN tm_tasks AS t
-            ON a.task_id = t.id
-        WHERE a.action_day = ?
-          AND a.status = 'pending'
-        ORDER BY a.action_kind, a.task_id
-        """,
-        (day.isoformat(),),
-    ).fetchall()
-
-
-# ============================================================
-# PRÉPARATION DES MESSAGES
-# ============================================================
-
-def message_for_action(db, action, day):
-    kind = action["action_kind"]
-
-    # Annonce collective du grand ménage
-    if kind == "cleaning_announcement":
-        tasks = db.execute(
-            """
-            SELECT task_code, assigned_to, status
-            FROM tm_tasks
-            WHERE cleaning = 1
-              AND substr(due_at, 1, 10) = ?
-            ORDER BY task_code
-            """,
-            (action["target_day"],),
-        ).fetchall()
-
-        if not tasks:
-            return None
-
-        # On bloque une annonce incomplète :
-        # chaque tâche doit avoir un responsable.
-        if any(not t["assigned_to"] for t in tasks):
-            return None
-
-        lines = [
-            "🧹 Grand ménage de la semaine"
-            " — à terminer avant le samedi "
-            + action["target_day"]
-        ]
-
-        for task in tasks:
-            task_name = TASK_NAMES.get(
-                task["task_code"],
-                task["task_code"],
-            )
-
-            lines.append(
-                f"• {task_name} : {task['assigned_to']}"
-            )
-
-        lines.append(
-            "Merci de confirmer les tâches terminées "
-            "après vérification."
-        )
-
-        return "group", "\n".join(lines)
-
-    # Rappel individuel du grand ménage
-    if kind == "cleaning_reminder":
-        if (
-            not action["assigned_to"]
-            or action["task_status"] not in ACTIVE
-        ):
-            return None
-
-        task = TASK_NAMES.get(
-            action["task_code"],
-            action["task_code"],
-        )
-
-        body = (
-            f"🔔 [Test privé pour {action['assigned_to']}] "
-            f"Grand ménage : {task}. "
-            f"Date limite : samedi {action['target_day']}."
-        )
-
-        return "self", body
-
-    # Tâches à réaliser dans la journée
-    if kind in (
-        "day_announcement",
-        "day_reminder",
-    ):
-        if (
-            not action["assigned_to"]
-            or action["task_status"] not in ACTIVE
-        ):
-            return None
-
-        task = TASK_NAMES.get(
-            action["task_code"],
-            action["task_code"],
-        )
-
-        if kind == "day_announcement":
-            body = (
-                f"📌 [Test privé pour {action['assigned_to']}] "
-                f"Aujourd'hui : {task}."
-            )
-
-        else:
-            body = (
-                f"🔔 [Test privé pour {action['assigned_to']}] "
-                f"Rappel pour aujourd'hui : {task}."
-            )
-
-        return "self", body
-
-    return None
-
-
-# ============================================================
-# FILE DE NOTIFICATIONS (chemin de test, jamais en production)
-# ============================================================
-
-def prepare_day(db, day, apply):
-    actions = pending_actions(db, day)
-
-    prepared = 0
-    blocked = 0
-    existing = 0
-    preview = []
-
-    with db:
-        for action in actions:
-            key = "action:" + action["action_key"]
-
-            already = db.execute(
-                """
-                SELECT 1
-                FROM nm_outbox
-                WHERE notification_key = ?
-                """,
-                (key,),
-            ).fetchone()
-
-            if already:
-                existing += 1
-                continue
-
-            message = message_for_action(
-                db,
-                action,
-                day,
-            )
-
-            if message is None:
-                blocked += 1
-                continue
-
-            destination, body = message
-
-            prepared += 1
-
-            preview.append(
-                {
-                    "destination": destination,
-                    "kind": action["action_kind"],
-                    "action_day": day.isoformat(),
-                }
-            )
-
-            if apply:
-                db.execute(
-                    """
-                    INSERT INTO nm_outbox (
-                        notification_key,
-                        action_key,
-                        action_day,
-                        destination,
-                        body,
-                        status,
-                        created_at
-                    )
-                    VALUES (
-                        ?, ?, ?, ?, ?,
-                        'queued', ?
-                    )
-                    """,
-                    (
-                        key,
-                        action["action_key"],
-                        day.isoformat(),
-                        destination,
-                        body,
-                        clock(),
-                    ),
-                )
-
-    return {
-        "day": day.isoformat(),
-        "possible": prepared,
-        "blocked_missing_assignment_or_completed": blocked,
-        "already_prepared": existing,
-        "dry_run": not apply,
-        "no_messages_sent": True,
-        "preview_metadata": preview,
-    }
 
 
 # ============================================================
@@ -439,10 +209,12 @@ import hashlib  # noqa: E402
 import itertools  # noqa: E402
 
 import cycle_deadlines  # noqa: E402
+import foyer  # noqa: E402
 import jours_silence  # noqa: E402
+import regles_foyer  # noqa: E402
 import tours_lecture  # noqa: E402
 import notification_texts as texts  # noqa: E402
-from scheduler import (  # noqa: E402
+from jours_menage import (  # noqa: E402
     cleaning_reminder_day,
     local_day,
     week_sunday,
@@ -484,17 +256,30 @@ WINDOW_START = "10:00"
 WEEKDAY_REMINDER_START = "18:00"
 
 
-def not_before(kind, delivery_day):
+def heures_envoi(db, day):
+    """Heures d'envoi : celles du code, ou celles des règles du foyer
+    (fonction regles_source_unique)."""
+
+    return regles_foyer.heures(db, day, {
+        "debut": WINDOW_START, "fin": WINDOW_END,
+        "semaine": WEEKDAY_REMINDER_START, "week_end": WINDOW_START,
+    })
+
+
+def not_before(kind, delivery_day, heures=None):
     """Heure « HH:MM » avant laquelle la livraison ne part pas.
-    Règle pure (type, jour) : rien n'est stocké dans nm_delivery."""
+    Règle pure (type, jour, heures) : rien n'est stocké dans nm_delivery."""
 
     if not isinstance(delivery_day, date):
         raise ValueError("Jour de livraison invalide.")
 
-    if kind == "cleaning_reminder" and delivery_day.weekday() < 5:
-        return WEEKDAY_REMINDER_START
+    if kind == "cleaning_reminder":
+        if delivery_day.weekday() < 5:
+            return heures["semaine"] if heures else WEEKDAY_REMINDER_START
 
-    return WINDOW_START
+        return heures["week_end"] if heures else WINDOW_START
+
+    return heures["debut"] if heures else WINDOW_START
 
 
 # Écart minimal entre deux messages envoyés au MÊME destinataire (la
@@ -541,7 +326,7 @@ def _to_hhmm(total):
     return f"{total // 60:02d}:{total % 60:02d}"
 
 
-def planned_send_times(items, gap_minutes):
+def planned_send_times(items, gap_minutes, heures=None):
     """Heures de départ théoriques des messages d'UN destinataire un même
     jour, dans l'ordre d'envoi. items : [(type, jour)]. Le premier part à son
     heure « pas avant » ; chaque suivant à la plus tardive de son heure « pas
@@ -550,12 +335,12 @@ def planned_send_times(items, gap_minutes):
     atteint la fin de fenêtre (21:00), le message ne partirait pas ce jour-là.
     Prévision à la minute, sans lecture de la base. Jumeau : plannedSendTimes."""
 
-    end = _to_minutes(WINDOW_END)
+    end = _to_minutes(heures["fin"] if heures else WINDOW_END)
     result = []
     previous = None
 
     for kind, day in items:
-        start = _to_minutes(not_before(kind, day))
+        start = _to_minutes(not_before(kind, day, heures))
         earliest = start if previous is None else previous + gap_minutes
         at = max(start, earliest)
 
@@ -723,6 +508,12 @@ def plan_production(db, day):
             warnings.append(f"Sections mensuelles absentes : {exc}")
             monthly = {}
 
+    # Règles du foyer (fonction regles_source_unique) : heures, jours de
+    # rappel, listes du grand ménage. Éteinte, tout vaut None ou le code.
+    heures = heures_envoi(db, day)
+    jours = cycle_deadlines.jours_de_rappel(db, day, cadence)
+    texts.utiliser_listes(regles_foyer.listes_du_grand_menage(db, day))
+
     by_member = {}
 
     for task in tasks:
@@ -746,7 +537,7 @@ def plan_production(db, day):
             "body": body,
             "preference_applies": 1 if kind == "cleaning_reminder" else 0,
             "priority": PRIORITY[kind],
-            "not_before": not_before(kind, day),
+            "not_before": not_before(kind, day, heures),
             "variants": list(variants),
         })
 
@@ -784,7 +575,7 @@ def plan_production(db, day):
             )
 
     elif day in cycle_deadlines.reminder_days(
-        sunday, due, cadence, silence,
+        sunday, due, cadence, silence, jours=jours,
     ):
         for name, own in by_member.items():
             active = [t for t in own if t["status"] in ACTIVE]
@@ -815,7 +606,7 @@ def plan_production(db, day):
 
                 if skip == cycle_deadlines.SKIP_CAP:
                     warnings.append(REMINDER_SKIPPED_CAP.format(
-                        member=name, cap=cycle_deadlines.REMINDER_CAP,
+                        member=name, cap=cycle_deadlines.plafond_rappels(db, day),
                     ))
                     continue
 
@@ -829,8 +620,11 @@ def plan_production(db, day):
             )
 
     # Présentation avant le premier message privé du jour.
+    # La personne qui administre (fo_foyer) ne reçoit pas de présentation.
+    admin = foyer.administratrice(db, texts.INTRO_EXCLUDED_MEMBERS[0])
+
     for member in members.values():
-        if member["name"] in texts.INTRO_EXCLUDED_MEMBERS:
+        if member["name"] == admin:
             continue
 
         if not any(d["member_id"] == member["id"] for d in deliveries):
@@ -844,7 +638,7 @@ def plan_production(db, day):
         add(
             f"prod:intro:m{member['id']}",
             "introduction", member, [],
-            texts.intro_text(member["name"]),
+            texts.intro_text(member["name"], admin),
         )
 
     deliveries.sort(key=lambda d: (
@@ -1555,19 +1349,6 @@ def main():
 
     commands.add_parser("init")
 
-    prepare_cmd = commands.add_parser("prepare")
-
-    prepare_cmd.add_argument(
-        "--on",
-        required=True,
-        type=date.fromisoformat,
-    )
-
-    prepare_cmd.add_argument(
-        "--apply",
-        action="store_true",
-    )
-
     private_cmd = commands.add_parser(
         "test-private"
     )
@@ -1676,21 +1457,6 @@ def main():
                 print(
                     "nm_outbox initialisée. "
                     "Aucun envoi WhatsApp."
-                )
-
-            elif args.command == "prepare":
-                result = prepare_day(
-                    db,
-                    args.on,
-                    args.apply,
-                )
-
-                print(
-                    json.dumps(
-                        result,
-                        ensure_ascii=False,
-                        indent=2,
-                    )
                 )
 
             elif args.command in (

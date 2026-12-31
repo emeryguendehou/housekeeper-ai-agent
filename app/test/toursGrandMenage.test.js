@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { comptes } from '../src/tours/comptes.js';
 import { GENRE, ORIGINE } from '../src/tours/etats.js';
 import { calculerTours } from '../src/tours/gel.js';
-import { enumererRepartitions, repartirCycle, tachesDuCycle } from '../src/tours/grandMenage.js';
+import { enumererRepartitions, repartirCycle, tachesDuCycle, toursDeRepartition } from '../src/tours/grandMenage.js';
 import { descriptionCycle } from '../src/tours/jours.js';
 import { MEMBRES, ancienDeParite, reglesDepot, toursDeParite } from './toursHelpers.js';
 
@@ -135,17 +135,97 @@ test('avec deux membres, une grosse et une petite tâche restent sans titulaire'
   assert.deepEqual(Object.values(resultat.repartition).filter(Boolean).sort(), ['M1', 'M1', 'M2', 'M2']);
 });
 
-test('un seul membre ou quatre membres : aucun calcul, l administratrice est prévenue', () => {
+test('un seul membre ou sept membres : aucun calcul, l administratrice est prévenue', () => {
   const { regles } = reglesDepot();
   const cycle = descriptionCycle(regles, '2027-01-24');
   const peu = repartirCycle({ regles, cycle, membres: ['M1'], tours: [], le: LE, bascule: LE });
-  const trop = repartirCycle({ regles, cycle, membres: ['M1', 'M2', 'M3', 'M4'], tours: [], le: LE, bascule: LE });
+  const trop = repartirCycle({
+    regles, cycle, membres: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'], tours: [], le: LE, bascule: LE
+  });
 
   assert.equal(peu.ok, false);
   assert.equal(peu.alerte, true);
   assert.match(peu.raison, /trop peu/);
   assert.equal(trop.ok, false);
   assert.match(trop.raison, /trop de membres/);
+  assert.deepEqual(trop.detail, { presents: 7, maximum: 6 });
+});
+
+// Enchaîne des cycles, chaque répartition retenue devenant l'historique (faite par son titulaire).
+function enchainer(membres, nombre, entree = () => ({})) {
+  const { regles } = reglesDepot();
+  const tours = [];
+  const cycles = [];
+
+  for (let rang = 0; rang < nombre; rang += 1) {
+    const dimanche = new Date(Date.UTC(2027, 0, 10) + rang * 14 * 86_400_000).toISOString().slice(0, 10);
+    const cycle = descriptionCycle(regles, dimanche);
+    const options = { regles, cycle, membres, tours, le: cycle.gel, bascule: LE, ...entree(rang) };
+    const resultat = repartirCycle(options);
+
+    assert.equal(resultat.ok, true, `${membres.length} membres, cycle ${dimanche}`);
+    cycles.push({ cycle, resultat });
+    tours.push(...toursDeRepartition({ cycle, repartition: resultat.repartition })
+      .map((tour) => ({ ...tour, etat: 'fait', auteur: tour.titulaire })));
+  }
+
+  return { cycles, tours, regles };
+}
+
+const charges = (resultat, membres) => membres
+  .map((membre) => Object.values(resultat.repartition).filter((titulaire) => titulaire === membre).length);
+
+test('quatre à six membres, vingt-six cycles : partage au plus juste, jamais la même tâche deux cycles de suite', () => {
+  for (const [nombre, attendu] of [[4, [1, 1, 2, 2]], [5, [1, 1, 1, 1, 2]], [6, [1, 1, 1, 1, 1, 1]]]) {
+    const membres = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'].slice(0, nombre);
+    const { cycles, tours } = enchainer(membres, 26);
+    let precedent = {};
+
+    for (const { cycle, resultat } of cycles) {
+      assert.equal(resultat.restantes.length, 0, `${nombre} ${cycle.dimanche}`);
+      assert.deepEqual(charges(resultat, membres).sort(), attendu, `${nombre} ${cycle.dimanche}`);
+
+      for (const [code, titulaire] of Object.entries(resultat.repartition)) {
+        assert.notEqual(precedent[code], titulaire, `${nombre} ${cycle.dimanche} ${code}`);
+      }
+
+      precedent = resultat.repartition;
+    }
+
+    const totaux = membres.map((membre) => tours.filter((tour) => tour.titulaire === membre).length);
+
+    // Les deux tâches tournent : les totaux ne s écartent jamais de plus d une tâche.
+    assert.ok(Math.max(...totaux) - Math.min(...totaux) <= 1, `${nombre} totaux ${totaux}`);
+
+    for (const code of Object.keys(cycles[0].resultat.repartition)) {
+      const parTache = membres.map((membre) => tours.filter((tour) => tour.tache === code && tour.titulaire === membre).length);
+
+      assert.ok(Math.max(...parTache) - Math.min(...parTache) <= 1, `${nombre} ${code} ${parTache}`);
+    }
+  }
+});
+
+test('quatre membres : une dette est rendue, la charge reste partagée', () => {
+  const membres = ['M1', 'M2', 'M3', 'M4'];
+  const { cycles } = enchainer(membres, 8, (rang) => (rang === 5 ? { dettes: [{ membre: 'M4', tache: 'kitchen' }] } : {}));
+  const avant = cycles[4].resultat.repartition;
+  const resultat = cycles[5].resultat;
+
+  // Rendue si M4 n'avait pas la cuisine au cycle d'avant ; sinon la règle de non répétition l'emporte.
+  if (avant.kitchen !== 'M4') assert.equal(resultat.repartition.kitchen, 'M4');
+
+  assert.deepEqual(charges(resultat, membres).sort(), [1, 1, 2, 2]);
+});
+
+test('deux et trois membres : les critères et le classement ne portent pas la charge', () => {
+  for (const membres of [['M1', 'M2'], ['M1', 'M2', 'M3']]) {
+    const { cycles } = enchainer(membres, 4);
+
+    for (const { resultat } of cycles) {
+      assert.deepEqual(Object.keys(resultat.criteres), ['dettes', 'ecart', 'reprises', 'couples']);
+      assert.deepEqual(Object.keys(resultat.classement[0].criteres), ['dettes', 'ecart', 'reprises', 'couples']);
+    }
+  }
 });
 
 test('un tour raté compte seulement si son dimanche de relance suit la bascule', () => {

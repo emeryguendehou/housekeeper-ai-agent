@@ -1,6 +1,9 @@
 // Boucle à blanc (fonction agent_proactif) : décisions journalisées, aucun envoi, pré-filtres, garde-fous,
 // indisponibilités, idempotence, confidentialité.
 
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -403,23 +406,27 @@ describe('boucle à blanc', () => {
     assert.equal(decisions().at(-1).raison, 'filtre:plafond_appels');
   });
 
-  test('personnalité facultative des règles du foyer', async () => {
+  test('personnalité facultative écrite par le foyer (config/personnalite.md)', async () => {
     livraison();
     mode('m1');
     const { runtime, calls } = machine([{ decision: taire }]);
+    const dossier = mkdtempSync(join(tmpdir(), 'hk-personnalite-'));
+    const fichier = join(dossier, 'personnalite.md');
+    const avant = process.env.HOUSEKEEPER_PERSONNALITE;
 
-    // Dossier des règles absent : les règles du dépôt ne sont pas réenregistrées par-dessus celles de l'essai.
-    const dossier = process.env.HOUSEKEEPER_REGLES_DIR;
+    writeFileSync(fichier, '## En privé\n\nPhrase de personnalité inventée.\n');
+    process.env.HOUSEKEEPER_PERSONNALITE = fichier;
 
-    process.env.HOUSEKEEPER_REGLES_DIR = '/nexiste-pas';
-    // Même forme que les autres règles du foyer, une valeur datée.
-    regles({ messages: { personnalite: [
-      { valeur: 'Phrase de personnalité inventée.', depuis: '2026-01-01', pourquoi: 'essai' }
-    ] } }, '2099-06-01T00:00:00.000Z');
-    await runtime.reflechir();
+    try {
+      await runtime.reflechir();
+    } finally {
+      if (avant === undefined) delete process.env.HOUSEKEEPER_PERSONNALITE;
+      else process.env.HOUSEKEEPER_PERSONNALITE = avant;
+      rmSync(dossier, { recursive: true, force: true });
+    }
+
     assert.match(calls.generate[0].systemInstruction.parts[0].text,
-      /PERSONNALITÉ VOULUE PAR LE FOYER\nPhrase de personnalité inventée\.$/);
-    process.env.HOUSEKEEPER_REGLES_DIR = dossier;
+      /PERSONNALITÉ VOULUE PAR LE FOYER\nPhrase de personnalité inventée\.\nN'utilise jamais de deux-points\.$/);
   });
 
   test('28 jours simulés : au plus deux réflexions par destinataire et par jour, zéro envoi, moteur intact',

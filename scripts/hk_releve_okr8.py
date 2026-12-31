@@ -21,7 +21,8 @@ Pour chacune, une de ces trois réponses :
 Le critère : un outil
 existant rend la valeur. La correspondance règles et moyens de vérification est la
 table EFFET_SEULEMENT ci-dessous, à relire à chaque version de l'agent (outils
-de app/src/householdTools.js et de app/src/systemReport.js).
+de app/src/householdTools.js et de app/src/systemReport.js). Fonction
+regles_visibles allumée, toutes les règles sont vérifiables par une question.
 
 Usage (depuis ~/housekeeper-ai-agent) :
     python3 scripts/hk_releve_okr8.py
@@ -82,6 +83,12 @@ EFFET_SEULEMENT = (
 # Vide aujourd'hui : voir plus haut. Une valeur de cette table est un nom d'outil.
 PAR_QUESTION_VALEUR = {}
 
+# E05 story 5.1 : fonction regles_visibles allumée, l'outil get_household_rules
+# (app/src/reglesOutils.js) rend la valeur, la date et le pourquoi de chaque règle
+# du dernier instantané, et « fais-moi un état des règles » les liste.
+FONCTION_REGLES_VISIBLES = "regles_visibles"
+OUTIL_REGLES = "get_household_rules"
+
 
 def jour_en_toutes_lettres(moment):
     jour = "1er" if moment.day == 1 else str(moment.day)
@@ -135,7 +142,10 @@ def regles_du_dernier_instantane(db):
     return instantane, [trouvees[cle] for cle in sorted(trouvees)]
 
 
-def verification_regle(identifiant):
+def verification_regle(identifiant, regles_visibles=False):
+    if regles_visibles:
+        return {"verifiable": PAR_QUESTION, "outil": OUTIL_REGLES}
+
     outil = PAR_QUESTION_VALEUR.get(identifiant)
     if outil:
         return {"verifiable": PAR_QUESTION, "outil": outil}
@@ -171,10 +181,11 @@ def pourcentage(verifiables, total):
 
 def construire(db, chemin_fonctions, maintenant):
     instantane, regles = regles_du_dernier_instantane(db)
-    for regle in regles:
-        regle.update(verification_regle(regle["id"]))
-
     fonctions = fonctions_en_service(db, chemin_fonctions)
+    visibles = any(f["nom"] == FONCTION_REGLES_VISIBLES for f in fonctions)
+
+    for regle in regles:
+        regle.update(verification_regle(regle["id"], visibles))
 
     def compte(liste):
         verifiables = sum(1 for element in liste if element["verifiable"] != NON)

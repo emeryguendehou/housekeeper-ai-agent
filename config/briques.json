@@ -1,0 +1,5 @@
+{
+  "_format": "briques_v1",
+  "_note": "Briques connectées (E09). Liste vide, aucune brique autorisée. Seule l administratrice ajoute une brique ici, depuis le PC ; voir docs/BRIQUES.md. L agent lit ce fichier à chaque passe et ne l écrit jamais.",
+  "briques": []
+}

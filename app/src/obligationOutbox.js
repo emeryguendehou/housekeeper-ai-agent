@@ -31,7 +31,7 @@
  * - état revérifié à l'envoi (state_ref) : titulaire changé = écarté
  *   (state_changed) ; volets déjà faits = écarté (already_done) ;
  * - destinataire : identité configured ou verified, envoi privé autorisé,
- *   présentation faite (sauf Alex) ; au plus 3 messages d'obligations par
+ *   présentation faite (sauf l'administratrice, qui n'en reçoit pas) ; au plus 3 messages d'obligations par
  *   membre et par jour ; jamais plus d'un message par obligation, par
  *   personne et par jour ;
  * - une seule instance (bail ob_sender_lease) ;
@@ -56,6 +56,7 @@ import {
   agreementMessageSwitch,
   readAgreementsConfig
 } from './agreements.js';
+import { nomAdministratrice } from './foyer.js';
 import { withDoneButtons } from './doneButtons.js';
 import { greetDelivery, readParticipants } from './greeting.js';
 import {
@@ -95,6 +96,8 @@ import {
   REPLACEMENT_KINDS
 } from './remplacementsConstantes.js';
 import { replacementMessageProblem } from './remplacements.js';
+import { planningQuestionsActives } from './absencesFonction.js';
+import { KIND_PLANNING, OBLIGATION_PLANNING, planningMessageProblem } from './planningQuestions.js';
 import { regroupementAllume } from './regroupement.js';
 import {
   KIND_MESSAGE_AGENT, MOTIF_PAUSE, OBLIGATION_AGENT, demandesAllumees, noterEnvoi, problemeMessageAgent,
@@ -273,7 +276,7 @@ export function expectedState(config, row, context = []) {
       ctx.baselines ?? [], row.delivery_day, ctx.absences ?? []
     );
 
-    if (position.absent || position.level < config.retard.threshold) return null;
+    if (position.absent || position.level < (config.retard.thresholds?.[row.obligation] ?? config.retard.threshold)) return null;
 
     return { stateRef: position.stateRef, holder: ctx.memberName, target: null };
   }
@@ -582,6 +585,9 @@ export function createObligationOutbox({
     // Rappels demandés et messages au groupe (noyau/demandes.js) : fonction « demandes » allumée.
     if (demandesAllumees(db)) kinds.add(KIND_MESSAGE_AGENT);
 
+    // E11 : question de planning, fonction planning_questions (avec planning_appris) allumée.
+    if (planningQuestionsActives(db)) kinds.add(KIND_PLANNING);
+
     return { master: true, kinds, switches };
   }
 
@@ -603,9 +609,16 @@ export function createObligationOutbox({
     // Rappel demandé et message au groupe : revérifiés sur la demande (noyau/demandes.js).
     const agent = row.kind === KIND_MESSAGE_AGENT;
 
-    if (!agent && !extra && !replacement && !OBLIGATION_KINDS[row.kind]) return { skip: 'kind_not_supported' };
+    // Question de planning (E11) : privée, revérifiée par planningMessageProblem.
+    const planning = row.kind === KIND_PLANNING;
 
-    if (agent
+    if (!agent && !extra && !replacement && !planning && !OBLIGATION_KINDS[row.kind]) return { skip: 'kind_not_supported' };
+
+    if (planning && (row.audience !== 'member' || row.member_id === null)) return { skip: 'invalid_audience' };
+
+    if (planning) {
+      if (row.obligation !== OBLIGATION_PLANNING) return { skip: 'obligation_not_supported' };
+    } else if (agent
       ? row.obligation !== OBLIGATION_AGENT
       : !(replacement ? REPLACEMENT_KIND_OBLIGATIONS : (extra ? EXTRA_KIND_OBLIGATIONS : KIND_OBLIGATIONS))[row.kind]
         .includes(row.obligation)) {
@@ -658,7 +671,7 @@ export function createObligationOutbox({
       if (!active.switches[switchOfCase(name)]) return { wait: 'switch_off' };
     } else if (replacement) {
       if (active.switches[INTERRUPTEUR_REMPLACANTS] !== true) return { wait: 'switch_off' };
-    } else if (!agent && !extra && !active.switches[switchOf(row.obligation, row.kind)]) {
+    } else if (!agent && !extra && !planning && !active.switches[switchOf(row.obligation, row.kind)]) {
       return { wait: 'switch_off' };
     } else if (extra) {
       // Échanges : sous-interrupteur du type de la demande éteint.
@@ -699,7 +712,17 @@ export function createObligationOutbox({
     let expected;
     let initiativeConfig = null;
 
-    if (replacement) {
+    if (planning) {
+      try {
+        const problem = planningMessageProblem(db, row);
+
+        if (problem) return { skip: problem };
+      } catch {
+        return { skip: 'state_error' };
+      }
+
+      expected = { stateRef: row.state_ref, holder: null, target: null };
+    } else if (replacement) {
       try {
         const problem = replacementMessageProblem(db, row);
 
@@ -754,7 +777,7 @@ export function createObligationOutbox({
     }
 
     try {
-      if (extra || replacement || agent || row.kind === KIND_PARTIEL) throw new SkipState();
+      if (extra || replacement || agent || planning || row.kind === KIND_PARTIEL) throw new SkipState();
 
       const context = { overrides: loadOverrides(db), vacances: vacancesPourEnvoi(db, today) };
 
@@ -813,7 +836,7 @@ export function createObligationOutbox({
     // message spontané ni relance un jour sans tour. Fonction éteinte : null, rien ne change.
     const vacances = problemeVacances(db, row, member.name, today, {
       veille: 'calendar_reminder',
-      spontanes: ['calendar_reminder', KIND_TURN_NUDGE, KIND_RETARD_ALERT, INITIATIVE_KIND, ...KINDS_JOUR_MEME]
+      spontanes: ['calendar_reminder', KIND_TURN_NUDGE, KIND_RETARD_ALERT, INITIATIVE_KIND, KIND_PLANNING, ...KINDS_JOUR_MEME]
     });
 
     if (vacances) return { skip: vacances };
@@ -854,7 +877,7 @@ export function createObligationOutbox({
 
     if (!phoneJid.test(member.whatsapp_id || '')) return { skip: 'invalid_number' };
 
-    if (!INTRO_EXCLUDED.includes(member.name) && !member.intro_sent_at) {
+    if (member.name !== nomAdministratrice(db, INTRO_EXCLUDED[0]) && !member.intro_sent_at) {
       return { skip: 'not_introduced' };
     }
 

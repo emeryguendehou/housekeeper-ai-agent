@@ -69,6 +69,7 @@ if str(ENGINE_DIR) not in sys.path:
 
 import absences as absences_mod  # noqa: E402  (E04 T5)
 import fonctions  # noqa: E402
+import foyer  # noqa: E402
 import jours_silence  # noqa: E402
 import obligation_rules as rules  # noqa: E402
 import obligation_texts as texts  # noqa: E402
@@ -763,10 +764,10 @@ def prepare(
     if force and apply:
         raise ValueError("force est réservé à l'aperçu (sans écriture).")
 
-    config = rules.load_config(config_path)
     day = rules.parse_day(day)
     today = rules.parse_day(today) if today else today_paris()
     path = Path(path).expanduser().resolve()
+    config = rules.load_config(config_path, db=path, jour=day)
 
     report = {
         "day": day.isoformat(),
@@ -1429,8 +1430,8 @@ def preview(path, start, days, config_path=None, as_json=False):
     if not path.is_file():
         raise ValueError(f"Base absente : {path}")
 
-    config = rules.load_config(config_path)
     start = rules.parse_day(start)
+    config = rules.load_config(config_path, db=path, jour=start)
 
     if not 1 <= days <= 60:
         raise ValueError("--days doit être compris entre 1 et 60.")
@@ -1641,7 +1642,7 @@ def preview(path, start, days, config_path=None, as_json=False):
                 for delivery in wanted:
                     transport, ok = ob_transport(
                         db, delivery, introduced_for_day,
-                        nt.INTRO_EXCLUDED_MEMBERS,
+                        (foyer.administratrice(db, nt.INTRO_EXCLUDED_MEMBERS[0]),),
                     )
                     ob_view.append((delivery, transport, ok))
 

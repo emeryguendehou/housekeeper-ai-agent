@@ -24,6 +24,7 @@ Exemples :
 """
 
 import argparse
+import re
 import sqlite3
 import sys
 
@@ -51,6 +52,12 @@ ROOT = ENGINE_DIR.parent
 DEFAULT_DB = ROOT / "data" / "housekeeper.sqlite"
 SCHEMA_PATH = ROOT / "schema" / "e01.sql"
 TABLES = ("sw_fonctions", "wa_entree", "wa_sortie")
+# Fichiers de tables neuves appliqués après schema/e01.sql, dans cet ordre. Même liste que
+# app/src/fonctions.js (SCHEMAS_SUITE).
+SCHEMAS_SUITE = (
+    "e04.sql", "agent.sql", "confidentialite.sql", "briques.sql",
+    "verification.sql", "e06.sql", "e11.sql",
+)
 
 
 def label(on):
@@ -70,19 +77,39 @@ def statements(text):
             buffer = ""
 
 
+def tables_suite(path=SCHEMA_PATH):
+    """Tables déclarées par les fichiers de SCHEMAS_SUITE présents à côté de
+    e01.sql (dont celles d'E06)."""
+
+    tables = []
+
+    for name in SCHEMAS_SUITE:
+        suite = Path(path).with_name(name)
+
+        if suite.exists():
+            tables += re.findall(
+                r"^CREATE TABLE IF NOT EXISTS (\w+)",
+                suite.read_text(encoding="utf-8"), re.M,
+            )
+
+    return tables
+
+
 def apply_schema(db, path=SCHEMA_PATH):
     """Idempotent ; utilisable dans une transaction déjà ouverte."""
 
     for statement in statements(Path(path).read_text(encoding="utf-8")):
         db.execute(statement)
 
-    # E04 T1 : schema/e04.sql (suivi des absences), s'il est à côté de e01.sql.
-    suite = Path(path).with_name("e04.sql")
+    if Path(path).name != "e01.sql":
+        return
 
-    if Path(path).name == "e01.sql" and suite.exists():
-        for statement in statements(suite.read_text(encoding="utf-8")):
-            db.execute(statement)
-    if Path(path).name == "e01.sql" and Path(path).with_name("agent.sql").exists(): apply_schema(db, Path(path).with_name("agent.sql"))
+    # Les fichiers de SCHEMAS_SUITE présents à côté de e01.sql.
+    for name in SCHEMAS_SUITE:
+        suite = Path(path).with_name(name)
+
+        if suite.exists():
+            apply_schema(db, suite)
 
 
 def require_audit(db):
@@ -107,7 +134,7 @@ def recorded_variables(db):
     }
 
 
-def plan_migration(db, functions):
+def plan_migration(db, functions, schema=SCHEMA_PATH):
     require_audit(db)
 
     if not table_exists(db, "ob_switches"):
@@ -146,6 +173,9 @@ def plan_migration(db, functions):
 
     return {
         "tables_a_creer": [t for t in TABLES if not table_exists(db, t)],
+        "tables_suite_a_creer": [
+            t for t in tables_suite(schema) if not table_exists(db, t)
+        ],
         "fonctions": entries,
         "anciens_sans_fonction": sorted(set(switches) - known),
     }
@@ -167,12 +197,14 @@ def command_migrate(args):
     db = connect_read(path)
 
     try:
-        plan = plan_migration(db, functions)
+        plan = plan_migration(db, functions, args.schema)
     finally:
         db.close()
 
     missing = [e for e in plan["fonctions"] if e["ligne"] == "à créer"]
-    nothing = not missing and not plan["tables_a_creer"]
+    nothing = not (
+        missing or plan["tables_a_creer"] or plan["tables_suite_a_creer"]
+    )
 
     if not args.apply or nothing:
         return {"dry_run": not args.apply, "nothing_to_do": nothing, **public(plan)}
@@ -183,7 +215,7 @@ def command_migrate(args):
         db.execute("BEGIN IMMEDIATE")
 
         try:
-            plan = plan_migration(db, functions)
+            plan = plan_migration(db, functions, args.schema)
             apply_schema(db, args.schema)
             now = timestamp()
             added = 0

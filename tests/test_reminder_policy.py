@@ -34,7 +34,8 @@ if str(ENGINE) not in sys.path:
 
 import notification_manager  # noqa: E402
 import reminder_policy  # noqa: E402
-import scheduler  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ancienne_chaine  # noqa: E402
 import task_manager  # noqa: E402
 
 
@@ -69,7 +70,7 @@ class T02Members(unittest.TestCase):
         self.db = Path(self.tmp.name) / "test.sqlite"
         conn = sqlite3.connect(self.db)
         task_manager.init(conn)
-        scheduler.prepare(conn)
+        ancienne_chaine.creer_table(conn)
         notification_manager.prepare(conn)
         conn.executescript(f"""
             CREATE TABLE members (

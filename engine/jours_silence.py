@@ -297,6 +297,18 @@ def etat(db, jour, config_path=None):
         lues = regles_du_silence(db, jour)
         resultat["jours"] = lues["jours"]
         resultat["avertissement"] = lues["avertissement"]
+
+        # Fêtes répétées chaque année (E05 story 5.2, fonction
+        # regles_source_unique) : ajoutées aux jours de silence.
+        import regles_foyer
+
+        regles = regles_foyer.regles_en_service(db)
+
+        if regles:
+            annuelles = regles_foyer.fetes_annuelles(regles, jour)
+
+            if annuelles:
+                resultat["jours"] = frozenset(resultat["jours"]) | annuelles
     except Exception:  # noqa: BLE001 - jamais d'arrêt pour le silence
         resultat["jours"] = AUCUN
         resultat["avertissement"] = (

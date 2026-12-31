@@ -30,7 +30,7 @@ import { parisDe } from '../aspirateurJourMeme.js';
 import { interrupteurs } from '../fonctions.js';
 import { estPremierAvis } from './budget.js';
 import { KIND_MESSAGE_AGENT, OBLIGATION_AGENT } from './demandes.js';
-import { FENETRE_DEBUT, FENETRE_FIN } from './gardeFous.js';
+import { fenetreDuJour } from '../reglesFoyer.js';
 
 export const INTERRUPTEUR_AGENT = 'agent.proactive';
 export const CIBLE_GROUPE = 'groupe';
@@ -93,24 +93,31 @@ export const plusMinutes = (heure, n) => hhmm(Math.min(minutes(heure) + n, 23 * 
 
 // Heure de départ de la ligne elle-même, jamais avant 10 h. Heure illisible : 10 h (le transport revérifie la ligne).
 function departPropre(table, row, pasAvant) {
+  const { debut } = fenetreDuJour(row.delivery_day);
+
   try {
     const heure = pasAvant(table, row);
 
-    return typeof heure === 'string' ? plusTard(heure, FENETRE_DEBUT) : FENETRE_DEBUT;
+    return typeof heure === 'string' ? plusTard(heure, debut) : debut;
   } catch {
-    return FENETRE_DEBUT;
+    return debut;
   }
+}
+
+// LIMITE_RETENUE, ramenée à 30 minutes avant la fin de la fenêtre si les règles du foyer la ferment plus tôt.
+function limiteRetenue(jour) {
+  return plusTot(LIMITE_RETENUE, plusMinutes(fenetreDuJour(jour).fin, -RETENUE_MINUTES));
 }
 
 // Fin de toute retenue pour une ligne : 30 minutes après SON départ (20 h 30 au plus).
 export function finPropre(table, row, pasAvant) {
-  return plusTot(plusMinutes(departPropre(table, row, pasAvant), RETENUE_MINUTES), LIMITE_RETENUE);
+  return plusTot(plusMinutes(departPropre(table, row, pasAvant), RETENUE_MINUTES), limiteRetenue(row.delivery_day));
 }
 
 // Fin de la retenue d'une ligne due à une décision qui lui donne une heure : une ligne obligatoire ne dépasse jamais
 // finPropre ; seule une ligne décalable peut aller jusqu'à 20 h 30.
 export function limiteDeLigne(table, row, pasAvant) {
-  return estDecalable(row) ? LIMITE_RETENUE : finPropre(table, row, pasAvant);
+  return estDecalable(row) ? limiteRetenue(row.delivery_day) : finPropre(table, row, pasAvant);
 }
 
 export function cibleDeLigne(ligne) {
@@ -211,6 +218,7 @@ export function decisionsDuJour(db, cible, jour, miseAJour) {
       cle: ligne.cle,
       instant: cree.getTime(),
       heureCreation,
+      jour: jourDecision,
       decision: ligne.decision,
       enCours: ligne.decision === null && ligne.raison === 'en_cours',
       utilisable: ligne.decision !== null && ligne.refus === null && ligne.repli === 0,
@@ -228,7 +236,8 @@ export function decisionsDuJour(db, cible, jour, miseAJour) {
 // Première heure à laquelle le message d'une décision « envoyer » peut partir : l'heure demandée par le modèle, sinon
 // celle de la décision ; jamais avant 10 h ni avant l'heure de départ de l'une des lignes couvertes.
 export function departDe(db, decision, pasAvant) {
-  let depart = plusTard(decision.heure ?? decision.heureCreation, FENETRE_DEBUT);
+  let depart = plusTard(decision.heure ?? decision.heureCreation,
+    fenetreDuJour(decision.jour ?? parisDe(new Date()).jour, db).debut);
 
   for (const cle of decision.sujets) {
     const trouve = ligneParCle(db, cle);
@@ -302,10 +311,10 @@ export function retenueAgent(db, table, row, { now, pasAvant }) {
     if (creneau && !db.prepare('SELECT 1 FROM ag_decisions WHERE cle = ?').get(`creneau:${jour}:${creneau.nom}:${cible.cible}`)) {
       // Une ligne obligatoire part 30 minutes après son départ au plus tard, quelle que soit l'heure du créneau.
       const fin = decalable
-        ? plusTot(echeanceDe(plusTard(departPropre(table, row, pasAvant), creneau.heure)), LIMITE_RETENUE)
+        ? plusTot(echeanceDe(plusTard(departPropre(table, row, pasAvant), creneau.heure)), limiteRetenue(jour))
         : propre;
 
-      if (heure < fin && heure < FENETRE_FIN) return { reason: 'agent_creneau' };
+      if (heure < fin && heure < fenetreDuJour(jour, db).fin) return { reason: 'agent_creneau' };
     }
 
     return null;

@@ -474,6 +474,15 @@ export function lireRegles({ baseFile, foyerFile, schemaFile, prenoms = [] }) {
   };
 }
 
+// Erreurs d'un ensemble de règles déjà fusionnées (schéma puis contrôles de sens), sans lire les fichiers de règles.
+export function erreursDeFusion(regles, schemaFile) {
+  const validateurs = chargerValidateurs(schemaFile);
+
+  if (!validateurs.fusionne(regles)) return erreursAjv(validateurs.fusionne.errors);
+
+  return controlerSens(regles, { fusionne: true });
+}
+
 export function fichierPresent(fichier) {
   return existsSync(fichier);
 }

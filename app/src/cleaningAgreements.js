@@ -21,6 +21,8 @@ import {
   currentCompletion,
   reopenCore
 } from './completionFlow.js';
+import { tachesParTaille } from './reglesFoyer.js';
+import { jourParis } from './tours/jours.js';
 import { localDueDay } from './productionOutboxSender.js';
 import { basculeActive } from './tours/lecture.js';
 import { consigner, echangerGrandMenage, revertirEchange } from './tours/service.js';
@@ -49,9 +51,12 @@ export const LIGHT_CODES = Object.freeze(['toilets', 'vacuum_deep', 'mop']);
 
 const OPEN = Object.freeze(['pending', 'in_progress']);
 
-export function sizeOf(code) {
-  if (HEAVY_CODES.includes(code)) return 'heavy';
-  if (LIGHT_CODES.includes(code)) return 'light';
+// Les tailles viennent des règles du foyer (fonction regles_source_unique), sinon des deux listes ci-dessus.
+export function sizeOf(code, jour = jourParis(new Date())) {
+  const { grosses, petites } = tachesParTaille(jour) ?? { grosses: HEAVY_CODES, petites: LIGHT_CODES };
+
+  if (grosses.includes(code)) return 'heavy';
+  if (petites.includes(code)) return 'light';
 
   return null;
 }

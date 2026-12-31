@@ -15,9 +15,41 @@
 // n'existe (sansTourLe). Un grand ménage dont les présents toute la semaine sont moins nombreux que le minimum
 // est sauté (raisonCycleSaute). Ces fonctions ne sont appelées qu'avec la fonction allumée : le contexte `vacances`
 // vaut null sinon et rien ne change.
+//
+// Habitudes (E11, planning appris) : « jamais là le mardi » n'est pas une absence. Un calcul qui pose ou redistribue un
+// tour du quotidien mêle aux absences des éléments d'un jour marqués `habitude` (identifiant négatif, celui de
+// l'habitude). La personne ne reçoit pas le tour ce jour-là, et c'est tout : ni retour d'absence, ni répartition du
+// grand ménage, ni « seul présent » ne les comptent, et personne d'autre ne les lit (aucun message n'est coupé). Quand
+// les habitudes et les absences ne laissent personne, l'habitude cède.
 
-import { ajouterJours } from './jours.js';
+import { ajouterJours, jourSemaine } from './jours.js';
 import { valeurAu } from './valeurs.js';
+
+// La liste sans les habitudes ; la liste donnée elle-même quand elle n'en porte aucune.
+export function sansHabitudes(absences) {
+  return absences?.some((absence) => absence.habitude) ? absences.filter((absence) => !absence.habitude) : absences;
+}
+
+// Les jours couverts par des habitudes [{ id, membre, jourSemaine (1 lundi à 7 dimanche), depuis, jusqua }], du jour
+// `debut` au jour `fin` compris : [{ id: -id, membre, debut: jour, fin: jour, habitude: true }].
+export function indisponibilitesHabituelles(habitudes, debut, fin) {
+  const jours = [];
+
+  if (!habitudes?.length || !debut || !fin) return jours;
+
+  for (let jour = debut; jour <= fin; jour = ajouterJours(jour, 1)) {
+    const rang = jourSemaine(jour) || 7;
+
+    for (const habitude of habitudes) {
+      if (habitude.jourSemaine !== rang || habitude.depuis > jour) continue;
+      if (habitude.jusqua && habitude.jusqua < jour) continue;
+
+      jours.push({ id: -habitude.id, membre: habitude.membre, debut: jour, fin: jour, habitude: true });
+    }
+  }
+
+  return jours;
+}
 
 export function absentLe(absences, membre, jour) {
   return absences.some((absence) => (
@@ -40,7 +72,8 @@ export function presentsLe(membres, absences, jour) {
 // Compte ajouté à chaque membre revenu : { membre: bonus }. `comptesAu(jour)` donne les comptes du
 // jour (jusqu'à ce jour inclus), sans aucun bonus : { membre: n }. Seules comptent les absences finies
 // avant `jour` (la personne est revenue). Les absences sont prises dans l'ordre de leur fin.
-export function bonusDeRetour({ membres, absences, jour, comptesAu }) {
+export function bonusDeRetour({ membres, absences: toutes, jour, comptesAu }) {
+  const absences = sansHabitudes(toutes);
   const bonus = Object.fromEntries(membres.map((membre) => [membre, 0]));
   const revenues = absences
     .filter((absence) => (
@@ -79,7 +112,9 @@ export function ajouterBonus(compte, bonus) {
 //    absent une partie seulement de la semaine, il reste dans la répartition (Q-GM1) ;
 //  - jour_echeance : un membre absent le jour de l'échéance n'est pas dans la répartition.
 // Un mode inconnu, ou aucune absence, rend tout le monde (la liste donnée elle-même).
-export function presentsDuCycle(membres, absences, cycle, mode) {
+export function presentsDuCycle(membres, toutes, cycle, mode) {
+  const absences = sansHabitudes(toutes);
+
   if (!absences?.length) return membres;
 
   if (mode === 'jour_echeance') return presentsLe(membres, absences, cycle.echeance);
@@ -97,7 +132,9 @@ export function presentsDuCycle(membres, absences, cycle, mode) {
 
 // Vrai si aucun tour de rotation n'existe ce jour-là (E04 T5) : tout le monde est absent, ou un seul membre est
 // présent et la règle absences.seul_present vaut « libre ». Sans absence, ou sans absent ce jour-là : faux.
-export function sansTourLe(membres, absences, jour, seulPresent = null) {
+export function sansTourLe(membres, toutes, jour, seulPresent = null) {
+  const absences = sansHabitudes(toutes);
+
   if (!absences?.length) return false;
 
   const presents = presentsLe(membres, absences, jour);
@@ -118,7 +155,9 @@ export function membresDuJour(membres, absences, jour, vacances = null) {
 
   if (vacances && sansTourLe(membres, absences, jour, vacances.seulPresent)) return [];
 
-  const presents = presentsLe(membres, absences, jour);
+  let presents = presentsLe(membres, absences, jour);
+
+  if (!presents.length) presents = presentsLe(membres, sansHabitudes(absences), jour);
 
   return presents.length && presents.length < membres.length ? presents : membres;
 }

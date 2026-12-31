@@ -115,6 +115,8 @@ class Banc:
         self.donnees = self.dossier_temp / "surveillance"
         self.dossier_docker = self.dossier_temp / "docker"
         self.base = self.dossier_temp / "copie.sqlite"
+        # Jamais les réglages réels de la sauvegarde : absent, le contrôle est muet.
+        self.sauvegarde = self.dossier_temp / "config" / "sauvegarde.json"
         self.dossier_docker.mkdir(parents=True, exist_ok=True)
         self.maintenant = debut or datetime(2026, 12, 23, 10, 0, tzinfo=timezone.utc)
         self.config = moteur.charger_config(self.racine / "config" / "surveillance.json")
@@ -224,12 +226,33 @@ class Banc:
         finally:
             connexion.close()
 
+    # ---- sauvegarde simulée ------------------------------------------
+    def regler_sauvegarde(self, actif=True):
+        self.sauvegarde.parent.mkdir(parents=True, exist_ok=True)
+        self.sauvegarde.write_text(
+            json.dumps({"actif": actif, "dossier_local": "backups/auto"}), encoding="utf-8"
+        )
+
+    def sauvegarde_faite(self, moment, copie=True):
+        """Écrit l'état que laisse le programme de sauvegarde, avec une fausse archive."""
+        dossier = self.dossier_temp / "backups" / "auto"
+        dossier.mkdir(parents=True, exist_ok=True)
+        nom = f"hk-sauvegarde-{moment.astimezone(PARIS).strftime('%Y%m%d-%H%M%S')}.tar.gz"
+        (dossier / nom).write_bytes(b"")
+        chemin = dossier / "etat.json"
+        etat = json.loads(chemin.read_text(encoding="utf-8")) if chemin.is_file() else {}
+        etat["derniere"] = {"archive": nom, "cree_le": vers_iso(moment)}
+        if copie:
+            etat["complete"] = dict(etat["derniere"])
+        chemin.write_text(json.dumps(etat), encoding="utf-8")
+
     # ---- passages ----------------------------------------------------
     def contexte(self, ecrire=True):
         return moteur.Contexte(
             maintenant=self.maintenant, config=self.config, docker=self.docker,
             base=self.base, dossier=self.donnees, canaux=self.canaux,
             secrets=self.secrets, ecrire=ecrire, simulation=self.simulation,
+            sauvegarde=self.sauvegarde,
         )
 
     def passage(self, avance_minutes=0):
@@ -248,7 +271,7 @@ class Banc:
 # Scénarios de la commande « simuler »
 # ----------------------------------------------------------------------
 
-SCENARIOS = ("agent", "whatsapp", "scheduler", "ia", "regles")
+SCENARIOS = ("agent", "whatsapp", "scheduler", "ia", "regles", "sauvegarde")
 
 
 def midi_paris(moment=None):
@@ -333,6 +356,15 @@ def scenario(banc, nom, copie_de=None):
         cle = "regles:invalide:synthese:" + banc.maintenant.astimezone(PARIS).date().isoformat()
         banc.sortie(cle, "prévu", a(0))
         actions = {27: lambda: banc.changer_etat_sortie(cle, "envoyé")}
+        return pas, actions
+
+    if nom == "sauvegarde":
+        # La dernière sauvegarde complète atteint 36 heures douze minutes après le début.
+        _preparer_commun(banc)
+        banc.creer_base(copie_de)
+        banc.regler_sauvegarde()
+        banc.sauvegarde_faite(debut - timedelta(hours=36) + timedelta(minutes=12))
+        actions = {37: lambda: banc.sauvegarde_faite(a(37))}
         return pas, actions
 
     raise ValueError("Scénario inconnu.")

@@ -22,16 +22,17 @@ import { obligationFeatures } from '../householdTools.js';
 import { jourDeSilence } from '../joursSilence.js';
 import { longDay } from '../obligationTexts.js';
 import { notBefore } from '../productionOutboxSender.js';
-import { regleMessage } from '../reglesMessages.js';
 import { jourSansTour, problemeVacances, vacancesPourEnvoi } from '../vacancesEnvoi.js';
 import { budgetPour, compterBudget, estPremierAvis } from './budget.js';
 import { demandesAllumees, pauseDe } from './demandes.js';
 import { couper, lireFil } from './fil.js';
 import {
-  CIBLE_SEMAINE, FENETRE_DEBUT, FENETRE_FIN, PLAFOND_SEMAINE, problemeCouverture, verifierDecision
+  CIBLE_SEMAINE, PLAFOND_SEMAINE, problemeCouverture, verifierDecision
 } from './gardeFous.js';
 import { createChoixModeles, estRecuperable, generate, interpretResponse } from './gemini.js';
 import { CIBLE_GROUPE, CRENEAUX, INTERRUPTEUR_AGENT, agentAllume, estObligatoire } from './retenue.js';
+import { personnaliteDuFoyer } from '../personnalite.js';
+import { fenetreDuJour } from '../reglesFoyer.js';
 
 // Définis dans retenue.js (module léger lu aussi par les transports), exportés aussi d'ici.
 export { CIBLE_GROUPE, CRENEAUX, INTERRUPTEUR_AGENT, agentAllume, estObligatoire };
@@ -100,7 +101,7 @@ avec son heure prévue.
 
 FAITS DU SYSTÈME
 Le budget des messages privés spontanés d'une personne est de ${CIBLE_SEMAINE} sur sept jours, plafond ${PLAFOND_SEMAINE}.
-Aucun message ne part avant ${FENETRE_DEBUT} ni à partir de ${FENETRE_FIN}.
+Aucun message ne part avant __FENETRE_DEBUT__ ni à partir de __FENETRE_FIN__.
 L'application ajoute elle-même la salutation et la mention, le texte n'en contient pas.
 Aucun outil ne modifie les tours ni les tâches pendant cette réflexion. Une initiative qui les changerait se
 propose à la personne et demande son accord.
@@ -175,13 +176,14 @@ export function messagesPrevus(db, cible, jour) {
     `).all(jour, cible.memberId === null ? 'group' : 'member', cible.memberId, cible.memberId);
 
     for (const row of rows) {
-      let pasAvant = row.not_before ?? FENETRE_DEBUT;
+      const { debut } = fenetreDuJour(jour, db);
+      let pasAvant = row.not_before ?? debut;
 
       if (table === 'nm_delivery') {
         try {
           pasAvant = notBefore(row.kind, row.delivery_day);
         } catch {
-          pasAvant = FENETRE_DEBUT;
+          pasAvant = debut;
         }
       }
 
@@ -238,12 +240,6 @@ function dernierEnvoi(db, cible) {
   }
 
   return dernier;
-}
-
-function personnalite(db, jour) {
-  const valeur = regleMessage(db, 'personnalite', jour);
-
-  return typeof valeur === 'string' && valeur.trim() ? couper(valeur.trim(), 1000) : '';
 }
 
 // Contexte d'une réflexion : { systeme, texte, faits: [{ id, texte }] }. Portée fixée par la cible, jamais par le
@@ -321,9 +317,13 @@ export function construireContexte(db, cible, { now, prevus = [], reveils = [] }
   sections.push(fil ? fil.text : 'Rien n\'a été dit récemment.');
   sections.push(`Il est ${heureDite(heure)} à Paris.`);
 
-  const regle = personnalite(db, jour);
+  // E05 story 5.3 : seulement si le foyer a écrit la sienne (config/personnalite.md).
+  const regle = personnaliteDuFoyer(groupe ? 'groupe' : 'prive');
+  const fenetre = fenetreDuJour(parisDe(now).jour, db);
   const systeme = MISSION
     .replace('__DESTINATAIRE__', () => (groupe ? 'au groupe du foyer' : `à ${cible.nom}, en privé`))
+    .replace('__FENETRE_DEBUT__', () => fenetre.debut)
+    .replace('__FENETRE_FIN__', () => fenetre.fin)
     .replace('__REGLE_GROUPE__', () => (groupe ? REGLE_GROUPE : ''));
 
   return {
@@ -526,7 +526,8 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
     const { jour, heure } = parisDe(now);
     const groupe = cible.memberId === null;
     const actuels = messagesPrevus(db, cible, jour);
-    const prevue = decision.heure ? plusTard(decision.heure, heure) : plusTard(heure, FENETRE_DEBUT);
+    const fenetre = fenetreDuJour(jour, db);
+    const prevue = decision.heure ? plusTard(decision.heure, heure) : plusTard(heure, fenetre.debut);
     const couverts = prevus.filter((p) => decision.sujets.includes(p.cle));
     const vacances = vacancesPourEnvoi(db, jour);
     const prenoms = db.prepare('SELECT name FROM members').all().map((m) => m.name);
@@ -538,6 +539,7 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
       destinataire: groupe ? null : cible.nom,
       aujourdhui: jour,
       heure: prevue,
+      fenetre,
       silencieux: jourDeSilence(db, jour),
       enPause: !groupe && pauseDe(db, cible.memberId, jour) !== null,
       absent: false,
@@ -557,7 +559,7 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
 
     if (
       decision.decision === 'reporter' && obligatoires.length &&
-      !(decision.heure > heure && decision.heure < FENETRE_FIN) && decision.reveil?.le.slice(0, 10) !== jour
+      !(decision.heure > heure && decision.heure < fenetre.fin) && decision.reveil?.le.slice(0, 10) !== jour
     ) {
       refus.push('sujet_obligatoire_sans_heure');
     }
@@ -668,7 +670,7 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
           const now = clock();
           const { jour, heure } = parisDe(now);
 
-          if (heure < CRENEAUX[0].heure || heure >= FENETRE_FIN) break;
+          if (heure < CRENEAUX[0].heure || heure >= fenetreDuJour(jour, db).fin) break;
 
           const creneau = CRENEAUX.find((c) => heure >= c.heure && heure < c.fin);
           const reveils = reveilsDus(db, cible, `${jour} ${heure}`);

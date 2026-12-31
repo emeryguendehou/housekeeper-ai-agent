@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "commentaire": "Sauvegarde automatique (E12, scripts/sauvegarde). Aucun secret ici. Lu par le programme de sauvegarde et par la surveillance, sans effet sur l'agent ni sur le scheduler. actif à false, rien n'est sauvegardé et la surveillance reste muette.",
+  "actif": false,
+  "heure_debut": "04:00",
+  "fenetres_interdites": [["09:40", "10:30"]],
+  "conserver": 14,
+  "dossier_local": "backups/auto",
+  "copies": [
+    {"nom": "disque_c", "dossier": "/mnt/d/Housekeeper-sauvegardes"}
+  ],
+  "chiffrement": {"phrase_fichier": null},
+  "fichiers_en_plus": ["stt/lexicon_fr.txt"],
+  "image": "housekeeper-ai-agent-ai-agent",
+  "relais": false,
+  "relais_silence_minutes": 30,
+  "relais_compose": ["compose.yaml", "compose.scheduler.yaml"]
+}

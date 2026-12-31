@@ -25,10 +25,12 @@ import { membreAbsent, parisDe } from '../aspirateurJourMeme.js';
 import { greetDelivery } from '../greeting.js';
 import { jourDeSilence } from '../joursSilence.js';
 import { introRequired } from '../memberIntro.js';
+import { nomAdministratrice } from '../foyer.js';
 import { compositionRefusee, repartitionRetenue } from '../regroupement.js';
 import { jourSansTour, problemeVacances, vacancesPourEnvoi } from '../vacancesEnvoi.js';
 import { budgetPour, estPremierAvis } from './budget.js';
 import { pauseDe } from './demandes.js';
+import { fenetreDuJour } from '../reglesFoyer.js';
 import { problemeCouverture, verifierDecision } from './gardeFous.js';
 import { construireContexte, messagesPrevus } from './reflexion.js';
 import {
@@ -70,7 +72,7 @@ function problemeDestinataire(db, memberId, { avecPresentation }) {
   if (!STATUTS_JOIGNABLES.includes(membre.status)) return { motif: 'identity_not_usable' };
   if (membre.private_delivery_enabled !== 1) return { motif: 'private_delivery_disabled' };
   if (!PHONE_JID.test(membre.whatsapp_id || '')) return { motif: 'invalid_number' };
-  if (!avecPresentation && introRequired(membre)) return { motif: 'not_introduced' };
+  if (!avecPresentation && introRequired(membre, { administratrice: nomAdministratrice(db) })) return { motif: 'not_introduced' };
 
   return { jid: membre.whatsapp_id, nom: membre.name };
 }
@@ -183,6 +185,7 @@ export function verifierEnvoi(db, {
       destinataire: groupe ? null : nom,
       aujourdhui: jour,
       heure,
+      fenetre: fenetreDuJour(jour, db),
       silencieux: jourDeSilence(db, jour),
       enPause: !groupe && pauseDe(db, cible.memberId, jour) !== null,
       absent: !groupe && (

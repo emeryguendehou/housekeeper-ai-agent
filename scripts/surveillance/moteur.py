@@ -7,7 +7,8 @@ Un passage (lancé toutes les cinq minutes par cron) enchaîne
      « ambigu » et ne sont jamais renvoyés ;
   2. détection d'une interruption de la surveillance (plus de 20 minutes
      depuis le dernier passage) ;
-  3. les cinq contrôles (sondes.py), chacun ok, suspect ou inconnu ;
+  3. les contrôles (sondes.py), chacun ok, suspect ou inconnu (un contrôle
+     d'une fonction éteinte est muet) ;
   4. décisions : une alerte seulement après deux contrôles de suite en
      suspect ; un rappel à 6 heures, puis un par jour ; un seul « rétabli » ;
      rien pendant une maintenance ;
@@ -39,7 +40,7 @@ INCIDENTS_GARDES = 50
 class Contexte:
     def __init__(
         self, maintenant, config, docker, base, dossier, canaux,
-        secrets=None, ecrire=True, simulation=False,
+        secrets=None, ecrire=True, simulation=False, sauvegarde=None,
     ):
         self.maintenant = maintenant
         self.config = config
@@ -50,6 +51,7 @@ class Contexte:
         self.secrets = dict(secrets or {})
         self.ecrire = ecrire
         self.simulation = simulation
+        self.sauvegarde = Path(sauvegarde) if sauvegarde else None  # config/sauvegarde.json
         self.cache_inspection = {}
 
     @property
@@ -155,7 +157,12 @@ def _decider(contexte, etat, resultats, en_maintenance, interruption, actions):
     seuil = config["alerte_apres_controles"]
 
     for nom in sondes.NOMS:
-        r = resultats[nom]
+        r = resultats.get(nom)
+        if r is None:  # contrôle muet : il quitte l'état, sans message
+            if nom in etat["controles"]:
+                _archiver(etat, etat["controles"][nom])
+                del etat["controles"][nom]
+            continue
         controle = etat["controles"].setdefault(nom, {
             "statut": None, "motif": None, "detail": "", "depuis": None,
             "vu_le": None, "suspects": 0, "debut_suspect": None, "incident": None,
@@ -470,8 +477,8 @@ def executer_passage(contexte):
     return {
         "passage": vers_iso(maintenant),
         "maintenance": bool(en_maintenance),
-        "controles": {nom: resultats[nom]["statut"] for nom in sondes.NOMS},
-        "details": {nom: resultats[nom]["detail"] for nom in sondes.NOMS},
+        "controles": {nom: r["statut"] for nom, r in resultats.items()},
+        "details": {nom: r["detail"] for nom, r in resultats.items()},
         "incidents_ouverts": sorted(
             c["incident"]["cle"] for c in etat["controles"].values()
             if c.get("incident") and not c["incident"].get("ferme_le")

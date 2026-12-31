@@ -372,10 +372,11 @@ class T02Prepare(Base):
                               .read_text(encoding="utf-8"))["fingerprint"]
         self.assertEqual(nm.task_fingerprint(expected["tasks"]), expected["sha256"])
 
-    def test_legacy_prepare_untouched(self):
+    def test_legacy_prepare_removed(self):
+        # La commande de l'ancienne chaîne est rangée (E02 story 2.9).
         result = self.run_nm("prepare", "--on", "2026-12-14")
-        self.assertNotEqual(result.returncode, 0)  # sch_daily_actions absente
-        self.assertIn("sch_daily_actions", result.stderr)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid choice", result.stderr)
 
 
 # ============================================================

@@ -40,6 +40,9 @@ export function releverAbsences(compte, { membres, absences, jour, comptesAu = n
 
 // Qui reçoit le compte d'un tour, ou null s'il ne compte pas.
 function creditDe(tour, { mode, le, bascule }) {
+  // Passage partiel que le foyer ne compte pas (règle partiel_compte, marquée à la lecture des tours).
+  if (tour.sansCompte) return null;
+
   if (estFait(tour)) return tour.auteur ?? tour.titulaire;
 
   if (mode !== 'gel') return null;

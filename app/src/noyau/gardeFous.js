@@ -42,8 +42,11 @@ export const MOTIFS = Object.freeze({
 // MOMENT
 // ============================================================
 
-export function problemeFenetre(heure) {
-  return typeof heure === 'string' && heure >= FENETRE_DEBUT && heure < FENETRE_FIN ? null : MOTIFS.HORS_FENETRE;
+// fenetre : { debut, fin } du jour (règles du foyer), sinon celle du code.
+export function problemeFenetre(heure, fenetre = null) {
+  const { debut, fin } = fenetre ?? { debut: FENETRE_DEBUT, fin: FENETRE_FIN };
+
+  return typeof heure === 'string' && heure >= debut && heure < fin ? null : MOTIFS.HORS_FENETRE;
 }
 
 export function problemeEcart(dernierEnvoiMs, maintenantMs, minutes = ECART_MINUTES) {
@@ -318,7 +321,7 @@ export function verifierDecision(decision, contexte) {
     else noter(MOTIFS.FAIT_INCONNU);
   }
 
-  noter(problemeFenetre(contexte.heure));
+  noter(problemeFenetre(contexte.heure, contexte.fenetre));
   noter(contexte.silencieux ? MOTIFS.JOUR_DE_FETE : null);
   noter(!groupe && contexte.enPause ? MOTIFS.PAUSE : null);
   noter(!groupe && contexte.absent ? MOTIFS.ABSENT : null);

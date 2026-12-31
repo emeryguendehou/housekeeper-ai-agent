@@ -1664,3 +1664,47 @@ describe('F6 : parcours de bout en bout', () => {
     assert.equal(sql('SELECT * FROM hk_decision_log').length, 1);
   });
 });
+
+
+describe('relecture du 31/12, défaut 8 : la voix d\'une personne qui refuse ne compte plus', () => {
+  beforeEach(() => allOn());
+
+  const refuser = (id, etat = 'refusé') => {
+    db.exec(`CREATE TABLE IF NOT EXISTS fo_membres (id INTEGER PRIMARY KEY, foyer_id INTEGER NOT NULL DEFAULT 1,
+      member_id INTEGER NOT NULL, etat TEXT NOT NULL, ordre INTEGER NOT NULL)`);
+    db.prepare('INSERT INTO fo_membres (foyer_id, member_id, etat, ordre) VALUES (1, ?, ?, ?)').run(id, etat, id);
+  };
+
+  test('une règle proposée après un refus passe avec les accords des autres', () => {
+    refuser(ID.Bruno);
+
+    const proposee = call('record_decision', rule(), grp('Chris'));
+
+    assert.deepEqual(proposee.accords_attendus, ['Alex']);
+    assert.equal(rows('SELECT required_json FROM hk_decisions')[0].required_json, '[1]');
+    assert.equal(accept('Alex').etat, 'en vigueur');
+  });
+
+  test('une proposition déjà ouverte n\'attend plus la personne qui refuse', () => {
+    const proposee = call('record_decision', rule(), grp('Chris'));
+
+    refuser(ID.Bruno, 'mis de côté');
+
+    const reponse = accept('Alex', proposee.id);
+
+    assert.equal(reponse.etat, 'en vigueur');
+    assert.deepEqual(reponse.accords_restants, []);
+  });
+
+  test('retirer une règle ne demande pas la voix de la personne qui refuse', () => {
+    const proposee = call('record_decision', rule(), grp('Chris'));
+
+    accept('Alex', proposee.id);
+    accept('Bruno', proposee.id);
+    refuser(ID.Bruno);
+
+    const retrait = call('revoke_decision', { decision_id: proposee.id }, grp('Chris'));
+
+    assert.deepEqual(retrait.accords_attendus, ['Alex']);
+  });
+});

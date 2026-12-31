@@ -17,9 +17,9 @@ import {
   RefusRemplacement, annulerDemande, contexteDe, demandesDuMembre, ouvrirDemande, parametresDesRegles,
   remplacantsActifs, repondre
 } from './remplacements.js';
-import { TEXTES_OUTIL, texteDemandeLancee } from './remplacementsTextes.js';
+import { TEXTES_OUTIL, texteAutreDateLancee, texteDemandeLancee } from './remplacementsTextes.js';
 import { GRAND_MENAGE, estTacheGrandMenage } from './remplacementsTextes.js';
-import { remplacantsGrandMenageActifs } from './remplacementsActifs.js';
+import { remplacantsAutreDate, remplacantsGrandMenageActifs } from './remplacementsActifs.js';
 import { dernierInstantane } from './tours/instantane.js';
 import { estJour } from './tours/jours.js';
 import { tachesDuCycle } from './tours/grandMenage.js';
@@ -31,7 +31,7 @@ export const REMPLACEMENT_TOOL_NAMES = Object.freeze([
 // Déclarations envoyées au modèle (descriptions sans nom de personne ni deux-points). taches : codes permis par les règles ;
 // grandMenage : codes du grand ménage, seulement si la fonction « remplacants_grand_menage » est allumée (sinon null et les
 // déclarations restent celles d'avant).
-export function remplacementToolDeclarations(taches = [], grandMenage = null) {
+export function remplacementToolDeclarations(taches = [], grandMenage = null, autreDate = false) {
   const avecGrandMenage = Array.isArray(grandMenage) && grandMenage.length > 0;
 
   return [
@@ -66,12 +66,20 @@ export function remplacementToolDeclarations(taches = [], grandMenage = null) {
         'À appeler quand l’auteur authentifié répond oui ou non à la demande d’un autre membre qui cherche quelqu’un pour ' +
         'faire son tour à sa place (par exemple oui je peux le faire, non je ne peux pas). La demande arrive en privé ou ' +
         'dans le groupe. L’auteur est fixé par l’application, jamais par toi. Renseigne request_id seulement si l’outil ' +
-        'précédent a dit qu’il y a plusieurs demandes. Appelle l’outil une fois par réponse. Reprends le message de l’outil tel quel.',
+        'précédent a dit qu’il y a plusieurs demandes. Appelle l’outil une fois par réponse. ' +
+        (autreDate
+          ? 'Quand la demande est de le faire à une autre date et que la personne dit oui, renseigne day avec la date ' +
+            'qu’elle donne (AAAA-MM-JJ) ; si elle n’en donne pas, appelle l’outil sans day. '
+          : '') +
+        'Reprends le message de l’outil tel quel.',
       parameters: {
         type: 'OBJECT',
         properties: {
           answer: { type: 'STRING', enum: ['oui', 'non'] },
-          request_id: { type: 'INTEGER', description: 'Numéro de la demande, seulement si plusieurs sont ouvertes.' }
+          request_id: { type: 'INTEGER', description: 'Numéro de la demande, seulement si plusieurs sont ouvertes.' },
+          ...(autreDate
+            ? { day: { type: 'STRING', description: 'Date AAAA-MM-JJ donnée avec le oui à une autre date.' } }
+            : {})
         },
         required: ['answer']
       }
@@ -171,7 +179,9 @@ export function remplacementTool(db, name, args, context, aides) {
           saved: true,
           ...(demande.doublon ? { deja_enregistre: true } : {}),
           request_id: demande.id,
-          message: `${texteDemandeLancee({ noms: demande.noms, tache: args.task })}${suite}`
+          message: `${demande.autreDate
+            ? texteAutreDateLancee({ noms: demande.noms })
+            : texteDemandeLancee({ noms: demande.noms, tache: args.task })}${suite}`
         };
       } catch (erreur) {
         if (erreur instanceof RefusRemplacement) return refus(erreur);
@@ -183,8 +193,9 @@ export function remplacementTool(db, name, args, context, aides) {
 
   if (name === 'answer_replacement_request') {
     if (
-      !cles(args, ['answer', 'request_id'])
+      !cles(args, ctx.autreDate ? ['answer', 'request_id', 'day'] : ['answer', 'request_id'])
       || !['oui', 'non'].includes(args.answer)
+      || (args.day !== undefined && (typeof args.day !== 'string' || !estJour(args.day)))
       || (args.request_id !== undefined && !Number.isInteger(args.request_id))
     ) {
       return { error: 'Paramètres invalides.' };
@@ -193,7 +204,7 @@ export function remplacementTool(db, name, args, context, aides) {
     return aides.executeWrite(db, name, args, context, () => {
       try {
         const reponse = repondre(db, ctx, {
-          membreId, reponse: args.answer, demandeId: args.request_id ?? null,
+          membreId, reponse: args.answer, demandeId: args.request_id ?? null, jour: args.day ?? null,
           canal: context.isGroup === true ? 'group' : 'private',
           cle: `rr:${empreinte(`${context.messageKey}:${JSON.stringify(args)}`)}`
         });
@@ -249,11 +260,18 @@ export function remplacantsFeatures(db, jour) {
 
     if (!parametres) return null;
 
-    if (!remplacantsGrandMenageActifs(db, jour)) return { taches: [...parametres.taches] };
+    // La clé autreDate n'existe que si la fonction « remplacants_autre_date » est allumée.
+    const autre = remplacantsAutreDate(db) ? { autreDate: true } : {};
+
+    if (!remplacantsGrandMenageActifs(db, jour)) return { taches: [...parametres.taches], ...autre };
 
     const codes = tachesDuCycle(regles, jour);
 
-    return { taches: [...parametres.taches], grandMenage: [...codes.grosses, ...codes.petites].filter((code) => code in GRAND_MENAGE) };
+    return {
+      taches: [...parametres.taches],
+      grandMenage: [...codes.grosses, ...codes.petites].filter((code) => code in GRAND_MENAGE),
+      ...autre
+    };
   } catch {
     return null;
   }

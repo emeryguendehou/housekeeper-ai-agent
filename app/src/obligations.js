@@ -20,6 +20,7 @@ import { interrupteurs } from './fonctions.js';
 import { basculeActive, toursDuMoteur } from './tours/lecture.js';
 import { absentsLe, ajouterBonus, bonusDeRetour } from './tours/presences.js';
 import { absencesPourCalcul } from './absencesFonction.js';
+import { appliquerObligations } from './reglesFoyer.js';
 
 export const OBLIGATIONS_FILE =
   process.env.HOUSEKEEPER_OBLIGATIONS_FILE || '/app/config/obligations.json';
@@ -248,7 +249,8 @@ export function loadObligationConfig(file = OBLIGATIONS_FILE) {
     throw new ConfigError('Configuration des obligations illisible.');
   }
 
-  return validateConfig(parsed);
+  // Règles du foyer (fonction regles_source_unique) : éteinte, le fichier seul, comme avant.
+  return appliquerObligations(validateConfig(parsed), { valider: validateConfig });
 }
 
 export function obligationNames(config, kind = null) {
@@ -440,7 +442,8 @@ export function retardAlerts(config, state) {
   const { order } = config;
 
   return Object.entries(state.retard)
-    .filter(([m, n]) => n >= retard.threshold && !(state.absents ?? []).includes(m))
+    .filter(([m, n]) => n >= (retard.thresholds?.[state.obligation] ?? retard.threshold)
+      && !(state.absents ?? []).includes(m))
     .sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0]));
 }
 

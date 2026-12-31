@@ -22,18 +22,23 @@ import { SUBJECT_LABELS } from './declarationState.js';
 import { tachesDuCycle } from './tours/grandMenage.js';
 import { dernierInstantane } from './tours/instantane.js';
 import { cyclesJusqua } from './tours/jours.js';
+import { planningLignes } from './planningOutils.js';
 import { lireAbsences } from './tours/donnees.js';
 import { basculeActive } from './tours/lecture.js';
 import { readFileSync } from 'node:fs';
 
 import { longDay } from './doneAnnounce.js';
+import { nomAdministratrice } from './foyer.js';
 import { loadDigestConfig, nextBilanSunday, DIGEST_SWITCH, MONTHLY_SWITCH } from './weeklyDigest.js';
 import { loadSwitches, shiftDay } from './obligations.js';
 import { etatFonctions } from './fonctions.js';
+import { lignesBriques } from './briques.js';
 import { blocSurveillance, surveillanceFile } from './surveillanceEtat.js';
+import { reglesVisibles, resumeRegles, vueRegles } from './reglesOutils.js';
 
 export const REPORT_SWITCH = 'health.report';
 export const REPORT_TOOL = 'get_system_report';
+// Valeur de repli sans ligne fo_foyer ; le droit se vérifie avec nomAdministratrice (E06 6.2).
 export const ADMIN_MEMBER = 'Alex';
 export const REPORT_PLACEHOLDER = '[rapport de l\'application envoyé]';
 
@@ -58,9 +63,27 @@ export const REPORT_DECLARATION = Object.freeze({
   }
 });
 
+// E05 R4 : la vue « regles » n'est proposée que fonction regles_visibles allumée ; sinon la déclaration est celle
+// d'avant, à l'identique.
+export function declarationRapport({ regles = false } = {}) {
+  if (!regles) return REPORT_DECLARATION;
+
+  const { properties } = REPORT_DECLARATION.parameters;
+
+  return Object.freeze({
+    ...REPORT_DECLARATION,
+    description: `${REPORT_DECLARATION.description} view « regles » donne les règles du foyer avec leur valeur et ` +
+      'pourquoi.',
+    parameters: {
+      ...REPORT_DECLARATION.parameters,
+      properties: { ...properties, view: { ...properties.view, enum: [...properties.view.enum, 'regles'] } }
+    }
+  });
+}
+
 // Qui peut demander, d'après le contexte construit par le runtime.
 export function reportAllowed(db, { isGroup, memberName }) {
-  if (isGroup !== false || memberName !== ADMIN_MEMBER) return false;
+  if (isGroup !== false || memberName !== nomAdministratrice(db, ADMIN_MEMBER)) return false;
 
   try {
     return loadSwitches(db)[REPORT_SWITCH] === true;
@@ -318,7 +341,8 @@ function absencesLines(db, today) {
     if (!absencesActives(db)) return [];
 
     const list = lireAbsences(db)
-      .filter((absence) => absence.fin >= today)
+      // E07 story 7.3 : une personne mise de côté a une absence sans date de fin.
+      .filter((absence) => !absence.fin || absence.fin >= today)
       .sort((a, b) => (a.debut < b.debut ? -1 : a.debut > b.debut ? 1 : a.id - b.id));
 
     if (!list.length) return ['Absences déclarées, aucune.'];
@@ -326,7 +350,9 @@ function absencesLines(db, today) {
     return [
       `Absences déclarées, ${list.length}.`,
       ...list.map((absence) =>
-        `Absence de ${absence.membre}, du ${longDay(absence.debut)} au ${longDay(absence.fin)} inclus.`)
+        (absence.fin
+          ? `Absence de ${absence.membre}, du ${longDay(absence.debut)} au ${longDay(absence.fin)} inclus.`
+          : `Absence de ${absence.membre}, depuis le ${longDay(absence.debut)}, sans date de retour.`))
     ];
   } catch {
     return [];
@@ -676,11 +702,19 @@ export function statusReport(db, {
   }
 
   lines.push(ambiguousLine(rows, 'Envois ambigus à régler'));
+
+  // E05 story 5.1 : résumé des règles, fonction regles_visibles allumée seulement.
+  const regles = reglesVisibles(db) ? resumeRegles(db, { now }) : null;
+
+  if (regles) lines.push(regles);
+
   lines.push(...absencesLines(db, today));
   lines.push(...grandMenageSansTitulaireLines(db, today));
   lines.push(...vacancesLines(db, today));
+  lines.push(...planningLignes(db, today));
   lines.push(...remplacantsLignes(db));
   lines.push(...aspirateurJourMemeLines(db, today));
+  lines.push(...lignesBriques(db, { maintenant: now }));
 
   // Seulement quand le runtime fournit son exporteur : un appel sans lui garde le rapport d'avant.
   // Aucune ligne tant que l'interrupteur langfuse.export est éteint : la page est celle d'avant.
@@ -723,7 +757,7 @@ export function systemReportTool(db, args, context) {
   if (
     !args || typeof args !== 'object' || Array.isArray(args) ||
     Object.keys(args).some((key) => key !== 'view' && key !== 'days') ||
-    !['sante', 'etat'].includes(args.view)
+    !['sante', 'etat', ...(reglesVisibles(db) ? ['regles'] : [])].includes(args.view)
   ) {
     return { error: 'Paramètres invalides.' };
   }
@@ -733,7 +767,11 @@ export function systemReportTool(db, args, context) {
   const now = instant instanceof Date ? instant : new Date();
   const text = args.view === 'etat'
     ? statusReport(db, { now, mesures: context.mesures ?? null })
-    : healthReport(db, { now, days: Number(args.days ?? 7) });
+    : args.view === 'regles'
+      ? vueRegles(db, { now })
+      : healthReport(db, { now, days: Number(args.days ?? 7) });
+
+  if (!text) return { error: 'Règles indisponibles pour le moment.' };
 
   context.systemReport = text.replaceAll(':', ' ');
 

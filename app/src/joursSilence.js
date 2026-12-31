@@ -17,6 +17,7 @@
 // tests/fixtures/jours_silence_cases.json.
 
 import { interrupteurs } from './fonctions.js';
+import { fetesAnnuelles, reglesEnService } from './reglesFoyer.js';
 import { valeurAu } from './tours/valeurs.js';
 
 export const FONCTION_SILENCE = 'silence_fetes';
@@ -140,7 +141,12 @@ export function lireSilence(db, jour) {
 
     if (!ligne) return [];
 
-    return silenceDesRegles(JSON.parse(ligne.regles_json), jour);
+    const jours = silenceDesRegles(JSON.parse(ligne.regles_json), jour);
+    // Fêtes répétées chaque année (fonction regles_source_unique), comme engine/jours_silence.py.
+    const regles = reglesEnService(db);
+    const annuelles = regles ? fetesAnnuelles(regles, jour) : [];
+
+    return annuelles.length ? normaliserSilence([...jours, ...annuelles]) : jours;
   } catch {
     return [];
   }

@@ -33,7 +33,7 @@
 
 import {
   CANCELLED_TEXT,
-  CANCEL_TOO_LATE_TEXT,
+  texteAnnulationTropTard,
   comptesJustes,
   parisTimestamp,
   questionPrenom,
@@ -571,7 +571,7 @@ export function cancelObligationDeclaration(db, {
   if (!target) return cancelled('nothing_to_cancel');
 
   if (!withinCancelWindow(target.created_at, now)) {
-    return cancelled('cancel_window_passed', { message: CANCEL_TOO_LATE_TEXT });
+    return cancelled('cancel_window_passed', { message: texteAnnulationTropTard(db) });
   }
 
   const today = parisDay(now);

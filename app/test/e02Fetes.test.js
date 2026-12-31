@@ -386,7 +386,9 @@ describe('B4 : contrôle des dates réelles et schéma', () => {
     const baseFile = join(dossier, 'base.yaml');
     const foyerFile = join(dossier, 'foyer.yaml');
 
-    writeFileSync(baseFile, readFileSync(BASE, 'utf8') + base);
+    // Le dépôt porte sa propre section « messages » depuis E05 story 5.2 : elle est retirée ici, pour éprouver
+    // celle de l'essai sans clé en double.
+    writeFileSync(baseFile, readFileSync(BASE, 'utf8').replace(/\nmessages:\n(?:(?:[ \t#][^\n]*)?\n)*/, '\n') + base);
     writeFileSync(foyerFile, `format: regles-v1\n${foyer}`);
 
     return lireRegles({ baseFile, foyerFile, schemaFile: schema, prenoms: PRENOMS });

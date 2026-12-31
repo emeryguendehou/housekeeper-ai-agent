@@ -15,11 +15,16 @@
 // ne compte que si les absences comptent (bascule active, fonction « absences » allumée) ET qu'elle est allumée
 // elle-même ; sans ligne en base, elle est éteinte. Jumeau Python : engine/absences.py (vacances_pour_calcul).
 //
+// Fonction « planning_appris » (E11, ancien nom planning.learned) : les jours où un membre a dit ne pas être là
+// (fo_habitudes) comptent pour la pose et la redistribution des tours du quotidien. Comme « vacances », elle ne compte
+// que si les absences comptent (bascule active, fonction « absences » allumée) ET qu'elle est allumée elle-même ; sans
+// ligne en base, elle est éteinte. « planning_questions » (ancien nom planning.questions) en dépend.
+//
 // Ce fichier est hors de tours/ : le code des tours ne nomme jamais un interrupteur (toursSource.test.js).
 // Jumeau Python : engine/absences.py.
 
 import { interrupteurs } from './fonctions.js';
-import { lireAbsences } from './tours/donnees.js';
+import { lireAbsences, lireHabitudes } from './tours/donnees.js';
 import { etatBascule } from './tours/lecture.js';
 import { valeurAu } from './tours/valeurs.js';
 
@@ -32,6 +37,10 @@ export const INTERRUPTEUR_VACANCES = 'absences.holiday';
 export const SEUL_PRESENT_LIBRE = 'libre';
 export const SEUL_PRESENT_ROTATION = 'rotation';
 export const CYCLE_SAUTE = 'saute';
+export const FONCTION_PLANNING_APPRIS = 'planning_appris';
+export const INTERRUPTEUR_PLANNING_APPRIS = 'planning.learned';
+export const FONCTION_PLANNING_QUESTIONS = 'planning_questions';
+export const INTERRUPTEUR_PLANNING_QUESTIONS = 'planning.questions';
 
 // Vrai si la fonction est allumée en base. Ne lève jamais.
 export function absencesAllumees(db) {
@@ -125,5 +134,32 @@ export function vacancesPourCalcul(db, regles, jour, { memeSansAbsence = false }
     };
   } catch {
     return null;
+  }
+}
+
+// Vrai si le planning appris s'applique : absences actives et fonction « planning_appris » allumée. Ne lève jamais.
+export function planningApprisActif(db) {
+  try {
+    return absencesActives(db) && interrupteurs(db)[INTERRUPTEUR_PLANNING_APPRIS] === true;
+  } catch {
+    return false;
+  }
+}
+
+// Vrai si l'agent peut demander son planning à chacun : planning appris actif et « planning_questions » allumée.
+export function planningQuestionsActives(db) {
+  try {
+    return planningApprisActif(db) && interrupteurs(db)[INTERRUPTEUR_PLANNING_QUESTIONS] === true;
+  } catch {
+    return false;
+  }
+}
+
+// Habitudes qui comptent pour les tours : [] sauf si le planning appris s'applique. Ne lève jamais.
+export function habitudesPourCalcul(db) {
+  try {
+    return planningApprisActif(db) ? lireHabitudes(db) : [];
+  } catch {
+    return [];
   }
 }

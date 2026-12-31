@@ -6,13 +6,15 @@ Chaque sonde rend un dictionnaire
     {"statut": "ok" | "suspect" | "inconnu", "motif": <code court ou None>,
      "detail": <phrase courte sans numéro ni texte de message>}
 et peut garder une mémoire entre deux passages (dictionnaire fourni, enregistré
-dans l'état). Une sonde ne modifie jamais rien : Docker en lecture (inspect,
+dans l'état). Elle rend None quand ce qu'elle surveille est éteint : elle est
+alors muette, absente de l'état et sans alerte. Une sonde ne modifie jamais rien : Docker en lecture (inspect,
 logs), base ouverte en mode=ro.
 
 L'alerte n'est décidée qu'après deux contrôles de suite en « suspect »
 (voir moteur.py).
 """
 
+import json
 import re
 import sqlite3
 from datetime import datetime, time, timedelta
@@ -35,6 +37,7 @@ NOMS = (
     "scheduler",
     "ia",
     "regles",
+    "sauvegarde",
 )
 
 
@@ -403,27 +406,109 @@ def sonde_regles(contexte, memoire):
     return resultat(OK, None, "Aucune alerte de règles en attente.")
 
 
+# ----------------------------------------------------------------------
+# 6. sauvegarde : plus d'archive valide depuis 36 heures (E12, story 12.3)
+# ----------------------------------------------------------------------
+
+def _sauvegarde_fraiche(dossier, fiche, maintenant, limite):
+    """Vrai si l'archive notée dans l'état existe encore, a la taille notée
+    (une coupure peut la tronquer) et date de moins de `limite`."""
+    try:
+        archive = dossier / fiche["archive"]
+        if not archive.is_file():
+            return False
+        if "octets" in fiche and archive.stat().st_size != fiche["octets"]:
+            return False
+        return maintenant - lire_iso(fiche["cree_le"]) <= limite
+    except (KeyError, TypeError, ValueError, OSError):
+        return False
+
+
+def sonde_sauvegarde(contexte, memoire):
+    """Muette tant que config/sauvegarde.json est absent ou que actif vaut
+    false. Lit l'état écrit par scripts/sauvegarde, ne lance rien."""
+    reglages = contexte.config.get("sauvegarde", {})
+    chemin = contexte.sauvegarde
+
+    if chemin is None or not chemin.is_file():
+        memoire.clear()
+        return None
+
+    try:
+        config = json.loads(chemin.read_text(encoding="utf-8"))
+        actif = config["actif"]
+        dossier = Path(config["dossier_local"])
+        if not isinstance(actif, bool):
+            raise ValueError("actif")
+    except (OSError, ValueError, KeyError, TypeError):
+        return resultat(SUSPECT, "illisible", "config/sauvegarde.json est illisible.")
+
+    if not actif:
+        memoire.clear()
+        return None
+
+    if not dossier.is_absolute():
+        dossier = chemin.parent.parent / dossier
+
+    maintenant = contexte.maintenant
+    limite = timedelta(hours=reglages.get("retard_heures", 36))
+    active_depuis = lire_iso(memoire.setdefault("actif_depuis", vers_iso(maintenant)))
+
+    # Après un arrêt du PC, la sauvegarde rattrapée a le temps de se faire.
+    vu = lire_iso(memoire.get("vu"))
+    memoire["vu"] = vers_iso(maintenant)
+    if vu is not None and maintenant - vu > timedelta(minutes=contexte.config["interruption_minutes"]):
+        memoire["reprise"] = vers_iso(maintenant)
+
+    try:
+        etat = json.loads((dossier / "etat.json").read_text(encoding="utf-8"))
+        complete, derniere = etat.get("complete"), etat.get("derniere")
+    except (OSError, ValueError, AttributeError):
+        complete, derniere = None, None
+
+    if complete and _sauvegarde_fraiche(dossier, complete, maintenant, limite):
+        return resultat(OK, None, "La sauvegarde est à jour.")
+
+    if complete is None and maintenant - active_depuis <= limite:
+        return resultat(OK, None, "La première sauvegarde complète est attendue.")
+
+    reprise = lire_iso(memoire.get("reprise"))
+    rattrapage = timedelta(minutes=reglages.get("rattrapage_minutes", 30))
+    if reprise is not None and maintenant - reprise < rattrapage:
+        return resultat(INCONNU, "rattrapage", "Retard constaté, la sauvegarde a le temps de se rattraper.")
+
+    if derniere and _sauvegarde_fraiche(dossier, derniere, maintenant, limite):
+        return resultat(SUSPECT, "copie", "L'archive locale est faite, sa copie ne l'est plus.")
+
+    return resultat(
+        SUSPECT, "absente", f"Aucune sauvegarde valide depuis plus de {int(limite.total_seconds() // 3600)} heures."
+    )
+
+
 SONDES = {
     "agent_conteneur": sonde_agent,
     "whatsapp": sonde_whatsapp,
     "scheduler": sonde_scheduler,
     "ia": sonde_ia,
     "regles": sonde_regles,
+    "sauvegarde": sonde_sauvegarde,
 }
 
 
 def executer_sondes(contexte, memoire_globale):
     """Lance toutes les sondes. Une sonde qui plante devient « inconnu »,
-    jamais un arrêt du passage."""
+    jamais un arrêt du passage. Une sonde muette (None) n'est pas rendue."""
     resultats = {}
 
     for nom in NOMS:
         memoire = memoire_globale.setdefault(nom, {})
         try:
-            resultats[nom] = SONDES[nom](contexte, memoire)
+            rendu = SONDES[nom](contexte, memoire)
         except Exception as exception:  # filet : un contrôle ne bloque pas les autres
-            resultats[nom] = resultat(
+            rendu = resultat(
                 INCONNU, "erreur", f"Contrôle en erreur ({type(exception).__name__})."
             )
+        if rendu is not None:
+            resultats[nom] = rendu
 
     return resultats

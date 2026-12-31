@@ -57,6 +57,7 @@ if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
 import fonctions  # noqa: E402
+import foyer  # noqa: E402
 from admin_ops import (  # noqa: E402
     Journal,
     Refusal,
@@ -281,6 +282,8 @@ class DecisionsConfigError(ValueError):
 DEFAULTS = {
     "admin_member": "Alex",
     "rule_approval": "others",
+    # Façon de changer une règle avec rule_id (fonction regles_adoptees, app/src/reglesAdoptees.js).
+    "rule_change_way": "others",
     "rule_channel": "group",
     "rule_revocation": "same_as_creation",
     "proposal_expiry_hours": 72,
@@ -302,6 +305,7 @@ DEFAULTS = {
 
 CHOICES = {
     "rule_approval": ("others", "admin", "affected"),
+    "rule_change_way": ("others", "admin", "advice", "majority"),
     "rule_channel": ("group", "any"),
     "rule_revocation": ("same_as_creation", "owner", "admin"),
     # Une seule valeur codée dans cette version : un autre choix demande un
@@ -385,14 +389,19 @@ def load_config(path=None):
     return validate_config(raw)
 
 
-def config_or_default(path=None):
+def config_or_default(path=None, db=None):
     """(configuration, rules_available). Illisible ou invalide : valeurs du
     code et règles indisponibles (fermé)."""
 
     try:
-        return load_config(path), True
+        config, lisible = load_config(path), True
     except DecisionsConfigError:
-        return dict(DEFAULTS), False
+        config, lisible = dict(DEFAULTS), False
+
+    # La personne qui administre, écrite en base (fo_foyer), l'emporte.
+    config["admin_member"] = foyer.administratrice(db, config["admin_member"])
+
+    return config, lisible
 
 
 # ============================================================
@@ -681,7 +690,7 @@ def command_status(args):
 
         check_schema(db, True)
 
-        config, rules_ok = config_or_default(args.config)
+        config, rules_ok = config_or_default(args.config, db)
         today = today_of(args).isoformat()
         now_text = iso_utc(now_of(args))
         names = member_names(db)
@@ -887,7 +896,7 @@ def command_restore(args):
             )
 
         target = "active" if row["status"] == "revoked" else "proposed"
-        config, _ok = config_or_default(args.config)
+        config, _ok = config_or_default(args.config, db)
         expires = row["expires_at"]
 
         if target == "proposed":

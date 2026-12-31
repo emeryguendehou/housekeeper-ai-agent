@@ -37,12 +37,14 @@ import re
 
 import sys
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 ENGINE_DIR = Path(__file__).resolve().parent
 ROOT = ENGINE_DIR.parent
+TZ = ZoneInfo("Europe/Paris")
 
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
@@ -426,7 +428,11 @@ def message_settings(config):
     }
 
 
-def load_config(path=None):
+def load_config(path=None, db=None, jour=None):
+    """db (chemin ou connexion) : fonction regles_source_unique allumée, les
+    règles du foyer recouvrent le fichier (regles_foyer.py). Sans db ou
+    fonction éteinte, le fichier seul, comme avant."""
+
     path = Path(path) if path else DEFAULT_CONFIG
 
     try:
@@ -436,7 +442,22 @@ def load_config(path=None):
     except json.JSONDecodeError as exc:
         raise ConfigError(f"Configuration illisible ({path}) : {exc}") from exc
 
-    return validate_config(config)
+    config = validate_config(config)
+
+    if db is None:
+        return config
+
+    import regles_foyer
+
+    return regles_foyer.appliquer_obligations(
+        config, db, jour or datetime.now(TZ).date(), validate_config,
+    )
+
+
+def seuil_de_retard(config, obligation):
+    """Seuil propre à l'obligation (règles du foyer), sinon retard.threshold."""
+
+    return config["retard"].get("thresholds", {}).get(obligation, config["retard"]["threshold"])
 
 
 def obligation_names(config, kind=None):
@@ -683,9 +704,10 @@ def retard_alerts(config, state):
         return []
 
     order = config["order"]
+    seuil = seuil_de_retard(config, state["obligation"])
     late = [
         (m, n) for m, n in state["retard"].items()
-        if n >= retard["threshold"] and m not in state.get("absents", ())
+        if n >= seuil and m not in state.get("absents", ())
     ]
 
     return sorted(late, key=lambda item: (-item[1], order.index(item[0])))
@@ -1205,7 +1227,7 @@ def retard_since(config, obligation, baselines):
         if DAY_RE.match(created):
             return created
 
-    return config["retard"].get("since")
+    return config["retard"].get("since_by", {}).get(obligation, config["retard"].get("since"))
 
 
 def retard_state_ref(member, faits, top, epoch):
@@ -1272,7 +1294,7 @@ def retard_alert_candidates(
     for member in order:
         level = state["retard"][member]
 
-        if level < retard["threshold"]:
+        if level < seuil_de_retard(config, obligation):
             continue
 
         # Un absent ce jour-là ne reçoit aucun message de retard (E04).

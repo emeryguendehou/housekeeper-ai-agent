@@ -13,7 +13,9 @@
 //   requis, l'état et la durée de vie d'une proposition. Tout champ non prévu
 //   (visibilité, auteur, état, membre) est refusé.
 // - F6 est une mémoire, pas un moteur : aucune décision ne modifie un tour
-//   calculé, un retard, une répartition du grand ménage ou un rappel.
+//   calculé, un retard, une répartition du grand ménage ou un rappel. Une seule
+//   exception, la règle changée avec rule_id et rule_value (fonction
+//   regles_adoptees, reglesAdoptees.js).
 // - États CALCULÉS à la lecture (effectiveState), jamais écrits par une tâche
 //   planifiée : proposition échue, décision terminée, décision à venir.
 // - Fermé en cas de doute : interrupteur éteint, table absente ou erreur, rien n'est déclaré ni exécuté.
@@ -26,6 +28,7 @@
 
 import { readFileSync } from 'node:fs';
 
+import { membresRefuses } from './accord.js';
 import { sourceRef, CLEANING_CODES } from './completionFlow.js';
 import { scrubForMemory } from './conversationMemory.js';
 import { foldText } from './groupGate.js';
@@ -34,6 +37,13 @@ import {
   loadSwitches,
   obligationNames
 } from './obligations.js';
+import { ADMINISTRATRICE_PAR_DEFAUT, nomAdministratrice } from './foyer.js';
+import {
+  FACONS, REGLES_MODIFIABLES, adopteesDisponibles, avecChangement, changementDe, creerTable, idsStructures, lireValeur,
+  marquerAdopte, propositionsSur, reglesValides, valeurDeRegle
+} from './reglesAdoptees.js';
+import { cheminsRegles } from './tours/demarrage.js';
+import { dernierInstantane } from './tours/instantane.js';
 
 // Lu à chaque appel : la configuration se change sans reconstruire l'agent.
 export function decisionsFile() {
@@ -66,8 +76,10 @@ export class DecisionsConfigError extends Error {}
 // Valeurs du code quand le fichier est illisible ou invalide : exceptions et
 // engagements restent possibles avec ces limites, les règles sont fermées.
 export const DEFAULTS = Object.freeze({
-  admin_member: 'Alex',
+  admin_member: ADMINISTRATRICE_PAR_DEFAUT,
   rule_approval: 'others',
+  // Façon de changer une règle avec rule_id (fonction regles_adoptees).
+  rule_change_way: 'others',
   rule_channel: 'group',
   rule_revocation: 'same_as_creation',
   proposal_expiry_hours: 72,
@@ -89,6 +101,7 @@ export const DEFAULTS = Object.freeze({
 
 const CHOICES = Object.freeze({
   rule_approval: ['others', 'admin', 'affected'],
+  rule_change_way: FACONS,
   rule_channel: ['group', 'any'],
   rule_revocation: ['same_as_creation', 'owner', 'admin'],
   // Une seule valeur codée dans cette version.
@@ -334,10 +347,14 @@ export function decisionFeatures(db) {
 
     const { rulesAvailable } = readDecisionsConfig();
 
+    const rules = switches[RULES_SWITCH] === true && rulesAvailable;
+
     return {
       notes: true,
-      rules: switches[RULES_SWITCH] === true && rulesAvailable,
-      subjects: decisionSubjects()
+      rules,
+      subjects: decisionSubjects(),
+      // Présent seulement fonction allumée : éteinte, rien ne change dans les outils ni dans le prompt.
+      ...(rules && adopteesDisponibles(db) ? { adoption: true } : {})
     };
   } catch {
     return null;
@@ -347,6 +364,14 @@ export function decisionFeatures(db) {
 function activeMembers(db) {
   return db.prepare('SELECT id, name FROM members WHERE active = 1 ORDER BY id').all()
     .map((row) => ({ id: Number(row.id), name: String(row.name) }));
+}
+
+// Ceux dont la voix compte dans les accords : une personne qui a refusé, ou mise de côté, n'est plus lue (décision C
+// du 31/12). Sans refus, ce sont les membres actifs.
+function votants(db) {
+  const refuses = membresRefuses(db);
+
+  return activeMembers(db).filter((member) => !refuses.has(member.id));
 }
 
 function memberNameMap(db) {
@@ -416,7 +441,13 @@ const TEXT = Object.freeze({
   alreadyVoted: 'Ton avis est déjà noté.',
   nothingWaiting: 'Aucune proposition n’attend ton avis.',
   nothingToShow: 'Aucune décision à afficher.',
-  rule: 'Une décision enregistrée ne change ni les tours calculés ni les rappels.'
+  rule: 'Une décision enregistrée ne change ni les tours calculés ni les rappels.',
+  ruleChange: 'Une fois adoptée, cette règle change les tours à venir. Les tours déjà figés ne bougent pas.',
+  notModifiable: 'Cette règle ne se change pas en parlant à l’agent.',
+  invalidValue: 'Cette valeur n’est pas permise, rien n’a changé.',
+  noChange: 'C’est déjà la règle en vigueur, rien à changer.',
+  changePending: 'Un changement de cette règle attend déjà une réponse.',
+  noLongerValid: 'Cette valeur n’est plus permise avec les réglages actuels, rien n’a changé.'
 });
 
 export const DECISION_TEXTS = TEXT;
@@ -434,7 +465,9 @@ function refuse(refusal, error, extra = {}) {
 // VALIDATION DES ARGUMENTS (pure)
 // ============================================================
 
-const RECORD_KEYS = ['kind', 'summary', 'subject', 'start_date', 'end_date', 'weekday', 'members'];
+const RECORD_KEYS = [
+  'kind', 'summary', 'subject', 'start_date', 'end_date', 'weekday', 'members', 'rule_id', 'rule_value'
+];
 
 function plainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -499,8 +532,25 @@ export function validateRecordArgs(args, { subjects, rulesOn }) {
     members = args.members.map((name) => name.trim());
   }
 
+  // Changement d'une règle du ménage : les deux champs ensemble, pour une règle sans date de fin ni personnes.
+  let change = null;
+  const ruleId = args.rule_id ?? '';
+  const ruleValue = args.rule_value ?? '';
+
+  if (ruleId !== '' || ruleValue !== '') {
+    if (
+      args.kind !== 'rule' || typeof ruleId !== 'string' || typeof ruleValue !== 'string' ||
+      !ruleId || !ruleValue.trim() || ruleValue.length > 200 || members || weekday !== null || args.end_date
+    ) {
+      return { error: TEXT.invalid };
+    }
+
+    change = { ruleId, value: ruleValue.trim() };
+  }
+
   return {
     value: {
+      ...(change ? { change } : {}),
       kind: args.kind,
       subject: args.subject,
       summary: summary.length > SUMMARY_MAX ? `${summary.slice(0, SUMMARY_MAX - 1)}…` : summary,
@@ -536,9 +586,9 @@ function visibleRow(db, ctx, id, rulesOn) {
   return visibleRows(db, ctx, rulesOn).find((row) => Number(row.id) === id) ?? null;
 }
 
-function describe(row, { names, today, now, votes = null }) {
+function describe(row, { names, today, now, votes = null, refuses = new Set() }) {
   const state = effectiveState(row, today, now);
-  const required = parseIds(row.required_json);
+  const required = parseIds(row.required_json).filter((id) => !refuses.has(id));
   const waiting = state === 'pending' && votes
     ? required.filter((id) => votes.get(id) !== 'accept').map((id) => names.get(id)).filter(Boolean)
     : [];
@@ -619,6 +669,73 @@ function resolveMembers(db, names) {
 }
 
 // ============================================================
+// CHANGEMENT D'UNE RÈGLE DU MÉNAGE (fonction regles_adoptees)
+// ============================================================
+
+// Vérifie la proposition avant tout vote. { refus } ou { ruleId, valeur, avant, way }.
+function prepareChange(db, ctx, change, { start, today, now }) {
+  if (!adopteesDisponibles(db)) return { refus: refuse('invalid', TEXT.invalid) };
+
+  const regles = dernierInstantane(db)?.regles;
+
+  if (!regles) return { refus: refuse('rules_unavailable', TEXT.rulesUnavailable) };
+
+  const { ruleId } = change;
+
+  if (!Object.hasOwn(REGLES_MODIFIABLES, ruleId)) {
+    return { refus: refuse('rule_not_modifiable', TEXT.notModifiable) };
+  }
+
+  const valeur = lireValeur(regles, ruleId, change.value, start);
+  const avant = valeurDeRegle(regles, ruleId, start);
+
+  if (valeur === undefined) return { refus: refuse('invalid_value', TEXT.invalidValue) };
+
+  if (JSON.stringify(valeur) === JSON.stringify(avant)) return { refus: refuse('no_change', TEXT.noChange) };
+
+  if (!reglesValides(avecChangement(regles, { ruleId, valeur, depuis: start }), cheminsRegles().schemaFile)) {
+    return { refus: refuse('invalid_value', TEXT.invalidValue) };
+  }
+
+  if (propositionsSur(db, ruleId).some((row) => effectiveState(row, today, now) === 'pending')) {
+    return { refus: refuse('conflicting_rule', TEXT.changePending) };
+  }
+
+  return { ruleId, valeur, avant, way: ctx.config.rule_change_way };
+}
+
+// Qui doit répondre, selon la façon choisie par le foyer. null : l'administratrice est introuvable.
+function changeApprovers(way, declarerId, members, admin) {
+  if (way === 'majority') return members.map((member) => member.id);
+
+  if (way === 'advice') {
+    const found = members.find((member) => member.name === admin)?.id;
+
+    return found === undefined ? null : [found];
+  }
+
+  return requiredApprovers(way === 'admin' ? 'admin' : 'others', declarerId, [], members, admin);
+}
+
+function howToDecide(way, admin, hours) {
+  if (way === 'admin') return `${admin} décide.`;
+
+  if (way === 'advice') return `Chacun donne son avis, puis ${admin} tranche, sous ${hours} heures.`;
+
+  if (way === 'majority') {
+    return `La règle passe avec plus de la moitié de tous les membres, sous ${hours} heures.`;
+  }
+
+  return `La règle passe avec l’accord de tous les autres, sous ${hours} heures.`;
+}
+
+function changeDescription(ruleId, valeur) {
+  const rule = REGLES_MODIFIABLES[ruleId];
+
+  return rule ? { regle: rule.libelle, valeur: rule.dire(valeur) } : { regle: ruleId };
+}
+
+// ============================================================
 // record_decision
 // ============================================================
 
@@ -629,7 +746,7 @@ export function recordDecision(db, ctx, parsed) {
   const { config } = ctx;
   const { kind, subject } = parsed;
   const ref = sourceRef(ctx.messageKey);
-  const decisionKey = `dec:${ref}:${kind}:${subject}`;
+  const decisionKey = `dec:${ref}:${kind}:${subject}${parsed.change ? `:${parsed.change.ruleId}` : ''}`;
   const names = memberNameMap(db);
 
   // Même message rejoué, ou relu avec d'autres arguments : une seule décision.
@@ -640,7 +757,9 @@ export function recordDecision(db, ctx, parsed) {
 
     const { item } = describe(existing, { names, today, now, votes: votesOf(db, Number(existing.id)) });
 
-    return { enregistre: true, deja_enregistre: true, ...item, regle: TEXT.rule };
+    return {
+      enregistre: true, deja_enregistre: true, ...item, regle: parsed.change ? TEXT.ruleChange : TEXT.rule
+    };
   }
 
   if (kind === 'rule' && config.rule_channel === 'group' && !ctx.isGroup) {
@@ -694,10 +813,32 @@ export function recordDecision(db, ctx, parsed) {
   let approvalMode = 'none';
   let required = [];
   let expiresAt = null;
+  let change = null;
+  const admin = nomAdministratrice(db, config.admin_member);
 
-  if (kind === 'rule') {
+  if (kind === 'rule' && parsed.change) {
+    change = prepareChange(db, ctx, parsed.change, { start, today, now });
+
+    if (change.refus) return change.refus;
+
+    const members = votants(db);
+
+    required = changeApprovers(change.way, ctx.memberId, members, admin);
+
+    if (required === null) return refuse('approvers_unavailable', TEXT.approversUnavailable);
+
+    approvalMode = change.way === 'admin' || change.way === 'advice' ? 'admin' : 'others';
+
+    // En majorité, proposer vaut accord : à deux membres sur deux et plus, le vote reste ouvert.
+    if (required.length && !(change.way === 'majority' && members.length === 1)) {
+      status = 'proposed';
+      expiresAt = new Date(now.getTime() + config.proposal_expiry_hours * HOUR_MS).toISOString();
+    }
+  } else if (kind === 'rule') {
     const candidate = { kind, subject, weekday: parsed.weekday, revokes_id: null };
+    const structured = idsStructures(db);
     const clash = rows.some((row) =>
+      !structured.has(Number(row.id)) &&
       ['active', 'proposed'].includes(row.status) &&
       OPEN_STATES.includes(effectiveState(row, today, now)) &&
       ruleOverlap(candidate, row));
@@ -706,7 +847,7 @@ export function recordDecision(db, ctx, parsed) {
 
     approvalMode = config.rule_approval;
     required = requiredApprovers(
-      approvalMode, ctx.memberId, designated.map((m) => m.id), activeMembers(db), config.admin_member
+      approvalMode, ctx.memberId, designated.map((m) => m.id), votants(db), admin
     );
 
     if (required === null) return refuse('approvers_unavailable', TEXT.approversUnavailable);
@@ -740,16 +881,45 @@ export function recordDecision(db, ctx, parsed) {
 
   if (kind === 'rule' && status === 'active') addLog(db, { ...log, event: 'activated' });
 
+  let votes = new Map();
+
+  if (change) {
+    creerTable(db);
+    db.prepare(`
+      INSERT INTO hk_rule_changes (decision_id, rule_id, value_json, effective_date, way, adopted_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(id, change.ruleId, JSON.stringify(change.valeur), start, change.way, status === 'active' ? stampNow : null);
+
+    if (change.way === 'majority') {
+      db.prepare(`
+        INSERT INTO hk_decision_votes (decision_id, member_id, vote, source, source_ref, voted_at)
+        VALUES (?, ?, 'accept', ?, ?, ?)
+      `).run(id, ctx.memberId, source, ref, stampNow);
+      votes = votesOf(db, id);
+    }
+  }
+
   const row = plain(db.prepare('SELECT * FROM hk_decisions WHERE id = ?').get(id));
-  const { item } = describe(row, { names, today, now, votes: new Map() });
+  const { item } = describe(row, { names, today, now, votes, refuses: membresRefuses(db) });
 
   return {
     enregistre: true,
     ...item,
+    ...(change
+      ? {
+        changement: {
+          regle: REGLES_MODIFIABLES[change.ruleId].libelle,
+          avant: REGLES_MODIFIABLES[change.ruleId].dire(change.avant),
+          apres: REGLES_MODIFIABLES[change.ruleId].dire(change.valeur),
+          a_partir_du: frenchDay(start)
+        },
+        ...(status === 'proposed' ? { comment_decider: howToDecide(change.way, admin, config.proposal_expiry_hours) } : {})
+      }
+      : {}),
     ...(status === 'proposed' && config.rule_channel === 'group'
       ? { comment_repondre: 'en répondant au message du bot dans le groupe' }
       : {}),
-    regle: TEXT.rule
+    regle: change ? TEXT.ruleChange : TEXT.rule
   };
 }
 
@@ -775,9 +945,15 @@ export function listDecisions(db, ctx, args) {
     .filter((row) => args.kind === undefined || row.kind === args.kind)
     .map((row) => ({
       row,
-      ...describe(row, { names, today, now, votes: votesOf(db, Number(row.id)) })
+      ...describe(row, { names, today, now, votes: votesOf(db, Number(row.id)), refuses: membresRefuses(db) })
     }))
     .filter(({ state }) => args.include_past === true || OPEN_STATES.includes(state));
+
+  for (const entry of wanted) {
+    const change = changementDe(db, Number(entry.row.id));
+
+    if (change) entry.item.changement = changeDescription(change.rule_id, change.valeur);
+  }
 
   const limit = ctx.config.list_max_results;
   const shown = wanted.slice(0, limit).map(({ item }) => item);
@@ -875,8 +1051,10 @@ export function revokeDecision(db, ctx, args) {
   }
 
   if (config.rule_revocation === 'admin') {
-    if (ctx.memberName !== config.admin_member) {
-      return refuse('not_admin', adminOnly(config.admin_member));
+    const admin = nomAdministratrice(db, config.admin_member);
+
+    if (ctx.memberName !== admin) {
+      return refuse('not_admin', adminOnly(admin));
     }
 
     endDecision(db, ctx, row, 'revoked', { source, ref, now });
@@ -899,7 +1077,7 @@ export function revokeDecision(db, ctx, args) {
 
   const designated = parseIds(row.members_json);
   const required = requiredApprovers(
-    row.approval_mode, ctx.memberId, designated, activeMembers(db), config.admin_member
+    row.approval_mode, ctx.memberId, designated, votants(db), nomAdministratrice(db, config.admin_member)
   );
 
   if (required === null) return refuse('approvers_unavailable', TEXT.approversUnavailable);
@@ -942,7 +1120,7 @@ export function revokeDecision(db, ctx, args) {
   }
 
   const created = plain(db.prepare('SELECT * FROM hk_decisions WHERE id = ?').get(id));
-  const { item } = describe(created, { names, today, now, votes: new Map() });
+  const { item } = describe(created, { names, today, now, votes: new Map(), refuses: membresRefuses(db) });
 
   return {
     retrait_propose: true,
@@ -964,9 +1142,19 @@ function waitingFor(db, ctx, today, now) {
     SELECT * FROM hk_decisions WHERE status = 'proposed' AND visibility = 'household' ORDER BY id
   `).all().map(plain).filter((row) =>
     effectiveState(row, today, now) === 'pending' &&
-    Number(row.owner_member_id) !== ctx.memberId &&
-    parseIds(row.required_json).includes(ctx.memberId) &&
+    mayAnswer(db, ctx, row) === null &&
     !votesOf(db, Number(row.id)).has(ctx.memberId));
+}
+
+// null si cette personne peut répondre, sinon le refus. Quand les avis sont recueillis (façon « advice »), chacun
+// peut donner le sien et l'administratrice tranche, même sa propre proposition.
+function mayAnswer(db, ctx, row) {
+  const advice = changementDe(db, Number(row.id))?.way === 'advice';
+  const required = parseIds(row.required_json).includes(ctx.memberId);
+
+  if (Number(row.owner_member_id) === ctx.memberId && !(advice && required)) return 'own_proposal';
+
+  return required || advice ? null : 'not_required';
 }
 
 export function answerProposal(db, ctx, args) {
@@ -1008,11 +1196,11 @@ export function answerProposal(db, ctx, args) {
 
     if (effectiveState(row, today, now) === 'expired') return refuse('expired', TEXT.expired);
 
-    if (Number(row.owner_member_id) === ctx.memberId) return refuse('own_proposal', TEXT.ownProposal);
+    const barrier = mayAnswer(db, ctx, row);
 
-    if (!parseIds(row.required_json).includes(ctx.memberId)) {
-      return refuse('not_required', TEXT.notRequired);
-    }
+    if (barrier === 'own_proposal') return refuse('own_proposal', TEXT.ownProposal);
+
+    if (barrier === 'not_required') return refuse('not_required', TEXT.notRequired);
 
     if (votesOf(db, Number(row.id)).has(ctx.memberId)) return refuse('already_voted', TEXT.alreadyVoted);
   }
@@ -1044,36 +1232,67 @@ export function answerProposal(db, ctx, args) {
   };
 
   let state = 'pending';
+  const change = changementDe(db, id);
+  const opinionOnly = change?.way === 'advice' && !parseIds(row.required_json).includes(ctx.memberId);
+  // { accepted, rejected } d'après les votes. En majorité, plus de la moitié de tous les membres.
+  const outcome = () => {
+    const votes = votesOf(db, id);
 
-  if (args.answer === 'refuse') {
+    if (change?.way === 'majority') {
+      const members = votants(db);
+      const count = (value) => members.filter((member) => votes.get(member.id) === value).length;
+
+      return {
+        accepted: count('accept') * 2 > members.length,
+        rejected: (members.length - count('refuse')) * 2 <= members.length
+      };
+    }
+
+    return {
+      accepted: args.answer === 'accept' &&
+        parseIds(row.required_json).filter((member) => !membresRefuses(db).has(member))
+          .every((member) => votes.get(member) === 'accept'),
+      rejected: args.answer === 'refuse'
+    };
+  };
+  const { accepted, rejected } = opinionOnly ? { accepted: false, rejected: false } : outcome();
+  let invalidNow = false;
+
+  if (accepted && change) {
+    const regles = dernierInstantane(db)?.regles;
+
+    invalidNow = !regles || !reglesValides(avecChangement(regles, {
+      ruleId: change.rule_id, valeur: change.valeur,
+      depuis: change.effective_date > today ? change.effective_date : today
+    }), cheminsRegles().schemaFile);
+  }
+
+  if (rejected || invalidNow) {
     finish('rejected', 'rejected');
     state = 'rejected';
-  } else {
-    const votes = votesOf(db, id);
-    const missing = parseIds(row.required_json).filter((member) => votes.get(member) !== 'accept');
+  } else if (accepted) {
+    finish('active', 'activated');
+    state = 'in_force';
 
-    if (!missing.length) {
-      finish('active', 'activated');
-      state = 'in_force';
+    if (change) marquerAdopte(db, id, stampNow);
 
-      // Un retrait accepté met fin à la règle visée, dans la même transaction.
-      if (row.revokes_id !== null && row.revokes_id !== undefined) {
-        const target = plain(db.prepare('SELECT * FROM hk_decisions WHERE id = ?').get(row.revokes_id));
+    // Un retrait accepté met fin à la règle visée, dans la même transaction.
+    if (row.revokes_id !== null && row.revokes_id !== undefined) {
+      const target = plain(db.prepare('SELECT * FROM hk_decisions WHERE id = ?').get(row.revokes_id));
 
-        db.prepare('UPDATE hk_decisions SET valid_to = ?, ended_at = ? WHERE id = ?')
-          .run(today, stampNow, id);
+      db.prepare('UPDATE hk_decisions SET valid_to = ?, ended_at = ? WHERE id = ?')
+        .run(today, stampNow, id);
 
-        if (target && target.status === 'active') {
-          endDecision(db, ctx, target, 'revoked', { source, ref, now });
-        }
-
-        state = 'ended';
+      if (target && target.status === 'active') {
+        endDecision(db, ctx, target, 'revoked', { source, ref, now });
       }
+
+      state = 'ended';
     }
   }
 
   const updated = plain(db.prepare('SELECT * FROM hk_decisions WHERE id = ?').get(id));
-  const { item } = describe(updated, { names, today, now, votes: votesOf(db, id) });
+  const { item } = describe(updated, { names, today, now, votes: votesOf(db, id), refuses: membresRefuses(db) });
 
   return {
     accord_enregistre: true,
@@ -1082,8 +1301,11 @@ export function answerProposal(db, ctx, args) {
     type: item.type,
     resume: item.resume,
     etat: state === 'ended' ? 'retrait appliqué' : STATE_LABELS[state],
-    accords_restants: item.accords_attendus ?? [],
-    regle: TEXT.rule
+    accords_restants: state === 'pending' ? (item.accords_attendus ?? []) : [],
+    ...(change ? { changement: changeDescription(change.rule_id, change.valeur) } : {}),
+    ...(opinionOnly ? { avis_seulement: true } : {}),
+    ...(invalidNow ? { message: TEXT.noLongerValid } : {}),
+    regle: change ? TEXT.ruleChange : TEXT.rule
   };
 }
 
@@ -1117,7 +1339,7 @@ export function buildDecisionsContext(db, ctx) {
   for (const row of entries) {
     const state = effectiveState(row, today, now);
     const votes = votesOf(db, Number(row.id));
-    const { item } = describe(row, { names, today, now, votes });
+    const { item } = describe(row, { names, today, now, votes, refuses: membresRefuses(db) });
     const when = [
       item.jour ? `le ${item.jour}` : null,
       `du ${row.valid_from}`,
@@ -1165,7 +1387,7 @@ export function turnDecisions(db, ctx, obligation) {
       ...(row.weekday !== null && row.weekday !== undefined ? { jour: WEEKDAYS_FR[row.weekday] } : {}),
       du: frenchDay(row.valid_from),
       au: row.valid_to ? frenchDay(row.valid_to) : null,
-      applique_au_calcul: false
+      applique_au_calcul: Boolean(changementDe(db, Number(row.id))?.adopted_at)
     });
     const household = rows.filter((row) => row.kind === 'rule' && row.revokes_id === null && row.visibility === 'household');
     const mine = ctx.isGroup === true
@@ -1204,6 +1426,12 @@ export const RULES_LINES = [
   'Quand une personne donne ou refuse son accord à une règle proposée, appelle answer_rule_proposal.'
 ].join('\n');
 
+export const ADOPTION_LINES = [
+  'Quand la règle annoncée change le rythme du grand ménage ou de l’aspirateur, un seuil ou les jours sans message, donne aussi rule_id et rule_value à record_decision.',
+  'Une règle changée ainsi, une fois adoptée, change les tours à venir.',
+  'Si l’outil indique comment décider, reprends-le simplement.'
+].join('\n');
+
 export const GROUP_LINE =
   'Dans le groupe, enregistrer une décision ou un accord fait partie de tes interventions.';
 
@@ -1213,6 +1441,8 @@ export function decisionsPromptSection(decisions, { group = false } = {}) {
   const lines = [NOTES_SECTION];
 
   if (decisions.rules) lines.push(RULES_LINES);
+
+  if (decisions.adoption) lines.push(ADOPTION_LINES);
 
   if (group) lines.push(GROUP_LINE);
 
@@ -1257,6 +1487,20 @@ export function decisionToolDeclarations(decisions) {
                 type: 'ARRAY',
                 items: { type: 'STRING' },
                 description: 'Prénoms des personnes désignées par une règle, l’auteur si absent.'
+              }
+            }
+            : {}),
+          ...(decisions.adoption
+            ? {
+              rule_id: {
+                type: 'STRING',
+                enum: Object.keys(REGLES_MODIFIABLES),
+                description: 'Règle du ménage à changer, seulement avec kind rule.'
+              },
+              rule_value: {
+                type: 'STRING',
+                description: 'Nouvelle valeur. ' + Object.entries(REGLES_MODIFIABLES)
+                  .map(([id, rule]) => `${id} attend ${rule.format}`).join('. ') + '.'
               }
             }
             : {})

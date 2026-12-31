@@ -3,6 +3,7 @@
 // une transaction, sans doublon (clés uniques) et sans jamais supprimer.
 // Les tables sont nouvelles (AD-12) et créées par schema/e01.sql.
 
+import { partielCompte } from '../reglesFoyer.js';
 import { GENRE, ORIGINE } from './etats.js';
 
 const FOYER = 1;
@@ -17,13 +18,14 @@ export function prenomsDesMembres(db) {
   return db.prepare('SELECT name FROM members ORDER BY id').all().map((ligne) => ligne.name);
 }
 
-// Membres du foyer dans l'ordre : fo_membres (accepté) sinon, à défaut de ligne, la
+// Membres du foyer dans l'ordre : fo_membres (tous sauf « parti », E06 : une personne arrivée prend ses tours avant
+// d'avoir répondu à la demande d'accord) sinon, à défaut de ligne, la
 // table members dans l'ordre donné par `ordreConnu` puis par identifiant.
 export function lireMembres(db, ordreConnu = []) {
   if (tableExiste(db, 'fo_membres')) {
     const lignes = db.prepare(`
       SELECT m.name AS nom FROM fo_membres f JOIN members m ON m.id = f.member_id
-      WHERE f.foyer_id = ? AND f.etat = 'accepté' ORDER BY f.ordre
+      WHERE f.foyer_id = ? AND f.etat IN ('accord demandé', 'accepté', 'refusé', 'mis de côté') ORDER BY f.ordre
     `).all(FOYER);
 
     if (lignes.length) return { membres: lignes.map((ligne) => ligne.nom), source: 'fo_membres' };
@@ -43,7 +45,7 @@ export function lireMembres(db, ordreConnu = []) {
 export function lireTours(db) {
   if (!tableExiste(db, 'tr_tours')) return [];
 
-  return db.prepare(`
+  const tours = db.prepare(`
     SELECT t.cle, t.tache, t.genre, c.dimanche,
            -- Un passage du quotidien compte au jour déclaré (gardé dans le motif de l'événement),
            -- pas au jour du tour prévu qu'il solde : le rythme de l'aspirateur repart de lui.
@@ -57,14 +59,29 @@ export function lireTours(db) {
              ), t.jour)
              ELSE t.jour END AS jour,
            ti.name AS titulaire,
-           au.name AS auteur, t.etat, t.origine
+           au.name AS auteur, t.etat, t.origine,
+           -- UJ-4 étape 5 : le jour d'origine d'un tour passé à une autre date par un remplacement actif.
+           (
+             SELECT CASE WHEN json_valid(r.motif) THEN json_extract(r.motif, '$.jour_avant') END
+             FROM tr_evenements r
+             WHERE r.tour_id = t.id AND r.action = 'échangé' AND r.cle LIKE 'rp:%'
+               AND NOT EXISTS (SELECT 1 FROM tr_evenements x WHERE x.cle = 'annule:' || r.cle)
+             ORDER BY r.id DESC LIMIT 1
+           ) AS jourAvant
     FROM tr_tours t
       LEFT JOIN tr_cycles c ON c.id = t.cycle_id
       JOIN members ti ON ti.id = t.titulaire_id
       LEFT JOIN members au ON au.id = t.auteur_id
     WHERE t.foyer_id = ?
     ORDER BY t.id
-  `).all(FOYER).map((ligne) => ({ ...ligne }));
+  `).all(FOYER);
+
+  // Règle partiel_compte (fonction regles_source_unique) : un passage partiel que le foyer ne compte pas est marqué.
+  return tours.map((tour) => (
+    tour.genre === 'quotidien' && tour.etat === 'partiel' && !partielCompte(tour.jour, db)
+      ? { ...tour, sansCompte: true }
+      : tour
+  )).map(({ jourAvant, ...ligne }) => (jourAvant ? { ...ligne, jourAvant } : ligne));
 }
 
 // Absences en vigueur : { id, membre, debut, fin }. Une absence annulée (E04 T1, table de suivi
@@ -84,6 +101,18 @@ export function lireAbsences(db) {
       JOIN members m ON m.id = a.member_id
       LEFT JOIN fo_absences_suivi s ON s.absence_id = a.id
     WHERE a.foyer_id = ? AND s.annulee_le IS NULL ORDER BY a.id
+  `).all(FOYER).map((ligne) => ({ ...ligne }));
+}
+
+// Habitudes en vigueur (E11) : [{ id, membre, jourSemaine (1 lundi à 7 dimanche), depuis, jusqua }]. Une habitude
+// annulée est écartée ; sans la table, aucune.
+export function lireHabitudes(db) {
+  if (!tableExiste(db, 'fo_habitudes')) return [];
+
+  return db.prepare(`
+    SELECT h.id, m.name AS membre, h.jour_semaine AS jourSemaine, h.depuis, h.jusqua
+    FROM fo_habitudes h JOIN members m ON m.id = h.member_id
+    WHERE h.foyer_id = ? AND h.annulee_le IS NULL ORDER BY h.id
   `).all(FOYER).map((ligne) => ({ ...ligne }));
 }
 

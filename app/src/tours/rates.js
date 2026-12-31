@@ -15,7 +15,7 @@ import { choisirTitulaire, estFait, ETAT, GENRE, ORIGINE } from './etats.js';
 import {
   ajouterJours, dimancheDeRelance, premierJourRate, premierJourRateAspirateur
 } from './jours.js';
-import { absentsLe, ajouterBonus, bonusDeRetour } from './presences.js';
+import { absentLe, absentsLe, ajouterBonus, bonusDeRetour, sansHabitudes } from './presences.js';
 import { valeurAu } from './valeurs.js';
 
 // État d'un tour à un jour donné : un tour du grand ménage encore ouvert et dont le
@@ -71,10 +71,25 @@ export function rejouerAspirateur({ regles, tache, membres, tours, jour, interdi
   // prévu, il n'est jamais posé avant aujourd'hui) mais dans la marge de la période décale la période,
   // qui part de son jour ; plus tard, la période est comptée ratée comme avant. Un raté écrit fait foi
   // pour la référence en cours.
+  // Un tour passé à une autre date (jourAvant) tient la période de son jour d'origine, fait ou non : la période part
+  // alors de sa nouvelle date.
   const marqueurs = tours.filter((tour) => (
-    tour.tache === tache && tour.origine === ORIGINE.MOTEUR
-    && (tour.etat === ETAT.RATE || tour.etat === ETAT.PREVU || tour.etat === ETAT.RAPPELE)
+    tour.tache === tache && tour.origine === ORIGINE.MOTEUR && tour.etat !== ETAT.ANNULE
+    && (tour.etat === ETAT.RATE || tour.etat === ETAT.PREVU || tour.etat === ETAT.RAPPELE || Boolean(tour.jourAvant))
   ));
+  const repere = (tour) => tour.jourAvant ?? tour.jour;
+  // Un tour à une autre date encore ouvert dont le titulaire sera absent va revenir à qui avait demandé (service.js,
+  // annulerRemplacementDuTour) : son jour est déjà celui du retour, le jour d'origine ou aujourd'hui s'il est passé.
+  const presences = sansHabitudes(absences);
+  const jourDe = (tour) => {
+    const vaRevenir = Boolean(tour.jourAvant) && tour.jour >= jour
+      && (tour.etat === ETAT.PREVU || tour.etat === ETAT.RAPPELE) && absentLe(presences, tour.titulaire, tour.jour);
+
+    if (!vaRevenir) return tour.jour;
+    if (tour.jourAvant >= jour) return tour.jourAvant;
+
+    return silence.length ? prochainJourParlant(silence, jour) : jour;
+  };
   const comptes = Object.fromEntries(membres.map((membre) => [membre, 0]));
   const passages = [];
   const rates = [];
@@ -112,19 +127,23 @@ export function rejouerAspirateur({ regles, tache, membres, tours, jour, interdi
     const pasEncore = interdits.filter((interdit) => depart < interdit.jourMin).map((interdit) => interdit.membre);
     // Un tour déjà écrit sur un jour de silence ne fait foi que s'il est raté ou déjà passé ; encore ouvert
     // aujourd'hui ou plus tard, il est replacé au jour parlant (le moteur annule l'ancien, jamais rappelé).
-    const marqueur = marqueurs.find((tour) => tour.jour === depart)
-      ?? marqueurs.find((tour) => tour.jour === reference && (tour.etat === ETAT.RATE || tour.jour < jour))
-      ?? marqueurs.find((tour) => tour.jour > depart && tour.jour <= finDe(silence, depart, marge) && tour.jour <= jour);
-    const debut = marqueur ? marqueur.jour : depart;
+    const marqueur = marqueurs.find((tour) => repere(tour) === depart)
+      ?? marqueurs.find((tour) => repere(tour) === reference && (tour.etat === ETAT.RATE || repere(tour) < jour))
+      ?? marqueurs.find((tour) => repere(tour) > depart && repere(tour) <= finDe(silence, depart, marge) && repere(tour) <= jour);
+    const debut = marqueur ? jourDe(marqueur) : depart;
     const ecrit = marqueur && marqueur.etat === ETAT.RATE ? marqueur : null;
     // Absences (E04 T1) : un absent ce jour-là est écarté comme un membre qui n'est « pas encore » à son tour, et
     // un membre revenu a ses comptes relevés une fois (au compte qu'avaient les présents à la fin de son absence).
     // Le jour où le tour est (ou sera) posé : le sien s'il est écrit ; sinon le jour du départ, ou aujourd'hui quand
     // le départ est passé (un tour dû dans le passé est posé aujourd'hui, au premier jour parlant).
     const rateLe = premierJourRateAspirateur(debut, marge, silence);
-    const jourDuTour = marqueur ? marqueur.jour
+    const jourDuTour = marqueur ? debut
       : (depart < jour && jour < rateLe ? (silence.length ? prochainJourParlant(silence, jour) : jour) : depart);
-    const absents = absences.length ? absentsLe(membres, absences, jourDuTour) : [];
+    let absents = absences.length ? absentsLe(membres, absences, jourDuTour) : [];
+
+    // Habitudes (E11) : quand elles et les absences ne laissent personne, elles cèdent.
+    if (absents.length >= membres.length) absents = absentsLe(membres, sansHabitudes(absences), jourDuTour);
+
     const effectifs = absences.length
       ? ajouterBonus(comptes, bonusDeRetour({
         membres,

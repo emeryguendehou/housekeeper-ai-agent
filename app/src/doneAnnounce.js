@@ -26,6 +26,7 @@ import { readFileSync } from 'node:fs';
 import { basculeActive } from './tours/lecture.js';
 import { jourParis } from './tours/jours.js';
 import { jourDeSilence } from './joursSilence.js';
+import { delaisAnnonce } from './reglesFoyer.js';
 
 import { currentCompletion } from './completionFlow.js';
 import { greetDelivery, readParticipants } from './greeting.js';
@@ -469,7 +470,15 @@ export function createDoneAnnouncer({
 
   const { parisParts, inWindow, newMessageId, transaction, paused } = helpers;
 
-  const loadConfig = () => loadAnnounceConfig(configFile ?? announceFile());
+  // Délais : ceux des règles du foyer (fonction regles_source_unique), sinon ceux du fichier.
+  const loadConfig = (db) => {
+    const config = loadAnnounceConfig(configFile ?? announceFile());
+    const delais = config && delaisAnnonce(jourParis(clock()), db);
+
+    return delais
+      ? { ...config, quietMs: delais.quietMinutes * MINUTE_MS, maxWaitMs: delais.maxWaitMinutes * MINUTE_MS }
+      : config;
+  };
 
   function tablePresent(db, name) {
     return Boolean(db.prepare(
@@ -497,7 +506,7 @@ export function createDoneAnnouncer({
   function prepare(db, now) {
     if (!enabled || !announceOn(db)) return;
 
-    const config = loadConfig();
+    const config = loadConfig(db);
 
     if (!config) return;
 
@@ -579,7 +588,7 @@ export function createDoneAnnouncer({
 
     if (!enabled || !options.groupEnabled || !announceOn(db)) return idle;
 
-    const config = loadConfig();
+    const config = loadConfig(db);
 
     if (!config) return idle;
 

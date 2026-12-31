@@ -1,0 +1,469 @@
+{
+  "_note": "Généré par tests/test_parite_regles_foyer.py --ecrire.",
+  "mardi": "2027-01-05",
+  "samedi": "2027-01-09",
+  "cas": [
+    {
+      "nom": "éteinte, valeurs changées ignorées",
+      "allumee": false,
+      "regles": {
+        "messages": {
+          "rappels_jours": {
+            "valeur": [
+              "jeudi",
+              "mardi"
+            ],
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappels_avancement_jours": {
+            "valeur": [
+              "samedi"
+            ],
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappels_plafond": {
+            "valeur": 2,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "envoi_debut": {
+            "valeur": "09:30",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "envoi_fin": {
+            "valeur": "20:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_semaine": {
+            "valeur": "19:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_week_end": {
+            "valeur": "11:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_minutes": {
+            "valeur": 10,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_max_minutes": {
+            "valeur": 20,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          }
+        }
+      },
+      "attendu": {
+        "heures": {
+          "debut": "10:00",
+          "fin": "21:00",
+          "semaine": "18:00",
+          "week_end": "10:00"
+        },
+        "plafond": 4,
+        "jours_rappel": {
+          "rappels": null,
+          "avancement": null
+        },
+        "delais": null,
+        "departs": [
+          "18:00",
+          "10:00",
+          "10:00"
+        ],
+        "trop_tard": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "nom": "allumée, valeurs du dépôt",
+      "allumee": true,
+      "regles": {
+        "messages": {
+          "rappels_jours": {
+            "valeur": [
+              "lundi",
+              "mercredi",
+              "vendredi",
+              "samedi"
+            ],
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappels_avancement_jours": {
+            "valeur": [
+              "mercredi",
+              "vendredi"
+            ],
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappels_plafond": {
+            "valeur": 4,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "envoi_debut": {
+            "valeur": "10:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "envoi_fin": {
+            "valeur": "21:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_semaine": {
+            "valeur": "18:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_week_end": {
+            "valeur": "10:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_minutes": {
+            "valeur": 30,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_max_minutes": {
+            "valeur": 60,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          }
+        }
+      },
+      "attendu": {
+        "heures": {
+          "debut": "10:00",
+          "fin": "21:00",
+          "semaine": "18:00",
+          "week_end": "10:00"
+        },
+        "plafond": 4,
+        "jours_rappel": {
+          "rappels": [
+            0,
+            2,
+            4,
+            5
+          ],
+          "avancement": [
+            2,
+            4
+          ]
+        },
+        "delais": {
+          "attente": 30,
+          "attente_max": 60
+        },
+        "departs": [
+          "18:00",
+          "10:00",
+          "10:00"
+        ],
+        "trop_tard": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "nom": "allumée, valeurs changées",
+      "allumee": true,
+      "regles": {
+        "messages": {
+          "rappels_jours": {
+            "valeur": [
+              "jeudi",
+              "mardi"
+            ],
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappels_avancement_jours": {
+            "valeur": [
+              "samedi"
+            ],
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappels_plafond": {
+            "valeur": 2,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "envoi_debut": {
+            "valeur": "09:30",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "envoi_fin": {
+            "valeur": "20:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_semaine": {
+            "valeur": "19:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_week_end": {
+            "valeur": "11:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_minutes": {
+            "valeur": 10,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_max_minutes": {
+            "valeur": 20,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          }
+        }
+      },
+      "attendu": {
+        "heures": {
+          "debut": "09:30",
+          "fin": "20:00",
+          "semaine": "19:00",
+          "week_end": "11:00"
+        },
+        "plafond": 2,
+        "jours_rappel": {
+          "rappels": [
+            1,
+            3
+          ],
+          "avancement": [
+            5
+          ]
+        },
+        "delais": {
+          "attente": 10,
+          "attente_max": 20
+        },
+        "departs": [
+          "19:00",
+          "11:00",
+          "09:30"
+        ],
+        "trop_tard": [
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "nom": "allumée, valeurs incohérentes",
+      "allumee": true,
+      "regles": {
+        "messages": {
+          "rappels_jours": {
+            "valeur": [
+              "funday"
+            ],
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappels_avancement_jours": {
+            "valeur": [
+              "samedi"
+            ],
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappels_plafond": {
+            "valeur": 0,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "envoi_debut": {
+            "valeur": "22:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "envoi_fin": {
+            "valeur": "20:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_semaine": {
+            "valeur": "19:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_week_end": {
+            "valeur": "11:00",
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_minutes": {
+            "valeur": 40,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_max_minutes": {
+            "valeur": 20,
+            "depuis": "2026-12-31",
+            "pourquoi": "Essai."
+          }
+        }
+      },
+      "attendu": {
+        "heures": {
+          "debut": "10:00",
+          "fin": "21:00",
+          "semaine": "18:00",
+          "week_end": "10:00"
+        },
+        "plafond": 4,
+        "jours_rappel": {
+          "rappels": null,
+          "avancement": [
+            5
+          ]
+        },
+        "delais": null,
+        "departs": [
+          "18:00",
+          "10:00",
+          "10:00"
+        ],
+        "trop_tard": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "nom": "allumée, avant la date d'effet",
+      "allumee": true,
+      "regles": {
+        "messages": {
+          "rappels_jours": {
+            "valeur": [
+              "jeudi",
+              "mardi"
+            ],
+            "depuis": "2027-02-01",
+            "pourquoi": "Essai."
+          },
+          "rappels_avancement_jours": {
+            "valeur": [
+              "samedi"
+            ],
+            "depuis": "2027-02-01",
+            "pourquoi": "Essai."
+          },
+          "rappels_plafond": {
+            "valeur": 2,
+            "depuis": "2027-02-01",
+            "pourquoi": "Essai."
+          },
+          "envoi_debut": {
+            "valeur": "09:30",
+            "depuis": "2027-02-01",
+            "pourquoi": "Essai."
+          },
+          "envoi_fin": {
+            "valeur": "20:00",
+            "depuis": "2027-02-01",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_semaine": {
+            "valeur": "19:00",
+            "depuis": "2027-02-01",
+            "pourquoi": "Essai."
+          },
+          "rappel_heure_week_end": {
+            "valeur": "11:00",
+            "depuis": "2027-02-01",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_minutes": {
+            "valeur": 10,
+            "depuis": "2027-02-01",
+            "pourquoi": "Essai."
+          },
+          "annonce_attente_max_minutes": {
+            "valeur": 20,
+            "depuis": "2027-02-01",
+            "pourquoi": "Essai."
+          }
+        }
+      },
+      "attendu": {
+        "heures": {
+          "debut": "10:00",
+          "fin": "21:00",
+          "semaine": "18:00",
+          "week_end": "10:00"
+        },
+        "plafond": 4,
+        "jours_rappel": {
+          "rappels": null,
+          "avancement": null
+        },
+        "delais": null,
+        "departs": [
+          "18:00",
+          "10:00",
+          "10:00"
+        ],
+        "trop_tard": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "nom": "allumée, sans bloc messages",
+      "allumee": true,
+      "regles": {},
+      "attendu": {
+        "heures": {
+          "debut": "10:00",
+          "fin": "21:00",
+          "semaine": "18:00",
+          "week_end": "10:00"
+        },
+        "plafond": 4,
+        "jours_rappel": {
+          "rappels": null,
+          "avancement": null
+        },
+        "delais": null,
+        "departs": [
+          "18:00",
+          "10:00",
+          "10:00"
+        ],
+        "trop_tard": [
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  ]
+}

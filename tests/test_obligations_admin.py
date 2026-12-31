@@ -1220,6 +1220,10 @@ class InertTests(unittest.TestCase):
             # E2 : lecture seule des tables ob_* et de config/obligations.json
             # côté agent, voulue par le plan (étape E2).
             ROOT / "app" / "src" / "obligations.js",
+            # E05 story 5.2 (règles écrites une seule fois) : ces deux modules recouvrent config/obligations.json des
+            # règles du foyer, fonction regles_source_unique allumée seulement ; aucun n'importe les nouveaux modules.
+            ENGINE / "regles_foyer.py",
+            ROOT / "app" / "src" / "reglesFoyer.js",
             # E3 : écritures privées des obligations et réaction, voulues
             # par le plan (étape E3).
             ROOT / "app" / "src" / "obligationFlow.js",
@@ -1234,6 +1238,8 @@ class InertTests(unittest.TestCase):
             # E03 lot 1 : même principe, script d'essai sur une copie (aperçu des messages
             # par sous-processus, aucun import).
             ROOT / "scripts" / "essai_lot1.sh",
+            # E06 6.3 : l'installateur lance obligations_admin.py par sous-processus ; aucun import.
+            ROOT / "scripts" / "installer_foyer.py",
             # E02 story 2.6 : même principe, script d'essai du regroupement sur une copie
             # (préparation des messages d'obligations par sous-processus, aucun import).
             ROOT / "scripts" / "essai_regroupement.sh",

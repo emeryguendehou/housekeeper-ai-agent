@@ -77,6 +77,7 @@ if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
 import fonctions  # noqa: E402
+import foyer  # noqa: E402
 import obligation_rules as rules  # noqa: E402
 import tours_lecture  # noqa: E402
 
@@ -730,7 +731,7 @@ def command_migrate(args):
 # ============================================================
 
 def command_status(args):
-    config = rules.load_config(args.config)
+    config = rules.load_config(args.config, db=args.db)
     day = rules.parse_day(args.on) if args.on else today_paris()
     path = args.db.expanduser().resolve()
     reader = connect_read(path)
@@ -904,7 +905,7 @@ def command_seed(args):
         "obligations_admin.seed",
     )
 
-    config = rules.load_config(args.config)
+    config = rules.load_config(args.config, db=args.db)
     seed = load_seed(args.file or DEFAULT_SEED, config)
     events = seed["events"]
     seeded = sorted({e["obligation"] for e in events} | set(seed["controle"]))
@@ -1018,7 +1019,7 @@ def command_seed(args):
 # ============================================================
 
 def command_switch(args):
-    config = rules.load_config(args.config)
+    config = rules.load_config(args.config, db=args.db)
     name = args.name
     enabled = 1 if args.enable else 0
 
@@ -1131,7 +1132,7 @@ def command_override(args):
         "obligations_admin.override",
     )
 
-    config = rules.load_config(args.config)
+    config = rules.load_config(args.config, db=args.db)
     obligation = args.obligation
     check_obligation(config, obligation, rules.KIND_CALENDAR)
     day = parse_day_arg(args.day)
@@ -1264,7 +1265,7 @@ def command_baseline(args):
         "obligations_admin.baseline",
     )
 
-    config = rules.load_config(args.config)
+    config = rules.load_config(args.config, db=args.db)
     obligation = args.obligation
     check_obligation(config, obligation, rules.KIND_TURNS)
     payload = {"obligation": obligation}
@@ -1350,7 +1351,7 @@ def command_void(args):
         "obligations_admin.void",
     )
 
-    config = rules.load_config(args.config)
+    config = rules.load_config(args.config, db=args.db)
     event_id = args.event_id
     payload = {"event_id": event_id}
 
@@ -1411,7 +1412,7 @@ def command_void(args):
             )
             VALUES (?, ?, 'admin', NULL, ?, ?)
             """,
-            (event_id, OPERATOR_NAME, op_key, now),
+            (event_id, foyer.administratrice(db, OPERATOR_NAME), op_key, now),
         )
 
         return [(
@@ -1432,7 +1433,7 @@ MOP_DEPENDS_TEXT = "Annule d'abord la serpillière, elle dépend de l'aspirateur
 
 
 def local_due_day(value):
-    """Jour local d'une échéance (même règle que scheduler.local_day)."""
+    """Jour local d'une échéance (même règle que jours_menage.local_day)."""
 
     if not value:
         return None
@@ -1599,7 +1600,7 @@ def command_reopen_cleaning(args):
             (
                 task_id, generation, event["event_key"], canonical(task),
                 canonical(attestation) if attestation else None,
-                OPERATOR_NAME, op_key, now,
+                foyer.administratrice(db, OPERATOR_NAME), op_key, now,
             ),
         )
         reversal_id = cursor.lastrowid

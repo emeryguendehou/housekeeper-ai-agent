@@ -7,8 +7,8 @@
 // Ce fichier est séparé de remplacements.js pour que absencesOutils.js puisse lire l'interrupteur sans importer les
 // textes (qui importent absencesOutils.js).
 
-import { INTERRUPTEUR_REMPLACANTS, INTERRUPTEUR_REMPLACANTS_GM } from './remplacementsConstantes.js';
-import { interrupteurs } from './fonctions.js';
+import { FONCTION_AUTRE_DATE, INTERRUPTEUR_REMPLACANTS, INTERRUPTEUR_REMPLACANTS_GM } from './remplacementsConstantes.js';
+import { estAllumee, interrupteurs, tableFonctions } from './fonctions.js';
 import { dernierInstantane } from './tours/instantane.js';
 import { etatBascule } from './tours/lecture.js';
 import { valeurAu } from './tours/valeurs.js';
@@ -21,6 +21,16 @@ export function tableExiste(db, nom) {
 export function remplacantsAllumes(db) {
   try {
     return interrupteurs(db)[INTERRUPTEUR_REMPLACANTS] === true;
+  } catch {
+    return false;
+  }
+}
+
+// Vrai si la recherche « à une autre date » s'applique : « remplacants » et « remplacants_autre_date » allumées et table
+// rp_dates présente. Sans la table des fonctions, elle reste éteinte. Ne lève jamais.
+export function remplacantsAutreDate(db) {
+  try {
+    return remplacantsAllumes(db) && tableFonctions(db) && estAllumee(db, FONCTION_AUTRE_DATE) && tableExiste(db, 'rp_dates');
   } catch {
     return false;
   }

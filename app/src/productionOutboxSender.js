@@ -103,6 +103,7 @@ import { problemeVacances } from './vacancesEnvoi.js';
 import { AGREEMENT_KINDS, createObligationOutbox } from './obligationOutbox.js';
 import { preparerPartiels, preparerRelances } from './aspirateurJourMeme.js';
 import { evaluate as evaluatePolicy } from './reminderPolicy.js';
+import { heuresEnvoi } from './reglesFoyer.js';
 import { KIND_MESSAGE_AGENT, MOTIF_PAUSE, noterEnvoi, retenuParPause } from './noyau/demandes.js';
 import {
   LIMITE_CHOIX, MOTIF_AGENT, MOTIF_TU, silenceRevu, OBLIGATION_AGENT, cibleDeLigne, ciblesActives, cleEnvoi, decisionsDuJour,
@@ -191,10 +192,19 @@ export function parisDay(date) {
   return parisParts(date).day;
 }
 
-export function inWindow(date) {
-  const { time } = parisParts(date);
+// Heures d'envoi du jour : celles du code ci-dessus, ou celles des règles du foyer (fonction
+// regles_source_unique). Jumelle de notification_manager.heures_envoi.
+export function heuresDuJour(jour) {
+  return heuresEnvoi(jour, {
+    debut: WINDOW_START, fin: WINDOW_END, semaine: WEEKDAY_REMINDER_START, week_end: WINDOW_START
+  });
+}
 
-  return time >= WINDOW_START && time < WINDOW_END;
+export function inWindow(date) {
+  const { day, time } = parisParts(date);
+  const { debut, fin } = heuresDuJour(day);
+
+  return time >= debut && time < fin;
 }
 
 // Heure de départ « pas avant » (HH:MM, Europe/Paris) d'une livraison :
@@ -206,16 +216,18 @@ export function notBefore(kind, deliveryDay) {
 
   if (!match) throw new Error('Jour de livraison invalide.');
 
+  const heures = heuresDuJour(deliveryDay);
+
   if (kind === 'cleaning_reminder') {
     // 0 = dimanche ... 6 = samedi ; le calcul en UTC évite tout décalage.
     const weekday = new Date(
       Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
     ).getUTCDay();
 
-    if (weekday >= 1 && weekday <= 5) return WEEKDAY_REMINDER_START;
+    return weekday >= 1 && weekday <= 5 ? heures.semaine : heures.week_end;
   }
 
-  return WINDOW_START;
+  return heures.debut;
 }
 
 // La livraison a-t-elle atteint son heure de départ (heure de Paris) ?
@@ -265,7 +277,6 @@ function toHhmm(total) {
 // aucune lecture de la base ; l'envoi réel, lui, se mesure sur sent_at.
 // Port jumeau : notification_manager.planned_send_times.
 export function plannedSendTimes(items, gapMinutes) {
-  const end = toMinutes(WINDOW_END);
   const result = [];
   let previous = null;
 
@@ -277,7 +288,7 @@ export function plannedSendTimes(items, gapMinutes) {
     result.push({
       at: toHhmm(at),
       delayed: previous !== null && earliest > start,
-      inWindow: at < end
+      inWindow: at < toMinutes(heuresDuJour(item.delivery_day).fin)
     });
     previous = at;
   }
@@ -1374,7 +1385,7 @@ export function createProductionOutboxSender({
             body, preference_scope, priority, created_by, status, message_id, created_at, updated_at, reserved_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'agent', 'reserved', ?, ?, ?, ?)
         `).run(cle, OBLIGATION_AGENT, KIND_MESSAGE_AGENT, verdict.audience, cible.memberId, today,
-          verdict.depart < WINDOW_END ? verdict.depart : '20:59', `decision|${decisionLue.id}`, verdict.decision.texte,
+          verdict.depart < heuresDuJour(today).fin ? verdict.depart : toHhmm(toMinutes(heuresDuJour(today).fin) - 1), `decision|${decisionLue.id}`, verdict.decision.texte,
           OBLIGATION_AGENT, messageId, nowIso, nowIso, nowIso);
         addObLog(db, cle, 'reserved', MOTIF_AGENT, nowIso);
 

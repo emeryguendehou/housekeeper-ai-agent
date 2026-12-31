@@ -204,7 +204,6 @@ def connect(path):
     required = (
         "hk_reminder_preferences",
         "nm_outbox",
-        "sch_daily_actions",
         "tm_tasks",
     )
 

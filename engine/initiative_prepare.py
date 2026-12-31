@@ -348,8 +348,10 @@ def cleaning_reminder_planned(cycle, day, silence=None, db=None, member=None):
     if db is not None and cadence == cycle_deadlines.AVANCEMENT_CADENCE:
         return False
 
+    jours = cycle_deadlines.jours_de_rappel(db, day, cadence) if db is not None else None
+
     return day in cycle_deadlines.reminder_days(
-        sunday, rules.parse_day(cycle["deadline"]), cadence, silence,
+        sunday, rules.parse_day(cycle["deadline"]), cadence, silence, jours=jours,
     )
 
 
@@ -607,8 +609,8 @@ def load_members(db):
 def command_preview(args):
     path = args.db.expanduser().resolve()
     config = load_config(args.config)
-    rules_config = rules.load_config(args.rules_config)
     start = rules.parse_day(args.on) if args.on else today_paris()
+    rules_config = rules.load_config(args.rules_config, db=path, jour=start)
 
     if not 1 <= args.days <= 60:
         raise ValueError("--days doit être compris entre 1 et 60.")

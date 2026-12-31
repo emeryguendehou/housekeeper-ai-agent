@@ -96,6 +96,18 @@
       "eteintes": [],
       "absentes": ["absences"],
       "anciens_eteints": ["absences.declare"]
+    },
+    {
+      "name": "socle S0 éteint",
+      "eteintes": ["tri_sortie", "mesures_tri", "accord", "garde_consignes", "effacement_complet", "briques", "verification", "regles_visibles", "regles_source_unique", "regles_adoptees", "accueil_foyer", "arrivees_departs", "planning_appris", "planning_questions"],
+      "absentes": [],
+      "anciens_eteints": ["bricks.gate", "consent.buttons", "data.complete", "done.check", "gate.measure", "household.members", "household.welcome", "planning.learned", "planning.questions", "privacy.group_filter", "prompt.guard", "rules.adopted", "rules.show", "rules.single_source"]
+    },
+    {
+      "name": "socle S0 sans ligne, donc éteint",
+      "eteintes": [],
+      "absentes": ["tri_sortie", "mesures_tri", "accord", "garde_consignes", "effacement_complet", "briques", "verification", "regles_visibles", "regles_source_unique", "regles_adoptees", "accueil_foyer", "arrivees_departs", "planning_appris", "planning_questions"],
+      "anciens_eteints": ["bricks.gate", "consent.buttons", "data.complete", "done.check", "gate.measure", "household.members", "household.welcome", "planning.learned", "planning.questions", "privacy.group_filter", "prompt.guard", "rules.adopted", "rules.show", "rules.single_source"]
     }
   ]
 }

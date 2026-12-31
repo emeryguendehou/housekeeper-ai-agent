@@ -145,6 +145,29 @@ export function texteDemande({ demandeur, tache, jourDuTour, jourDuMessage, limi
     'Peux-tu le faire à sa place ? Réponds-moi oui ou non.';
 }
 
+// UJ-4 étape 5 : aux autres présents, quand personne n'a pu et que la personne ne peut toujours pas.
+export function texteDemandeAutreDate({ demandeur, tache }) {
+  return `${demandeur} ne peut toujours pas ${tacheDe(tache).inf}. Peux-tu le faire à une autre date ? ` +
+    'Réponds-moi oui avec la date, ou non.';
+}
+
+export function texteAutreDateLancee({ noms }) {
+  const verbe = noms.length === 1 ? 's\'il peut' : 's\'ils peuvent';
+
+  return `C'est noté, je demande à ${listeDeNoms(noms)} ${verbe} le faire à une autre date.`;
+}
+
+// À celui qui avait demandé, quand quelqu'un a donné une autre date.
+export function texteDemandeurAutreDate({ choisi, tache, jourChoisi, jourDuMessage }) {
+  const futur = { aspirateur: 'passera l\'aspirateur' }[tache] ?? 'fera ce tour';
+
+  return `${choisi} ${futur} à ta place ${quandCourt(jourChoisi, jourDuMessage)}. Tu prendras son prochain ${tacheDe(tache).tour}.`;
+}
+
+export function texteDateHorsBornes({ jusqua, aujourdhui }) {
+  return `Il me faut une date entre aujourd'hui et le ${jourEnLettres(jusqua, aujourdhui)}.`;
+}
+
 // Au groupe, quand personne n'a dit oui en privé. candidats : les prénoms qui n'ont pas dit non.
 export function texteGroupe({ demandeur, tache, jourDuTour, jourDuMessage, candidats, limite = null }) {
   const seul = candidats.length === 1;
@@ -210,7 +233,9 @@ export function texteDemandeurAccepte({ choisi, tache, jourDuTour, jourDuMessage
 }
 
 // À celui qui avait demandé, quand personne n'a pu. demain : le lendemain en toutes lettres s'il est encore accepté.
-export function texteDemandeurPersonne({ tache, demain = null, jourDuMessage, jourDuTour = null }) {
+export function texteDemandeurPersonne({ tache, demain = null, jourDuMessage, jourDuTour = null, autreDate = false }) {
+  if (autreDate) return `Personne n'a pu prendre ton ${tacheDe(tache).tour} à une autre date. Il reste à toi.`;
+
   if (estTacheGrandMenage(tache)) {
     const jour = jourDuTour ?? jourDuMessage;
 
@@ -264,7 +289,9 @@ export function texteRemplacantIndisponible({ remplacant, tache, jourDuTour, jou
       'Si tu veux que je cherche quelqu\'un d\'autre, dis-le-moi.';
   }
 
-  return `${remplacant} n'est plus disponible pour ${mots.inf} ${quand(jourDuTour, jourDuMessage)} à ta place. ` +
+  const date = quand(jourDuTour, jourDuMessage);
+  // « aujourd'hui, mardi 12 janvier » est une apposition : une seconde virgule la referme.
+  return `${remplacant} n'est plus disponible pour ${mots.inf} ${date}${date.includes(',') ? ',' : ''} à ta place. ` +
     'Le tour reste à toi. Si tu veux que je cherche quelqu\'un d\'autre, dis-le-moi.';
 }
 
@@ -298,6 +325,8 @@ export const TEXTES_OUTIL = Object.freeze({
   reponseNon: 'C\'est noté, merci de ta réponse.',
   reponseOui: 'Merci, je te confirme dès que c\'est décidé.',
   annulee: 'C\'est noté, j\'arrête de chercher. Ton tour reste à toi.',
+  dateRequise: 'Dis-moi à quelle date tu peux le faire.',
+  absentCeJour: 'Tu es noté absent ce jour-là, donne-moi une autre date.',
   suggererAbsence: 'Si tu es absent plusieurs jours, dis-le moi, je te sors des tours pour ces jours-là.'
 });
 

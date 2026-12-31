@@ -1,21 +1,21 @@
 // Dettes du remplacé (E01 story 1.3, E01-REQ-20). Quand quelqu'un fait le tour d'un autre,
 // l'autre reçoit plus tard une tâche faite pour lui : la dette. Une dette n'est jamais
 // supprimée : elle est ouverte, soldée par un tour, ou annulée (le remplacement est annulé).
-// Aucune dette en poubelles ni lave-vaisselle. Aucune transaction ici :
+// Aucune dette pour un tour attribué au compte, poubelles et lave-vaisselle (décision du 22/12). Aucune transaction ici :
 // l'appelant (service.js, dans la transaction d'executeWrite) la porte.
 
+import { modeDuTour } from '../reglesFoyer.js';
 import { FOYER } from './lecture.js';
 
-export const SANS_DETTE = Object.freeze(['poubelles', 'lave_vaisselle']);
-
-export function detteAutorisee(tache) {
-  return !SANS_DETTE.includes(tache);
+// Le mode « compte » des règles (tours_quotidien) n'ouvre aucune dette, le compte suffit.
+export function detteAutorisee(db, tache, jour) {
+  return modeDuTour(db, tache, jour) !== 'compte';
 }
 
 // Crée la dette d'un remplacement. Retourne l'id, ou null (tâche sans dette, même personne,
 // ou dette déjà ouverte pour ce tour d'origine : rejouer ne double pas).
 export function creerDette(db, { tache, remplaceId, remplacantId, tourOrigineId, le }) {
-  if (!detteAutorisee(tache) || remplaceId === remplacantId) return null;
+  if (!detteAutorisee(db, tache, String(le).slice(0, 10)) || remplaceId === remplacantId) return null;
 
   const existante = db.prepare(`
     SELECT id FROM tr_dettes WHERE foyer_id = ? AND tour_origine_id = ? AND annulee_le IS NULL

@@ -108,7 +108,11 @@ export function repliAnciensNoms(dbFile) {
 
 // Fonctions de l'agent proactif : éteintes par défaut dans les essais, comme en production. « allumees » les allume.
 export const FONCTIONS_NEUVES = Object.freeze([
-  'contexte_complet', 'comptes_justes', 'demandes', 'agent_proactif', 'rafales'
+  'contexte_complet', 'comptes_justes', 'demandes', 'agent_proactif', 'rafales',
+  // Socle S0 du plan final (30/12) : epics E05 à E11, éteintes par défaut.
+  'tri_sortie', 'mesures_tri', 'accord', 'garde_consignes', 'effacement_complet', 'briques', 'verification',
+  'regles_visibles', 'regles_source_unique', 'regles_adoptees', 'accueil_foyer', 'arrivees_departs',
+  'planning_appris', 'planning_questions'
 ]);
 
 // Les trois que les aides de la boucle proactive gèrent par « eteintes » : un essai qui en nomme une là les gère

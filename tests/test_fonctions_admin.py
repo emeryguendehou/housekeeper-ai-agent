@@ -25,6 +25,15 @@ import obligations_prepare  # noqa: E402
 
 # Fonctions de l'agent proactif : présentes ou non dans la liste.
 FONCTIONS_NEUVES = ("contexte_complet", "comptes_justes", "demandes", "agent_proactif", "rafales")
+# Socle S0 du plan final (30/12) : fonctions des epics E05 à E11, éteintes par défaut.
+FONCTIONS_S0 = (
+    "tri_sortie", "mesures_tri", "accord", "garde_consignes", "effacement_complet", "briques",
+    "verification", "regles_visibles", "regles_source_unique", "regles_adoptees", "accueil_foyer",
+    "arrivees_departs", "planning_appris", "planning_questions",
+)
+FONCTIONS_NEUVES += FONCTIONS_S0
+# Intégration du 31/12 : autre date (E04 R5) et état envoyé sans l'IA (R6), éteintes par défaut.
+FONCTIONS_NEUVES += ("remplacants_autre_date", "etat_direct")
 
 CONFIG = fonctions.load_config()
 NAMES = [entry["nom"] for entry in CONFIG]
@@ -145,6 +154,58 @@ class ConfigTest(unittest.TestCase):
                 sorted(name for name, value in derived.items() if not value),
                 case["anciens_eteints"], case["name"],
             )
+
+
+class SocleS0Test(Base):
+    def test_migration_d_une_base_en_service_les_cree_eteintes(self):
+        # ob_switches en service ne connaît aucun de leurs noms : migrate ne les allume jamais.
+        make_db(self.db)
+        for entry in CONFIG:
+            if entry["nom"] in FONCTIONS_S0:
+                self.assertTrue(entry["anciens"], entry["nom"])
+                for old in entry["anciens"]:
+                    self.execute("DELETE FROM ob_switches WHERE name = ?", old)
+
+        self.run_admin("migrate", "--apply")
+
+        self.assertEqual(
+            sorted(row[0] for row in self.query("SELECT nom FROM sw_fonctions WHERE allumee = 0")),
+            sorted(FONCTIONS_S0),
+        )
+
+    def test_les_deux_chargeurs_lisent_les_memes_schemas(self):
+        import fonctions_admin
+
+        text = (ROOT / "app" / "src" / "fonctions.js").read_text(encoding="utf-8")
+        block = text.split("SCHEMAS_SUITE = Object.freeze([", 1)[1].split("]", 1)[0]
+        js = [item.strip().strip("'") for item in block.split(",") if item.strip()]
+
+        self.assertEqual(js, list(fonctions_admin.SCHEMAS_SUITE))
+
+        for name in js:
+            self.assertTrue((ROOT / "schema" / name).exists(), name)
+
+    def test_tous_les_schemas_s_appliquent_deux_fois(self):
+        import fonctions_admin
+
+        make_db(self.db)
+        db = sqlite3.connect(self.db, isolation_level=None)
+
+        try:
+            fonctions_admin.apply_schema(db)
+            first = db.execute("SELECT type, name, sql FROM sqlite_master ORDER BY name").fetchall()
+            fonctions_admin.apply_schema(db)
+            self.assertEqual(
+                db.execute("SELECT type, name, sql FROM sqlite_master ORDER BY name").fetchall(), first
+            )
+        finally:
+            db.close()
+
+        tables = {name for kind, name, _ in first if kind == "table"}
+
+        for name in ("cf_accord_demandes", "cf_accord_journal", "cf_effacements", "br_journal",
+                     "br_mesures", "vf_questions", "fo_foyer", "fo_habitudes"):
+            self.assertIn(name, tables)
 
 
 class MigrateTest(Base):

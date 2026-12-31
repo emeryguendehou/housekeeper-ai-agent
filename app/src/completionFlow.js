@@ -38,8 +38,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { estAllumee, interrupteurs, tableFonctions } from './fonctions.js';
+import { nomAdministratrice } from './foyer.js';
 import { dernierJourParlant, estSilencieux } from './joursSilence.js';
 import { extraire, simplifier } from './noyau/gardeFous.js';
+import { joursDeRappel, plafondRappels } from './reglesFoyer.js';
 import { localDueDay } from './productionOutboxSender.js';
 import { basculeActive } from './tours/lecture.js';
 import { marquerFaitGrandMenage, rouvrirGrandMenage } from './tours/service.js';
@@ -65,6 +67,9 @@ export const MOP_BEFORE_VACUUM_TEXT =
 // Textes fixes de l'annulation (étape E3), sans deux-points.
 export const CANCELLED_TEXT = "C'est noté comme pas encore fait.";
 export const CANCEL_TOO_LATE_TEXT = 'Le délai pour annuler est passé, demande à Alex.';
+// E06 6.2 : le même texte avec l'administratrice du foyer ; sans ligne fo_foyer, CANCEL_TOO_LATE_TEXT à l'identique.
+export const texteAnnulationTropTard = (db) =>
+  CANCEL_TOO_LATE_TEXT.replace('Alex', () => nomAdministratrice(db));
 export const MOP_DEPENDS_TEXT =
   "Annule d'abord la serpillière, elle dépend de l'aspirateur.";
 
@@ -156,10 +161,12 @@ export function reminderCadence(db) {
 // Sans silence, la liste est celle d'avant. cadence : voir reminderCadence, « every2 » par défaut.
 export function reminderDays(sunday, deadline, silence = [], cadence = CADENCE_ANCIENNE) {
   const days = [];
-  const jours = cadence === CADENCE_AVANCEMENT ? JOURS_AVANCEMENT : JOURS_ANCIENNE;
+  const avancement = cadence === CADENCE_AVANCEMENT;
+  const jours = avancement ? JOURS_AVANCEMENT : JOURS_ANCIENNE;
 
   for (let day = addDays(sunday, 1); day <= deadline; day = addDays(day, 1)) {
-    if (jours.includes(weekday(day)) || day === deadline) {
+    // Jours de rappel des règles du foyer (fonction regles_source_unique), sinon ceux du code.
+    if ((joursDeRappel(avancement, day) ?? jours).includes(weekday(day)) || day === deadline) {
       days.push(day);
     }
   }
@@ -244,7 +251,7 @@ export function reminderSkipReason(db, memberName, memberId, sunday, today) {
   try {
     const key = `prod:remind:${today}:m${memberId}`;
 
-    if (remindersCounted(db, memberId, sunday, key) >= REMINDER_CAP) return 'cap';
+    if (remindersCounted(db, memberId, sunday, key) >= plafondRappels(today, REMINDER_CAP, db)) return 'cap';
   } catch {
     return null;
   }
@@ -1009,7 +1016,7 @@ export function reopenTask(db, {
   const { found, task, generation, event, role } = candidates[0];
 
   if (!withinCancelWindow(event.happened_at, now)) {
-    return { cancelled: false, refusal: 'cancel_window_passed', message: CANCEL_TOO_LATE_TEXT };
+    return { cancelled: false, refusal: 'cancel_window_passed', message: texteAnnulationTropTard(db) };
   }
 
   if (taskCode === 'vacuum_deep') {

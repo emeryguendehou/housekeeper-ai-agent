@@ -4,14 +4,14 @@ Housekeeper : programme de surveillance, à part de l'agent et du scheduler.
 
 Il tourne sous cron toutes les cinq minutes, ne redémarre jamais rien, n'écrit
 dans aucune base, et prévient Alex quand l'agent, WhatsApp, le scheduler,
-l'IA ou les règles du foyer ne vont plus.
+l'IA, les règles du foyer ou la sauvegarde ne vont plus.
 
 Sous-commandes (depuis ~/housekeeper-ai-agent)
     python3 -B scripts/surveillance/hk_surveillance.py verifier [--a-blanc]
     python3 -B scripts/surveillance/hk_surveillance.py etat [--json]
     python3 -B scripts/surveillance/hk_surveillance.py configurer
     python3 -B scripts/surveillance/hk_surveillance.py essai-alerte [--canal email|autre_numero|relais|poste]
-    python3 -B scripts/surveillance/hk_surveillance.py simuler agent|whatsapp|scheduler|ia|regles [--envoyer]
+    python3 -B scripts/surveillance/hk_surveillance.py simuler agent|whatsapp|scheduler|ia|regles|sauvegarde [--envoyer]
     python3 -B scripts/surveillance/hk_surveillance.py maintenance <minutes>
     python3 -B scripts/surveillance/hk_surveillance.py fin-maintenance
 
@@ -113,9 +113,15 @@ def _contexte(args, ecrire=True, canaux=None):
             secondes_poste=config.get("poste_secondes", 900),
         )
 
+    # Avec un Docker simulé et sans racine d'essai, les réglages réels de la
+    # sauvegarde ne sont pas lus : un essai ne dépend pas de la production.
+    essai = getattr(args, "docker_simule", None) and not getattr(args, "racine", None)
+    sauvegarde = None if essai else chemins["racine"] / "config" / "sauvegarde.json"
+
     return moteur.Contexte(
         maintenant=maintenant, config=config, docker=docker, base=base,
         dossier=chemins["dossier"], canaux=canaux, secrets=secrets, ecrire=ecrire,
+        sauvegarde=sauvegarde,
     ), chemins
 
 

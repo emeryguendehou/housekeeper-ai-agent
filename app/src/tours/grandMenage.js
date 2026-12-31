@@ -1,9 +1,16 @@
 // Répartition d'un cycle du grand ménage (E01 story 1.2, AD-4). Fonction pure,
 // sans hasard : toutes les répartitions possibles sont énumérées puis classées.
 //
-// Une grosse et une petite tâche par membre présent (2 ou 3), jamais une tâche que
-// le membre avait au cycle précédent. Ordre de classement, le plus petit d'abord :
+// Jamais plus d'une grosse et d'une petite tâche par membre présent, jamais une tâche
+// que le membre avait au cycle précédent. À 2 ou 3 présents, chacun a une grosse et une
+// petite (à 2, une de chaque reste sans titulaire). Au delà (E06, 4 à 6 présents avec
+// trois grosses et trois petites), les tâches se partagent au plus juste. Ordre de
+// classement, le plus petit d'abord :
 //  1. les dettes non soldées (la tâche faite pour un membre par un remplaçant lui revient) ;
+//  (au delà de 3 présents) l'écart de charge du cycle, entre le membre le plus chargé et
+//     le moins chargé (à 4, toujours 2-2-1-1, personne sans tâche), puis l'écart des totaux
+//     de chacun, pour que les deux tâches tournent. Un dernier départage (somme des carrés
+//     des comptes) suit le critère 2 ;
 //  2. le plus petit écart maximal des comptes, tâche par tâche : l'équilibre passe
 //     avant la variété, un membre en tête d'une tâche ne la reçoit pas tant que les
 //     autres n'ont pas rattrapé, un raté est rattrapé ;
@@ -55,16 +62,18 @@ export function tachesDuCycle(regles, jour) {
 
 // Toutes les répartitions { code: membre|null }, dans l'ordre : les propriétaires
 // des grosses (permutations des membres, dans l'ordre des tâches), puis ceux des
-// petites. Avec 3 membres et 3 tâches de chaque taille : 36 répartitions.
+// petites. Avec 3 membres et 3 tâches de chaque taille : 36 répartitions. Avec plus
+// de membres que de tâches d'une taille, seuls les premiers de chaque permutation
+// servent (à 4 : 576 répartitions, à 6 : 14 400).
 export function enumererRepartitions(taches, membres) {
   const complete = (nombre) => [
     ...membres,
     ...Array.from({ length: Math.max(0, nombre - membres.length) }, () => null)
   ];
-  const sorties = (liste) => {
+  const sorties = (liste, garde) => {
     const vues = new Set();
 
-    return permutations(liste).filter((ordre) => {
+    return permutations(liste).map((ordre) => ordre.slice(0, garde)).filter((ordre) => {
       const cle = JSON.stringify(ordre);
 
       if (vues.has(cle)) return false;
@@ -76,8 +85,8 @@ export function enumererRepartitions(taches, membres) {
   };
   const resultat = [];
 
-  for (const grosses of sorties(complete(taches.grosses.length))) {
-    for (const petites of sorties(complete(taches.petites.length))) {
+  for (const grosses of sorties(complete(taches.grosses.length), taches.grosses.length)) {
+    for (const petites of sorties(complete(taches.petites.length), taches.petites.length)) {
       const repartition = {};
 
       taches.grosses.forEach((code, i) => { repartition[code] = grosses[i] ?? null; });
@@ -149,7 +158,9 @@ export function repartirCycle({
   const taches = tachesDuCycle(regles, jourRegle);
   const presents = membres.length;
   const minimum = valeurAu(regles.cycle.membres_min, jourRegle);
-  const maximum = Math.min(taches.grosses.length, taches.petites.length);
+  const maximum = taches.grosses.length + taches.petites.length;
+  // Jusqu'au nombre de tâches d'une taille, chacun a la même charge : le critère ne sert qu'au delà.
+  const partageInegal = presents > Math.min(taches.grosses.length, taches.petites.length);
 
   if (presents < minimum) {
     return {
@@ -222,16 +233,31 @@ export function repartirCycle({
     const couples = Object.entries(couplesDe(repartition, taches))
       .reduce((somme, [membre, couple]) => somme + (couplesFaits[membre]?.[couple] ?? 0), 0);
 
-    classement.push({
-      numero, repartition, criteres: { dettes: nonSoldees, ecart, reprises, couples }
-    });
+    const criteres = { dettes: nonSoldees, ecart, reprises, couples };
+
+    if (partageInegal) {
+      const amplitude = (valeurs) => Math.max(...valeurs) - Math.min(...valeurs);
+      const apres = (membre, code) => compte[code][membre] + (repartition[code] === membre ? 1 : 0);
+
+      criteres.charge = amplitude(membres.map((membre) => codes.filter((code) => repartition[code] === membre).length));
+      // Les tâches en plus tournent : écart des totaux de chacun, tous cycles confondus.
+      criteres.cumul = amplitude(membres.map((membre) => codes.reduce((somme, code) => somme + apres(membre, code), 0)));
+      // Départage : répartition la plus égale, tâche par tâche.
+      criteres.carres = codes.reduce((somme, code) => (
+        membres.reduce((total, membre) => total + apres(membre, code) ** 2, somme)
+      ), 0);
+    }
+
+    classement.push({ numero, repartition, criteres });
   });
 
   if (!classement.length) {
     return { ok: false, alerte: true, dimanche: cycle.dimanche, raison: 'aucune répartition possible' };
   }
 
-  const ordre = ['dettes', 'ecart', 'reprises', 'couples'];
+  const ordre = partageInegal
+    ? ['dettes', 'charge', 'cumul', 'ecart', 'carres', 'reprises', 'couples']
+    : ['dettes', 'ecart', 'reprises', 'couples'];
 
   classement.sort((a, b) => {
     for (const critere of ordre) {

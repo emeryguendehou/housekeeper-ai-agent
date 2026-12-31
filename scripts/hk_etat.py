@@ -182,6 +182,7 @@ def print_group(db):
             print(f"      {day} : reconnus {ok}, inconnus ou refusés {ko}")
 
         print_filter(part, days)
+        print_measures(part)
 
 
 def print_filter(part, days):
@@ -223,6 +224,31 @@ def print_filter(part, days):
     print("    filtre, derniers jours :")
     for day in days[-7:]:
         print(f"      {day} : retenus {total('retained', day)}, ignorés {total('ignored', day)}")
+
+
+# E03 lot 2 et E07 story 7.2 : compteurs de la fonction mesures_tri.
+TRI_OUTCOMES = (
+    ("variante_ignore", "retenus que le tri strict aurait ignorés"),
+    ("variante_retient", "ignorés que le tri strict aurait retenus"),
+    ("ignore_verbe_fin", "ignorés alors qu'ils contiennent un verbe de fin"),
+)
+
+
+def print_measures(part):
+    """Sous-section « Mesures du tri » : ce que compte la fonction mesures_tri
+    (rien tant qu'elle est éteinte). Compteurs seulement."""
+
+    totals = [
+        (label, sum(r["count"] for r in part if r["outcome"] == outcome))
+        for outcome, label in TRI_OUTCOMES
+    ]
+
+    if not any(n for _, n in totals):
+        print("    mesures du tri : rien (fonction mesures_tri éteinte, ou aucun écart)")
+        return
+
+    for label, n in totals:
+        print(f"    mesures du tri : {label} {n}")
 
 
 VARIANTS_START = date(2027, 1, 24)  # engine/cleaning_variants.py
