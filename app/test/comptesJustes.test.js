@@ -439,6 +439,20 @@ describe('planning des volets sur 7 jours (contexte_complet)', () => {
     assert.ok(JSON.stringify(obligationToolDeclarations(obligationFeatures(db))).includes('planning des 7'));
   });
 
+  test('get_cleaning_tasks porte aussi les tours du quotidien, sans retard dans le groupe', () => {
+    const taches = (db, extra) => outil(db, 'get_cleaning_tasks', {}, message('Alex', 'qui fait quoi ?', '2026-12-28', extra));
+
+    assert.equal('tours_du_quotidien' in taches(base()), false);
+
+    const db = base({ plus: ['contexte_complet'] });
+    const prive = taches(db).tours_du_quotidien;
+
+    assert.deepEqual(prive.map((o) => o.obligation),
+      outil(db, 'get_household_turns', {}, message('Alex', 'les tours ?')).obligations.map((o) => o.obligation));
+    assert.ok(prive.some((o) => o.obligation === 'shutters' && o.planning_des_7_jours.length === 7));
+    assert.equal(/retard_du_demandeur/.test(JSON.stringify(taches(db, { isGroup: true }))), false);
+  });
+
   test('un échange de jour se voit dans le planning', async () => {
     const { echangerVolets } = await import('../src/tours/service.js');
     const db = base({ plus: ['contexte_complet'] });

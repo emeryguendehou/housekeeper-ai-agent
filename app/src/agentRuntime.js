@@ -248,7 +248,10 @@ export function isNoReply(text) {
 // adresse directe, le texte est remplacé par NO_REPLY (silence). Tout silence
 // est ramené à la forme exacte NO_REPLY.
 export function cleanAnswer(text, { isGroup = false, direct = false } = {}) {
-  const raw = String(text ?? '').trim();
+  // WhatsApp met en gras avec une seule étoile : les doubles étoiles du modèle sont converties.
+  const raw = String(text ?? '')
+    .replace(/(?<!\*)\*\*(?![\s*])([^*\n]*?[^\s*])\*\*(?!\*)/g, '*$1*')
+    .trim();
 
   if (isNoReply(raw)) return 'NO_REPLY';
   if (!raw.includes('NO_REPLY')) return raw;

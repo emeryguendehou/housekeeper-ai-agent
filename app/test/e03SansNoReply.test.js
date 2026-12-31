@@ -65,6 +65,16 @@ describe('E03 : cleanAnswer', () => {
     assert.equal(cleanAnswer(undefined), '');
   });
 
+  test('doubles étoiles converties en gras WhatsApp, le reste inchangé', () => {
+    assert.equal(cleanAnswer('- **Chris** : la salle de bain\n- **Alex** (toi) : la cuisine'),
+      '- *Chris* : la salle de bain\n- *Alex* (toi) : la cuisine');
+    assert.equal(cleanAnswer('**jeudi 31 décembre** et **a**'), '*jeudi 31 décembre* et *a*');
+
+    for (const intact of ['*déjà* en gras', 'numéro ****12 et ****34', '2 ** 3', '* puce\n* puce', '**pas\nfermé**']) {
+      assert.equal(cleanAnswer(intact), intact);
+    }
+  });
+
   test('toute variante du silence devient exactement NO_REPLY, partout', () => {
     for (const variant of VARIANTS) {
       for (const options of [{ isGroup: false }, { isGroup: true, direct: true }, { isGroup: true, direct: false }]) {

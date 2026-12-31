@@ -200,7 +200,7 @@ function blocsTours(db, ctx) {
   }
 
   return {
-    tours: tours.length ? { titre: 'Tours du quotidien', lignes: tours, max: 1400 } : null,
+    tours: tours.length ? { titre: 'Tours du quotidien, en plus du grand ménage', lignes: tours, max: 1400 } : null,
     volets: volets ? { titre: 'Planning des volets sur sept jours', lignes: volets, max: 800 } : null
   };
 }

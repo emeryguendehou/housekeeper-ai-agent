@@ -2119,7 +2119,11 @@ function runHouseholdTool(
         return { error: 'Paramètres invalides.' };
       }
 
-      return cleaningTasks(db, context);
+      const tasks = cleaningTasks(db, context);
+      // Contexte : « qui doit faire quoi cette semaine » porte aussi sur les tours du quotidien.
+      const turns = contexteComplet(db) ? householdTurns(db, {}, context).obligations : null;
+
+      return turns ? { ...tasks, tours_du_quotidien: turns } : tasks;
     }
 
     // E05 story 5.1 : règles du foyer, en privé seulement, fonction revérifiée à l'exécution.
