@@ -333,3 +333,23 @@ describe('E03 : le runtime essaie d\'abord le dernier modèle qui a répondu', (
     assert.deepEqual(await modelsFor(runtime, calls), [A]);
   });
 });
+
+test('après une heure de repli, le premier modèle de la liste est essayé de nouveau', async () => {
+  const { createChoixModeles, DUREE_REPLI_MS } = await import('../src/noyau/gemini.js');
+  let maintenant = Date.parse('2026-12-31T10:00:00Z');
+  const choix = createChoixModeles({ fetchImpl: null, key: 'x', clock: () => new Date(maintenant) });
+  const liste = ['grand', 'petit'];
+
+  choix.echoue('grand', Object.assign(new Error('muet'), { name: 'AbortError' }));
+  choix.reussi('petit');
+  maintenant += DUREE_REPLI_MS - 1000;
+  choix.reussi('petit');
+  assert.equal(choix.ordre(liste)[0], 'petit');
+
+  maintenant += 1000;
+  assert.equal(choix.ordre(liste)[0], 'grand');
+
+  choix.reussi('petit');
+  assert.equal(choix.ordre(liste)[0], 'petit');
+});
+

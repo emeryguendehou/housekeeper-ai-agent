@@ -24,6 +24,10 @@ export const REQUEST_TIMEOUT_MS = 25000;
 // Un modèle saturé ou muet passe en dernier pendant ce délai.
 export const MODEL_COOLDOWN_MS = 5 * 60 * 1000;
 
+// Durée pendant laquelle un modèle de repli reste essayé en premier. Ensuite l'ordre de la liste reprend, sinon une
+// panne passagère du premier modèle laissait l'agent sur le petit modèle jusqu'à son redémarrage.
+export const DUREE_REPLI_MS = 60 * 60 * 1000;
+
 // Délai par appel de génération, réglable dans config/conversation.json (clé gemini_timeout_ms,
 // entier de 1 000 à 60 000). Fichier ou valeur absente ou invalide : 25 000 ms, comme avant. Relu à chaque appel.
 export function conversationFile() {
@@ -250,6 +254,7 @@ export function createChoixModeles({ fetchImpl, key, clock = () => new Date() })
   let cache = null;
   let cacheUntil = 0;
   let lastGood = null;
+  let depuis = 0;
   const cooling = new Map();
 
   async function liste() {
@@ -282,10 +287,17 @@ export function createChoixModeles({ fetchImpl, key, clock = () => new Date() })
     liste,
 
     ordre(models) {
-      return orderModels(models, { lastGood, cooling, nowMs: clock().getTime() });
+      const nowMs = clock().getTime();
+
+      if (lastGood !== null && lastGood !== models[0] && nowMs - depuis >= DUREE_REPLI_MS) lastGood = null;
+
+      return orderModels(models, { lastGood, cooling, nowMs });
     },
 
     reussi(model) {
+      // L'heure du repli n'est pas repoussée par les réponses suivantes du même modèle.
+      if (model !== lastGood) depuis = clock().getTime();
+
       lastGood = model;
     },
 
