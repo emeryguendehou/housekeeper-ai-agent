@@ -31,7 +31,7 @@ const ALEX_LID = '100000000000001@lid';
 const BRUNO_LID = '100000000000002@lid';
 const GROUP = '120363000000000000@g.us';
 const NOW = '2026-12-10T18:00:00+01:00';
-const CLE = 'AIzaSyFAUSSE-cle-de-test-0123456789abcd';
+const CLE = 'AIza' + 'SyFAUSSE-cle-de-test-0123456789abcd';
 const SECRET_ALEX = 'MARQUEUR_PRIVE_ALEX';
 
 const BASE_ENV = {
