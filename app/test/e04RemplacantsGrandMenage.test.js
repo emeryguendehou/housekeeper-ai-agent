@@ -141,6 +141,8 @@ test('fonction éteinte, règle « sautees » ou remplacants éteinte : aucun ou
   assert.equal(declarationDe(avec).parameters.properties.task.enum.length, 9);
   assert.doesNotMatch(declarationDe(avec).description, /Ne l’appelle pas pour une tâche du grand ménage/);
   aucunDeuxPoints(declarationDe(avec).description.replace(/ : /g, ' '));
+  // Sans les noms des codes, le modèle passait « aspirateur » (le passage d'entretien) pour l'aspirateur du grand ménage.
+  assert.match(declarationDe(avec).description, /vacuum_deep \(aspirateur du grand ménage\)/);
 
   // Règle « sautees » : le dimanche, à deux présents, aucune recherche n'est ouverte.
   const saute = mondeDeuxPresents({ reglesUtilisees: reglesAvec('sautees') });
@@ -208,6 +210,20 @@ test('un tour du grand ménage redonné après un oui : titulaire et tm_tasks ch
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM tr_tours').get().n, 12);
 
   for (const m of messages(db)) aucunDeuxPoints(m.body);
+});
+
+test('« aspirateur » sans passage d entretien à soi : la recherche porte sur l aspirateur du grand ménage', () => {
+  const db = monde();
+
+  // Alex n'a ni passage d'entretien ni aspirateur du grand ménage : refus, rien n'est écrit.
+  assert.equal(demander(db, 'Alex', JOUR, '11:00', { task: 'aspirateur' }).refusal, 'pas_ton_tour');
+  assert.deepEqual(demandes(db), []);
+
+  const reponse = demander(db, 'Bruno', JOUR, '11:05', { task: 'aspirateur' });
+
+  assert.equal(reponse.saved, true);
+  assert.deepEqual(demandes(db).map((demande) => demande.tache), ['vacuum_deep']);
+  aucunDeuxPoints(reponse.message);
 });
 
 test('rejeux : le même message, deux passages de suite, une réponse déjà donnée n écrivent rien de plus', () => {

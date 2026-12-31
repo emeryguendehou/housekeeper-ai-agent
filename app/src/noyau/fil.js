@@ -464,6 +464,12 @@ function blocCitation(message, taches = []) {
 
   if (taches.length) lignes.push(`Tâches visées par ce message, état actuel, ${taches.join(', ')}.`);
 
+  // Sans cette ligne, « c'est quoi ça » en réponse à un rappel faisait appeler le cahier de ménage, envoyé en entier.
+  if (message.agent) {
+    lignes.push('Une question sur ce message se répond avec ce texte et l\'état du foyer, sans le cahier de ménage, ' +
+      'sauf si la personne demande des consignes ou des gestes.');
+  }
+
   return { text: couper(lignes.join('\n'), CITATION_MAX_CHARS), taches };
 }
 

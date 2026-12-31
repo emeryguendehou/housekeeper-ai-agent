@@ -263,10 +263,11 @@ export function ambiguite(texte, candidats, argument) {
     };
   }
 
-  // 2. Aspirateur sans précision alors que les deux passages sont ouverts (pas en réponse par « oui », pas si le
-  // message dit « les deux » ou « tout »).
-  if (!enReponse && dit.aspirateur === 'sans_precision' && !dit.tout && cles.has('vacuum_deep') && cles.has('vacuum_regular')
-    && (code === 'vacuum_deep' || code === 'vacuum_regular')) {
+  // 2. Aspirateur sans précision alors que les deux passages sont ouverts, ou que la personne n'a que celui du grand
+  // ménage et qu'un passage d'entretien allait être noté à la place (pas en réponse par « oui », pas si le message dit
+  // « les deux » ou « tout »).
+  if (!enReponse && dit.aspirateur === 'sans_precision' && !dit.tout && cles.has('vacuum_deep')
+    && (code === 'vacuum_regular' || (code === 'vacuum_deep' && cles.has('vacuum_regular')))) {
     return { genre: 'aspirateur', message: QUESTION_ASPIRATEUR };
   }
 

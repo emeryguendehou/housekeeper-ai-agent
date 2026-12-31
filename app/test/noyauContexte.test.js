@@ -346,6 +346,8 @@ describe('contexte_complet allumée', () => {
 
     assert.match(texte, /Le message reçu répond à ce message déjà envoyé par l'agent/);
     assert.match(texte, /Tâches visées par ce message, état actuel, la cuisine de Alex \(à faire\), les toilettes de Alex \(à faire\)\./);
+    // « c'est quoi ça » ne doit pas mener au cahier de ménage.
+    assert.match(texte, /Une question sur ce message se répond avec ce texte et l'état du foyer, sans le cahier de ménage/);
   });
 
   test('« fait » en citant un rappel, dans le groupe aussi pour une annonce', async () => {

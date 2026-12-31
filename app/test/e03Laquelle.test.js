@@ -107,6 +107,8 @@ const PHRASES = [
   ['j\'ai fait la cuisine', ASPI_DEUX, { code: 'kitchen' }, null],
   ['c\'est fait', ASPI_DEUX, { code: 'kitchen' }, 'laquelle'],
   ['j\'ai passé l\'aspirateur', [{ cle: 'vacuum_deep', phrase: 'x' }, { cle: 'kitchen', phrase: 'y' }], { code: 'vacuum_deep' }, null],
+  ['moi j\'ai passé l\'aspi', [{ cle: 'vacuum_deep', phrase: 'x' }], { code: 'vacuum_regular', outil: 'declare_turn_done' }, 'aspirateur'],
+  ['j\'ai passé l\'aspirateur d\'entretien', [{ cle: 'vacuum_deep', phrase: 'x' }], { code: 'vacuum_regular', outil: 'declare_turn_done' }, null],
   ['j\'ai fini', UNE, { code: 'kitchen' }, null],
   ['j\'ai fini', [], { code: 'kitchen' }, null],
   ['', BAIN_TOILETTES, { code: 'bathroom' }, null],

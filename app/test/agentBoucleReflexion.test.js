@@ -464,3 +464,32 @@ describe('boucle à blanc', () => {
     assert.equal(analyserDecision('[1]').erreur, 'format_invalide');
   });
 });
+
+describe('messages couverts comptés comme faits', () => {
+  test('un prénom et une date repris du message couvert passent sans être cités', async () => {
+    mode('m1');
+    const cle = livraison({ corps: 'Depuis le 30 novembre tu as vidé le lave-vaisselle moins souvent que Chris.' });
+    const { runtime } = machine([{ decision: {
+      decision: 'envoyer', raison: 'Utile.', sujets: [cle], faits: [],
+      texte: 'Le lave-vaisselle attend, tu l\'as vidé moins souvent que Chris depuis le 30 novembre.'
+    } }]);
+
+    await runtime.reflechir();
+
+    assert.equal(decisions()[0].refus, null);
+    assert.match(decisions()[0].faits_json, /30 novembre/);
+  });
+
+  test('un prénom absent du message couvert reste refusé', async () => {
+    mode('m1');
+    const cle = livraison({ corps: 'Le lave-vaisselle est à vider.' });
+    const { runtime } = machine([{ decision: {
+      decision: 'envoyer', raison: 'Utile.', sujets: [cle], faits: [],
+      texte: 'Le lave-vaisselle est à vider, Chris compte sur toi.'
+    } }]);
+
+    await runtime.reflechir();
+
+    assert.match(decisions()[0].refus ?? '', /prenom_hors_faits/);
+  });
+});

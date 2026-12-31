@@ -47,7 +47,9 @@ export function remplacementToolDeclarations(taches = [], grandMenage = null, au
         (avecGrandMenage
           ? 'Pour une tâche du grand ménage (la salle de bain, la cuisine, le salon et les espaces communs, les toilettes, ' +
             'l’aspirateur ou la serpillière du grand ménage), renseigne task avec son code et day avec le samedi du grand ménage si ' +
-            'la personne en précise un. '
+            'la personne en précise un. Les codes du grand ménage sont bathroom (salle de bain), kitchen (cuisine), ' +
+            'common (salon et espaces communs), toilets (toilettes), vacuum_deep (aspirateur du grand ménage) et ' +
+            'mop (serpillière). Le code aspirateur désigne seulement le passage d’entretien, jamais l’aspirateur du grand ménage. '
           : 'Ne l’appelle pas pour une tâche du grand ménage. ') +
         'Reprends le message de l’outil tel quel.',
       parameters: {
@@ -166,10 +168,24 @@ export function remplacementTool(db, name, args, context, aides) {
       try {
         // « Jusqu'à quand » (args.until) sert seulement à suggérer une absence : la date n'est pas gardée en base. La clé de la
         // demande n'est qu'une empreinte du message et de ses arguments, jamais l'identifiant de la conversation.
-        const demande = ouvrirDemande(db, ctx, {
-          demandeurId: membreId, tache: args.task, jour: args.day ?? null,
+        const ouvrir = (tache) => ouvrirDemande(db, ctx, {
+          demandeurId: membreId, tache, jour: args.day ?? null,
           cle: `rp:${empreinte(`${context.messageKey}:${JSON.stringify(args)}`)}`
         });
+        let tache = args.task;
+        let demande;
+
+        try {
+          demande = ouvrir(tache);
+        } catch (erreur) {
+          // Le modèle dit « aspirateur » aussi pour celui du grand ménage. Sans passage d'entretien à elle (le refus
+          // n'a rien écrit), la personne qui tient cet aspirateur parle de lui.
+          if (!(erreur instanceof RefusRemplacement && erreur.code === 'pas_ton_tour' && tache === 'aspirateur' &&
+            ctx.grandMenage)) throw erreur;
+
+          tache = 'vacuum_deep';
+          demande = ouvrir(tache);
+        }
 
         if (demande.tropTard) return { saved: false, refusal: 'trop_tard', request_id: demande.id, message: TEXTES_OUTIL.tropTard };
 
@@ -181,7 +197,7 @@ export function remplacementTool(db, name, args, context, aides) {
           request_id: demande.id,
           message: `${demande.autreDate
             ? texteAutreDateLancee({ noms: demande.noms })
-            : texteDemandeLancee({ noms: demande.noms, tache: args.task })}${suite}`
+            : texteDemandeLancee({ noms: demande.noms, tache })}${suite}`
         };
       } catch (erreur) {
         if (erreur instanceof RefusRemplacement) return refus(erreur);

@@ -280,9 +280,16 @@ export function construireContexte(db, cible, { now, prevus = [], reveils = [] }
   if (prevus.length) {
     sections.push([
       'Messages prévus aujourd\'hui, pas encore partis (leur texte fixe partirait tel quel)',
-      ...prevus.map((p) => `${ajouter(
-        `Prévu aujourd'hui ${longDay(jour)} à partir de ${heureDite(p.pasAvant)} « ${p.row.body.replace(/\s+/g, ' ')} »`
-      )} [sujet ${p.cle}, ${p.obligatoire ? 'obligatoire' : 'peut être tu'}]`)
+      ...prevus.map((p) => {
+        const ligne = ajouter(
+          `Prévu aujourd'hui ${longDay(jour)} à partir de ${heureDite(p.pasAvant)} « ${p.row.body.replace(/\s+/g, ' ')} »`
+        );
+
+        // Le fait retient quel message prévu il décrit : le couvrir, c'est le citer.
+        faits[faits.length - 1].sujet = p.cle;
+
+        return `${ligne} [sujet ${p.cle}, ${p.obligatoire ? 'obligatoire' : 'peut être tu'}]`;
+      })
     ].join('\n'));
   }
 
@@ -595,6 +602,8 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
         const d = analyse.decision;
 
         d.sujets = clesDeSujets(d.sujets, prevus);
+        // Un message couvert est une source : son prénom ou sa date repris dans le texte n'ont pas à être cités à part.
+        d.faits = [...new Set([...d.faits, ...contexte.faits.filter((f) => d.sujets.includes(f.sujet)).map((f) => f.id)])];
         // « se_taire » avec une heure à venir veut dire « plus tard » : les messages ne sont pas annulés.
         if (d.decision === 'se_taire' && d.heure && d.heure > parisDe(clock()).heure) d.decision = 'reporter';
         decision = d.decision;
