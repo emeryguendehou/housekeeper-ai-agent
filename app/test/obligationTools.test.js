@@ -366,14 +366,15 @@ describe('get_handbook_text', () => {
     assert.equal(context.handbookQuotes.length, 2);
   });
 
-  test('sujet trop long : sections proposées, aucune citation retenue', () => {
+  test('sujet long : l\'application envoie la liste entière, le modèle ne la reçoit pas', () => {
     setSwitch(db, 'handbook.read', true);
     const context = ctx('Bruno');
     const result = call('get_handbook_text', { topic: 'tache.kitchen' }, context);
 
-    assert.equal(result.trop_long, true);
-    assert.equal(result.sections.length, 15);
-    assert.equal(context.handbookQuotes, undefined);
+    assert.equal(result.envoi_par_application, true);
+    assert.equal(result.citation, undefined);
+    assert.equal(context.handbookQuotes.length, 1);
+    assert.ok(context.handbookQuotes[0].texte.length > 3000);
   });
 
   test('paramètres invalides, sujet hors liste, aucun autre champ', () => {

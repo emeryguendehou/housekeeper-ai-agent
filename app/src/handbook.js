@@ -220,8 +220,7 @@ export function topicList(data) {
   return [...buildTopics(data).values()].map((t) => ({ id: t.id, resume: t.resume }));
 }
 
-// Résultat de l'outil pour un sujet. Un sujet trop long pour un message
-// n'est pas cité : l'outil renvoie la liste de ses sections.
+// Résultat de l'outil pour un sujet, toujours cité en entier.
 export function topicResult(data, topicId) {
   const topics = buildTopics(data);
   const topic = topics.get(topicId);
@@ -230,27 +229,14 @@ export function topicResult(data, topicId) {
 
   const texte = quoteText(topic);
 
-  if (texte.length > MAX_QUOTE_CHARS) {
-    const prefix = `${topicId}.`;
-
-    return {
-      sujet: topic.id,
-      trop_long: true,
-      explication:
-        'Ce sujet est trop long pour un seul message. Propose les sections ou ' +
-        'appelle l\'outil pour la section demandée.',
-      sections: [...topics.values()]
-        .filter((t) => t.id.startsWith(prefix))
-        .map((t) => ({ sujet: t.id, titre: t.blocs[0].titre || t.titre }))
-    };
-  }
-
   const produits = topic.blocs
     .filter((b) => b.produits)
     .map((b) => ({ section: b.titre, produits: b.produits }));
 
   return {
     sujet: topic.id,
+    // Trop long pour être recopié par le modèle : le code envoie lui-même la liste entière, en plusieurs messages.
+    ...(texte.length > MAX_QUOTE_CHARS ? { envoi_par_application: true } : {}),
     citation: texte,
     consignes_a_recopier: topic.blocs.flatMap((b) => b.consignes),
     instruction:

@@ -89,6 +89,27 @@ describe('A : retenue puis envoi', () => {
     assert.equal(m.sql("SELECT 1 FROM ob_delivery_log WHERE event = 'sent'").length, 3);
   });
 
+  test('rien de prévu : l\'agent écrit de lui-même, le message part une fois', async () => {
+    const m = monde({ pilotage: { m2: 'actif' } });
+    const texte = 'Les poubelles attendent encore, veux tu que je te le rappelle plus tard';
+    const { requetes } = await m.reflechir({
+      hhmm: '10:05', script: [{ decision: { decision: 'envoyer', raison: 'Utile.', sujets: [], faits: [], texte } }]
+    });
+
+    assert.equal(requetes.length, 1);
+    assert.equal(m.decisions()[0].declencheur, 'initiative_matin');
+    assert.equal(m.decisions()[0].refus, null);
+
+    const passage = m.emetteur({ hhmm: '10:06' });
+
+    await passage.emetteur.tick();
+    await passage.emetteur.tick();
+    assert.equal(passage.envoyes.length, 1, JSON.stringify([m.statutsOb(), m.decisions()]));
+    assert.equal(passage.envoyes[0].jid, JID[2]);
+    assert.equal(passage.envoyes[0].texte, `Bonjour Bruno.\n${texte}`);
+    assert.deepEqual(m.statutsOb(), { [`ob:agent:decision:${m.decisions()[0].id}`]: 'sent' });
+  });
+
   test('idempotence : deux passages et deux réveils n\'envoient rien de plus', async () => {
     const m = bruno();
 

@@ -40,7 +40,7 @@ describe('aperçu du cahier (C1)', () => {
     assert.deepEqual(resultat.trop_longs, ['tache.kitchen', 'tache.common']);
     assert.deepEqual(resultat.avec_deux_points, []);
     assert.equal(resultat.citations, undefined);
-    assert.ok(resultat.plus_longue <= resultat.limite_citation);
+    assert.ok(resultat.plus_longue > resultat.limite_citation);
   });
 
   test('toutes les citations, ou un seul sujet ; sujet inconnu refusé', () => {
@@ -48,7 +48,7 @@ describe('aperçu du cahier (C1)', () => {
 
     assert.equal(tout.citations.length, 60);
     assert.equal(tout.citations.filter((c) => c.trop_long).length, 2);
-    assert.ok(tout.citations.filter((c) => !c.trop_long).every((c) => c.citation.length === c.longueur && !c.citation.includes(':')));
+    assert.ok(tout.citations.every((c) => c.citation.length === c.longueur && !c.citation.includes(':')));
 
     const un = apercuCahier(['--sujet', 'gestes.salle_de_bain_et_toilettes']);
 

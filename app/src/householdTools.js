@@ -1598,6 +1598,16 @@ function handbookText(db, args, context) {
     }
   }
 
+  // Liste longue : le modèle ne la reçoit pas, la garde de sortie l'envoie en entier à la place de sa réponse.
+  if (result.envoi_par_application && context) {
+    return {
+      sujet: result.sujet,
+      envoi_par_application: true,
+      instruction: 'La liste complète est envoyée telle quelle par l’application, en plusieurs messages. ' +
+        'Ne la recopie pas et ne propose pas de rubriques. Réponds en une courte phrase.'
+    };
+  }
+
   return result;
 }
 

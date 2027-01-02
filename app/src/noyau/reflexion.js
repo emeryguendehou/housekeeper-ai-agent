@@ -248,7 +248,7 @@ function dernierEnvoi(db, cible) {
 
 // Contexte d'une réflexion : { systeme, texte, faits: [{ id, texte }] }. Portée fixée par la cible, jamais par le
 // modèle : en privé la personne seule, pour le groupe rien du privé de quiconque.
-export function construireContexte(db, cible, { now, prevus = [], reveils = [] }) {
+export function construireContexte(db, cible, { now, prevus = [], reveils = [], initiative = false }) {
   const groupe = cible.memberId === null;
   const { jour, heure } = parisDe(now);
   const etat = lireEtatFoyer(db, {
@@ -326,6 +326,13 @@ export function construireContexte(db, cible, { now, prevus = [], reveils = [] }
   const fil = lireFil(db, { isGroup: groupe, memberId: cible.memberId, now, maxChars: FIL_REFLEXION_CHARS });
 
   sections.push(fil ? fil.text : 'Rien n\'a été dit récemment.');
+  if (initiative) {
+    sections.push(
+      'Aucun message n\'est prévu aujourd\'hui pour cette personne. Tu peux lui écrire de toi-même si quelque chose ' +
+      'le mérite, une tâche à son tour, une demande restée sans suite ou un point à lui proposer. Sinon réponds se_taire.'
+    );
+  }
+
   sections.push(`Il est ${heureDite(heure)} à Paris.`);
 
   // E05 story 5.3 : seulement si le foyer a écrit la sienne (config/personnalite.md).
@@ -465,6 +472,17 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
     return appelsDuJour(jour) >= PLAFOND_APPELS_JOUR ? 'plafond_appels' : null;
   }
 
+  // Rien n'est prévu : l'agent peut-il écrire de lui-même ? En privé, sous le plafond de la semaine, et si rien de
+  // spontané n'est déjà parti à cette personne aujourd'hui.
+  function initiativeOuverte(cible, jour) {
+    if (cible.memberId === null || compterBudget(db, cible.memberId, jour).reste === 0) return false;
+
+    return ['nm_delivery', 'ob_delivery'].every((table) => !tablePresente(db, table) || !db.prepare(`
+      SELECT 1 FROM ${table} WHERE audience = 'member' AND member_id = ? AND delivery_day = ?
+        AND status IN ('reserved', 'sent', 'ambiguous')
+    `).get(cible.memberId, jour));
+  }
+
   async function appeler(contexte) {
     const body = JSON.stringify({
       systemInstruction: { parts: [{ text: contexte.systeme }] },
@@ -578,7 +596,7 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
     return refus;
   }
 
-  async function reflechir(cible, cle, declencheur, { prevus, reveils }) {
+  async function reflechir(cible, cle, declencheur, { prevus, reveils, initiative = false }) {
     if (!reserver(cle, cible, declencheur, 'en_cours')) return false;
 
     let resultat = { modele: null, duree: null, entree: null, sortie: null };
@@ -590,7 +608,7 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
     let refus = [];
 
     try {
-      const contexte = construireContexte(db, cible, { now: clock(), prevus, reveils });
+      const contexte = construireContexte(db, cible, { now: clock(), prevus, reveils, initiative });
 
       resultat = await appeler(contexte);
 
@@ -704,7 +722,21 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
           if (!declencheur) continue;
 
           const prevus = messagesPrevus(db, cible, jour);
-          const motif = filtrer(cible, { jour, prevus, reveils, echues });
+          let motif = filtrer(cible, { jour, prevus, reveils, echues });
+          let appel = declencheur;
+          let initiative = false;
+
+          // Rien de prévu au créneau : l'agent est consulté pour écrire de lui-même. Clé à part, le créneau reste
+          // ouvert pour un message préparé plus tard.
+          if (motif === 'rien_a_dire' && declencheur.nom.startsWith('creneau_') && initiativeOuverte(cible, jour)) {
+            const cle = `initiative:${jour}:${creneau.nom}:${cible.cible}`;
+
+            if (!dejaJournalise(cle)) {
+              appel = { cle, nom: `initiative_${creneau.nom}` };
+              initiative = true;
+              motif = appelsDuJour(jour) >= PLAFOND_APPELS_JOUR ? 'plafond_appels' : null;
+            }
+          }
 
           if (motif) {
             bilan.filtres += 1;
@@ -712,12 +744,12 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
 
             // Rien à dire : le créneau n'est pas consommé, un message préparé plus tard sera encore vu.
             if (motif !== 'rien_a_dire') {
-              reserver(declencheur.cle, cible, declencheur.nom, `filtre:${motif}`);
+              reserver(appel.cle, cible, appel.nom, `filtre:${motif}`);
               // Plafond de la semaine atteint et rien d'obligatoire : le code décide lui-même de taire les rappels
               // répétés, sans appel au modèle. Sans cette décision, leur texte fixe partirait au-delà du plafond.
               if (motif === 'budget_atteint' && prevus.length) {
                 db.prepare("UPDATE ag_decisions SET decision = 'se_taire', sujets_json = ? WHERE cle = ?")
-                  .run(JSON.stringify(prevus.map((p) => p.cle)), declencheur.cle);
+                  .run(JSON.stringify(prevus.map((p) => p.cle)), appel.cle);
               }
               // Un jour de fête, le réveil attend le premier jour parlant.
               if (motif !== 'jour_de_fete') terminerReveils(reveils);
@@ -728,7 +760,7 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
 
           enAttente.delete(cible.cible);
 
-          if (await reflechir(cible, declencheur.cle, declencheur.nom, { prevus, reveils })) bilan.reflexions += 1;
+          if (await reflechir(cible, appel.cle, appel.nom, { prevus, reveils, initiative })) bilan.reflexions += 1;
         } catch (error) {
           console.warn(`⚠️ Passe de l'agent proactif échouée (${error.name}).`);
         }

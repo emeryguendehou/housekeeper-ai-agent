@@ -163,12 +163,12 @@ describe('boucle à blanc', () => {
     mode('m1');
     const { runtime, calls, horloge } = machine([{ decision: taire }]);
 
-    // Rien à dire : le créneau reste ouvert.
+    // Rien à dire et initiative fermée (plafond de la semaine atteint) : le créneau reste ouvert.
+    for (let i = 0; i < 6; i += 1) livraison({ statut: 'sent', jour: '2026-12-27', envoyee: '2026-12-27T10:00:00Z' });
     await runtime.reflechir();
     assert.deepEqual(decisions(), []);
 
     // Budget épuisé et un simple rappel répété.
-    for (let i = 0; i < 6; i += 1) livraison({ statut: 'sent', jour: '2026-12-27', envoyee: '2026-12-27T10:00:00Z' });
     livraison({ kind: 'turn_relance' });
     await runtime.reflechir();
     assert.deepEqual(decisions().map((d) => [d.raison, d.modele]), [['filtre:budget_atteint', null]]);
@@ -199,7 +199,7 @@ describe('boucle à blanc', () => {
 
   test('rien à dire à 9 h 50 puis un message préparé : vu dans le même créneau ; hors des heures, rien', async () => {
     mode('m1');
-    const { runtime, calls, horloge } = machine([{ decision: taire }]);
+    const { runtime, calls, horloge } = machine([{ decision: taire }, { decision: taire }]);
 
     horloge.t = a('09:00');
     livraison();
@@ -209,14 +209,19 @@ describe('boucle à blanc', () => {
 
     horloge.t = a('09:50');
     await runtime.reflechir();
+    // Rien de prévu : consulté pour écrire de lui-même, une seule fois pour ce créneau.
+    await runtime.reflechir();
+    assert.deepEqual(decisions().map((d) => d.declencheur), ['initiative_matin']);
+    assert.match(dernierTexte(calls.generate[0]), /Aucun message n'est prévu aujourd'hui/);
     horloge.t = a('10:05');
     livraison();
     await runtime.reflechir();
-    assert.equal(calls.generate.length, 1);
+    assert.deepEqual(decisions().map((d) => d.declencheur), ['initiative_matin', 'creneau_matin']);
+    assert.ok(!dernierTexte(calls.generate[1]).includes('Aucun message n\'est prévu'));
 
     horloge.t = a('21:30');
     await runtime.reflechir();
-    assert.equal(calls.generate.length, 1);
+    assert.equal(calls.generate.length, 2);
   });
 
   test('réponses inutilisables ou absentes : repli journalisé, rien ne casse', async () => {

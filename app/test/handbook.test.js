@@ -186,19 +186,18 @@ describe('citation construite par le code', () => {
     assert.ok(citation.startsWith('Gestes du quotidien\n\n'));
   });
 
-  test('sujet trop long (cuisine, salon) : sections proposées, pas de citation', () => {
+  test('sujet long (cuisine, salon) : cité en entier, envoyé par l\'application', () => {
     for (const code of ['kitchen', 'common']) {
       const result = topicResult(data, `tache.${code}`);
 
-      assert.equal(result.trop_long, true, code);
-      assert.equal(result.citation, undefined);
-      assert.equal(result.sections.length, data.tasks[code].sections.length);
-      assert.ok(result.sections.every((s) => s.sujet.startsWith(`tache.${code}.`) && s.titre));
-      assert.ok(quoteText(topics.get(`tache.${code}`)).length > MAX_QUOTE_CHARS);
+      assert.equal(result.envoi_par_application, true, code);
+      assert.equal(result.citation, quoteText(topics.get(`tache.${code}`)));
+      assert.ok(result.citation.length > MAX_QUOTE_CHARS);
+      assert.equal(result.consignes_a_recopier.length, data.tasks[code].sections.flatMap((s) => s.items).length);
     }
 
     const short = topicResult(data, 'tache.bathroom');
-    assert.equal(short.trop_long, undefined);
+    assert.equal(short.envoi_par_application, undefined);
     assert.ok(short.citation.length <= MAX_QUOTE_CHARS);
   });
 

@@ -378,17 +378,19 @@ describe('garde de sortie du cahier', () => {
     assert.equal(calls.sent.map((m) => m.text).join('\n'), full);
   });
 
-  test('sujet trop long : aucune citation, la réponse de Gemini part telle quelle', async () => {
+  test('sujet long : la liste entière part en plusieurs messages à la place de la réponse', async () => {
     switchTo('handbook.read', true);
     const { runtime, calls } = makeRuntime([
       { calls: [{ name: 'get_handbook_text', args: { topic: 'tache.kitchen' } }] },
-      { text: 'Quelle section de la cuisine t\'intéresse ?' }
+      { text: 'Voici la liste.' }
     ]);
 
     await ask(runtime, 'toute la cuisine');
 
-    assert.equal(toolResult(calls.generate[1], 'get_handbook_text').trop_long, true);
-    assert.deepEqual(calls.sent, [{ jid: ALEX, text: 'Quelle section de la cuisine t\'intéresse ?' }]);
+    assert.equal(toolResult(calls.generate[1], 'get_handbook_text').envoi_par_application, true);
+    assert.ok(calls.sent.length > 1);
+    assert.ok(calls.sent.every((m) => m.jid === ALEX && m.text.length <= 3500));
+    assert.match(calls.sent.map((m) => m.text).join('\n'), /Savon et remplissages/);
   });
 
   test('sans appel de l\'outil : aucune garde, réponse inchangée', async () => {

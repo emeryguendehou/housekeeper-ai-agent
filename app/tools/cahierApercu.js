@@ -5,8 +5,8 @@
 //
 // - Lit config/cleaning_handbook.json avec le même code que l'outil get_handbook_text de l'agent et imprime, pour
 //   chaque sujet, le texte exact que l'agent recopie (titre, puis consignes une par ligne).
-// - Signale les sujets trop longs pour un message (plus de 3 000 caractères : aucune citation, l'agent propose les
-//   sections) et les citations qui contiendraient un deux-points (la règle des textes du bot les interdit).
+// - Signale les sujets longs (plus de 3 000 caractères : l'application les envoie elle-même, en plusieurs messages)
+//   et les citations qui contiendraient un deux-points (la règle des textes du bot les interdit).
 // - --sujet n'imprime que ce sujet ; --resume n'imprime que les comptes et les alertes, sans les citations.
 //
 // Sortie JSON. Erreurs en français. Code de sortie 0, 2 pour un mauvais usage ou un fichier illisible.
@@ -56,11 +56,10 @@ export function apercu(argv, fichier = HANDBOOK_FILE) {
 
     return {
       sujet: id,
-      trop_long: resultat.trop_long === true,
-      longueur: resultat.citation ? resultat.citation.length : null,
-      deux_points: resultat.citation ? resultat.citation.includes(':') : false,
-      ...(resultat.trop_long ? { sections: resultat.sections.map((section) => section.sujet) } : {}),
-      citation: resultat.citation ?? null
+      trop_long: resultat.envoi_par_application === true,
+      longueur: resultat.citation.length,
+      deux_points: resultat.citation.includes(':'),
+      citation: resultat.citation
     };
   });
   const choisies = options.sujet ? lignes.filter((ligne) => ligne.sujet === options.sujet) : lignes;
@@ -71,11 +70,11 @@ export function apercu(argv, fichier = HANDBOOK_FILE) {
     limite_message: MESSAGE_LIMIT,
     trop_longs: lignes.filter((ligne) => ligne.trop_long).map((ligne) => ligne.sujet),
     avec_deux_points: lignes.filter((ligne) => ligne.deux_points).map((ligne) => ligne.sujet),
-    plus_longue: Math.max(0, ...lignes.map((ligne) => ligne.longueur ?? 0)),
+    plus_longue: Math.max(0, ...lignes.map((ligne) => ligne.longueur)),
     citations: options.resume
       ? undefined
-      : choisies.map(({ sujet, trop_long: tropLong, longueur, citation, sections }) => (
-        tropLong ? { sujet, trop_long: true, sections } : { sujet, longueur, citation }
+      : choisies.map(({ sujet, trop_long: tropLong, longueur, citation }) => (
+        { sujet, ...(tropLong ? { trop_long: true } : {}), longueur, citation }
       ))
   };
 }
