@@ -110,6 +110,33 @@ describe('A : retenue puis envoi', () => {
     assert.deepEqual(m.statutsOb(), { [`ob:agent:decision:${m.decisions()[0].id}`]: 'sent' });
   });
 
+  test('après la déclaration d\'un autre : le message part une fois ; un second, décidé avant, ne part pas', async () => {
+    const m = monde({ pilotage: { m2: 'actif' } });
+    const ecrire = (texte, extra = {}) => ({ decision: { decision: 'envoyer', raison: 'Utile.', sujets: [], faits: [], texte, ...extra } });
+
+    await m.reflechir({ hhmm: '10:05', script: [ecrire('Un petit mot pour la suite', { heure: '18:00' })] });
+    await m.reflechir({ hhmm: '12:00', script: [ecrire('La serpillière peut passer')], evenements: [{ type: 'declaration', auteur: 1 }] });
+    assert.deepEqual(m.decisions().map((d) => [d.decision, d.refus]), [['envoyer', null]], 'le message du matin attend son heure');
+
+    // Comme si la seconde avait été décidée malgré tout : le transport n'en laisse partir qu'une.
+    m.sql(`INSERT INTO ag_decisions (cle, member_id, declencheur, decision, raison, texte, sujets_json, faits_json,
+      modele, repli, cree_le) VALUES ('evenement:essai:m2', 2, 'initiative_declaration', 'envoyer', 'Utile.',
+      'La serpillière peut passer', '[]', '[]', 'm', 0, ?)`, new Date(`${JOUR}T12:00:00+01:00`).toISOString());
+
+    const midi = m.emetteur({ hhmm: '12:01' });
+
+    await midi.emetteur.tick();
+    await midi.emetteur.tick();
+    assert.equal(midi.envoyes.length, 1, JSON.stringify(m.decisions()));
+    assert.equal(midi.envoyes[0].texte, 'Bonjour Bruno.\nLa serpillière peut passer');
+
+    const soir = m.emetteur({ hhmm: '18:01' });
+
+    await soir.emetteur.tick();
+    assert.deepEqual(soir.envoyes, []);
+    assert.match(m.decisions()[0].refus, /deja_ecrit_ce_jour/);
+  });
+
   test('idempotence : deux passages et deux réveils n\'envoient rien de plus', async () => {
     const m = bruno();
 

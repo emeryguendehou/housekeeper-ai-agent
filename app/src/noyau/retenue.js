@@ -196,6 +196,15 @@ function lireJson(texte) {
   }
 }
 
+// Un message privé de l'application est-il déjà parti (ou en route) à cette personne ce jour-là ? Les réponses dans la
+// conversation n'en font pas partie.
+export function dejaEcritCeJour(db, memberId, jour) {
+  return ['nm_delivery', 'ob_delivery'].some((table) => tablePresente(db, table) && Boolean(db.prepare(`
+    SELECT 1 FROM ${table} WHERE audience = 'member' AND member_id = ? AND delivery_day = ?
+      AND status IN ('reserved', 'sent', 'ambiguous')
+  `).get(memberId, jour)));
+}
+
 // Décisions de la cible ce jour-là, prises depuis sa mise en « actif ». utilisable : une décision valide (pas de refus,
 // pas de repli). Une décision « envoyer » dont la ligne ob:agent:decision:<id> existe est consommée.
 export function decisionsDuJour(db, cible, jour, miseAJour) {
@@ -216,6 +225,7 @@ export function decisionsDuJour(db, cible, jour, miseAJour) {
     decisions.push({
       id: ligne.id,
       cle: ligne.cle,
+      declencheur: ligne.declencheur,
       instant: cree.getTime(),
       heureCreation,
       jour: jourDecision,

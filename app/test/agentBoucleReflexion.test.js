@@ -6,8 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
 
-import { INTERRUPTEUR_AGENT, PLAFOND_APPELS_JOUR, analyserDecision } from '../src/noyau/reflexion.js';
+import {
+  INTERRUPTEUR_AGENT, PLAFOND_APPELS_DECLARATION, PLAFOND_APPELS_JOUR, analyserDecision
+} from '../src/noyau/reflexion.js';
 import { agent, dernierTexte, preparer, prive } from './agentBoucleHelpers.js';
 
 const JOUR = '2026-12-29';
@@ -390,6 +393,98 @@ describe('boucle à blanc', () => {
     horloge.t = a('14:00');
     await runtime.reflechir();
     assert.equal(decisions().length, 2);
+  });
+
+  test('déclaration d\'une autre personne, rien de prévu : consulté pour écrire, jamais l\'auteur ni le groupe',
+    async () => {
+      mode('m1');
+      mode('m2');
+      mode('groupe');
+      const { runtime, calls } = machine([
+        { calls: [{ name: 'declare_my_cleaning_task_done', args: { task_code: 'toilets' } }] },
+        { text: 'NO_REPLY' },
+        { decision: taire }
+      ], { horloge: { t: a('13:00') } });
+
+      await runtime.handleMessage(prive('IN1', "j'ai fait les toilettes"), "j'ai fait les toilettes");
+      await runtime.reflechir();
+
+      assert.deepEqual(decisions().map((d) => [d.member_id, d.declencheur]), [[2, 'initiative_declaration']]);
+      assert.match(dernierTexte(calls.generate.at(-1)), /Une tâche vient d'être notée faite par une autre personne/);
+    });
+
+  // La boucle seule, avec des événements choisis et un Gemini qui répond « reponse.objet ».
+  async function boucleDirecte(horloge) {
+    const { createReflexion } = await import('../src/noyau/reflexion.js');
+    const db = new DatabaseSync(env.dbFile);
+    const reponse = { objet: taire, appels: 0 };
+    const boucle = createReflexion({
+      db,
+      key: 'cle-de-test',
+      clock: () => horloge.t,
+      fetchImpl: async (url) => {
+        if (url.includes('/models?')) {
+          return { ok: true, json: async () => ({
+            models: [{ name: 'models/gemini-4-hydrogen', supportedGenerationMethods: ['generateContent'] }]
+          }) };
+        }
+
+        reponse.appels += 1;
+
+        return { ok: true, json: async () => ({
+          candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(reponse.objet) }] } }]
+        }) };
+      }
+    });
+    const passer = async (heure, evenements = [], jour = JOUR) => {
+      horloge.t = a(heure, jour);
+      await boucle.passer({ evenements });
+    };
+
+    return { passer, reponse, fermer: () => db.close() };
+  }
+
+  const declaration = { type: 'declaration', auteur: 1 };
+
+  test('événement sans rien de prévu : ni accord, ni auteur inconnu, ni après 20 h, ni le lendemain, ni au plafond',
+    async () => {
+      mode('m2');
+      const { passer, reponse, fermer } = await boucleDirecte({ t: a('13:00') });
+
+      await passer('13:00', [{ type: 'accord', auteur: 1 }]);
+      await passer('14:00', [{ type: 'declaration', auteur: null }]);
+      await passer('15:00', [{ type: 'declaration', auteur: 2 }]);
+      await passer('20:05', [declaration]);
+      await passer('22:00', [declaration]);
+      await passer('11:30', [], '2026-12-30');
+
+      for (let i = 0; i < PLAFOND_APPELS_DECLARATION; i += 1) {
+        env.run(`INSERT INTO ag_decisions (cle, member_id, declencheur, raison, modele, cree_le)
+          VALUES (?, 1, 'essai', 'x', 'm', ?)`, `essai:${i}`, a('12:00', '2026-12-30').toISOString());
+      }
+
+      await passer('13:00', [declaration], '2026-12-30');
+      fermer();
+      assert.deepEqual(decisions().filter((d) => d.declencheur !== 'essai'), []);
+      assert.equal(reponse.appels, 0);
+    });
+
+  test('créneau déjà consulté : la déclaration est traitée tout de suite ; un message en attente bloque', async () => {
+    mode('m2');
+    const { passer, reponse, fermer } = await boucleDirecte({ t: a('09:50') });
+
+    await passer('09:50');
+    await passer('10:15', [declaration]);
+    assert.deepEqual(decisions().map((d) => d.declencheur), ['initiative_matin', 'initiative_declaration']);
+
+    // Un message de l'agent décidé pour 18 h : plus aucune consultation avant son départ.
+    reponse.objet = { decision: 'envoyer', raison: 'Utile.', sujets: [], faits: [], texte: 'Petit mot', heure: '18:00' };
+    await passer('12:00', [declaration]);
+    assert.deepEqual([decisions().length, decisions().at(-1).decision, decisions().at(-1).refus], [3, 'envoyer', null]);
+    await passer('13:00', [declaration]);
+    await passer('17:50');
+    fermer();
+    assert.equal(decisions().length, 3, JSON.stringify(decisions().map((d) => [d.declencheur, d.decision, d.refus])));
   });
 
   test('deux passes en même temps : un seul appel ; plafond d\'appels du jour', async () => {

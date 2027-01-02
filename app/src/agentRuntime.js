@@ -2350,7 +2350,9 @@ export function createAgentRuntime({
       terminer();
 
       // Agent proactif : une écriture est un événement (déclaration ou accord).
-      if (toolContext.writesApplied > 0) signaler(toolContext.doneSuccesses > 0 ? 'declaration' : 'accord');
+      if (toolContext.writesApplied > 0) {
+        signaler(toolContext.doneSuccesses > 0 ? 'declaration' : 'accord', identity.member?.member_id ?? null);
+      }
 
       trace?.outcome(sendText ? 'replied' : doneTurn ? 'reacted' : 'no_reply');
 
@@ -2635,18 +2637,19 @@ export function createAgentRuntime({
   // ==========================================================
 
   // Événements signalés par la conversation, pris par la passe suivante. Aucun envoi.
-  const signaux = new Set();
+  const signaux = [];
   let reflexion = null;
 
-  function signaler(type) {
-    if (allume(db, INTERRUPTEUR_AGENT_PROACTIF)) signaux.add(type);
+  // auteur : le membre qui a causé l'événement (l'agent ne lui écrit pas de lui-même à ce propos, il a eu sa réponse).
+  function signaler(type, auteur = null) {
+    if (allume(db, INTERRUPTEUR_AGENT_PROACTIF)) signaux.push({ type, auteur });
   }
 
   // Une passe de la boucle proactive (appelée chaque minute par index.js). Éteinte, rien n'est chargé ni appelé.
   async function reflechir() {
     try {
       if (!allume(db, INTERRUPTEUR_AGENT_PROACTIF)) {
-        signaux.clear();
+        signaux.length = 0;
         return null;
       }
 
@@ -2656,11 +2659,7 @@ export function createAgentRuntime({
         reflexion ??= module.createReflexion({ db, fetchImpl, key, clock });
       }
 
-      const evenements = [...signaux];
-
-      signaux.clear();
-
-      return await reflexion.passer({ evenements });
+      return await reflexion.passer({ evenements: signaux.splice(0) });
     } catch (error) {
       console.warn(`⚠️ Agent proactif indisponible (${error.name}).`);
       return null;
@@ -3194,7 +3193,7 @@ export function createAgentRuntime({
 
     if (!resultat.change) return false;
 
-    signaler('accord');
+    signaler('accord', member.member_id);
 
     const reponse = greetDelivery(db, { audience: 'member', member_id: member.member_id, body: resultat.texte }, null);
 
@@ -3366,7 +3365,7 @@ export function createAgentRuntime({
 
       sendAttempted = true;
 
-      if (outcome.action === 'declared') signaler('declaration');
+      if (outcome.action === 'declared') signaler('declaration', identity.member?.member_id ?? null);
 
       if (outcome.removes) {
         const removal = await reactions.remove({ covers: outcome.removes });
@@ -3576,7 +3575,7 @@ export function createAgentRuntime({
             `${outcome.action === 'declared' ? 'noté' : dejaNote ? 'déjà noté' : 'rien de noté'}.`
         });
 
-        if (outcome.action === 'declared') signaler('declaration');
+        if (outcome.action === 'declared') signaler('declaration', identity.member.member_id);
 
         if (outcome.action === 'declared') declarees.push(...(outcome.covers ?? []));
 

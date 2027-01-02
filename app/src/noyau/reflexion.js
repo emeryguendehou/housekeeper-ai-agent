@@ -10,7 +10,8 @@
 //
 // Réveils : 9 h 50 et 17 h 50 (heure de Paris), réveils programmés par le modèle (ag_reveils), demandes échues,
 // événements signalés par la conversation (déclaration, accord). Avant tout appel, le code écarte : jour de fête,
-// pause, absence, rien à dire, budget épuisé, plafond d'appels du jour. Un appel par personne et un pour le groupe,
+// pause, absence, rien à dire, budget épuisé, plafond d'appels du jour. « Rien à dire » n'écarte pas l'initiative en
+// privé : au créneau, et après la déclaration d'une autre personne. Un appel par personne et un pour le groupe,
 // jamais deux fils privés dans le même appel.
 
 // En premier : etatFoyer.js charge le transport avant agreements.js (ordre d'import).
@@ -30,7 +31,10 @@ import {
   CIBLE_SEMAINE, PLAFOND_SEMAINE, problemeCouverture, verifierDecision
 } from './gardeFous.js';
 import { createChoixModeles, estRecuperable, generate, interpretResponse } from './gemini.js';
-import { CIBLE_GROUPE, CRENEAUX, INTERRUPTEUR_AGENT, agentAllume, estObligatoire } from './retenue.js';
+import {
+  CIBLE_GROUPE, CRENEAUX, INTERRUPTEUR_AGENT, LIMITE_CHOIX, agentAllume, dejaEcritCeJour, decisionsDuJour, departDe,
+  echeanceDe, estObligatoire
+} from './retenue.js';
 import { personnaliteDuFoyer } from '../personnalite.js';
 import { fenetreDuJour } from '../reglesFoyer.js';
 
@@ -39,6 +43,8 @@ export { CIBLE_GROUPE, CRENEAUX, INTERRUPTEUR_AGENT, agentAllume, estObligatoire
 export const FONCTION_AGENT = 'agent_proactif';
 // Plafonds : réflexions qui appellent Gemini par jour, et modèles essayés par réflexion.
 export const PLAFOND_APPELS_JOUR = 20;
+// Les déclarations ne consultent plus pour écrire de soi-même à partir de ce nombre d'appels : le reste va aux créneaux.
+export const PLAFOND_APPELS_DECLARATION = 12;
 // Tous les modèles de la liste (quatre) : les premiers restent souvent muets (25 s chacun) ou saturés.
 export const MODELES_PAR_REFLEXION = 4;
 // Un créneau dont tous les modèles ont échoué est repris une fois, ce délai plus tard.
@@ -327,8 +333,12 @@ export function construireContexte(db, cible, { now, prevus = [], reveils = [], 
 
   sections.push(fil ? fil.text : 'Rien n\'a été dit récemment.');
   if (initiative) {
+    const note = initiative === 'declaration'
+      ? 'Une tâche vient d\'être notée faite par une autre personne du foyer. '
+      : '';
+
     sections.push(
-      'Aucun message n\'est prévu aujourd\'hui pour cette personne. Tu peux lui écrire de toi-même si quelque chose ' +
+      `${note}Aucun message n'est prévu aujourd'hui pour cette personne. Tu peux lui écrire de toi-même si quelque chose ` +
       'le mérite, une tâche à son tour, une demande restée sans suite ou un point à lui proposer. Sinon réponds se_taire.'
     );
   }
@@ -407,10 +417,29 @@ export function analyserDecision(texte, faitsConnus = []) {
   return { decision: { ...objet, sujets: objet.sujets ?? [], faits: objet.faits ?? [] } };
 }
 
+// Événements d'une cible en attente : { jour, type, auteurs }. Une déclaration l'emporte sur un accord, les auteurs des
+// déclarations s'additionnent, et rien ne passe d'un jour à l'autre. evenement : { type, auteur } ou le type seul.
+function fusionner(ancien, evenement, jour) {
+  const { type, auteur = null } = typeof evenement === 'string' ? { type: evenement } : evenement;
+  const avant = ancien?.jour === jour ? ancien : null;
+
+  return {
+    jour,
+    type: avant?.type === 'declaration' ? 'declaration' : type,
+    auteurs: new Set([...(avant?.auteurs ?? []), ...(type === 'declaration' && auteur !== null ? [auteur] : [])])
+  };
+}
+
+// La déclaration en attente est-elle celle d'autres personnes que celle-ci ? Auteur inconnu : non.
+function declarationDUnAutre(attente, cible) {
+  return attente?.type === 'declaration' && attente.auteurs.size > 0 && !attente.auteurs.has(cible.memberId);
+}
+
 export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }) {
   const modeles = createChoixModeles({ fetchImpl, key, clock });
-  // Événements pas encore pris en compte, par cible.
+  // Événements pas encore pris en compte, par cible, et ceux arrivés pendant une passe.
   const enAttente = new Map();
+  const differes = [];
   let enCours = false;
 
   const dejaJournalise = (cle) => Boolean(db.prepare('SELECT 1 FROM ag_decisions WHERE cle = ?').get(cle));
@@ -472,15 +501,19 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
     return appelsDuJour(jour) >= PLAFOND_APPELS_JOUR ? 'plafond_appels' : null;
   }
 
-  // Rien n'est prévu : l'agent peut-il écrire de lui-même ? En privé, sous le plafond de la semaine, et si rien de
-  // spontané n'est déjà parti à cette personne aujourd'hui.
-  function initiativeOuverte(cible, jour) {
+  // Rien n'est prévu : l'agent peut-il écrire de lui-même ? En privé, sous le plafond de la semaine, si rien n'est déjà
+  // parti à cette personne aujourd'hui et si aucun message de lui n'attend son heure.
+  function initiativeOuverte(cible, jour, heure) {
     if (cible.memberId === null || compterBudget(db, cible.memberId, jour).reste === 0) return false;
+    if (dejaEcritCeJour(db, cible.memberId, jour)) return false;
 
-    return ['nm_delivery', 'ob_delivery'].every((table) => !tablePresente(db, table) || !db.prepare(`
-      SELECT 1 FROM ${table} WHERE audience = 'member' AND member_id = ? AND delivery_day = ?
-        AND status IN ('reserved', 'sent', 'ambiguous')
-    `).get(cible.memberId, jour));
+    return !decisionsDuJour(db, cible, jour, '').some((d) => {
+      if (d.decision !== 'envoyer' || !d.utilisable || d.consommee || d.sujets.length) return false;
+
+      const depart = departDe(db, d, null);
+
+      return depart <= LIMITE_CHOIX && heure < echeanceDe(depart);
+    });
   }
 
   async function appeler(contexte) {
@@ -668,12 +701,13 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
 
     if (!agentAllume(db)) {
       enAttente.clear();
+      differes.length = 0;
 
       return { ...bilan, motif: 'eteint' };
     }
 
     if (enCours) {
-      for (const type of evenements) enAttente.set('*', type);
+      differes.push(...evenements);
 
       return { ...bilan, motif: 'en_cours' };
     }
@@ -686,12 +720,12 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
       }
 
       const cibles = ciblesProactives(db);
-      const nouveaux = [...evenements, ...(enAttente.has('*') ? [enAttente.get('*')] : [])];
+      const aujourdhui = parisDe(clock()).jour;
 
-      enAttente.delete('*');
-
-      for (const type of nouveaux) {
-        for (const cible of cibles) enAttente.set(cible.cible, type);
+      for (const evenement of [...differes.splice(0), ...evenements]) {
+        for (const cible of cibles) {
+          enAttente.set(cible.cible, fusionner(enAttente.get(cible.cible), evenement, aujourdhui));
+        }
       }
 
       bilan.passe = true;
@@ -707,28 +741,34 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
           const reveils = reveilsDus(db, cible, `${jour} ${heure}`);
           const echues = demandesEchues(db, cible, jour)
             .filter((d) => !dejaJournalise(`demande:${d.id}:${cible.cible}`));
-          const evenement = enAttente.get(cible.cible);
+          if (enAttente.has(cible.cible) && enAttente.get(cible.cible).jour !== jour) enAttente.delete(cible.cible);
+
+          const attente = enAttente.get(cible.cible);
+          const prevus = messagesPrevus(db, cible, jour);
           const cleCreneau = creneau && `creneau:${jour}:${creneau.nom}:${cible.cible}`;
+          // Rien de prévu et l'initiative du créneau déjà consultée : le créneau n'a plus rien à donner et ne doit pas
+          // masquer un événement jusqu'à sa fin.
+          const creneauVide = creneau && !prevus.length && !reveils.length && !echues.length &&
+            dejaJournalise(`initiative:${jour}:${creneau.nom}:${cible.cible}`);
           // Du plus prioritaire au moins prioritaire ; un seul appel par cible et par passe.
           const declencheurs = [
-            creneau && { cle: cleCreneau, nom: `creneau_${creneau.nom}` },
+            creneau && !creneauVide && { cle: cleCreneau, nom: `creneau_${creneau.nom}` },
             creneau && enPanne(cleCreneau) && { cle: `${cleCreneau}:reprise`, nom: `creneau_${creneau.nom}` },
             reveils.length && { cle: `reveil:${reveils[0].id}:${cible.cible}`, nom: 'reveil' },
             echues.length && { cle: `demande:${echues[0].id}:${cible.cible}`, nom: 'demande' },
-            evenement && { cle: `evenement:${jour}:${heure.slice(0, 2)}:${cible.cible}`, nom: `evenement_${evenement}` }
+            attente && { cle: `evenement:${jour}:${heure.slice(0, 2)}:${cible.cible}`, nom: `evenement_${attente.type}` }
           ].filter(Boolean);
           const declencheur = declencheurs.find((d) => !dejaJournalise(d.cle));
 
           if (!declencheur) continue;
 
-          const prevus = messagesPrevus(db, cible, jour);
           let motif = filtrer(cible, { jour, prevus, reveils, echues });
           let appel = declencheur;
           let initiative = false;
 
           // Rien de prévu au créneau : l'agent est consulté pour écrire de lui-même. Clé à part, le créneau reste
           // ouvert pour un message préparé plus tard.
-          if (motif === 'rien_a_dire' && declencheur.nom.startsWith('creneau_') && initiativeOuverte(cible, jour)) {
+          if (motif === 'rien_a_dire' && declencheur.nom.startsWith('creneau_') && initiativeOuverte(cible, jour, heure)) {
             const cle = `initiative:${jour}:${creneau.nom}:${cible.cible}`;
 
             if (!dejaJournalise(cle)) {
@@ -736,6 +776,15 @@ export function createReflexion({ db, fetchImpl, key, clock = () => new Date() }
               initiative = true;
               motif = appelsDuJour(jour) >= PLAFOND_APPELS_JOUR ? 'plafond_appels' : null;
             }
+          } else if (
+            // Une autre personne vient de déclarer une tâche : consulté pour écrire de lui-même, jamais après 20 h 00.
+            motif === 'rien_a_dire' && declencheur.nom === 'evenement_declaration' &&
+            declarationDUnAutre(attente, cible) && heure <= LIMITE_CHOIX && initiativeOuverte(cible, jour, heure) &&
+            appelsDuJour(jour) < PLAFOND_APPELS_DECLARATION
+          ) {
+            appel = { cle: declencheur.cle, nom: 'initiative_declaration' };
+            initiative = 'declaration';
+            motif = null;
           }
 
           if (motif) {

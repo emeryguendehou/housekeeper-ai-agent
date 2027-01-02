@@ -34,7 +34,8 @@ import { fenetreDuJour } from '../reglesFoyer.js';
 import { problemeCouverture, verifierDecision } from './gardeFous.js';
 import { construireContexte, messagesPrevus } from './reflexion.js';
 import {
-  LIMITE_CHOIX, cleEnvoi, decisionsDuJour, departDe, echeanceDe, estDecalable, ligneParCle, limiteDeLigne, pilotageActif
+  LIMITE_CHOIX, cleEnvoi, decisionsDuJour, dejaEcritCeJour, departDe, echeanceDe, estDecalable, ligneParCle,
+  limiteDeLigne, pilotageActif
 } from './retenue.js';
 
 const STATUTS_JOIGNABLES = Object.freeze(['configured', 'verified']);
@@ -129,6 +130,15 @@ export function verifierEnvoi(db, {
   if (motifs.length) return { refus: [...new Set(motifs)] };
 
   if (groupe && messagesAgentAuGroupe(db, jour) >= plafondGroupe) return { refus: ['plafond_groupe'] };
+
+  // Un message que l'agent écrit de lui-même (aucune ligne couverte) ne s'ajoute pas à un message déjà parti ce jour,
+  // même décidé avant lui. Les réveils et les demandes échues gardent leur règle.
+  if (
+    !groupe && !d.sujets.length && /^(initiative|creneau|evenement)_/.test(d.declencheur ?? '') &&
+    dejaEcritCeJour(db, cible.memberId, jour)
+  ) {
+    return { refus: ['deja_ecrit_ce_jour'] };
+  }
 
   // Moment : pas avant l'heure voulue ni le départ des lignes, et au plus 30 minutes après (sinon le texte fixe part).
   // Jamais après 20 h 00, et une ligne obligatoire n'attend jamais plus de 30 minutes après son propre départ.
