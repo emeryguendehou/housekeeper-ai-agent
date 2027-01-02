@@ -680,7 +680,11 @@ export function locateTask(db, { responsible, taskCode, choice, today, message =
     const vacuum = target.cycle.tasks.find((t) => t.task_code === 'vacuum_deep');
 
     if (!vacuum || vacuum.status !== 'completed') {
-      return { refusal: 'mop_before_vacuum', message: MOP_BEFORE_VACUUM_TEXT };
+      return {
+        refusal: 'mop_before_vacuum',
+        message: MOP_BEFORE_VACUUM_TEXT,
+        ...(vacuum?.assigned_to ? { aspirateur_attribue_a: vacuum.assigned_to } : {})
+      };
     }
   }
 
@@ -771,7 +775,20 @@ export function declareDone(db, {
   const today = parisDayOf(now);
   const found = locateTask(db, { responsible: memberName, taskCode, choice: cycle, today, message });
 
-  if (found.refusal) return { done: false, ...found };
+  if (found.refusal) {
+    const qui = found.aspirateur_attribue_a;
+
+    // Avec la personne de l'aspirateur, le membre peut confirmer d'un mot et les deux sont notés.
+    return {
+      done: false,
+      ...found,
+      ...(qui ? {
+        message: "La serpillière se passe après l'aspirateur, et celui de ce grand ménage, " +
+          `${qui === memberName ? 'le tien' : `à ${qui}`}, n'est pas encore noté. ` +
+          "S'il a été passé, dis-le moi et je note les deux."
+      } : {})
+    };
+  }
 
   const stamp = parisTimestamp(now);
   const generation = complete(db, found.target.task, memberName, memberName, 'declare', stamp, { partiel });

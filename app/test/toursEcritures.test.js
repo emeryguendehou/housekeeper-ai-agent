@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 import {
-  MOP_BEFORE_VACUUM_TEXT, attestDone, declareDone, nextGeneration, parisTimestamp, reopenTask
+  attestDone, declareDone, nextGeneration, parisTimestamp, reopenTask
 } from '../src/completionFlow.js';
 import { applyContest, applyReplacement, applySwap, applySwapRevert, checkReplacement, checkSwap, checkSwapRevert } from '../src/cleaningAgreements.js';
 import { checkContest } from '../src/cleaningAgreements.js';
@@ -290,7 +290,8 @@ describe('E01-REQ-17 serpillière', () => {
 
     assert.equal(refus.done, false);
     assert.equal(refus.refusal, 'mop_before_vacuum');
-    assert.equal(refus.message, MOP_BEFORE_VACUUM_TEXT);
+    assert.equal(refus.aspirateur_attribue_a, 'Bruno');
+    assert.ok(refus.message.includes('à Bruno'), refus.message);
     assert.equal(one('SELECT COUNT(*) AS n FROM tr_evenements').n, avant);
 
     assert.equal(call('declare_my_cleaning_task_done', { task_code: 'vacuum_deep' }, ctx('Bruno')).done, true);

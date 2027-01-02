@@ -2123,7 +2123,16 @@ function runHouseholdTool(
       // Contexte : « qui doit faire quoi cette semaine » porte aussi sur les tours du quotidien.
       const turns = contexteComplet(db) ? householdTurns(db, {}, context).obligations : null;
 
-      return turns ? { ...tasks, tours_du_quotidien: turns } : tasks;
+      // Ce qui reste est donné à part et en tête, pour qu'un bilan n'en oublie rien.
+      const reste = contexteComplet(db) && tasks.cycle
+        ? {
+          reste_a_faire: tasks.taches
+            .filter((t) => [STATUS.pending, STATUS.in_progress].includes(t.etat))
+            .map((t) => ({ tache: t.tache, responsable: t.responsable }))
+        }
+        : {};
+
+      return { ...reste, ...tasks, ...(turns ? { tours_du_quotidien: turns } : {}) };
     }
 
     // E05 story 5.1 : règles du foyer, en privé seulement, fonction revérifiée à l'exécution.

@@ -702,7 +702,31 @@ function groupSystemPrompt(features) {
     .replace(/\n{3,}/g, '\n\n');
 }
 
+// Fonction contexte_complet : « tout est fait » et le bilan. Éteinte, les prompts restent ceux d'avant.
+const SUITE_GRAND_MENAGE = `
+Quand il dit que tout le grand ménage est fait,
+celles des autres comprises, consulte get_cleaning_tasks
+puis note chaque tâche de reste_a_faire sans reposer
+de question, avec attest_cleaning_task_done pour
+celle d'un autre et declare_my_cleaning_task_done
+pour la sienne. Fais de même quand il confirme
+l'aspirateur d'un autre après un refus de serpillière.
+Appelle toujours l'aspirateur avant la serpillière.
+Dans un bilan, cite chaque tâche de reste_a_faire
+avec la personne.
+`.trimStart();
+
 export function systemPrompt(deliveryLive, features = null, options = {}) {
+  const texte = promptDeBase(deliveryLive, features, options);
+
+  if (features?.contexte !== true) return texte;
+
+  const repere = 'Ne pose jamais de question de vérification.';
+
+  return texte.replace(repere, () => `${SUITE_GRAND_MENAGE}${repere}`);
+}
+
+function promptDeBase(deliveryLive, features, options) {
   if (options?.group === true) return groupSystemPrompt(features);
 
   const section = obligationsPromptSection(features);
@@ -1105,8 +1129,13 @@ async function runModel({
     });
 
     const toolResults = [];
+    // La serpillière dépend de l'aspirateur : dans un même tour, elle est écrite en dernier.
+    const rang = (call) => (call.args?.task_code === 'mop' ? 1 : 0);
+    const ordre = output.calls.map((_, i) => i)
+      .sort((a, b) => rang(output.calls[a]) - rang(output.calls[b]) || a - b);
 
-    for (const call of output.calls) {
+    for (const index of ordre) {
+      const call = output.calls[index];
       const ecrituresAvant = toolContext?.writesApplied;
       // Story 7.4 : garde_consignes allumée, seul un outil proposé à ce tour est exécuté.
       const propose = features?.garde !== true ||
@@ -1131,12 +1160,13 @@ async function runModel({
         console.warn(`🛡️ Outil non proposé, refusé : ${String(call.name).slice(0, 60).replace(/[^\w.-]/g, '?')}.`);
       }
 
-      toolResults.push({
+      // La réponse garde la place de l'appel, quel que soit l'ordre d'exécution.
+      toolResults[index] = {
         functionResponse: {
           name: call.name,
           response: result
         }
-      });
+      };
     }
 
     conversation.push({
@@ -1973,7 +2003,7 @@ export function createAgentRuntime({
             toolContext,
             executeTool,
             deliveryLive,
-            features,
+            features: complet ? { ...features, contexte: true } : features,
             retires
           });
 
@@ -2082,7 +2112,7 @@ export function createAgentRuntime({
             toolContext,
             executeTool,
             deliveryLive,
-            features,
+            features: complet ? { ...features, contexte: true } : features,
             retires
           });
           const retryAnswer = cleanAnswer(retry.answer, cleanOptions);
@@ -3033,14 +3063,16 @@ export function createAgentRuntime({
 
   // Texte du bot à la suite d'une réaction : salutation et mention ajoutées
   // ici (greeting.js), jamais de renvoi.
-  async function sendReactionText(identity, messageId, text, cle) {
+  async function sendReactionText(identity, messageId, text, cle, { salut = true } = {}) {
     const { isGroup, chatJid, member } = identity;
     const participants = isGroup ? await readParticipants(groupParticipants) : null;
-    const content = greetDelivery(db, {
-      audience: isGroup ? 'group' : 'member',
-      member_id: member.member_id,
-      body: text
-    }, participants);
+    const content = salut
+      ? greetDelivery(db, {
+        audience: isGroup ? 'group' : 'member',
+        member_id: member.member_id,
+        body: text
+      }, participants)
+      : { text };
     const { sent } = await sortie.envoyer({
       cle: `text:${cle}`,
       chat: chatJid,
@@ -3104,13 +3136,11 @@ export function createAgentRuntime({
 
       if (!question) return;
 
-      const content = greetDelivery(db, {
-        audience: 'member', member_id: identity.member.member_id, body: question.texte
-      }, null);
       const { sent } = await sortie.envoyer({
         cle: question.cle,
         chat: identity.chatJid,
-        content: { ...content, doneButtons: question.boutons },
+        // La question suit la déclaration : la conversation est en cours, elle ne salue pas à nouveau.
+        content: { text: question.texte, doneButtons: question.boutons },
         meta: { messageId, suffix: '#verification' }
       });
       const entry = { chatJid: identity.chatJid, messageId, text: question.texte, suffix: '#verification' };
@@ -3451,7 +3481,7 @@ export function createAgentRuntime({
   // Un même refus n'est pas redit avant 10 minutes (double appui).
   const buttonSaid = new Map();
 
-  async function sayButton(identity, messageId, key, text, cle) {
+  async function sayButton(identity, messageId, key, text, cle, options) {
     const now = clock().getTime();
 
     if (now - (buttonSaid.get(key) ?? -Infinity) < BUTTON_REPEAT_MS) return false;
@@ -3460,7 +3490,7 @@ export function createAgentRuntime({
 
     if (buttonSaid.size > 200) buttonSaid.delete(buttonSaid.keys().next().value);
 
-    await sendReactionText(identity, messageId, text, cle);
+    await sendReactionText(identity, messageId, text, cle, options);
 
     return true;
   }
@@ -3594,7 +3624,9 @@ export function createAgentRuntime({
       if (text) {
         sendAttempted = true;
 
-        if (await sayButton(identity, message.key.id, key, text, messageKey)) {
+        const suite = { salut: !tap.id.startsWith(VERIF_PREFIX) };
+
+        if (await sayButton(identity, message.key.id, key, text, messageKey, suite)) {
           trace?.replied('text');
           trace?.outcome('replied');
         }

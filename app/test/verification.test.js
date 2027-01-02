@@ -373,7 +373,8 @@ describe('10.1 : dans la conversation', () => {
 
     assert.ok(question, JSON.stringify(calls.sent));
     assert.equal(question.jid, ALEX);
-    assert.ok(question.content.text.startsWith('Bonjour Alex.') && !question.content.text.includes(':'));
+    // La question suit la déclaration dans la même conversation, sans nouvelle salutation.
+    assert.ok(!question.content.text.includes('Bonjour') && !question.content.text.includes(':'));
     assert.deepEqual(question.content.doneButtons.map((b) => b.label), [BOUTON_OUI, BOUTON_OUBLI]);
     assert.equal(calls.sent.indexOf(question), calls.sent.length - 1, 'après la confirmation');
 
@@ -387,6 +388,7 @@ describe('10.1 : dans la conversation', () => {
     await appuyer(runtime, question.content.doneButtons[1].id, cible);
 
     assert.ok(calls.sent.at(-1).content.text.includes('La tâche reste notée comme faite.'));
+    assert.ok(!calls.sent.at(-1).content.text.startsWith('Bonjour'), calls.sent.at(-1).content.text);
     withDb((db) => {
       assert.equal(db.prepare("SELECT status FROM tm_tasks WHERE task_code = 'bathroom'").get().status, 'completed');
       assert.equal(db.prepare('SELECT reponse FROM vf_questions').get().reponse, 'oublié');

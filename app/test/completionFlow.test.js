@@ -17,7 +17,6 @@ import {
   HOLIDAY_NOTE,
   MONTHLY_ITEM,
   MONTHLY_TEXT,
-  MOP_BEFORE_VACUUM_TEXT,
   holidayNote,
   monthlyAnnounce,
   monthlySections,
@@ -167,7 +166,9 @@ describe('déclaration « c\'est fait »', () => {
     at(t, '2026-12-15T18:00:00+01:00');
     const refused = call('declare_my_cleaning_task_done', { task_code: 'mop' }, ctx('Chris'));
     assert.equal(refused.refusal, 'mop_before_vacuum');
-    assert.equal(refused.message, MOP_BEFORE_VACUUM_TEXT);
+    // Le refus nomme la personne de l'aspirateur et propose de noter les deux.
+    assert.equal(refused.aspirateur_attribue_a, 'Bruno');
+    assert.ok(refused.message.includes('à Bruno') && refused.message.includes('je note les deux'), refused.message);
     assert.ok(!refused.message.includes(':'));
     assert.equal(task('cleaning:2026-12-13:mop').status, 'pending');
     call('declare_my_cleaning_task_done', { task_code: 'vacuum_deep' }, ctx('Bruno'));
