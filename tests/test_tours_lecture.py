@@ -702,6 +702,13 @@ class RefusTests(Base):
 
     def test_ce_qui_ne_touche_pas_aux_tours_reste_permis(self):
         # set-holiday-label (libellé des fêtes) : jamais refusé par la bascule.
+        # La commande lit l'horloge réelle : l'échéance de la fixture est repoussée pour ne pas expirer.
+        db = sqlite3.connect(self.path)
+        db.execute("UPDATE tg_cycle_overrides SET deadline_day = '2099-12-31' WHERE cycle_sunday = '2026-12-27'")
+        db.execute("UPDATE tr_cycles SET echeance = '2099-12-31' WHERE dimanche = '2026-12-27'")
+        db.commit()
+        db.close()
+
         resultat = lancer(CLEANING, self.path, "set-holiday-label", "--sunday", "2026-12-27",
                           "--label", "les fêtes de Noël et du Nouvel An")
         self.assertNotIn(REFUS, resultat.stderr)
